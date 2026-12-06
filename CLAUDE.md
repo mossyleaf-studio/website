@@ -26,7 +26,7 @@ make e2e             # Playwright against php-e2e (APP_ENV=test), without shots.
 make qa              # the full local gate: the checks and e2e at the same time (php-e2e has its own cache dir, var/cache/e2e)
 make shots           # screenshots of the site and the admin in e2e/shots/ (shots.spec.js, outside qa and CI)
 make ci             # full suite from a fresh checkout, as GitHub Actions runs it
-make deploy         # run the image CI published to Docker Hub for HEAD on DEPLOY_HOST (.deploy.env)
+make deploy         # run the image CI published to Docker Hub for the release tag on HEAD on DEPLOY_HOST (.deploy.env; TAG=<tag> overrides)
 ```
 
 Shared make targets (`common.mk`), CI and the deptrac/PHPUnit configs are synced from `~/Sites/mossyleaf-studio/toolchain`: change them there and run its `./sync`, never edit the copies here.
