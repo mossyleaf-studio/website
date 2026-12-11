@@ -1,0 +1,41 @@
+# Category and collection pages, product page
+
+Browse products by category or collection (filter chips), then open a product: gallery, options, stock, quantity, add to cart, related products.
+
+## Sub-features
+
+- `cat-title` category or collection title (names set in admin Products).
+- `cat-hidden` "Hidden" tape on a collection visitors cannot see (preview only).
+- `cat-chips` filter chips "All" and one per collection or category, current one checked.
+- `cat-grid` product grid; cards with photo, title, price, "Sold out" and "Hidden" tapes.
+- `prod-breadcrumb` Home > category > product.
+- `prod-gallery` cover and thumbnails.
+- `prod-hidden-note` note on a product not shown yet (preview only).
+- `prod-title` title and "Collection:" link.
+- `prod-price` price and the line under it ("Line under the prices" in admin Texts).
+- `prod-options` "Options" radio buttons when there is more than one variant.
+- `prod-stock` "In stock", "Last pieces" or "Sold out".
+- `prod-quantity` quantity with "One less" and "One more".
+- `prod-add` "Add to cart", green "Added to your cart." with "See the cart", red message when the cart is full.
+- `prod-description` description paragraphs.
+- `prod-related` "You may also like".
+
+## How to get to it (user POV)
+
+- Header Categories or Collections menu, home tiles, product breadcrumb or "Collection:" link, or the addresses `/en/category/<key>` (prints, stickers, cards), `/en/collection/<key>` (forest-critters), `/en/shop/<slug>` (leaf-sticker-pack, moss-print...). `/en/shop` redirects to the first category.
+- A hidden collection (`autumn-market`) and hidden product (`dew-greeting-card`) answer 404 to visitors and show under `/beta`.
+
+## Driving it with scripts/verify
+
+Preconditions: shop open or `/beta`.
+
+- **Browse.** `product-card` count; `[data-filters]` links; `/en/collection/autumn-market` is 404 for visitors, `[data-hidden]` in preview.
+- **Product.** `[data-breadcrumb]`, `buy-box`, `stock-state`, role spinbutton `Quantity`, buttons `One less`, `One more`, `Add to cart`; after adding, `cart-added`, `see-cart`, `cart-count` text `1`.
+- **Hidden note.** `/beta/en/shop/dew-greeting-card` shows `Visitors don’t see this product…`.
+- **Price.** `[data-price]`, `[data-price-note]`; description `[data-description]`; collection link `[data-product-collection]`.
+
+## Gotchas
+
+- `prod-options`, `prod-gallery` thumbnails, `prod-related` and the "cart is full" message were not driven.
+- Category and collection keys are lower-case slugs of the names in the page language; the ULID is the fallback.
+- Shop door rules and sitemap: see outside-the-window.

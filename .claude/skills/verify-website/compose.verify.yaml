@@ -1,0 +1,7 @@
+services:
+  php:
+    image: verify-website-dev
+  php-e2e:
+    image: verify-website-dev
+    ports:
+      - "${HTTP_PORT}:80"

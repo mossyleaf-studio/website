@@ -1,0 +1,33 @@
+# Admin links and images
+
+Links become cards on the Contact page and footer links; images are the drawings used as featured art and in the About gallery.
+
+## Sub-features
+
+- `link-add` "Add a link" opens the editor.
+- `link-row` row: checkbox, grip, tape swatch, title, description, address, arrows, pencil, trash; drag order saved.
+- `link-editor` dialog: Title, Description (EN and FR), Address, Tape ("Green stripes", "Green dots").
+- `link-bulk` "Delete {count} links"; `link-empty` "No link yet".
+- `img-upload` "Add images" (several files); "JPEG, PNG, WebP or AVIF, up to 20 MB...".
+- `img-card` picture, "Featured" badge, description field, "Save the description", "Feature" / "Stop featuring", arrows, trash, drag grip.
+- `img-bulk` "Delete {count} images"; `img-empty` "No image yet".
+
+## How to get to it (user POV)
+
+- Sidebar Links (`/admin/links`) and Images (`/admin/images`). Both wait for Publish.
+- Featuring an image shows it on the growing note, the home and the About page.
+
+## Driving it with scripts/verify
+
+Preconditions: baseline (2 links, no image).
+
+- **Links.** `link-row` count 2; role button `Add a link` then `link-editor`; Esc closes.
+- **Images.** file input with `/app/e2e/tests/fixtures/fern.png`: `artwork-card` appears with a `Feature` button; the description field saves with `Save the description`.
+- **Effect.** after Publish, `[data-links]` in the footer and `contact-links` list the links.
+- **Stored.** `select count(*) from artwork`, `select title from link`.
+
+## Gotchas
+
+- The tour opens the link editor and uploads one image; saving a link, reorder, delete, bulk delete, feature and describe were not driven.
+- Uploads change the draft database; `scripts/verify reset` restores it.
+- Link address `rel` attributes depend on the address (external links get `noopener`).

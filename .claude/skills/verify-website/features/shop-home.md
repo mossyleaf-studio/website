@@ -1,0 +1,37 @@
+# Shop home
+
+`/en/` and `/fr/`: the big introduction, picks and latest products, the about sheet, category tiles and the next convention.
+
+## Sub-features
+
+- `home-intro` big introduction (the page title).
+- `home-visit` "Visit the shop" button.
+- `home-art` featured drawing beside the introduction (needs a featured image).
+- `home-picks` "Studio picks" carousel (products picked in admin).
+- `home-latest` "New in the shop" carousel.
+- `home-arrows` carousel arrows "Previous products" / "Next products".
+- `home-about` paper sheet with the about text and "More about the studio".
+- `home-categories` "Browse by category" tiles.
+- `home-convention` "Next convention" ticket and "All the conventions" button.
+
+## How to get to it (user POV)
+
+- Visitors: `/` once the shop is open, or `/en/`, `/fr/`, header Home.
+- Editor: `/beta/en/`, `/beta/fr/`.
+- `home-convention` only when an upcoming convention exists; `home-visit` only when the shop has a page to go to.
+
+## Driving it with scripts/verify
+
+Preconditions: shop open or `/beta`.
+
+- **Intro and button.** heading level 1; `[data-shop]` link `Visit the shop`.
+- **Carousels.** `[data-picks]`, `[data-latest]`; cards `product-card`; the arrows are buttons named `Previous products`, `Next products`.
+- **About.** link `More about the studio` opens `/en/about`.
+- **Tiles.** `category-tile` each links to its category page.
+- **Convention.** `convention-ticket`, link `All the conventions`.
+
+## Gotchas
+
+- The about sheet has `[data-about]` only in the no-JS prerender; with Vue mounted use the link role.
+- A sold-out product shows a "Sold out" tape on its card.
+- Arrows behaviour (scrolling) was not driven.

@@ -41,7 +41,10 @@ phpstan.neon
 /e2e/shots/
 ###< e2e ###
 
-/.claude/
+/.claude/*
+!/.claude/skills/
+/.claude/skills/*
+!/.claude/skills/verify-*/
 
 /.deploy.env
 
