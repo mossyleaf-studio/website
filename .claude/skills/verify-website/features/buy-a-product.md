@@ -1,0 +1,40 @@
+# Checkout, payment and order page
+
+From "Go to checkout" to the paid order: contact and address form, terms, the hosted payment page (a fake SumUp page in this stack), the order status page, and the mails.
+
+## Sub-features
+
+- `co-back` "Back to the cart".
+- `co-summary` summary sheet; "Show the summary" / "Hide the summary" toggle on small screens.
+- `co-form` groups "Contact details" and "Delivery address": Email, Full name, Phone (optional), Address, Apartment, building, floor (optional), Postal code, City, Country; "State, province or region" for the rest of the world.
+- `co-errors` "Fill in this field." under empty fields; "Accept the terms of sale to order."
+- `co-terms` checkbox "I have read and accept the terms of sale." with a link to the terms page; `checkout-no-terms` note while the terms have no text.
+- `co-pay` "Pay {amount}" and the lock note.
+- `co-placed` green "An order is waiting for its payment" with "Follow this order".
+- `co-failure` red boxes: total changed (`checkout-outdated`), payment page failed, too many tries.
+- `pay-page` hosted page `/_fake/sumup/<id>`: Pay, Decline, Back to the shop.
+- `order-page` `/en/order/<token>`: "Order {reference}", "Test order" tape (preview orders), status title and text (Thank you for your order, Payment not confirmed yet, The payment did not go through, Your order is on its way, cancelled), "Tracking number:", "Products ordered" with Products, Shipping, Total.
+- `order-actions` "Back to the payment page", "Back to the cart", "Reload the page" depending on the state.
+- `order-mails` customer confirmation and studio notice (see emails).
+- `order-stock` stock is taken only when the order becomes paid.
+
+## How to get to it (user POV)
+
+- Cart "Go to checkout", or `/en/checkout`; payment page by "Pay"; the order page by the return from the payment page, "Follow this order", or the link in the confirmation mail (works while the shop is closed).
+- Editor: the same under `/beta/en/...`; those orders are test orders.
+
+## Driving it with scripts/verify
+
+Preconditions: shop open (or `/beta`), a cart with one product; `await clearMails()`.
+
+- **Form.** labels `Email`, `Full name`, `Address`, `Postal code`, `City`; role checkbox; `checkout-form`, `checkout-pay`. Clicking pay with an empty form shows `field-error`s.
+- **Pay.** `checkout-pay` goes to `/_fake/sumup/...`; `fake-sumup-pay` or `fake-sumup-decline`.
+- **Order.** `order-status` has `data-state` `paid` or `failed`; `order-reference` reads `ML-XXXX-XXXX`; `order-state`, `order-cart`, `order-pay`, `order-reload`; `order-total`.
+- **Mails.** `mails()` returns 2 after payment, none after a decline.
+- **Stored.** `scripts/verify sql "select reference, status, goods, shipping, test from shop_order"`; stock: `select sku, stock from product_variant where sku='STK-002'`.
+
+## Gotchas
+
+- Proven by `examples/buy-a-product.mjs` and `examples/tour.mjs` (paid path); decline, `co-placed`, `co-failure`, region field and no-JS notes were not driven.
+- Only the fake payment page exists here; real SumUp is never called.
+- A second buyer of the last unit gets "outdated"; rate limit: checkout 10 per 10 minutes per address.

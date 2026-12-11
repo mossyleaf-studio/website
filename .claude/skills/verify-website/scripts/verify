@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+set -euo pipefail
+SKILL="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$SKILL/../../.."
+ROOT="$PWD"
+BASE="${VERIFY_PORT_BASE:-21030}"
+export COMPOSE_PROJECT_NAME=verify-website
+export HTTP_PORT=$BASE VITE_DEV_PORT=$((BASE+1)) OIDC_PORT=$((BASE+2)) MAILPIT_PORT=$((BASE+3)) DATABASE_PORT=$((BASE+4))
+export E2E_ASSETS_DIR=build-e2e
+EVIDENCE=.claude/verify-evidence
+dc() { docker compose --profile e2e -f compose.yaml -f "$SKILL/compose.verify.yaml" "$@"; }
+console() { dc exec -T php-e2e php bin/console "$@" --env=test; }
+
+reset() {
+  dc exec -T php-e2e rm -rf var/share/e2e
+  console cache:clear
+  console doctrine:database:drop --force --if-exists
+  console doctrine:database:create
+  console doctrine:migrations:migrate --no-interaction --allow-no-migration
+  console doctrine:fixtures:load --no-interaction
+}
+
+case "${1:-}" in
+up)
+  docker image inspect verify-website-dev >/dev/null 2>&1 || dc build php-e2e
+  dc up -d --wait database oidc mailpit
+  [ -d vendor ] || dc run -T --rm --no-deps php-e2e composer install --no-interaction --no-progress
+  [ -d node_modules ] || dc run -T --rm --no-deps node npm ci --no-audit --no-fund
+  [ -d e2e/node_modules ] || dc run -T --rm --no-deps playwright npm ci --no-audit --no-fund
+  dc run -T --rm --no-deps -e ASSETS_DIR=build-e2e node npm run build
+  dc up -d --wait php-e2e
+  reset
+  mkdir -p "$EVIDENCE"
+  echo "up: http://localhost:$HTTP_PORT (admin /admin, sign-in through the mock), Mailpit http://localhost:$MAILPIT_PORT, mock accounts http://localhost:$OIDC_PORT"
+  ;;
+reset) reset ;;
+doctor)
+  fail=0
+  [ "$(dc ps --services --status running | sort | tr '\n' ' ')" = "database mailpit oidc php-e2e " ] || { echo "FAIL: services running are not database mailpit oidc php-e2e"; fail=1; }
+  [ "$(dc port php-e2e 80)" = "0.0.0.0:$HTTP_PORT" ] || { echo "FAIL: php-e2e is not published on $HTTP_PORT by project verify-website"; fail=1; }
+  [ "$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "$(dc ps -q php-e2e)")" = verify-website ] || { echo "FAIL: container is not in project verify-website"; fail=1; }
+  [ -f public/build-e2e/.vite/manifest.json ] || { echo "FAIL: no built assets in public/build-e2e (run up)"; fail=1; }
+  code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:$HTTP_PORT/en/") || true
+  echo "GET /en/ -> $code (302 = shop closed, 200 = open)"
+  [ "$code" = 302 ] || [ "$code" = 200 ] || fail=1
+  curl -fs "http://localhost:$MAILPIT_PORT/api/v1/info" >/dev/null || { echo "FAIL: Mailpit not answering on $MAILPIT_PORT"; fail=1; }
+  [ "$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:$OIDC_PORT/mossyleaf/.well-known/openid-configuration")" = 200 ] || { echo "FAIL: mock accounts not answering on $OIDC_PORT"; fail=1; }
+  [ $fail = 0 ] && echo "doctor: ok"
+  exit $fail
+  ;;
+run)
+  steps=$(python3 -c 'import os,sys;print(os.path.relpath(sys.argv[1]))' "${2:?usage: verify run <steps.mjs>}")
+  [ -f "$steps" ] || { echo "no such file: $2"; exit 1; }
+  dc run -T --rm --no-deps -e RUN_ID="$(date +%Y%m%d-%H%M%S)" -w /app/e2e playwright node /app/.claude/skills/verify-website/scripts/drive.mjs "/app/$steps"
+  ;;
+spec)
+  shift
+  dc run -T --rm --no-deps -w /app/e2e playwright ./node_modules/.bin/playwright test --project=desktop "$@"
+  ;;
+sql)
+  dc exec -T database psql -U app -d app_e2e_test -c "${2:?usage: verify sql \"select ...\"}"
+  ;;
+down)
+  dc down -v
+  ;;
+*)
+  echo "usage: verify up | doctor | run <steps.mjs> | spec <spec files> | reset | sql <query> | down"; exit 2
+  ;;
+esac

@@ -1,0 +1,39 @@
+# Admin orders: list and one order
+
+The studio sees paid orders under "To ship", opens one, ships it with a tracking number (the customer is mailed), cancels it (units go back to stock), or deletes a test order.
+
+## Sub-features
+
+- `ord-tabs` tabs "To ship", "Shipped", "Other", each with a count.
+- `ord-search` search "Reference, name or email".
+- `ord-row` row: checkbox, reference link, "Test" badge, date, name, country, items, total, state badge.
+- `ord-select` select-all checkbox and bulk bar: "Ship {count} orders" (confirm; mails without tracking) and "Delete {count} test orders".
+- `ord-states` empty and error states: "No order yet", "Nothing to ship", "No order matches", "No match in this tab", loading, load error with "Try again".
+- `ord-page` one order: "All orders" back link, reference title, state and Test badges.
+- `ord-ship` "Mark as shipped" dialog with "Tracking number (optional)".
+- `ord-check` "Check the payment" (pending orders).
+- `ord-cancel` "Cancel the order" (confirm, "Keep the order").
+- `ord-delete` "Delete this test order".
+- `ord-cards` Items (SKU, price each, totals), "Deliver to" with "Copy the address", Customer (email, phone, Ordered in), History (Placed, Paid, Shipped, SumUp transaction, Tracking number, "Page the customer sees").
+- `ord-notfound` "Order not found" and load error.
+
+## How to get to it (user POV)
+
+- `/admin/` and the sign-in land on `/admin/orders`; sidebar Orders; a row link opens `/admin/orders/<id>`.
+- Test orders (placed under `/beta`) show a Test badge; delete is offered only for them.
+
+## Driving it with scripts/verify
+
+Preconditions: a paid order. Create one with `examples/buy-a-product.mjs` or the tour; or `scripts/verify spec admin-orders.spec.js`.
+
+- **List.** `orders-empty` when none; `order-tab-toShip`, `order-tab-shipped`, `order-tab-other`, `order-count-<name>`; `order-search`; row `[data-test="order-row"][data-reference="ML-..."]`; `order-test`.
+- **Open.** `order-status` text `Paid`; `order-actions`, `order-address`, `order-contact`, `order-lines`, `order-history`, `order-status-link`, `order-copy-address`.
+- **Ship.** `order-ship`, `order-ship-form`, fill `order-ship-tracking`, `order-ship-submit`: `order-status` says `Shipped`, `order-tracking`; one mail to the customer with the number.
+- **Cancel.** `order-cancel` button, then `Cancel the order`: status `Cancelled`, stock restored.
+- **Bulk.** `select-all` then `selection-bar`; Esc clears.
+
+## Gotchas
+
+- The tour opens the order, the ship dialog and ships; cancel, check-payment, delete, bulk ship/delete and "Other" tab were not driven.
+- `order-check-payment` shows only while an order is pending.
+- Shipping mails go to Mailpit only. Reseed with `scripts/verify reset` rather than deleting orders.

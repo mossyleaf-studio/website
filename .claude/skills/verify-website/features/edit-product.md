@@ -1,0 +1,44 @@
+# Admin products: list, dialogs, one product
+
+Products come from mossytrunk (reference, name, category, price, stock, variants). The studio adds shop texts in English and French, photos, visibility and the home pick, names and orders categories and collections.
+
+## Sub-features
+
+- `prods-list` rows: checkbox, drag grip, thumbnail, name link, reference, category, collection, chips, price, stock ("{count} in stock" or "Sold out"), show switch, move arrows, pencil.
+- `prods-filter` search "Name, reference or SKU", filters "All categories", "All collections"; "Reordering is off while a search or filter is active."
+- `prods-chips` chips "Studio pick", "Retired", "No photo", "French missing".
+- `prods-show` switch "Show "{title}" in the shop".
+- `prods-bulk` selection bar: Show, Hide, "Pick {count} products for the home", Unpick.
+- `prods-page` pagination ("Per page", "First page"...).
+- `prods-states` "No product yet", "No product matches", "The products could not be loaded".
+- `cats-dialog` "Category names and order": French and English name per category, move arrows, "Save the names".
+- `colls-dialog` "Collections": names, switch "Shown on the site" / "Hidden from the site", "{count} products on sale", move arrows, "Save the names".
+- `prod-back` "All products", title, reference, "Retired" badge.
+- `prod-preview` "Preview in the shop" (`/beta/en/shop/<slug>`).
+- `prod-texts` "Shop texts": Title and Description in EN and FR, Address (slug), Save.
+- `prod-photos` "Photos": "Add photos", grid with "Cover" badge, move arrows, delete.
+- `prod-visible` "Visibility": "Show in the shop".
+- `prod-pick` "Studio pick": "Pick for the shop home".
+- `prod-source` "From mossytrunk" read-only: reference, name, category, collection, price, variants with SKU and stock.
+- `prod-notfound` "Product not found", "The product could not be loaded"; leaving with unsaved texts asks first.
+
+## How to get to it (user POV)
+
+- Sidebar Products; the name link or pencil opens `/admin/products/<id>`; "Category names and order" and "Collections" buttons at the top; "Preview in the shop" and the Publish bar preview.
+- Fixtures: 8 products (moss-print, fern-print, meadow-sticker-sheet, leaf-sticker-pack, washi-tape-set, postcard-set, hidden dew-greeting-card, retired wall-calendar-2026), 3 categories, 2 collections.
+
+## Driving it with scripts/verify
+
+Preconditions: baseline; `CRD-002` hidden with no photo.
+
+- **List.** `[data-test="product-row"][data-reference="CRD-002"]`; `product-search`, `product-category-filter`, `product-collection-filter`, `product-picked`, `product-retired`, `product-chip`, `product-visibility`, `products-no-match`, `products-pagination`; `select-row` then `selection-bar`.
+- **Dialogs.** `category-names-open` > `category-names`, `category-move-up` / `-down`, `category-names-save`; `collections-open` > `collection-settings`, `collection-shown`, `collections-save`.
+- **Edit.** `product-edit`; `product-form` fields `input[name="title"]`, `titleFr`, `[name="description"]`, `descriptionFr`; `product-slug`, `product-save`; `photo-upload` with `/app/e2e/tests/fixtures/fern.png` then `photo-card`, `photo-cover`; `product-visibility`, `product-pick`; `product-mossytrunk`, `product-variant`; `product-preview` href `/beta/en/shop/...`.
+- **Stored.** `scripts/verify sql "select reference, visible, picked from product where reference='CRD-002'"`.
+- **Public.** visitor `/en/shop/<slug>` is 200 once shown, 404 before.
+
+## Gotchas
+
+- The tour drives the list, filters, selection, both dialogs and a photo upload; drag-and-drop reorder, bulk actions, save of texts and the pick switch were not driven (`e2e/tests/admin-products.spec.js` covers texts and visibility).
+- Price, stock and variants are read only here: mossytrunk pushes the catalogue to `PUT /integrations/catalogue`.
+- Photo upload changes the draft database; `scripts/verify reset` restores it.

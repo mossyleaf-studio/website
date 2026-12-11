@@ -1,0 +1,38 @@
+# Admin frame: sign-in, sidebar, selection bar, toasts, error pages
+
+The shell around every admin page.
+
+## Sub-features
+
+- `adm-signin` sign-in through mossyleaf accounts (the mock here); an account outside the `mossyleaf-studio` group is turned away.
+- `adm-signin-error` sign-in error page: message, "Sign in with mossyleaf", "Back to the site".
+- `adm-sidebar` brand "mossyleaf.studio" (links to Orders), groups Shop (Orders, Products, Conventions, Shipping) and Site (Texts, Links, Images, Legal pages); the current entry is highlighted; on small screens a scrolling strip.
+- `adm-user` signed-in email, "Public site" (opens `/` in a new tab), "Sign out".
+- `adm-toast` toasts at the bottom ("Saved.", deleted, errors).
+- `adm-selection` bottom bar when rows are selected: "{count} selected", "Deselect", page actions; Esc clears the selection.
+- `adm-confirm` delete buttons that ask twice ("Delete", "This cannot be undone.") and alert dialogs.
+- `adm-localized` English and French fields side by side; "Empty: French pages show the English text."
+- `adm-not-found` "This page wandered off", "The link may be out of date.", "Back to the orders".
+
+## How to get to it (user POV)
+
+- `/admin/` redirects to the sign-in (mock form in this stack) then to Orders. `/login` starts it; `/logout` is the Sign out button.
+- Direct addresses: `/admin/orders`, `/admin/products`, `/admin/conventions`, `/admin/settings` (Shipping), `/admin/texts`, `/admin/links`, `/admin/images`, `/admin/legal`.
+- Any other `/admin/...` shows the not-found page. Admin UI is English and French.
+
+## Driving it with scripts/verify
+
+Preconditions: baseline. `await signIn()` fills the mock form with the editor account and ends on `/admin/orders`.
+
+- **Sidebar.** role links named Orders, Products, Conventions, Shipping, Texts, Links, Images, Legal pages; text `editor@mossyleaf.test`; link `Public site`; button `Sign out`.
+- **Sign out.** click `Sign out`, URL matches `endsession` or `/`.
+- **Turned away.** sign in with groups `['mossydew']` (see the e2e `auth.spec.js`): role alert contains `does not have access`, link `Back to the site`.
+- **Selection.** tick `select-row` or `select-all`: `selection-bar` visible; `Escape` removes it.
+- **Not found.** `/admin/nowhere`: text `This page wandered off`.
+- **Toast.** `toast` after a save.
+
+## Gotchas
+
+- Only the editor account is driven in the tour; `adm-signin-error`, the small-screen strip and French admin were not driven.
+- The group check is off in dev but on in this stack's test setup (`mossyleaf-studio`).
+- Sign out ends the session: do it last in a steps file.
