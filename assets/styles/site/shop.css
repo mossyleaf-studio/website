@@ -87,7 +87,7 @@ html[data-layout="shop"] .progress-bar {
     position: fixed;
     top: 0;
     left: 0;
-    z-index: 1000;
+    z-index: var(--z-progress);
     width: 100%;
     height: 0.1875rem;
     background: var(--color-ink);
@@ -170,7 +170,7 @@ html[data-layout="shop"] .shop-prerender__header {
     justify-items: center;
     gap: var(--space-2);
     position: relative;
-    z-index: 20;
+    z-index: var(--z-header);
     padding: var(--space-4) var(--page-gutter) calc(var(--deckle) + var(--space-3));
     color: var(--color-ink);
 }
@@ -184,7 +184,7 @@ html[data-layout="shop"] .shop-prerender__header::before {
         url("./paper/tooth.svg") 0 0 / 20rem 20rem,
         var(--color-bark);
     mask:
-        linear-gradient(#000 0 0) top / 100% calc(100% - var(--deckle) + 0.25rem) no-repeat,
+        linear-gradient(black 0 0) top / 100% calc(100% - var(--deckle) + 0.25rem) no-repeat,
         url("./paper/deckle.svg") bottom / 37.5rem var(--deckle) repeat-x;
 }
 

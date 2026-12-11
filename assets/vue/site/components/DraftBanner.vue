@@ -30,7 +30,7 @@ defineProps({
 .draft-banner {
     position: sticky;
     top: 0;
-    z-index: 30;
+    z-index: var(--z-banner);
     display: flex;
     flex-wrap: wrap;
     align-items: center;

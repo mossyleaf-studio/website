@@ -130,8 +130,8 @@ async function submit() {
     padding: var(--space-4) var(--space-5);
     border: 0.0625rem dashed var(--color-border-strong);
     border-radius: var(--radius);
-    background: #fffdf4;
-    color: #583e2f;
+    background: var(--shop-paper);
+    color: var(--shop-ink);
 }
 
 .font-section__sample-heading { font-size: 2.2rem; line-height: 1.1; }

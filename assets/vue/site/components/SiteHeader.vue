@@ -101,7 +101,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', pressOutside))
 .site-header {
     --deckle: 1.5rem;
     position: relative;
-    z-index: 20;
+    z-index: var(--z-header);
     color: var(--color-ink);
     padding-bottom: var(--deckle);
 }
@@ -115,7 +115,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', pressOutside))
         url('../../../styles/site/paper/tooth.svg') 0 0 / 20rem 20rem,
         var(--color-bark);
     mask:
-        linear-gradient(#000 0 0) top / 100% calc(100% - var(--deckle) + 0.25rem) no-repeat,
+        linear-gradient(black 0 0) top / 100% calc(100% - var(--deckle) + 0.25rem) no-repeat,
         url('../../../styles/site/paper/deckle.svg') bottom / 37.5rem var(--deckle) repeat-x;
 }
 

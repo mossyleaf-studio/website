@@ -72,4 +72,16 @@
     --shadow: 0 0.0625rem 0.125rem rgb(17 17 17 / 6%), 0 0.5rem 1.5rem rgb(17 17 17 / 8%);
     --transition: 180ms ease;
     --focus-ring: 0 0 0 0.1875rem var(--color-accent-soft);
+
+    --z-modal: 50;
+    --z-menu: 60;
+    --z-tooltip: 70;
+    --z-toast: 100;
+
+    --shop-paper: #fffdf4;
+    --shop-ink: #583e2f;
+    --tape-leaf: #b9d39a;
+    --tape-leaf-light: #dce9cc;
+    --tape-blossom: #bfcd93;
+    --tape-blossom-dot: #e5ebd4;
 }
