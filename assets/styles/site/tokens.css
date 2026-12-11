@@ -61,6 +61,11 @@
     --font-ui: var(--font-body);
     --font-size-3xl: 3.25rem;
     --x-height: 0.52em;
+
+    --z-header: 20;
+    --z-banner: 30;
+    --z-skip: 40;
+    --z-progress: 1000;
 }
 
 @media (min-width: 40rem) {

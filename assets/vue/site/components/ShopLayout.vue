@@ -45,7 +45,7 @@ const draft = computed(() => Object.fromEntries(['region', 'title', 'text', 'sho
     position: absolute;
     top: var(--space-2);
     left: var(--space-2);
-    z-index: 40;
+    z-index: var(--z-skip);
     padding: var(--space-2) var(--space-4);
     color: var(--color-ink);
     background: var(--color-paper);

@@ -1,0 +1,29 @@
+{
+    "roots": [
+        "assets",
+        "templates",
+        "src",
+        "tests"
+    ],
+    "comments": {
+        ".js": 0,
+        ".vue": 0,
+        ".css": 0,
+        ".php": 0
+    },
+    "allow": {
+        "icons": [
+            "templates/shop/*"
+        ]
+    },
+    "banned": [
+        {
+            "pattern": "mix-blend-mode|background-blend-mode|backdrop-filter|:has\\(",
+            "in": [
+                "assets/styles/site/*",
+                "assets/vue/site/*"
+            ],
+            "why": "too heavy or too new for old browsers: the shop must stay fast everywhere"
+        }
+    ]
+}
