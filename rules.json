@@ -14,6 +14,16 @@
     "allow": {
         "icons": [
             "templates/shop/*"
+        ],
+        "native-controls": [
+            "assets/vue/admin/components/ConventionEditor.vue",
+            "assets/vue/site/components/CheckoutForm.vue",
+            "assets/vue/site/components/OrderSummary.vue",
+            "assets/vue/site/components/QuantityStepper.vue",
+            "assets/vue/site/components/VariantPicker.vue"
+        ],
+        "json-decode": [
+            "src/Application/Content/ContentQueries.php"
         ]
     },
     "banned": [
