@@ -21,6 +21,7 @@ Preconditions: baseline (four texts present).
 - **Tabs.** `legal-tab-terms`, `legal-tab-legal-notice`, `legal-tab-privacy`, `legal-tab-shipping-returns`; `legal-form`; `legal-preview` link; `legal-hidden` when empty.
 - **Effect.** after Publish `[data-legal]` in the footer lists the pages that have text; `/beta/en/legal/<kind>` shows the draft.
 - **Stored.** `scripts/verify sql "select kind, length(text_en) from legal_page"`.
+- **Proof.** `13-legal.png` from `steps/tour.mjs`; `scripts/verify sql "select kind, length(text_en) from legal_page"` returns four rows with a length above 0 for the baseline. Entry point: sidebar Legal pages; `steps/tour.mjs` opens it.
 
 ## Gotchas
 

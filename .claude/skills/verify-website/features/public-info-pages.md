@@ -24,6 +24,7 @@ Preconditions: shop open or `/beta`; fixtures have 2 upcoming conventions and 1 
 - **Conventions.** `convention-ticket` count 2 (past ones hidden); `conventions-empty` when none.
 - **About.** `[data-paragraphs]`; gallery needs images from admin Images.
 - **Legal.** `legal-page`; footer `[data-legal]` lists the four.
+- **Proof.** `27-public-en-conventions.png`, `27-public-en-about.png` and `27-public-en-legal-privacy.png` from `steps/tour.mjs`; `scripts/verify sql "select count(*) from convention"` returns 3 (2 upcoming shown); `steps/tour.mjs` visits them.
 
 ## Gotchas
 

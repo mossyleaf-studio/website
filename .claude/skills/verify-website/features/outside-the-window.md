@@ -21,11 +21,14 @@ Behaviour users and other systems rely on that has no screen.
 
 ## Driving it with scripts/verify
 
+Preconditions: baseline; the shop closed for the closed-sitemap row, open (`steps/open-close-shop.mjs` publishes) for the others.
+
 - **Crawlers.** `visitor.request.get('/robots.txt')` and `/sitemap.xml` are 200; open shop sitemap contains `/en/shop/moss-print`.
 - **Webhook.** `request.post('/webhooks/sumup', { data: {} })` is 204 (proven in the tour).
 - **Integrations.** `/integrations/orders` is 401 without a token and 200 with header `Authorization: Bearer test-mossytrunk-token-0123456789abcdef` (the `MOSSYTRUNK_TOKEN` of the test environment); both proven in the tour. `PUT /integrations/catalogue` not driven.
 - **Closed sitemap.** while closed `/sitemap.xml` has only `/` (proven by hand after the tour).
 - **Limits.** not driven.
+- **Proof.** the HTTP status of each request (`robots.txt` 200, `/sitemap.xml` 200, `/webhooks/sumup` 204, `/integrations/orders` 401 without and 200 with the bearer token) printed by `steps/tour.mjs`; nothing is stored, so say which request was sent.
 
 ## Gotchas
 

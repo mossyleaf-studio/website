@@ -17,10 +17,13 @@ Plain-text mails; nothing leaves unless the sender and studio addresses are set 
 
 ## Driving it with scripts/verify
 
+Preconditions: baseline, `await clearMails()` before the action that sends.
+
 - **Read.** `await mails()` returns messages with `To`, `Subject`, `ReplyTo`, `ID`; body at `http://mailpit:8025/api/v1/message/<ID>` (`Text`); from the Mac http://localhost:21033.
 - **Confirmation and notice.** after `fake-sumup-pay`: 2 mails, subjects contain the order reference (proven).
 - **Shipped.** after `order-ship-submit` with `LA123456789FR`: one mail to the customer whose `Text` contains the number (proven in the tour: one mail).
 - **Contact.** one mail to `studio@mossyleaf.test`.
+- **Proof.** the Mailpit list from `await mails()` after the action (two mails after `fake-sumup-pay`, one after `order-ship-submit`, one after `contact-send`), with the `Text` body read from `http://mailpit:8025/api/v1/message/<ID>`; journeys `steps/buy-a-product.mjs`, `steps/fulfil-orders.mjs`, `steps/contact.mjs` print them. Cross-check with `scripts/verify sql "select reference, status from shop_order"`.
 
 ## Gotchas
 

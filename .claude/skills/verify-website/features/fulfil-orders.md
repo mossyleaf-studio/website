@@ -24,13 +24,14 @@ The studio sees paid orders under "To ship", opens one, ships it with a tracking
 
 ## Driving it with scripts/verify
 
-Preconditions: a paid order. Create one with `examples/buy-a-product.mjs` or the tour; or `scripts/verify spec admin-orders.spec.js`.
+Preconditions: a paid order. Create one with `steps/buy-a-product.mjs` or the tour; or `scripts/verify spec admin-orders.spec.js`.
 
 - **List.** `orders-empty` when none; `order-tab-toShip`, `order-tab-shipped`, `order-tab-other`, `order-count-<name>`; `order-search`; row `[data-test="order-row"][data-reference="ML-..."]`; `order-test`.
 - **Open.** `order-status` text `Paid`; `order-actions`, `order-address`, `order-contact`, `order-lines`, `order-history`, `order-status-link`, `order-copy-address`.
 - **Ship.** `order-ship`, `order-ship-form`, fill `order-ship-tracking`, `order-ship-submit`: `order-status` says `Shipped`, `order-tracking`; one mail to the customer with the number.
 - **Cancel.** `order-cancel` button, then `Cancel the order`: status `Cancelled`, stock restored.
 - **Bulk.** `select-all` then `selection-bar`; Esc clears.
+- **Proof.** `shot('06-order-shipped')` and `shot('07-order-cancelled')` (journey `steps/fulfil-orders.mjs`, entry point: the Orders list row link); `scripts/verify sql "select reference, status, tracking_number from shop_order order by reference"` returns the shipped order with `shipped | LA123456789FR` and the cancelled one with `cancelled` and no tracking; `select sku, stock from product_variant where sku='STK-002'` returns 29 (two bought, one given back).
 
 ## Gotchas
 

@@ -28,6 +28,7 @@ Preconditions: baseline (3 conventions: 1 past, 2 upcoming).
 - **Public effect.** `/en/conventions` lists upcoming ones only.
 - **Shipping.** `shipping-hint`, `zone-france`, `zone-france-enabled`, `zone-france-price`, `zone-france-free-from`, `zone-france-save` (same for `eu`, `world`); `shipping-note` where present.
 - **Effect.** change France price, save, then the cart shows the new shipping (the e2e `cart.spec.js` does this).
+- **Proof.** `08-convention-editor.png` and `09-shipping.png` from `steps/tour.mjs`; `scripts/verify sql "select count(*) from convention"` returns 3 before any add, and after a shipping save the cart (cart.md) shows the new price. Entry point: sidebar Conventions or Shipping; `steps/tour.mjs` opens both.
 
 ## Gotchas
 

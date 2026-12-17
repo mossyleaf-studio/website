@@ -23,6 +23,7 @@ Preconditions: shop closed.
 - **Public.** `visitor.goto('/')`: heading level 1 `mossyleaf.studio`, heading `The website is still growing`, link `Etsy`.
 - **Preview.** signed in, `/beta/note/`: complementary region `Draft preview`.
 - **Draft stays private.** edit the note in admin Texts and save; `/` keeps the old text until Publish.
+- **Proof.** `shot('01-note-while-closed', visitor)` and `shot('07-note-back', visitor)` (journey `steps/open-close-shop.mjs`, entry point: `/`); `scripts/verify sql "select count(*) from published_site"` returns 1; the state is `publish-state` `data-open="false"`.
 
 ## Gotchas
 

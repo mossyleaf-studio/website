@@ -32,9 +32,10 @@ Preconditions: shop open (or `/beta`), a cart with one product; `await clearMail
 - **Order.** `order-status` has `data-state` `paid` or `failed`; `order-reference` reads `ML-XXXX-XXXX`; `order-state`, `order-cart`, `order-pay`, `order-reload`; `order-total`.
 - **Mails.** `mails()` returns 2 after payment, none after a decline.
 - **Stored.** `scripts/verify sql "select reference, status, goods, shipping, test from shop_order"`; stock: `select sku, stock from product_variant where sku='STK-002'`.
+- **Proof.** `shot('05-fake-payment-page', buyer)` and `shot('06-order-paid', buyer)` (journey `steps/buy-a-product.mjs`, entry point: the product page then cart then checkout); `scripts/verify sql "select reference, status, goods, shipping, test from shop_order"` returns one row `paid | 400 | 450 | f` for the reference the run printed, `select sku, stock from product_variant where sku='STK-002'` returns 29 (30 before), and Mailpit holds the two mails.
 
 ## Gotchas
 
-- Proven by `examples/buy-a-product.mjs` and `examples/tour.mjs` (paid path); decline, `co-placed`, `co-failure`, region field and no-JS notes were not driven.
+- Proven by `steps/buy-a-product.mjs` and `steps/tour.mjs` (paid path); decline, `co-placed`, `co-failure`, region field and no-JS notes were not driven.
 - Only the fake payment page exists here; real SumUp is never called.
 - A second buyer of the last unit gets "outdated"; rate limit: checkout 10 per 10 minutes per address.
