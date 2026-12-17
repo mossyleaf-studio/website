@@ -30,6 +30,7 @@ Preconditions: shop open or `/beta`; start empty (a fresh `visitor()`).
 - **Totals.** `summary-goods`, `summary-shipping`, `summary-total`.
 - **Empty.** `cart-empty`; seed an unknown SKU with `localStorage.setItem('mossyleaf.cart', ...)` to see `cart-issues`.
 - **Checkout.** `checkout` button opens `/en/checkout`.
+- **Proof.** `shot('02-cart', buyer)` (journey `steps/buy-a-product.mjs` reaches the cart with one line, entry point: "See the cart" after Add to cart); the cart is the browser's storage, so the stored result is the line count and `summary-total` on screen; `scripts/verify sql "select count(*) from shop_order"` stays 0 until payment.
 
 ## Gotchas
 

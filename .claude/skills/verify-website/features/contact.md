@@ -24,6 +24,7 @@ Preconditions: shop open or `/beta`; `await clearMails()`.
 - **Fill and send.** `getByLabel('Your name')`, `Your email`, `Your message`, `contact-send`; `contact-sent` visible and focused.
 - **Mail.** `mails()` has one message to `studio@mossyleaf.test` with Reply-To the visitor.
 - **Links.** `contact-links` has Shop on Etsy and Follow on Instagram.
+- **Proof.** `shot('02-contact-filled', visitor)` and `shot('03-contact-sent', visitor)` (journey `steps/contact.mjs`, entry point: `/en/contact`); nothing is stored (`scripts/verify sql "select count(*) from shop_order"` stays 0), so the result is the Mailpit message to `studio@mossyleaf.test` with Reply-To `alix@example.test` and the message in its text.
 
 ## Gotchas
 

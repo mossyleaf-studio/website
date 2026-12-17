@@ -27,6 +27,7 @@ Preconditions: baseline.
 - **Logo.** `section-logo` file input with `/app/e2e/tests/fixtures/logo.png` then button `Remove the logo` appears; remove it again.
 - **Edit.** in `section-identity` fill `Introduction (English)`, click `Save` (`/api/admin/texts/identity` answers 200); the bar says changes are in the draft; `/beta/en/` shows it, `/en/` does not until Publish.
 - **Stored.** `scripts/verify sql "select * from site_text"`.
+- **Proof.** `10-texts.png` from `steps/tour.mjs`; `scripts/verify sql "select * from site_text"` shows the saved text in the draft, and `/beta/en/` shows it while `/en/` does not until Publish. Entry point: sidebar Texts.
 
 ## Gotchas
 

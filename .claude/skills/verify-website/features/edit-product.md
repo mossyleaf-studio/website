@@ -36,6 +36,7 @@ Preconditions: baseline; `CRD-002` hidden with no photo.
 - **Edit.** `product-edit`; `product-form` fields `input[name="title"]`, `titleFr`, `[name="description"]`, `descriptionFr`; `product-slug`, `product-save`; `photo-upload` with `/app/e2e/tests/fixtures/fern.png` then `photo-card`, `photo-cover`; `product-visibility`, `product-pick`; `product-mossytrunk`, `product-variant`; `product-preview` href `/beta/en/shop/...`.
 - **Stored.** `scripts/verify sql "select reference, visible, picked from product where reference='CRD-002'"`.
 - **Public.** visitor `/en/shop/<slug>` is 200 once shown, 404 before.
+- **Proof.** `shot('02-title-saved')` and `shot('04-after-reload')` (journey `steps/edit-product.mjs`, entry point: Products list, pencil); `scripts/verify sql "select reference, visible, picked from product where reference='CRD-002'"` returns `CRD-002 | t | t` (it was `f | f`), and a visitor on `/en/shop/dew-greeting-card` is answered 302 while the shop is closed.
 
 ## Gotchas
 

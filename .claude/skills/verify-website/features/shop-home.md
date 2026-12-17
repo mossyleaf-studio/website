@@ -29,6 +29,7 @@ Preconditions: shop open or `/beta`.
 - **About.** link `More about the studio` opens `/en/about`.
 - **Tiles.** `category-tile` each links to its category page.
 - **Convention.** `convention-ticket`, link `All the conventions`.
+- **Proof.** `16-preview-home.png` and `21-public-menu.png` from `steps/tour.mjs` (`/en/` with the carousels and category tiles); nothing is stored; `steps/tour.mjs` takes it after publishing, state the entry point (`/en/` or `/beta/en/`).
 
 ## Gotchas
 

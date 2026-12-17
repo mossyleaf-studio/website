@@ -1,6 +1,6 @@
 # mossyleaf.studio verification map
 
-Every user-facing feature of the public shop and the admin, one file per screen or area. Search this index with the word you have for a part of the UI, then open the file; each file has `Sub-features`, `How to get to it (user POV)`, `Driving it with scripts/verify` and `Gotchas`.
+Every user-facing feature of the public shop and the admin, one file per screen or area. Search this index with the word you have for a part of the UI, then open the file; each file has `Sub-features`, `How to get to it (user POV)`, `Driving it with scripts/verify` and `Gotchas`, as the feature entry contract below says.
 
 ## Baseline preconditions
 
@@ -11,13 +11,34 @@ Every user-facing feature of the public shop and the admin, one file per screen 
 - Mail: `mails()` / `clearMails()`, or http://localhost:21033 from the Mac.
 - Restore what a run changed: close the shop again or run `scripts/verify reset`.
 
-## Proof standard
+## Driving conventions
 
-Per feature: a screenshot after each user action (`shot('name')`, or `shot('name', visitor)`), the stored result (`scripts/verify sql "..."` or an admin screen), and any mail seen in Mailpit. Say which entry point you used.
+- Start every recipe from the baseline unless its `Preconditions:` say otherwise; a recipe that saves something ends with the shop closed again or `scripts/verify reset` before the next one.
+- Prefer `getByTestId` (the `data-test` attribute), role and label over CSS selectors; the English UI is the one driven.
+- Every command in a recipe is literal: the Playwright call goes into a steps file as written, and `scripts/verify sql "..."` runs as written.
+- Journeys with a save or a visible flow have `steps/<feature>.mjs`, run with `scripts/verify run .claude/skills/verify-website/steps/<feature>.mjs`: `buy-a-product` (cart, checkout, order, cart.md and emails.md), `fulfil-orders`, `open-close-shop` (growing-note.md too), `contact`, `edit-product`, plus the `tour`.
+- Read data that moves (order references `ML-XXXX-XXXX`, dates, slugs) from the page or the database, never hard-code it.
+- Wrap nothing in fixed sleeps: wait for elements with `expect`.
+
+## Proof and skip reporting
+
+- Capture the action and its result, not only the last screen: a `shot()` before and after each save.
+- A save is proven by a second, read-only view of the stored value: the row from `scripts/verify sql`, the reloaded page, or the Mailpit message.
+- Name the feature file and the entry point used with each proof.
+- Report an unreachable path with the command tried and the missing precondition. Never report a skipped entry point as verified through another one.
+
+## Feature entry contract
+
+Each feature file starts with an H1 and one paragraph on what the user sees. Then exactly four H2s, in this order:
+
+1. `Sub-features`: short IDs, one line each.
+2. `How to get to it (user POV)`: every entry point.
+3. `Driving it with scripts/verify`: starts with `Preconditions:`, then labeled bullets `**Action.** what the user does. exact selector or command. What they then see.`, ending with a `**Proof.**` bullet (screenshots and the `scripts/verify sql` row with its expected value).
+4. `Gotchas`: traps that waste or invalidate a run, and each path left undriven with its missing precondition.
 
 ## Tour
 
-`scripts/verify reset` then `scripts/verify run .claude/skills/verify-website/examples/tour.mjs` visits every screen below through its real entry point, opens the dialogs and menus it can reach, asserts the named handles, publishes, buys a product through the fake payment page, sends a contact message, ships the order, and closes the shop. It prints `ok` or `FAIL` per step and fails at the end if any step failed. Screenshots go to `.claude/verify-evidence/<run>/`. It must start from a reseeded database (it expects no orders and one shop closed).
+`scripts/verify reset` then `scripts/verify run .claude/skills/verify-website/steps/tour.mjs` visits every screen below through its real entry point, opens the dialogs and menus it can reach, asserts the named handles, publishes, buys a product through the fake payment page, sends a contact message, ships the order, and closes the shop. It prints `ok` or `FAIL` per step and fails at the end if any step failed. Screenshots go to `.claude/verify-evidence/<run>/`. It must start from a reseeded database (it expects no orders and one shop closed).
 
 ## Files
 

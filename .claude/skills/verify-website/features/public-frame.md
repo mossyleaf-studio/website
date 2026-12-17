@@ -27,7 +27,7 @@ What surrounds every shop page (`/en/...`, `/fr/...`): language links, logo, car
 
 ## Driving it with scripts/verify
 
-Preconditions: baseline, shop open for the public rows (`examples/tour.mjs` publishes first).
+Preconditions: baseline, shop open for the public rows (`steps/tour.mjs` publishes first).
 
 - **Menu.** `#shop header.site-header [data-menu="categories"]` click, then `#shop header.site-header [data-categories] a` lists Prints, Stickers and tape, Paper goods; Esc closes. `[data-menu="collections"]` then `#shop [data-collections]` has `Forest critters` only.
 - **Language.** `#shop [data-languages] a` with text `FR`: URL ends `/fr/`.
@@ -37,6 +37,7 @@ Preconditions: baseline, shop open for the public rows (`examples/tour.mjs` publ
 - **Banner.** `page.getByRole('complementary', { name: 'Draft preview' })` on `/beta/...`, absent for visitors.
 - **Door.** closed: `request.get('/en/', { maxRedirects: 0 })` is 302; `/api/shop/en/quote` is 404.
 - **Not found.** `/en/nowhere` open shows heading `Page not found`; closed it redirects.
+- **Proof.** `21-public-menu.png` (menu panel), `22-public-home-fr.png` and `01-note-closed.png` (closed door) from `steps/tour.mjs` (302 for `/en/` while closed, answered by `request.get('/en/', { maxRedirects: 0 })`); `steps/tour.mjs` takes them; no stored value, state the entry point used.
 
 ## Gotchas
 

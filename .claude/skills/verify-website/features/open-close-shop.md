@@ -28,6 +28,7 @@ Preconditions: baseline, shop closed.
 - **Close.** `show-note`/button `Show the growing note`, confirm; `/` shows the note again.
 - **Door.** visitor `/` ends on `/en/` when open.
 - **Stored.** `scripts/verify sql "select count(*) from published_site"`.
+- **Proof.** `shot('04-published')` and `shot('07-note-back', visitor)` (journey `steps/open-close-shop.mjs`, entry point: the Publish bar); `scripts/verify sql "select count(*) from published_site"` returns 1 (the single snapshot row stays after closing; the state is read from `publish-state` `data-open`, `true` after Publish, `false` after "Show the growing note").
 
 ## Gotchas
 

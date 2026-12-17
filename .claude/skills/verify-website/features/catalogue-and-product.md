@@ -33,6 +33,7 @@ Preconditions: shop open or `/beta`.
 - **Product.** `[data-breadcrumb]`, `buy-box`, `stock-state`, role spinbutton `Quantity`, buttons `One less`, `One more`, `Add to cart`; after adding, `cart-added`, `see-cart`, `cart-count` text `1`.
 - **Hidden note.** `/beta/en/shop/dew-greeting-card` shows `Visitors don’t see this product…`.
 - **Price.** `[data-price]`, `[data-price-note]`; description `[data-description]`; collection link `[data-product-collection]`.
+- **Proof.** `27-public-en-category-stickers.png` and `18-preview-product.png` from `steps/tour.mjs`, and `02-cart` of `steps/buy-a-product.mjs` after Add to cart (`cart-count` reads 1); nothing is stored; name the entry point (category tile, header menu or `/en/shop/<slug>`) next to each screenshot.
 
 ## Gotchas
 

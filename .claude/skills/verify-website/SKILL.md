@@ -46,7 +46,7 @@ The file default-exports an async function; it needs no imports. It receives:
 - `mails()`, `clearMails()`: Mailpit messages (`To`, `Subject`, `ReplyTo`, ids for `http://mailpit:8025/api/v1/message/<id>`).
 - `context`, `browser`, `dir` for anything else.
 
-Runnable examples: `examples/buy-a-product.mjs` (publish the shop, buy a product, read the mails, close the shop) and `examples/tour.mjs` (every screen and dialog of the map; run `scripts/verify reset` first). The existing Playwright specs run with `scripts/verify spec admin-orders.spec.js` (any spec file name or Playwright arguments, project `desktop`).
+Runnable journeys live in `steps/`, one per feature with a save or a visible flow, each run after `scripts/verify reset`: `buy-a-product`, `fulfil-orders`, `open-close-shop`, `contact`, `edit-product`, and `tour` (every screen and dialog of the map). `steps/support/shop.mjs` holds the shared open, close and buy helpers. A journey that saves something is proven with `scripts/verify sql` right after, as its feature file's **Proof.** bullet says. The existing Playwright specs run with `scripts/verify spec admin-orders.spec.js` (any spec file name or Playwright arguments, project `desktop`).
 
 Prefer `getByTestId`, role and label over CSS. The admin signs in with the mock: do not drive a real sign-in or open the stack from a browser on the Mac, because the login redirect points to `http://oidc:8080`, which only resolves inside the Docker network.
 

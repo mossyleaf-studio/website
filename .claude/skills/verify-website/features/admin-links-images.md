@@ -25,6 +25,7 @@ Preconditions: baseline (2 links, no image).
 - **Images.** file input with `/app/e2e/tests/fixtures/fern.png`: `artwork-card` appears with a `Feature` button; the description field saves with `Save the description`.
 - **Effect.** after Publish, `[data-links]` in the footer and `contact-links` list the links.
 - **Stored.** `select count(*) from artwork`, `select title from link`.
+- **Proof.** `11-link-editor.png` and `12-images.png` (an uploaded image card) from `steps/tour.mjs`; `scripts/verify sql "select count(*) from link"` returns 2 and `select count(*) from artwork` returns 0, then 1 after an upload (restore with `scripts/verify reset`). Entry point: sidebar Links or Images.
 
 ## Gotchas
 

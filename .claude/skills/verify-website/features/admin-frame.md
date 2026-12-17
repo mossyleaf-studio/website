@@ -30,6 +30,7 @@ Preconditions: baseline. `await signIn()` fills the mock form with the editor ac
 - **Selection.** tick `select-row` or `select-all`: `selection-bar` visible; `Escape` removes it.
 - **Not found.** `/admin/nowhere`: text `This page wandered off`.
 - **Toast.** `toast` after a save.
+- **Proof.** `03-orders-empty.png`, `04-products-selected.png` (selection bar) and `14-admin-404.png` from `steps/tour.mjs`; no stored value changes, so name the entry point (`await signIn()` or the sidebar link) next to each screenshot. `steps/tour.mjs` covers it.
 
 ## Gotchas
 
