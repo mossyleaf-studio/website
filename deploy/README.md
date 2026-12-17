@@ -62,6 +62,10 @@ After a deploy, check with `curl -sI https://mossyleaf.studio/` that the answer 
 
 From a dev machine, with `DEPLOY_HOST` (`user@server`), `DEPLOY_DIR` and optionally `REMOTE_DOCKER` (default `docker`) set in a gitignored `.deploy.env` at the repository root, merge a pull request into `main` (the ruleset takes only squash merges, with the CI `gate` job green; the push to `main` runs the suite again but publishes nothing), then `make release` tags origin/main `vYYYY.MM.DD.HHMM`. The tag's GitHub Actions run runs the full test suite, then publishes `docker.io/injust/mossyleaf-studio` tagged with the tag and `latest`. Once it is green, `make deploy` (`TAG=<tag>` to override) points the server `.env` at that tag, pulls it and restarts. `make push` builds and pushes by hand (after `make qa` and `docker login`).
 
+## Exception tracking
+
+Unhandled exceptions and `error` logs go to GlitchTip when `SENTRY_DSN` is set in `.env` (empty = off, the container does not require it). The release reported is `TAG`, the environment `prod`; cookies, headers, query string, request body and user are never sent, nor are the failures the app answers itself (domain exceptions, 4xx, sign-in and access denials).
+
 ## Backups
 
 ```bash

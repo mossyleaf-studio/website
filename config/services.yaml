@@ -14,8 +14,20 @@ services:
             - !service { class: PDO, factory: ['@doctrine.dbal.default_connection', 'getNativeConnection'] }
             - { lock_mode: !php/const Symfony\Component\HttpFoundation\Session\Storage\Handler\PdoSessionHandler::LOCK_NONE }
 
+when@prod:
+    services:
+        Sentry\Monolog\Handler:
+            arguments:
+                $hub: '@Sentry\State\HubInterface'
+                $level: !php/enum Monolog\Level::Error
+
 when@test:
     services:
+        App\Infrastructure\Monitoring\FakeErrorTransport:
+            autowire: true
+            autoconfigure: false
+            public: true
+
         App\Tests\Support\EndToEndSessionStorageFactory:
             arguments:
                 $mock: '@session.storage.factory.mock_file'
