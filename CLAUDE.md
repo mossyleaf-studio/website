@@ -31,6 +31,8 @@ make deploy         # run the image CI published to Docker Hub for the release t
 
 Shared make targets (`common.mk`), CI and the deptrac/PHPUnit configs are synced from `~/Sites/mossyleaf-studio/toolchain`: change them there and run its `./sync`, never edit the copies here.
 
+- **Exception tracking**: `sentry/sentry-symfony` (bundle in prod and test only) reports unhandled exceptions and Monolog `error`+ records (`Sentry\Monolog\Handler`, prod) to the self-hosted GlitchTip when `SENTRY_DSN` is set (optional: empty = nothing sent, so it stays out of the entrypoint's required variables); release = `SENTRY_RELEASE` (the image `TAG`, set by `deploy/compose.yaml`), environment = `prod`; `send_default_pii: false`, no request body, and `Infrastructure\Monitoring\ErrorEventFilter` (`before_send`) drops what the app answers itself (`DomainException`, 4xx `HttpExceptionInterface`, `AccessDeniedException`, `AuthenticationException`) and strips headers, cookies, query string and user from the rest; tests use `FakeErrorTransport` (records only while `SENTRY_DSN` is non-empty).
+
 ## Tests
 
 - Every `src` method keeps a CRAP score ≤ 10, checked by `make crap` (PHPUnit with pcov coverage, then `bin/crap` on the Crap4J report; part of `make qa` and the CI checks job): a method above complexity 10 is split, a lower one gets tests. Wall-clock budgets carry `#[Group('timing')]` and run outside coverage.
