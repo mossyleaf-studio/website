@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { editorOf } from './support/rich.js';
 import { PNG, signIn, unique } from './support/session.js';
 
 test.beforeEach(async ({ page }) => {
@@ -28,8 +29,8 @@ test('a hidden product gets a photo and its texts, then goes live', async ({ pag
         const form = page.getByTestId('product-form');
         await form.locator('input[name="title"]').fill(english);
         await form.locator('input[name="titleFr"]').fill(french);
-        await form.locator('[name="description"]').fill('A greeting card with a dewdrop.');
-        await form.locator('[name="descriptionFr"]').fill('Une carte de voeux avec une goutte de rosée.');
+        await editorOf(form, 'description').fill('A greeting card with a dewdrop.');
+        await editorOf(form, 'descriptionFr').fill('Une carte de voeux avec une goutte de rosée.');
         await Promise.all([page.waitForResponse((response) => response.url().includes('/api/admin/products/') && response.request().method() === 'PUT' && response.ok()), page.getByTestId('product-save').click()]);
         await expect(page.getByTestId('product-save')).toBeDisabled();
 

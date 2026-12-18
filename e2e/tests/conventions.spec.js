@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { editorOf, richOf } from './support/rich.js';
 import { signIn, unique } from './support/session.js';
 
 const inDays = (days) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
@@ -16,7 +17,12 @@ test('a convention added in the admin shows on the preview and as the teaser of 
     await form.locator('input[name="place"]').fill('Lyon');
     await form.locator('input[name="startsOn"]').fill(inDays(5));
     await form.locator('input[name="endsOn"]').fill(inDays(6));
-    await form.locator('[name="note"]').fill('Come and say hello.');
+    await richOf(form, 'note').getByRole('button', { name: 'Link', exact: true }).click();
+    await expect(page.getByLabel('Link address')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByLabel('Link address')).toHaveCount(0);
+    await expect(form).toBeVisible();
+    await editorOf(form, 'note').fill('Come and say hello.');
     const [created] = await Promise.all([page.waitForResponse((response) => response.url().endsWith('/api/admin/conventions') && response.request().method() === 'POST' && response.ok()), form.getByRole('button', { name: 'Save' }).click()]);
     const { id } = await created.json();
     try {

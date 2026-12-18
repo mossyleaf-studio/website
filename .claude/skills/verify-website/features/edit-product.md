@@ -15,7 +15,7 @@ Products come from mossytrunk (reference, name, category, price, stock, variants
 - `colls-dialog` "Collections": names, switch "Shown on the site" / "Hidden from the site", "{count} products on sale", move arrows, "Save the names".
 - `prod-back` "All products", title, reference, "Retired" badge.
 - `prod-preview` "Preview in the shop" (`/beta/en/shop/<slug>`).
-- `prod-texts` "Shop texts": Title and Description in EN and FR, Address (slug), Save.
+- `prod-texts` "Shop texts": Title and Description (rich text editor saved as Markdown) in EN and FR, Address (slug), Save.
 - `prod-photos` "Photos": "Add photos", grid with "Cover" badge, move arrows, delete.
 - `prod-visible` "Visibility": "Show in the shop".
 - `prod-pick` "Studio pick": "Pick for the shop home".
@@ -33,7 +33,7 @@ Preconditions: baseline; `CRD-002` hidden with no photo.
 
 - **List.** `[data-test="product-row"][data-reference="CRD-002"]`; `product-search`, `product-category-filter`, `product-collection-filter`, `product-picked`, `product-retired`, `product-chip`, `product-visibility`, `products-no-match`, `products-pagination`; `select-row` then `selection-bar`.
 - **Dialogs.** `category-names-open` > `category-names`, `category-move-up` / `-down`, `category-names-save`; `collections-open` > `collection-settings`, `collection-shown`, `collections-save`.
-- **Edit.** `product-edit`; `product-form` fields `input[name="title"]`, `titleFr`, `[name="description"]`, `descriptionFr`; `product-slug`, `product-save`; `photo-upload` with `/app/e2e/tests/fixtures/fern.png` then `photo-card`, `photo-cover`; `product-visibility`, `product-pick`; `product-mossytrunk`, `product-variant`; `product-preview` href `/beta/en/shop/...`.
+- **Edit.** `product-edit`; `product-form` fields `input[name="title"]`, `titleFr`, the description editors `[data-name="description"]` and `[data-name="descriptionFr"]` (`role=textbox`, see `admin-legal.md`); `product-slug`, `product-save`; `photo-upload` with `/app/e2e/tests/fixtures/fern.png` then `photo-card`, `photo-cover`; `product-visibility`, `product-pick`; `product-mossytrunk`, `product-variant`; `product-preview` href `/beta/en/shop/...`.
 - **Stored.** `scripts/verify sql "select reference, visible, picked from product where reference='CRD-002'"`.
 - **Public.** visitor `/en/shop/<slug>` is 200 once shown, 404 before.
 - **Proof.** `shot('02-title-saved')` and `shot('04-after-reload')` (journey `steps/edit-product.mjs`, entry point: Products list, pencil); `scripts/verify sql "select reference, visible, picked from product where reference='CRD-002'"` returns `CRD-002 | t | t` (it was `f | f`), and a visitor on `/en/shop/dew-greeting-card` is answered 302 while the shop is closed.

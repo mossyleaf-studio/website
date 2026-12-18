@@ -88,7 +88,7 @@ async function submit() {
                     name="text"
                     :max="LIMITS.legalText"
                     :rows="18"
-                    :hint="t('admin.legal.hint')"
+                    markdown
                     :errors="{ en: errors.text, fr: errors.textFr }"
                 />
                 <div class="actions-row">

@@ -131,6 +131,7 @@ function togglePick(picked) {
                             name="description"
                             :max="LIMITS.productDescription"
                             :rows="6"
+                            markdown
                             :errors="{ en: errors.description, fr: errors.descriptionFr }"
                         />
                         <FormField class="product-page__slug" :label="t('admin.product.texts.slug')" :hint="t('admin.product.texts.slugHint')" :error="errors.slug">

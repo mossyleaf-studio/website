@@ -27,6 +27,34 @@
             "en": "Vide : les pages en anglais affichent le texte français."
         }
     },
+    "richText": {
+        "toolbar": "Mise en forme",
+        "tooLong": "Trop long",
+        "heading2": "Titre",
+        "heading3": "Sous-titre",
+        "bold": "Gras",
+        "italic": "Italique",
+        "strike": "Barré",
+        "bulletList": "Liste à puces",
+        "orderedList": "Liste numérotée",
+        "quote": "Citation",
+        "link": "Lien",
+        "table": "Insérer un tableau",
+        "rule": "Ligne de séparation",
+        "undo": "Annuler",
+        "redo": "Rétablir",
+        "addRow": "Ajouter une ligne dessous",
+        "addColumn": "Ajouter une colonne après",
+        "deleteRow": "Supprimer la ligne",
+        "deleteColumn": "Supprimer la colonne",
+        "deleteTable": "Supprimer le tableau",
+        "linkForm": {
+            "address": "Adresse du lien",
+            "apply": "Appliquer",
+            "remove": "Retirer le lien",
+            "invalid": "L'adresse doit commencer par https:// ou mailto:"
+        }
+    },
     "publish": {
         "state": {
             "closed": "La boutique est fermée : les visiteurs voient la note",
@@ -135,7 +163,6 @@
     "texts": {
         "title": "Textes",
         "subtitle": "Tout ce qui est écrit sur le site, section par section.",
-        "markdownHint": "Markdown : **gras**, *italique*, [libellé](https://…), listes, tableaux, citations. Laissez une ligne vide entre deux paragraphes.",
         "seeHome": "Aperçu de la note",
         "seeShop": "Aperçu dans la boutique",
         "logo": {
@@ -435,8 +462,7 @@
         "hidden": "Vide : non affichée dans la boutique",
         "changed": "Dernière modification {when}",
         "neverChanged": "Jamais écrite",
-        "preview": "Voir dans la boutique",
-        "hint": "Markdown : ## titre, **gras**, *italique*, - liste, 1. liste numérotée, tableaux, > citation, [libellé](https://…) lien. Laissez une ligne vide entre deux paragraphes."
+        "preview": "Voir dans la boutique"
     },
     "shipping": {
         "title": "Livraison",

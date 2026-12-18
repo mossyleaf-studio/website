@@ -7,7 +7,7 @@ Four texts per language: Terms of sale, Legal notice, Privacy, Shipping and retu
 - `legal-tabs` tabs Terms of sale, Legal notice, Privacy, Shipping and returns.
 - `legal-hidden` badge "Empty: not shown in the shop".
 - `legal-changed` "Last changed {when}" / "Never written", "Preview in the shop".
-- `legal-form` text area in English and French with the Markdown hint (headings, bold, lists, tables, `[label](https://...)`); Save.
+- `legal-form` rich text editor in English and French (toolbar: heading, subheading, bold, italic, strikethrough, lists, quote, link, table, rule, undo, redo; the text is saved as Markdown) with its counter; Save.
 
 ## How to get to it (user POV)
 
@@ -20,10 +20,12 @@ Preconditions: baseline (four texts present).
 
 - **Tabs.** `legal-tab-terms`, `legal-tab-legal-notice`, `legal-tab-privacy`, `legal-tab-shipping-returns`; `legal-form`; `legal-preview` link; `legal-hidden` when empty.
 - **Effect.** after Publish `[data-legal]` in the footer lists the pages that have text; `/beta/en/legal/<kind>` shows the draft.
+- **Editor.** each side is `[data-name="text"]` (`textFr` for French) holding a `role=textbox` and toolbar buttons named `Heading`, `Subheading`, `Bold`, `Italic`, `Strikethrough`, `Bulleted list`, `Numbered list`, `Quote`, `Link`, `Insert a table`, `Horizontal rule`, `Undo`, `Redo`; `fill()` the textbox, click a button, then Save. `Link` opens a popover (`Link address`, `Apply`) that refuses anything but `https://` and `mailto:`; Escape closes only that popover. The editor loads lazily: wait for the textbox.
 - **Stored.** `scripts/verify sql "select kind, length(text_en) from legal_page"`.
 - **Proof.** `13-legal.png` from `steps/tour.mjs`; `scripts/verify sql "select kind, length(text_en) from legal_page"` returns four rows with a length above 0 for the baseline. Entry point: sidebar Legal pages; `steps/tour.mjs` opens it.
 
 ## Gotchas
 
 - The tour clicks a tab and checks the form and preview link; saving, the empty state and French text were not driven.
+- Opening a text and saving without an edit sends the stored Markdown unchanged; the counter counts the Markdown saved and says "Too long" over the limit, the server's error shows on the field and the text is never cut.
 - Legal text is limited to 30 000 characters per language.
