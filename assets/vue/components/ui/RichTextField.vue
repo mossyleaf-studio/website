@@ -1,7 +1,7 @@
 <script setup>
 import { BetweenHorizontalEnd, BetweenVerticalEnd, Bold, Columns3, Heading2, Heading3, Italic, Link, List, ListOrdered, Minus, Quote, Redo2, Rows3, Strikethrough, Table, Trash2, Undo2 } from '@lucide/vue';
 import { Editor, EditorContent } from '@tiptap/vue-3';
-import { PopoverAnchor, PopoverContent, PopoverRoot } from 'reka-ui';
+import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot } from 'reka-ui';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { editorExtensions, isSafeLink, markdownManager } from '../../admin/markdownEditor.js';
@@ -30,22 +30,22 @@ const addressInvalid = ref(false);
 const addressField = ref(null);
 let known = model.value;
 
+const attributes = () => ({
+    role: 'textbox',
+    'aria-multiline': 'true',
+    'aria-label': props.label,
+    'aria-required': String(props.required),
+    'aria-invalid': String(props.invalid),
+    ...(props.describedBy ? { 'aria-describedby': props.describedBy } : {}),
+    ...(props.lang ? { lang: props.lang } : {}),
+});
+
 function create() {
     editor.value?.destroy();
     editor.value = new Editor({
         extensions: editorExtensions(),
         content: manager.parse(model.value),
-        editorProps: {
-            attributes: {
-                role: 'textbox',
-                'aria-multiline': 'true',
-                'aria-label': props.label,
-                'aria-required': String(props.required),
-                'aria-invalid': String(props.invalid),
-                ...(props.describedBy ? { 'aria-describedby': props.describedBy } : {}),
-                ...(props.lang ? { lang: props.lang } : {}),
-            },
-        },
+        editorProps: { attributes: attributes(), handleDOMEvents: { keydown: (_view, event) => event.key === 'Escape' } },
         onUpdate: ({ editor: current }) => {
             known = manager.serialize(current.getJSON());
             model.value = known;
@@ -62,7 +62,7 @@ watch(model, (value) => {
     create();
 });
 
-watch(() => [props.invalid, props.describedBy], () => editor.value?.setOptions({ editorProps: { attributes: { 'aria-invalid': String(props.invalid), ...(props.describedBy ? { 'aria-describedby': props.describedBy } : {}) } } }));
+watch(() => [props.label, props.lang, props.required, props.invalid, props.describedBy], () => editor.value?.setOptions({ editorProps: { attributes: attributes() } }));
 
 const chain = () => editor.value.chain().focus();
 
@@ -133,7 +133,7 @@ function removeLink() {
     <div :class="['rich-text', { 'rich-text--invalid': invalid }]" :data-name="name" :style="{ '--rich-text-rows': rows }">
         <PopoverRoot v-model:open="linkOpen">
             <PopoverAnchor as-child>
-                <div v-if="editor" class="rich-text__toolbar" role="toolbar" :aria-label="t('admin.richText.toolbar')" @mousedown.prevent>
+                <div class="rich-text__toolbar" role="toolbar" :aria-label="t('admin.richText.toolbar')" @mousedown.prevent>
                     <IconButton
                         v-for="tool in tools"
                         :key="tool.key"
@@ -150,28 +150,31 @@ function removeLink() {
                     </template>
                 </div>
             </PopoverAnchor>
-            <PopoverContent class="popover rich-text__link" side="bottom" align="start" :side-offset="4" @close-auto-focus.prevent="editor?.commands.focus()">
-                <div class="rich-text__link-form" data-test="rich-link-form" @keydown.enter.prevent="applyLink">
-                    <input
-                        ref="addressField"
-                        v-model="address"
-                        type="text"
-                        inputmode="url"
-                        name="linkAddress"
-                        placeholder="https://"
-                        spellcheck="false"
-                        autocapitalize="none"
-                        :aria-label="t('admin.richText.linkForm.address')"
-                        :aria-invalid="addressInvalid"
-                        @input="addressInvalid = false"
-                    />
-                    <FieldError v-if="addressInvalid">{{ t('admin.richText.linkForm.invalid') }}</FieldError>
-                    <div class="rich-text__link-actions">
-                        <BaseButton v-if="editor?.isActive('link')" variant="ghost" @click="removeLink">{{ t('admin.richText.linkForm.remove') }}</BaseButton>
-                        <BaseButton @click="applyLink">{{ t('admin.richText.linkForm.apply') }}</BaseButton>
+            <PopoverPortal>
+                <PopoverContent class="popover rich-text__link" side="bottom" align="start" :side-offset="4" @close-auto-focus.prevent="editor?.commands.focus()">
+                    <div class="rich-text__link-form" data-test="rich-link-form">
+                        <input
+                            ref="addressField"
+                            v-model="address"
+                            type="text"
+                            inputmode="url"
+                            name="linkAddress"
+                            placeholder="https://"
+                            spellcheck="false"
+                            autocapitalize="none"
+                            :aria-label="t('admin.richText.linkForm.address')"
+                            :aria-invalid="addressInvalid"
+                            @input="addressInvalid = false"
+                            @keydown.enter.prevent="applyLink"
+                        />
+                        <FieldError v-if="addressInvalid">{{ t('admin.richText.linkForm.invalid') }}</FieldError>
+                        <div class="rich-text__link-actions">
+                            <BaseButton v-if="editor?.isActive('link')" variant="ghost" @click="removeLink">{{ t('admin.richText.linkForm.remove') }}</BaseButton>
+                            <BaseButton @click="applyLink">{{ t('admin.richText.linkForm.apply') }}</BaseButton>
+                        </div>
                     </div>
-                </div>
-            </PopoverContent>
+                </PopoverContent>
+            </PopoverPortal>
         </PopoverRoot>
         <div class="rich-text__scroll">
             <EditorContent :editor="editor" />

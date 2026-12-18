@@ -43,3 +43,29 @@ test('a convention added in the admin shows on the preview and as the teaser of 
         await page.request.delete(`/api/admin/conventions/${id}`);
     }
 });
+
+test('a note over the limit is refused on its field with its accessible name kept, and Escape closes the link form first and the dialog second', async ({ page }) => {
+    await signIn(page);
+    await page.goto('/admin/conventions');
+    await page.getByTestId('convention-add').click();
+    const form = page.getByTestId('convention-editor');
+    await form.locator('input[name="name"]').fill(unique('Long note fair'));
+    await form.locator('input[name="place"]').fill('Lyon');
+    await form.locator('input[name="startsOn"]').fill(inDays(5));
+    await form.locator('input[name="endsOn"]').fill(inDays(6));
+    await editorOf(form, 'note').fill('x'.repeat(301));
+    await form.getByRole('button', { name: 'Save' }).click();
+    await expect(form.getByRole('alert')).toBeVisible();
+    await expect(editorOf(form, 'note')).toHaveAttribute('aria-label', 'Note (English)');
+    await expect(editorOf(form, 'note')).toHaveAttribute('aria-invalid', 'true');
+    await expect(editorOf(form, 'note')).toHaveAttribute('lang', 'en');
+
+    await richOf(form, 'note').getByRole('button', { name: 'Link', exact: true }).click();
+    await expect(page.getByLabel('Link address')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByLabel('Link address')).toHaveCount(0);
+    await expect(form).toBeVisible();
+    await expect(editorOf(form, 'note')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(form).toHaveCount(0);
+});

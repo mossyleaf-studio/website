@@ -93,7 +93,7 @@ function missing(side) {
 .localized-field__count { color: var(--color-subtle); font-size: var(--font-size-xs); }
 .localized-field__count--over { color: var(--color-danger); }
 .localized-field__missing { color: var(--color-muted); font-size: var(--font-size-sm); }
-.localized-field__side--missing .control { border-style: dashed; }
+.localized-field__side--missing :is(.control, .rich-text) { border-style: dashed; }
 .localized-field__side--invalid .control { border-color: var(--color-danger); }
 .localized-field textarea.control { resize: vertical; }
 
