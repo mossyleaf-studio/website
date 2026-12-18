@@ -43,6 +43,7 @@ const updated = computed(() => (props.data.updatedAt ? formatRange(props.data.up
     font-weight: var(--font-display-weight);
     font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
     line-height: 1.08;
+    text-transform: uppercase;
     text-wrap: balance;
 }
 

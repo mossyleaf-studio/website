@@ -595,6 +595,8 @@ html[data-layout="shop"] .shop-prerender__legal {
 }
 
 html[data-layout="shop"] .shop-prerender__legal h1 {
+    overflow-wrap: anywhere;
+    text-transform: uppercase;
     font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
 }
 

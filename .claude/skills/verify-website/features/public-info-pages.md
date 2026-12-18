@@ -9,7 +9,7 @@ Static pages the studio edits in the admin: where it will be selling, who it is,
 - `conv-empty` "No convention is planned for now."
 - `about-text` title and Markdown text, featured drawing beside it.
 - `about-gallery` gallery of drawings under a title, each taped.
-- `legal-page` Terms of Sale, Legal Notice, Privacy (French: Conditions Générales de Vente, Mentions Légales, Politique de Confidentialité): title, "Last updated {date}", full Markdown: headings (`#` and `##` are h2), bold, italic, lists, tables in a scrolling `.md__table`, quotes, code, links (https and mailto only; raw HTML shows as text).
+- `legal-page` Terms of Sale, Legal Notice, Privacy (French: Conditions Générales de Vente, Mentions Légales, Politique de Confidentialité): title in capitals, "Last updated {date}", full Markdown: headings (`#` and `##` are h2), bold, italic, lists, tables in a scrolling `.md__table`, quotes, code, links (https and mailto only; raw HTML shows as text).
 
 ## How to get to it (user POV)
 
