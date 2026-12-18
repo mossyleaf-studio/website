@@ -77,7 +77,7 @@ async function submit() {
             <FormField v-slot="{ describedBy }" :label="t('admin.conventions.fields.url')" :hint="t('admin.conventions.urlHint')" :error="errors.url">
                 <input v-model="form.url" :aria-describedby="describedBy" type="url" name="url" inputmode="url" :maxlength="LIMITS.conventionUrl" placeholder="https://" />
             </FormField>
-            <LocalizedField v-model="form.note" :label="t('admin.conventions.fields.note')" name="note" :max="LIMITS.conventionNote" :rows="3" :errors="{ en: errors.note, fr: errors.noteFr }" />
+            <LocalizedField v-model="form.note" :label="t('admin.conventions.fields.note')" name="note" :max="LIMITS.conventionNote" :rows="3" markdown :errors="{ en: errors.note, fr: errors.noteFr }" />
             <div class="actions-row">
                 <BaseButton variant="ghost" @click="open = false">{{ t('common.cancel') }}</BaseButton>
                 <BaseButton type="submit" :loading="saving">{{ t('common.save') }}</BaseButton>

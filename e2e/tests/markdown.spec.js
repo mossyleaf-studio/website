@@ -13,22 +13,23 @@ const TEXT = [
     'Unsafe: <script>window.hacked = true</script> [bad](javascript:alert(1)) [old](http://example.com) https://example.com/auto',
 ].join('\n\n');
 
-async function saveTerms(page, text) {
-    await page.goto('/admin/legal');
-    await page.getByTestId('legal-tab-terms').click();
-    const form = page.getByTestId('legal-form');
-    await form.locator('[name="text"]').fill(text);
-    await Promise.all([page.waitForResponse((response) => response.url().endsWith('/api/admin/legal-pages/terms') && response.ok()), form.getByRole('button', { name: 'Save' }).click()]);
+async function readTerms(page) {
+    const pages = await (await page.request.get('/api/admin/legal-pages')).json();
+    const { text, textFr } = pages.find((item) => item.kind === 'terms');
+    return { text, textFr };
+}
+
+async function saveTerms(page, texts) {
+    const response = await page.request.put('/api/admin/legal-pages/terms', { data: texts });
+    expect(response.ok()).toBe(true);
 }
 
 const normalise = (html) => html.replace(/<!--.*?-->/g, '').replace(/\s+/g, ' ').trim();
 
 test('a legal text written in Markdown renders the same with and without JavaScript, never interprets HTML or unsafe links, and keeps a wide table inside its own box', async ({ page, browser }) => {
     await signIn(page);
-    await page.goto('/admin/legal');
-    await page.getByTestId('legal-tab-terms').click();
-    const original = await page.getByTestId('legal-form').locator('[name="text"]').inputValue();
-    await saveTerms(page, TEXT);
+    const original = await readTerms(page);
+    await saveTerms(page, { ...original, text: TEXT });
 
     try {
         await page.setViewportSize({ width: 390, height: 800 });

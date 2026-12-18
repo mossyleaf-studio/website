@@ -6,7 +6,7 @@ Conventions are the dates the studio sells at (live at once, no Publish). Shippi
 
 - `conv-add` "Add a convention" opens the editor.
 - `conv-lists` cards "Upcoming" and "Past" with a select-all checkbox; a row: name, place and days, pencil, trash.
-- `conv-editor` dialog "New convention" / "Edit the convention": Name, Place, First day, Last day, Website, Note (EN and FR).
+- `conv-editor` dialog "New convention" / "Edit the convention": Name, Place, First day, Last day, Website, Note (EN and FR, rich text editor saved as Markdown: `[data-name="note"]`, `[data-name="noteFr"]`; Escape in its link form closes only the form, a second Escape closes the dialog).
 - `conv-bulk` selection bar "Delete {count} conventions".
 - `conv-empty` "No convention yet".
 - `ship-hint` "A zone left off cannot be checked out..."

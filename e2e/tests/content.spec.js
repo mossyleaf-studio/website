@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { editorOf } from './support/rich.js';
 import { PNG, signIn, unique } from './support/session.js';
 
 test.beforeEach(async ({ page }) => {
@@ -18,7 +19,12 @@ test('the introduction and the home note are edited from the texts page', async 
     await expect(page.getByTestId('toast').first()).toContainText('Saved.');
 
     const note = page.getByTestId('section-home-note');
-    await note.getByLabel('Text').fill('Come and see the [shop](https://www.etsy.com/shop/mossyleafstudio).');
+    await editorOf(note, 'text').fill('Come and see the shop.');
+    await page.keyboard.press('ArrowLeft');
+    for (let index = 0; index < 4; index += 1) await page.keyboard.press('Shift+ArrowLeft');
+    await note.getByRole('button', { name: 'Link', exact: true }).click();
+    await page.getByLabel('Link address').fill('https://www.etsy.com/shop/mossyleafstudio');
+    await page.getByRole('button', { name: 'Apply' }).click();
     await saved(page, 'home-note', note.getByRole('button', { name: 'Save' }).click());
 
     await page.goto('/beta/note/');
