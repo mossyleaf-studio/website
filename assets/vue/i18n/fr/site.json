@@ -162,9 +162,9 @@
         "updated": "Mis à jour le {date}",
         "footer": "Informations légales",
         "title": {
-            "terms": "Conditions générales de vente",
-            "legal-notice": "Mentions légales",
-            "privacy": "Confidentialité"
+            "terms": "Conditions Générales de Vente",
+            "legal-notice": "Mentions Légales",
+            "privacy": "Politique de Confidentialité"
         }
     },
     "checkout": {

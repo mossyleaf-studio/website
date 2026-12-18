@@ -162,8 +162,8 @@
         "updated": "Last updated {date}",
         "footer": "Legal information",
         "title": {
-            "terms": "Terms of sale",
-            "legal-notice": "Legal notice",
+            "terms": "Terms of Sale",
+            "legal-notice": "Legal Notice",
             "privacy": "Privacy"
         }
     },

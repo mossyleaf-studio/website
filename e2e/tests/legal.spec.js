@@ -13,7 +13,7 @@ test('the terms changed in the admin show on the preview, and the editor keeps u
 
     await page.goto('/beta/en/legal/terms');
     await expect(page.locator('[data-blocks]')).toContainText(heading);
-    await expect(page.locator('[data-legal]').getByRole('link', { name: 'Terms of sale' })).toBeVisible();
+    await expect(page.locator('[data-legal]').getByRole('link', { name: 'Terms of Sale' })).toBeVisible();
 
     await page.goto('/admin/legal');
     const privacy = page.getByTestId('legal-tab-privacy');

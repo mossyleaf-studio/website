@@ -125,10 +125,10 @@ final class ShopLegalAndConventionPagesTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSame('fr', $crawler->filter('html')->attr('lang'));
-        self::assertSame(['page' => 'legal', 'kind' => 'terms', 'title' => 'Conditions générales de vente', 'text' => [['type' => 'heading', 'level' => 2, 'children' => [['type' => 'text', 'text' => 'Commandes']]], ['type' => 'paragraph', 'children' => [['type' => 'text', 'text' => 'Payez d’abord, toujours.']]]], 'updatedAt' => '2027-06-13'], Json::array(Json::decode($crawler->filter('#site-content')->text()), 'data'));
-        self::assertSame('Conditions générales de vente · mossyleaf.studio', $crawler->filter('title')->text());
+        self::assertSame(['page' => 'legal', 'kind' => 'terms', 'title' => 'Conditions Générales de Vente', 'text' => [['type' => 'heading', 'level' => 2, 'children' => [['type' => 'text', 'text' => 'Commandes']]], ['type' => 'paragraph', 'children' => [['type' => 'text', 'text' => 'Payez d’abord, toujours.']]]], 'updatedAt' => '2027-06-13'], Json::array(Json::decode($crawler->filter('#site-content')->text()), 'data'));
+        self::assertSame('Conditions Générales de Vente · mossyleaf.studio', $crawler->filter('title')->text());
         self::assertSame(['2027-06-13', 'Mis à jour le 13 juin 2027'], [$crawler->filter('#shop main time')->attr('datetime'), $crawler->filter('#shop main time')->text()]);
-        self::assertSame(['Conditions générales de vente', 'Commandes', 'Payez d’abord, toujours.'], [$crawler->filter('#shop main h1')->text(), $crawler->filter('#shop main [data-blocks] h2')->text(), $crawler->filter('#shop main [data-blocks] p')->text()]);
+        self::assertSame(['Conditions Générales de Vente', 'Commandes', 'Payez d’abord, toujours.'], [$crawler->filter('#shop main h1')->text(), $crawler->filter('#shop main [data-blocks] h2')->text(), $crawler->filter('#shop main [data-blocks] p')->text()]);
         self::assertEveryInternalLinkStaysInThePreview($crawler);
 
         $english = $client->request('GET', '/beta/en/legal/terms')->filter('#shop main [data-blocks]');
