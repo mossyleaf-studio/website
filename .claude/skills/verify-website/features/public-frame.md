@@ -12,7 +12,7 @@ What surrounds every shop page (`/en/...`, `/fr/...`): language links, logo, car
 - `frame-menu` entries Home, Categories, Collections, Conventions, About, Contact; Categories and Collections open a panel listing them; Esc or a click outside closes it.
 - `frame-menu-small` "Menu" button on small screens.
 - `frame-hidden-label` "Hidden" next to a menu entry visitors cannot see (preview only).
-- `frame-footer` studio name and introduction, "Find the studio" links, legal links (Terms of sale, Legal notice, Privacy, Shipping and returns; only pages that have text), copyright.
+- `frame-footer` studio name and introduction, "Find the studio" links, legal links (Terms of sale, Legal notice, Privacy; only pages that have text), copyright.
 - `frame-progress` thin progress bar while a page loads; the new page title is announced to screen readers.
 - `frame-draft-banner` preview banner "Draft": links Shop, Growing note, Back to the admin (editors on `/beta` only).
 - `frame-door` while the shop is closed every public shop page answers 302 to `/`, the public shop API 404.

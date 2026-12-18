@@ -160,7 +160,7 @@ export default async ({ expect, page, signIn, visitor, shot, mails, clearMails, 
     });
     await step('admin-legal', async () => {
         await page.goto('/admin/legal');
-        for (const kind of ['terms', 'legal-notice', 'privacy', 'shipping-returns']) await expect(t(page, `legal-tab-${kind}`)).toBeVisible();
+        for (const kind of ['terms', 'legal-notice', 'privacy']) await expect(t(page, `legal-tab-${kind}`)).toBeVisible();
         await t(page, 'legal-tab-privacy').click();
         await expect(t(page, 'legal-form')).toBeVisible();
         await expect(t(page, 'legal-preview')).toBeVisible();

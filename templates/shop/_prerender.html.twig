@@ -52,8 +52,10 @@
     </main>
 
     <footer class="shop-prerender__footer">
-        <h2>{{ layout.studioName }}</h2>
-        <p>{{ layout.intro }}</p>
+        <div>
+            <h2>{{ layout.studioName }}</h2>
+            <p>{{ layout.intro }}</p>
+        </div>
         {% if layout.footer.links is not empty %}
             <nav aria-label="{{ 'footer.links'|site_t }}" data-links>
                 <ul>
@@ -63,16 +65,18 @@
                 </ul>
             </nav>
         {% endif %}
-        {% if layout.footer.legal is not empty %}
-            <nav aria-label="{{ 'legal.footer'|site_t }}" data-legal>
-                <ul>
-                    {% for page in layout.footer.legal %}
-                        <li><a href="{{ page.url }}">{{ ('legal.title.' ~ page.kind)|site_t }}</a></li>
-                    {% endfor %}
-                </ul>
-            </nav>
-        {% endif %}
         {% include 'shop/prerender/_languages.html.twig' with {landmark: false} %}
-        <p>{{ 'footer.copyright'|site_t({year: 'now'|date('Y'), studio: layout.studioName}) }}</p>
+        <div class="shop-prerender__base">
+            <p>{{ 'footer.copyright'|site_t({year: 'now'|date('Y'), studio: layout.studioName}) }}</p>
+            {% if layout.footer.legal is not empty %}
+                <nav aria-label="{{ 'legal.footer'|site_t }}" data-legal>
+                    <ul>
+                        {% for page in layout.footer.legal %}
+                            <li><a href="{{ page.url }}">{{ ('legal.title.' ~ page.kind)|site_t }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </nav>
+            {% endif %}
+        </div>
     </footer>
 </div>

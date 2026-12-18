@@ -17,7 +17,7 @@ final class LegalPagesApiTest extends WebTestCase
     use ClockSensitiveTrait;
     use SignsInClient;
 
-    public function testTheFourPagesAreThereEmptyFromTheStart(): void
+    public function testTheThreePagesAreThereEmptyFromTheStart(): void
     {
         $client = self::signedInClient();
 
@@ -25,7 +25,6 @@ final class LegalPagesApiTest extends WebTestCase
             ['kind' => 'terms', 'text' => '', 'textFr' => '', 'updatedAt' => null, 'preview' => ['en' => '/beta/en/legal/terms', 'fr' => '/beta/fr/legal/terms']],
             ['kind' => 'legal-notice', 'text' => '', 'textFr' => '', 'updatedAt' => null, 'preview' => ['en' => '/beta/en/legal/legal-notice', 'fr' => '/beta/fr/legal/legal-notice']],
             ['kind' => 'privacy', 'text' => '', 'textFr' => '', 'updatedAt' => null, 'preview' => ['en' => '/beta/en/legal/privacy', 'fr' => '/beta/fr/legal/privacy']],
-            ['kind' => 'shipping-returns', 'text' => '', 'textFr' => '', 'updatedAt' => null, 'preview' => ['en' => '/beta/en/legal/shipping-returns', 'fr' => '/beta/fr/legal/shipping-returns']],
         ], self::pages($client));
     }
 
@@ -50,7 +49,7 @@ final class LegalPagesApiTest extends WebTestCase
         self::assertSame(['textFr'], array_column(Json::array(Json::decode((string) $client->getResponse()->getContent()), 'violations'), 'propertyPath'));
     }
 
-    public function testPublishingFreezesTheFourPagesWhichALaterEditLeavesAlone(): void
+    public function testPublishingFreezesTheThreePagesWhichALaterEditLeavesAlone(): void
     {
         self::mockTime('2027-06-12 22:30:00 UTC');
         $client = self::signedInClient();
@@ -69,7 +68,6 @@ final class LegalPagesApiTest extends WebTestCase
             ['kind' => 'terms', 'text' => ['en' => 'Pay first.', 'fr' => 'Pay first.'], 'updatedAt' => '2027-06-13'],
             ['kind' => 'legal-notice', 'text' => ['en' => '', 'fr' => ''], 'updatedAt' => null],
             ['kind' => 'privacy', 'text' => ['en' => '', 'fr' => ''], 'updatedAt' => null],
-            ['kind' => 'shipping-returns', 'text' => ['en' => '', 'fr' => ''], 'updatedAt' => null],
         ], Json::array(Json::decode((string) $site->shopContent()), 'legal'));
         self::assertStringNotContainsString('Pay first', $site->content());
         self::assertSame('Pay first.', self::getContainer()->get(ContentQueries::class)->shop(false)->legal[0]->text->fr);

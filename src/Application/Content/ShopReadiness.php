@@ -20,7 +20,7 @@ use Psr\Clock\ClockInterface;
 
 final readonly class ShopReadiness
 {
-    private const array LEGAL = ['terms' => LegalKind::Terms, 'legalNotice' => LegalKind::LegalNotice, 'privacy' => LegalKind::Privacy, 'shippingReturns' => LegalKind::ShippingReturns];
+    private const array LEGAL = ['terms' => LegalKind::Terms, 'legalNotice' => LegalKind::LegalNotice, 'privacy' => LegalKind::Privacy];
 
     public function __construct(
         private SiteTextRepository $texts,
@@ -44,7 +44,7 @@ final readonly class ShopReadiness
         }
         $legal = [];
         foreach (self::LEGAL as $key => $kind) {
-            $legal[] = ReadinessItem::unless($key, !($written[$kind->value] ?? false), LegalKind::ShippingReturns === $kind ? ReadinessState::Warning : ReadinessState::Blocker);
+            $legal[] = ReadinessItem::unless($key, !($written[$kind->value] ?? false), ReadinessState::Blocker);
         }
         $withoutPhoto = \count(array_filter($onSale, static fn (Product $product): bool => [] === $product->photos()));
         $testOrders = $this->orders->testOrdersHoldingUnits($this->clock->now());

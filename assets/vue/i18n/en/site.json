@@ -164,8 +164,7 @@
         "title": {
             "terms": "Terms of sale",
             "legal-notice": "Legal notice",
-            "privacy": "Privacy",
-            "shipping-returns": "Shipping and returns"
+            "privacy": "Privacy"
         }
     },
     "checkout": {

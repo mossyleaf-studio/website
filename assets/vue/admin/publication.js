@@ -6,7 +6,6 @@ const FIXES = {
     terms: 'legal',
     legalNotice: 'legal',
     privacy: 'legal',
-    shippingReturns: 'legal',
     testOrders: 'orders',
 };
 

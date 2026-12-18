@@ -6,6 +6,7 @@ html .md {
 }
 
 html .md :is(h2, h3, h4, h5, h6) {
+    margin: 0;
     padding-top: var(--space-4);
     font-family: var(--font-display);
     font-weight: var(--font-display-weight);
@@ -19,11 +20,6 @@ html .md h2 {
 
 html .md h3 {
     font-size: calc((var(--font-size) + var(--font-size-lg)) / 2);
-}
-
-html .md :is(h4, h5, h6) {
-    font-family: var(--font-body);
-    font-weight: 700;
 }
 
 html .md > :first-child {
@@ -44,32 +40,15 @@ html .md :is(ul, ol) {
     display: grid;
     gap: var(--space-2);
     margin: 0;
-}
-
-html .md ul {
-    padding: 0;
-    list-style: none;
-}
-
-html .md ul > li {
-    position: relative;
     padding-left: var(--space-5);
 }
 
-html .md ul > li::before {
-    content: '';
-    position: absolute;
-    top: 0.62em;
-    left: var(--space-2);
-    width: 0.4375rem;
-    height: 0.4375rem;
-    background: var(--color-meadow);
-    border: 0.0625rem solid var(--color-ink);
-    border-radius: 50%;
+html body .md ul {
+    padding-left: var(--space-5);
+    list-style: disc;
 }
 
 html .md ol {
-    padding-left: var(--space-5);
     list-style: decimal;
 }
 
@@ -140,4 +119,14 @@ html .md :is(th, td)[data-align="center"] {
 
 html .md :is(th, td)[data-align="right"] {
     text-align: right;
+}
+
+html .md[data-blocks] {
+    text-align: justify;
+    hyphens: auto;
+}
+
+html .md[data-blocks] :is(h2, h3, h4, h5, h6) {
+    text-align: start;
+    hyphens: manual;
 }

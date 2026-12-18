@@ -141,10 +141,10 @@ final class ShopLegalAndConventionPagesTest extends WebTestCase
     {
         $client = self::signedInClient();
         $client->jsonRequest('PUT', '/api/admin/legal-pages/privacy', ['text' => 'No tracker.', 'textFr' => '']);
-        $client->jsonRequest('PUT', '/api/admin/legal-pages/shipping-returns', ['text' => '', 'textFr' => 'Envoi sous 3 jours.']);
+        $client->jsonRequest('PUT', '/api/admin/legal-pages/legal-notice', ['text' => '', 'textFr' => 'Publié par le studio.']);
 
         self::assertSame('No tracker.', Json::string(self::pageData($client, '/beta/fr/legal/privacy'), 'text', 0, 'children', 0, 'text'));
-        self::assertSame('Envoi sous 3 jours.', Json::string(self::pageData($client, '/beta/en/legal/shipping-returns'), 'text', 0, 'children', 0, 'text'));
+        self::assertSame('Publié par le studio.', Json::string(self::pageData($client, '/beta/en/legal/legal-notice'), 'text', 0, 'children', 0, 'text'));
     }
 
     public function testAnEmptyLegalPageIsNotFoundAndLeftOutOfTheFooterAndNoLegalPageMeansNoLegalFooter(): void

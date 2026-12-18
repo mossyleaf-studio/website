@@ -136,11 +136,6 @@
                 "problem": "The privacy policy has no text.",
                 "fix": "Write it in Legal pages"
             },
-            "shippingReturns": {
-                "label": "Shipping and returns",
-                "problem": "The shipping and returns page has no text. The shop can open without it.",
-                "fix": "Write it in Legal pages"
-            },
             "photos": {
                 "label": "Product photos",
                 "problem": "{count} product on sale has no photo. | {count} products on sale have no photo.",
@@ -456,8 +451,7 @@
         "kinds": {
             "terms": "Terms of sale",
             "legal-notice": "Legal notice",
-            "privacy": "Privacy",
-            "shipping-returns": "Shipping and returns"
+            "privacy": "Privacy"
         },
         "hidden": "Empty: not shown in the shop",
         "changed": "Last changed {when}",

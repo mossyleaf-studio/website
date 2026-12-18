@@ -27,15 +27,17 @@ const year = new Date().getFullYear();
                     </li>
                 </ul>
             </nav>
-            <nav v-if="legal.length" class="site-footer__links" :aria-label="$t('legal.footer')" data-legal>
-                <ul class="site-footer__list">
-                    <li v-for="page in legal" :key="page.kind">
-                        <a class="site-footer__link" :href="page.url">{{ $t(`legal.title.${page.kind}`) }}</a>
-                    </li>
-                </ul>
-            </nav>
             <LanguageSwitch class="site-footer__languages" :languages="languages" :landmark="false" tone="band" />
-            <p class="site-footer__copyright">{{ $t('footer.copyright', { year, studio: studioName }) }}</p>
+            <div class="site-footer__base">
+                <p class="site-footer__copyright">{{ $t('footer.copyright', { year, studio: studioName }) }}</p>
+                <nav v-if="legal.length" class="site-footer__links" :aria-label="$t('legal.footer')" data-legal>
+                    <ul class="site-footer__list">
+                        <li v-for="page in legal" :key="page.kind">
+                            <a class="site-footer__link" :href="page.url">{{ $t(`legal.title.${page.kind}`) }}</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
         </div>
     </footer>
 </template>
@@ -48,15 +50,15 @@ const year = new Date().getFullYear();
 
 .site-footer__inner {
     display: grid;
-    gap: var(--space-5);
+    gap: var(--space-2);
     max-width: calc(var(--page) + 2 * var(--page-gutter));
     margin-inline: auto;
-    padding: var(--space-6) var(--page-gutter) var(--space-5);
+    padding: var(--space-4) var(--page-gutter) var(--space-2);
 }
 
 .site-footer__studio {
     display: grid;
-    gap: var(--space-2);
+    gap: var(--space-1);
     max-width: 30rem;
 }
 
@@ -69,11 +71,13 @@ const year = new Date().getFullYear();
 
 .site-footer__intro {
     font-size: var(--font-size-sm);
-    line-height: 1.5;
+    line-height: 1.4;
 }
 
 .site-footer__list {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-5);
     font-size: var(--font-size-sm);
 }
 
@@ -92,24 +96,34 @@ const year = new Date().getFullYear();
     justify-self: start;
 }
 
-.site-footer__copyright {
-    padding-top: var(--space-4);
-    font-size: var(--font-size-xs);
+.site-footer__base {
+    display: flex;
+    flex-wrap: wrap-reverse;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: var(--space-6);
+    margin-top: var(--space-2);
+    padding-top: var(--space-1);
     border-top: 0.0625rem solid color-mix(in oklch, var(--color-ink) 65%, var(--color-bark));
+}
+
+.site-footer__copyright {
+    padding-block: var(--space-2);
+    font-size: var(--font-size-xs);
 }
 
 @media (min-width: 56rem) {
     .site-footer__inner {
-        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
-        align-items: start;
-        column-gap: var(--space-8);
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        align-items: center;
+        column-gap: var(--space-6);
     }
 
     .site-footer__languages {
         grid-column: -2;
     }
 
-    .site-footer__copyright {
+    .site-footer__base {
         grid-column: 1 / -1;
     }
 }
