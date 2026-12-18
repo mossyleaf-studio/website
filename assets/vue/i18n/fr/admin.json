@@ -436,7 +436,7 @@
         "changed": "Dernière modification {when}",
         "neverChanged": "Jamais écrite",
         "preview": "Voir dans la boutique",
-        "hint": "Markdown : ## titre, **gras**, *italique*, - liste, 1. liste numérotée, | tableau |, > citation, [libellé](https://…) lien. Laissez une ligne vide entre deux paragraphes."
+        "hint": "Markdown : ## titre, **gras**, *italique*, - liste, 1. liste numérotée, tableaux, > citation, [libellé](https://…) lien. Laissez une ligne vide entre deux paragraphes."
     },
     "shipping": {
         "title": "Livraison",

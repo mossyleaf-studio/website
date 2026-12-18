@@ -17,6 +17,15 @@ html .md h2 {
     font-size: var(--font-size-lg);
 }
 
+html .md h3 {
+    font-size: calc((var(--font-size) + var(--font-size-lg)) / 2);
+}
+
+html .md :is(h4, h5, h6) {
+    font-family: var(--font-body);
+    font-weight: 700;
+}
+
 html .md > :first-child {
     padding-top: 0;
 }
