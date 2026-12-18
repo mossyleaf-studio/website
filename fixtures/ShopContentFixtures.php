@@ -22,16 +22,12 @@ final class ShopContentFixtures extends Fixture
             "## Conditions de vente provisoires\nRemplacez ce texte par les vraies conditions de vente.\n\n## Commandes\n- Les prix sont TTC\n- Une commande est confirmée par e-mail une fois payée\n\nQuestions : [contacter le studio](https://example.com/contact).",
         ],
         'legal-notice' => [
-            "## Placeholder legal notice\nReplace this text with the studio's legal details.\n\n## Publisher\n- Studio name\n- Postal address\n\nSee [the studio site](https://example.com).",
-            "## Mentions légales provisoires\nRemplacez ce texte par les informations légales du studio.\n\n## Éditeur\n- Nom du studio\n- Adresse postale\n\nVoir [le site du studio](https://example.com).",
+            "## Placeholder legal notice\nReplace this text with the studio's legal details.\n\n## Publisher\n- Studio name\n- Postal address\n\n### Hosting\n| Role | Name |\n| --- | --- |\n| Host | Example hosting |\n| Domain | Example registrar |\n\n#### Complaints\n**In this order:**\n\n1. Write to the studio\n2. Ask the mediator\n\nSee [the studio site](https://example.com).",
+            "## Mentions légales provisoires\nRemplacez ce texte par les informations légales du studio.\n\n## Éditeur\n- Nom du studio\n- Adresse postale\n\n### Hébergement\n| Rôle | Nom |\n| --- | --- |\n| Hébergeur | Hébergeur d'exemple |\n| Domaine | Registraire d'exemple |\n\n#### Réclamations\n**Dans cet ordre :**\n\n1. Écrire au studio\n2. Saisir le médiateur\n\nVoir [le site du studio](https://example.com).",
         ],
         'privacy' => [
             "## Placeholder privacy policy\nReplace this text with the real privacy policy.\n\n## Data kept\n- Name and address of an order\n- Email for the confirmation\n\nMore on [the CNIL site](https://www.cnil.fr).",
             "## Politique de confidentialité provisoire\nRemplacez ce texte par la vraie politique de confidentialité.\n\n## Données conservées\n- Nom et adresse d'une commande\n- E-mail pour la confirmation\n\nPlus d'informations sur [le site de la CNIL](https://www.cnil.fr).",
-        ],
-        'shipping-returns' => [
-            "## Placeholder shipping and returns\nReplace this text with the real delivery and returns rules.\n\n## Delivery\n| Zone | Delay |\n| --- | --- |\n| France | 3 to 5 working days |\n| Abroad | 5 to 15 working days |\n\n## Returns\n**Returns within 14 days:**\n\n1. [Write to us](https://example.com/contact)\n2. Send the parcel back\n3. We refund you",
-            "## Livraison et retours provisoires\nRemplacez ce texte par les vraies règles de livraison et de retour.\n\n## Livraison\n| Zone | Délai |\n| --- | --- |\n| France | 3 à 5 jours ouvrés |\n| Étranger | 5 à 15 jours ouvrés |\n\n## Retours\n**Retours sous 14 jours :**\n\n1. [Écrivez-nous](https://example.com/contact)\n2. Renvoyez le colis\n3. Nous vous remboursons",
         ],
     ];
 

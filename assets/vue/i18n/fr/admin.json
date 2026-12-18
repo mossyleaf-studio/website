@@ -136,11 +136,6 @@
                 "problem": "La politique de confidentialité n’a pas de texte.",
                 "fix": "À écrire dans Pages légales"
             },
-            "shippingReturns": {
-                "label": "Livraison et retours",
-                "problem": "La page livraison et retours n’a pas de texte. La boutique peut ouvrir sans.",
-                "fix": "À écrire dans Pages légales"
-            },
             "photos": {
                 "label": "Photos des produits",
                 "problem": "{count} produit en vente n’a pas de photo. | {count} produits en vente n’ont pas de photo.",
@@ -456,8 +451,7 @@
         "kinds": {
             "terms": "Conditions de vente",
             "legal-notice": "Mentions légales",
-            "privacy": "Confidentialité",
-            "shipping-returns": "Livraison et retours"
+            "privacy": "Confidentialité"
         },
         "hidden": "Vide : non affichée dans la boutique",
         "changed": "Dernière modification {when}",

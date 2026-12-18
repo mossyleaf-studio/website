@@ -48,7 +48,7 @@ To open it for the first time:
 
 1. Server `.env`: `SUMUP_API_KEY`, `SUMUP_MERCHANT_CODE`, `MAILER_DSN` (a real SMTP, not `null://`), `MAILER_FROM`, `STUDIO_EMAIL` and `MOSSYTRUNK_TOKEN` (32 characters or more), then `docker compose up -d`. Without a real mail transport, the shop refuses to open: order mails would be dropped silently.
 2. mossytrunk: add the « Site web » service with the same token, the « En ligne » channel, then « Publier le catalogue ».
-3. Admin, Products: give each product its title, description and photos, and make the ones for sale visible. Settings: turn at least one shipping zone on with its price. Legal pages: write the terms of sale, the legal notice and the privacy policy (shipping and returns is advised). Texts: the studio name, introduction and shop notes in both languages. Conventions as needed.
+3. Admin, Products: give each product its title, description and photos, and make the ones for sale visible. Settings: turn at least one shipping zone on with its price. Legal pages: write the terms of sale, the legal notice and the privacy policy. Texts: the studio name, introduction and shop notes in both languages. Conventions as needed.
 4. Check the preview with « Preview the draft » (`/beta/`, editors only), run one test order through it, then cancel or delete it in Orders.
 5. Open the admin « Publish » bar. Its list shows what blocks (« Publier » stays disabled and the server refuses it too) and what only deserves a look (photos missing, stock not following mossytrunk, test orders still holding stock). Fix the blockers, click « Publish » and confirm. `/` now leads visitors to `/fr/` or `/en/` by their browser language, and the sitemap lists the shop pages.
 

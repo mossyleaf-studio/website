@@ -146,7 +146,7 @@ final class SeoTest extends WebTestCase
             self::assertSame(['fr' => "http://localhost/fr/{$path}", 'en' => "http://localhost/en/{$path}", 'x-default' => "http://localhost/en/{$path}"], $alternates, (string) $url->loc);
         }
         self::assertSame($expected, $urls);
-        self::assertDoesNotMatchRegularExpression('{cart|checkout|order|stickers|prints-hare|cards|shipping-returns|/beta/|/shop[<"]}', (string) $client->getResponse()->getContent());
+        self::assertDoesNotMatchRegularExpression('{cart|checkout|order|stickers|prints-hare|cards|/beta/|/shop[<"]}', (string) $client->getResponse()->getContent());
     }
 
     public function testTheHomeOfTheOpenShopDeclaresTheStudioInTheLanguageOfThePage(): void

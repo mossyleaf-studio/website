@@ -20,7 +20,7 @@ final class ShopReadinessApiTest extends WebTestCase
     use ShopsOnline;
 
     private const string URL = '/api/admin/shop/readiness';
-    private const array KEYS = ['identity', 'payment', 'mail', 'shipping', 'products', 'terms', 'legalNotice', 'privacy', 'shippingReturns', 'photos', 'mossytrunk', 'testOrders'];
+    private const array KEYS = ['identity', 'payment', 'mail', 'shipping', 'products', 'terms', 'legalNotice', 'privacy', 'photos', 'mossytrunk', 'testOrders'];
     private const array SETTINGS = ['MAILER_DSN', 'STUDIO_EMAIL', 'MAILER_FROM', 'SUMUP_API_KEY', 'SUMUP_MERCHANT_CODE', 'MOSSYTRUNK_TOKEN'];
 
     /** @var array<string, mixed> */
@@ -62,7 +62,6 @@ final class ShopReadinessApiTest extends WebTestCase
             'terms' => 'blocker',
             'legalNotice' => 'blocker',
             'privacy' => 'blocker',
-            'shippingReturns' => 'warning',
             'photos' => 'ok',
             'mossytrunk' => 'ok',
             'testOrders' => 'ok',
@@ -77,23 +76,21 @@ final class ShopReadinessApiTest extends WebTestCase
         $readiness = self::withARealMailer(static fn (): array => self::readiness($client));
 
         self::assertTrue($readiness['ready']);
-        self::assertSame(['ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'warning', 'warning', 'ok', 'ok'], array_values(self::states($readiness)));
+        self::assertSame(['ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'warning', 'ok', 'ok'], array_values(self::states($readiness)));
         self::assertSame(3, self::item($readiness, 'photos')['count']);
         self::assertNull(self::item($readiness, 'mail')['count']);
     }
 
-    public function testEveryLegalPageAndThePhotosTurnOkOnceWritten(): void
+    public function testThePhotosWarningCountsTheProductsLeftWithoutOne(): void
     {
         $client = self::stockedClient();
         self::readyTheShop($client);
-        $client->jsonRequest('PUT', '/api/admin/legal-pages/shipping-returns', ['text' => '', 'textFr' => '## Retours']);
         foreach (['prints-fox', 'stickers-moth'] as $slug) {
             self::photo($client, self::idOf($slug));
         }
 
         $readiness = self::readiness($client);
 
-        self::assertSame('ok', self::item($readiness, 'shippingReturns')['state']);
         self::assertSame(['warning', 1], array_values(array_slice(self::item($readiness, 'photos'), 1)));
     }
 

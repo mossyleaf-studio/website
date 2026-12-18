@@ -9,5 +9,4 @@ enum LegalKind: string
     case Terms = 'terms';
     case LegalNotice = 'legal-notice';
     case Privacy = 'privacy';
-    case ShippingReturns = 'shipping-returns';
 }

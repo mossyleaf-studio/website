@@ -31,10 +31,6 @@ const updated = computed(() => (props.data.updatedAt ? formatRange(props.data.up
     gap: var(--space-6);
 }
 
-.legal > * {
-    max-width: 38rem;
-}
-
 .legal__header {
     display: grid;
     gap: var(--space-2);

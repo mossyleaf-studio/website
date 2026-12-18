@@ -9,12 +9,12 @@ Static pages the studio edits in the admin: where it will be selling, who it is,
 - `conv-empty` "No convention is planned for now."
 - `about-text` title and Markdown text, featured drawing beside it.
 - `about-gallery` gallery of drawings under a title, each taped.
-- `legal-page` Terms of sale, Legal notice, Privacy, Shipping and returns: title, "Last updated {date}", full Markdown: headings (`#` and `##` are h2), bold, italic, lists, tables in a scrolling `.md__table`, quotes, code, links (https and mailto only; raw HTML shows as text).
+- `legal-page` Terms of sale, Legal notice, Privacy: title, "Last updated {date}", full Markdown: headings (`#` and `##` are h2), bold, italic, lists, tables in a scrolling `.md__table`, quotes, code, links (https and mailto only; raw HTML shows as text).
 
 ## How to get to it (user POV)
 
 - Header Conventions and About; home "More about the studio" and "All the conventions".
-- Footer legal links (only for pages that have text); the checkout terms link; `/en/legal/terms`, `/legal-notice`, `/privacy`, `/shipping-returns`.
+- Footer legal links (only for pages that have text); the checkout terms link; `/en/legal/terms`, `/legal-notice`, `/privacy`.
 - Editor: `/beta/en/...`; a legal page with no text answers 404 to visitors.
 
 ## Driving it with scripts/verify

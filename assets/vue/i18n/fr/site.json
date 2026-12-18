@@ -164,8 +164,7 @@
         "title": {
             "terms": "Conditions générales de vente",
             "legal-notice": "Mentions légales",
-            "privacy": "Confidentialité",
-            "shipping-returns": "Livraison et retours"
+            "privacy": "Confidentialité"
         }
     },
     "checkout": {
