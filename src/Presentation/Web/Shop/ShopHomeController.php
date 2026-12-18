@@ -8,7 +8,7 @@ use App\Application\Catalogue\CatalogueQueries;
 use App\Application\Catalogue\ShopProductView;
 use App\Application\Content\ContentQueries;
 use App\Application\Content\ConventionQueries;
-use App\Domain\Content\SiteText;
+use App\Application\Content\Markdown;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -30,6 +30,7 @@ final readonly class ShopHomeController
         private ShopPage $page,
         private ConventionQueries $conventions,
         private StudioSeo $seo,
+        private Markdown $markdown,
     ) {
     }
 
@@ -57,11 +58,11 @@ final readonly class ShopHomeController
             ...([] === $latest ? [] : ['latest' => $this->props->cards(\array_slice($latest, 0, self::SHOWN), $locale, $preview)]),
             'about' => [
                 'title' => $content->aboutTitle->in($locale),
-                'text' => SiteText::paragraphs($content->aboutText->in($locale))[0] ?? '',
+                'text' => $this->markdown->firstParagraph($content->aboutText->in($locale)),
                 'url' => $this->urls->to('shop_about', $locale, $preview),
             ],
             ...([] === $tiles ? [] : ['categories' => $tiles]),
-            ...(null === $nextConvention ? [] : ['nextConvention' => LocalizedConvention::of($nextConvention, $locale)]),
+            ...(null === $nextConvention ? [] : ['nextConvention' => LocalizedConvention::of($nextConvention, $locale, $this->markdown)]),
         ], seo: $preview ? [] : $this->seo->of($content, $locale, $request));
     }
 }

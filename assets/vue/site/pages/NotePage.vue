@@ -1,7 +1,7 @@
 <script setup>
 import FeaturedArt from '../components/FeaturedArt.vue';
+import Markdown from '../components/Markdown.vue';
 import PaperSheet from '../components/PaperSheet.vue';
-import RichText from '../components/RichText.vue';
 import SketchbookPage from '../components/SketchbookPage.vue';
 import StudioHeader from '../components/StudioHeader.vue';
 
@@ -25,7 +25,7 @@ defineProps({
 
         <PaperSheet tag="section" tape="blossom" aria-labelledby="note-title">
             <h2 id="note-title" class="note__title">{{ site.homeNote.title }}</h2>
-            <p class="note__text"><RichText :text="site.homeNote.text" /></p>
+            <Markdown class="note__text" :nodes="site.homeNote.blocks" />
         </PaperSheet>
     </SketchbookPage>
 </template>
@@ -60,7 +60,6 @@ defineProps({
 
 .note__text {
     max-width: var(--measure);
-    white-space: pre-line;
 }
 
 @media (min-width: 40rem) {

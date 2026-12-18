@@ -7,8 +7,8 @@
 - `txt-logo` "Logo": current logo, "Add a logo" / "Replace the logo", "Remove the logo".
 - `txt-fonts` "Fonts": "Titles" and "Text" (any Google Fonts name), "Browse Google Fonts", live sample; empty means the bundled fonts.
 - `txt-identity` "Name and introduction": Studio name, Introduction, Title in search results, Description for search engines and link previews.
-- `txt-note` "Home page note": Title, Text (the growing note).
-- `txt-about` "About": Title, Text.
+- `txt-note` "Home page note": Title, Text (the growing note, Markdown).
+- `txt-about` "About": Title, Text (Markdown).
 - `txt-gallery` "Gallery": Title above the drawings.
 - `txt-shop-notes` "Shop notes": Announcement bar, Line under the prices.
 - `txt-preview` "Preview in the shop" / "Preview the growing note" links on a section.

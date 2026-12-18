@@ -492,7 +492,7 @@ html[data-layout="shop"] .shop-prerender__main h1 {
     font-size: clamp(2rem, 1.25rem + 2.75vw, 3.375rem);
 }
 
-html[data-layout="shop"] .shop-prerender__main h2,
+html[data-layout="shop"] .shop-prerender__main h2:not(.md *),
 html[data-layout="shop"] .shop-prerender__footer h2 {
     font-size: var(--font-size-xl);
 }
@@ -505,8 +505,6 @@ html[data-layout="shop"] .shop-prerender__body {
 }
 
 html[data-layout="shop"] .shop-prerender__body [data-paragraphs] {
-    display: grid;
-    gap: var(--space-4);
     max-width: var(--measure);
 }
 
@@ -599,25 +597,6 @@ html[data-layout="shop"] .shop-prerender__legal > * {
 
 html[data-layout="shop"] .shop-prerender__legal h1 {
     font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
-}
-
-html[data-layout="shop"] .shop-prerender__legal [data-blocks] {
-    display: grid;
-    gap: var(--space-4);
-}
-
-html[data-layout="shop"] .shop-prerender__legal [data-blocks] h2 {
-    padding-top: var(--space-4);
-    font-size: var(--font-size-lg);
-}
-
-html[data-layout="shop"] .shop-prerender__legal [data-blocks] p {
-    white-space: pre-line;
-}
-
-html[data-layout="shop"] .shop-prerender__legal [data-blocks] ul {
-    padding-left: var(--space-5);
-    list-style: disc;
 }
 
 html[data-layout="shop"] .shop-prerender__footer {
@@ -930,6 +909,7 @@ html[data-layout="shop"] .shop-prerender__stock {
 
 html[data-layout="shop"] .shop-prerender__description {
     gap: var(--space-4);
+    justify-items: stretch;
     justify-self: stretch;
     max-width: var(--measure);
     padding-top: var(--space-5);

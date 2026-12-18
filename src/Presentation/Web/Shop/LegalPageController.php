@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Presentation\Web\Shop;
 
 use App\Application\Content\ContentQueries;
+use App\Application\Content\Markdown;
 use App\Application\Content\ShopLegalPageView;
 use App\Domain\Content\LegalKind;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -25,6 +26,7 @@ final readonly class LegalPageController
         private ContentQueries $queries,
         private ShopPage $page,
         private SiteLabels $labels,
+        private Markdown $markdown,
     ) {
     }
 
@@ -47,7 +49,7 @@ final readonly class LegalPageController
             'page' => 'legal',
             'kind' => $kind->value,
             'title' => $title,
-            'text' => $text,
+            'text' => $this->markdown->parse($text),
             'updatedAt' => $page?->updatedAt,
         ], $title);
     }

@@ -22,6 +22,7 @@ const SHOP = {
     'shop-conventions-fr': '/beta/fr/conventions',
     'shop-conventions-en': '/beta/en/conventions',
     'shop-legal-fr': '/beta/fr/legal/terms',
+    'shop-legal-shipping-fr': '/beta/fr/legal/shipping-returns',
 };
 const OPEN_SHOP = {
     home: '',
@@ -35,6 +36,7 @@ const OPEN_SHOP = {
     contact: 'contact',
     'legal-terms': 'legal/terms',
     'legal-privacy': 'legal/privacy',
+    'legal-shipping-returns': 'legal/shipping-returns',
     'not-found': 'no-such-page',
 };
 const ZONES = { france: { price: 450, freeFrom: 4000, enabled: true }, eu: { price: 900, freeFrom: null, enabled: true }, world: { price: 1500, freeFrom: null, enabled: true } };

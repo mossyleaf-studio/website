@@ -32,7 +32,7 @@ const sections = computed(() => [
         preview: previewOf(note, 'admin.texts.seeHome'),
         fields: [
             { name: 'title', source: 'homeNoteTitle', label: t('admin.texts.homeNote.noteTitle'), max: LIMITS.title },
-            { name: 'text', source: 'homeNoteText', label: t('admin.texts.homeNote.text'), max: LIMITS.homeNote, rows: 5, hint: t('admin.texts.linksHint') },
+            { name: 'text', source: 'homeNoteText', label: t('admin.texts.homeNote.text'), max: LIMITS.homeNote, rows: 5, hint: t('admin.texts.markdownHint') },
         ],
     },
     {
@@ -41,7 +41,7 @@ const sections = computed(() => [
         preview: previewOf(about, 'admin.texts.seeShop'),
         fields: [
             { name: 'title', source: 'aboutTitle', label: t('admin.texts.about.aboutTitle'), max: LIMITS.title, localized: true },
-            { name: 'text', source: 'aboutText', label: t('admin.texts.about.text'), max: LIMITS.about, rows: 8, hint: `${t('admin.texts.paragraphsHint')} ${t('admin.texts.linksHint')}`, localized: true },
+            { name: 'text', source: 'aboutText', label: t('admin.texts.about.text'), max: LIMITS.about, rows: 8, hint: t('admin.texts.markdownHint'), localized: true },
         ],
     },
     {

@@ -17,7 +17,7 @@ Browse products by category or collection (filter chips), then open a product: g
 - `prod-stock` "In stock", "Last pieces" or "Sold out".
 - `prod-quantity` quantity with "One less" and "One more".
 - `prod-add` "Add to cart", green "Added to your cart." with "See the cart", red message when the cart is full.
-- `prod-description` description paragraphs.
+- `prod-description` description (Markdown, `[data-description]`).
 - `prod-related` "You may also like".
 
 ## How to get to it (user POV)

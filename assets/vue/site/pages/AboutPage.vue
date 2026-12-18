@@ -1,7 +1,7 @@
 <script setup>
 import ArtGallery from '../components/ArtGallery.vue';
 import FeaturedArt from '../components/FeaturedArt.vue';
-import RichText from '../components/RichText.vue';
+import Markdown from '../components/Markdown.vue';
 
 defineProps({
     data: { type: Object, required: true },
@@ -12,9 +12,7 @@ defineProps({
     <article class="about">
         <h1 class="about__title">{{ data.title }}</h1>
         <div :class="['about__body', { 'about__body--with-art': data.featured }]">
-            <div class="about__text" data-paragraphs>
-                <p v-for="(paragraph, index) in data.paragraphs" :key="index"><RichText :text="paragraph" /></p>
-            </div>
+            <Markdown class="about__text" data-paragraphs :nodes="data.text" />
             <FeaturedArt v-if="data.featured" class="about__art" :artwork="data.featured" />
         </div>
         <ArtGallery v-if="data.gallery.artworks.length" class="about__gallery" :title="data.gallery.title" :artworks="data.gallery.artworks" />
@@ -40,9 +38,8 @@ defineProps({
     align-items: start;
 }
 
+
 .about__text {
-    display: grid;
-    gap: var(--space-4);
     max-width: var(--measure);
 }
 

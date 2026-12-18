@@ -1,3 +1,4 @@
+{% import '_markdown.html.twig' as md %}
 <div class="shop-prerender__hero">
     <div class="shop-prerender__lead">
         <h1>{{ data.intro }}</h1>
@@ -25,7 +26,9 @@
 {% endif %}
 <section class="shop-prerender__sheet" aria-labelledby="about-title" data-about>
     <h2 id="about-title">{{ data.about.title }}</h2>
-    <p>{{ data.about.text|rich_text }}</p>
+    {% if data.about.text is not empty %}
+        <div class="md">{{ md.nodes(data.about.text) }}</div>
+    {% endif %}
     <p><a href="{{ data.about.url }}">{{ 'home.aboutLink'|site_t }}</a></p>
 </section>
 {% if data.categories is defined %}

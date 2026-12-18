@@ -41,8 +41,8 @@ final class OpenShopPagesTest extends WebTestCase
 
         self::assertSame('Frogs in the ferns', Json::string(self::props($visitor, '/en/'), 'data', 'intro'));
         self::assertSame('Grenouilles dans les fougères', Json::string(self::props($visitor, '/fr/'), 'data', 'intro'));
-        self::assertSame('Published about.', Json::string(self::props($visitor, '/en/about'), 'data', 'paragraphs', 0));
-        self::assertStringContainsString('The studio sells drawings.', Json::string(self::props($visitor, '/en/legal/terms'), 'data', 'text'));
+        self::assertSame('Published about.', Json::string(self::props($visitor, '/en/about'), 'data', 'text', 0, 'children', 0, 'text'));
+        self::assertStringContainsString('The studio sells drawings.', (string) json_encode(Json::array(self::props($visitor, '/en/legal/terms'), 'data', 'text')));
         self::assertStringNotContainsString('Snails', (string) $visitor->getResponse()->getContent());
 
         $client->loginUser(self::editor());

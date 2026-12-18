@@ -5,6 +5,7 @@ import '@fontsource/huninn/latin-400.css';
 import '@fontsource-variable/quicksand/wght.css';
 import './styles/site/tokens.css';
 import './styles/site/shop.css';
+import './styles/site/markdown.css';
 import './vue/site/progressBar.js';
 import ShopApp from './vue/site/ShopApp.vue';
 import { createSiteI18n } from './vue/site/i18n.js';

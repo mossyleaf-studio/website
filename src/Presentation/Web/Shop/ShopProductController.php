@@ -7,6 +7,7 @@ namespace App\Presentation\Web\Shop;
 use App\Application\Catalogue\CatalogueQueries;
 use App\Application\Catalogue\PhotoView;
 use App\Application\Content\ContentQueries;
+use App\Application\Content\Markdown;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -26,6 +27,7 @@ final readonly class ShopProductController
         private CatalogueProps $props,
         private ProductSeo $seo,
         private ShopPage $page,
+        private Markdown $markdown,
     ) {
     }
 
@@ -43,7 +45,7 @@ final readonly class ShopProductController
         return $this->page->render($request, $preview, $content, [
             'page' => 'product',
             'title' => $title,
-            'description' => $product->description->in($locale),
+            'description' => $this->markdown->parse($product->description->in($locale)),
             'price' => $product->price,
             'priceNote' => $content->priceNote->in($locale),
             'category' => $this->props->category($product->category, $locale, $preview),

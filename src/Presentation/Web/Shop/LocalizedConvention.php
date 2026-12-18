@@ -6,10 +6,12 @@ namespace App\Presentation\Web\Shop;
 
 use App\Application\Content\ConventionView;
 use App\Application\Content\LocalizedText;
+use App\Application\Content\Markdown;
 use App\Domain\Shared\Locale;
 
 final readonly class LocalizedConvention
 {
+    /** @param list<array<string, mixed>> $note */
     private function __construct(
         public string $id,
         public string $name,
@@ -17,13 +19,13 @@ final readonly class LocalizedConvention
         public string $startsOn,
         public string $endsOn,
         public ?string $url,
-        public string $note,
+        public array $note,
     ) {
     }
 
-    public static function of(ConventionView $convention, Locale $locale): self
+    public static function of(ConventionView $convention, Locale $locale, Markdown $markdown): self
     {
-        return new self($convention->id, $convention->name, $convention->place, $convention->startsOn, $convention->endsOn, $convention->url, LocalizedText::of($convention->note, $convention->noteFr)->in($locale));
+        return new self($convention->id, $convention->name, $convention->place, $convention->startsOn, $convention->endsOn, $convention->url, $markdown->parse(LocalizedText::of($convention->note, $convention->noteFr)->in($locale)));
     }
 
     /**
@@ -31,8 +33,8 @@ final readonly class LocalizedConvention
      *
      * @return list<self>
      */
-    public static function list(array $conventions, Locale $locale): array
+    public static function list(array $conventions, Locale $locale, Markdown $markdown): array
     {
-        return array_map(static fn (ConventionView $convention): self => self::of($convention, $locale), $conventions);
+        return array_map(static fn (ConventionView $convention): self => self::of($convention, $locale, $markdown), $conventions);
     }
 }

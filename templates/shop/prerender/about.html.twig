@@ -1,10 +1,7 @@
+{% import '_markdown.html.twig' as md %}
 <h1>{{ data.title }}</h1>
 <div class="shop-prerender__body">
-    <div data-paragraphs>
-        {% for paragraph in data.paragraphs %}
-            <p>{{ paragraph|rich_text }}</p>
-        {% endfor %}
-    </div>
+    <div class="md" data-paragraphs>{{ md.nodes(data.text) }}</div>
     {% if data.featured %}
         <figure>
             <img src="{{ data.featured.url }}" alt="{{ data.featured.alt }}" width="{{ data.featured.width }}" height="{{ data.featured.height }}" fetchpriority="high">

@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatRange, stubOf } from '../dates.js';
+import Markdown from './Markdown.vue';
 import PillButton from './PillButton.vue';
 import TapeLabel from './TapeLabel.vue';
 
@@ -21,7 +22,7 @@ const stub = computed(() => stubOf(props.convention.startsOn, props.convention.e
         <div class="ticket__body">
             <h2 class="ticket__name">{{ convention.name }}</h2>
             <p class="ticket__place">{{ convention.place }}</p>
-            <p v-if="convention.note" class="ticket__note">{{ convention.note }}</p>
+            <Markdown v-if="convention.note.length" class="ticket__note" data-note :nodes="convention.note" />
             <p v-if="convention.url" class="ticket__actions">
                 <PillButton :href="convention.url" tone="paper" rel="noopener">{{ $t('conventions.website') }}</PillButton>
             </p>

@@ -3,10 +3,10 @@ import { computed, inject, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Breadcrumb from '../components/Breadcrumb.vue';
 import BuyBox from '../components/BuyBox.vue';
+import Markdown from '../components/Markdown.vue';
 import Notice from '../components/Notice.vue';
 import ProductGallery from '../components/ProductGallery.vue';
 import ProductGrid from '../components/ProductGrid.vue';
-import RichText from '../components/RichText.vue';
 import TapeLabel from '../components/TapeLabel.vue';
 import { formatPrice } from '../money.js';
 
@@ -26,12 +26,6 @@ const add = (line) => {
 const { t, locale } = useI18n();
 const trail = computed(() => [{ label: t('nav.home'), url: props.home }, { label: props.data.category.label, url: props.data.category.url }, { label: props.data.title }]);
 const price = computed(() => formatPrice(props.data.price, locale.value));
-const paragraphs = computed(() =>
-    props.data.description
-        .split('\n')
-        .map((line) => line.trim())
-        .filter(Boolean),
-);
 </script>
 
 <template>
@@ -65,9 +59,7 @@ const paragraphs = computed(() =>
                         </p>
                     </Notice>
                 </div>
-                <div v-if="paragraphs.length" class="product__description" data-description>
-                    <p v-for="(paragraph, index) in paragraphs" :key="index"><RichText :text="paragraph" /></p>
-                </div>
+                <Markdown v-if="data.description.length" class="product__description" data-description :nodes="data.description" />
             </div>
         </div>
         <section v-if="data.related.length" class="product__related" aria-labelledby="related-title" data-related>
@@ -171,8 +163,6 @@ const paragraphs = computed(() =>
 
 .product__description {
     justify-self: stretch;
-    display: grid;
-    gap: var(--space-4);
     max-width: var(--measure);
     padding-top: var(--space-5);
     border-top: 0.0625rem solid var(--color-edge);
