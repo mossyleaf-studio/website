@@ -4,6 +4,7 @@ import '@fontsource/huninn/latin-400.css';
 import '@fontsource-variable/quicksand/wght.css';
 import './styles/site/tokens.css';
 import './styles/site/base.css';
+import './styles/site/markdown.css';
 import DraftBanner from './vue/site/components/DraftBanner.vue';
 import NotePage from './vue/site/pages/NotePage.vue';
 

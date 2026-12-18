@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Presentation\Web\Shop;
 
 use App\Application\Content\ContentQueries;
-use App\Domain\Content\SiteText;
+use App\Application\Content\Markdown;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -21,6 +21,7 @@ final readonly class AboutPageController
         private ShopUrls $urls,
         private ContentQueries $queries,
         private ShopPage $page,
+        private Markdown $markdown,
     ) {
     }
 
@@ -37,7 +38,7 @@ final readonly class AboutPageController
         return $this->page->render($request, $preview, $content, [
             'page' => 'about',
             'title' => $title,
-            'paragraphs' => SiteText::paragraphs($content->aboutText->in($locale)),
+            'text' => $this->markdown->parse($content->aboutText->in($locale)),
             'featured' => LocalizedArtwork::featured($content, $locale),
             'gallery' => [
                 'title' => $content->galleryTitle->in($locale),

@@ -54,7 +54,7 @@ final class ShopPagesTest extends WebTestCase
         self::assertSame('home', Json::string($props, 'data', 'page'));
         self::assertSame('Petites bêtes dessinées.', Json::string($props, 'data', 'intro'));
         self::assertSame('Une fougère', Json::string($props, 'data', 'featured', 'alt'));
-        self::assertSame(['title' => 'Le studio', 'text' => 'A tiny studio.', 'url' => '/beta/fr/about'], Json::array($props, 'data', 'about'));
+        self::assertSame(['title' => 'Le studio', 'text' => [['type' => 'paragraph', 'children' => [['type' => 'text', 'text' => 'A tiny studio.']]]], 'url' => '/beta/fr/about'], Json::array($props, 'data', 'about'));
         self::assertSame([['key' => 'home', 'url' => '/beta/fr/', 'current' => true], ['key' => 'conventions', 'url' => '/beta/fr/conventions', 'current' => false], ['key' => 'about', 'url' => '/beta/fr/about', 'current' => false], ['key' => 'contact', 'url' => '/beta/fr/contact', 'current' => false]], Json::array($props, 'layout', 'navigation'));
         self::assertSame([['locale' => 'en', 'url' => '/beta/en/', 'current' => false], ['locale' => 'fr', 'url' => '/beta/fr/', 'current' => true]], Json::array($props, 'layout', 'languages'));
 
@@ -103,7 +103,8 @@ final class ShopPagesTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         $data = Json::array(Json::decode($crawler->filter('#site-content')->text()), 'data');
-        self::assertSame(['about', 'About the studio', ['A tiny studio.', 'Order on [Etsy](https://www.etsy.com/shop/mossyleafstudio).']], [$data['page'], $data['title'], $data['paragraphs']]);
+        self::assertSame(['about', 'About the studio'], [$data['page'], $data['title']]);
+        self::assertSame([['type' => 'paragraph', 'children' => [['type' => 'text', 'text' => 'A tiny studio.']]], ['type' => 'paragraph', 'children' => [['type' => 'text', 'text' => 'Order on '], ['type' => 'link', 'href' => 'https://www.etsy.com/shop/mossyleafstudio', 'children' => [['type' => 'text', 'text' => 'Etsy']]], ['type' => 'text', 'text' => '.']]]], $data['text']);
         self::assertSame('Recent drawings', Json::string($data, 'gallery', 'title'));
         self::assertSame(['A moss'], array_map(static fn (mixed $artwork): string => Json::string($artwork, 'alt'), Json::array($data, 'gallery', 'artworks')));
         self::assertSame('About the studio', $crawler->filter('#shop main h1')->text());
@@ -111,7 +112,7 @@ final class ShopPagesTest extends WebTestCase
         self::assertSame('About the studio · mossyleaf.studio', $crawler->filter('title')->text());
 
         $french = Json::array(Json::decode($client->request('GET', '/beta/fr/about')->filter('#site-content')->text()), 'data');
-        self::assertSame(['Le studio', ['Un petit studio.', 'Il dessine.'], 'Dessins récents', 'A moss'], [$french['title'], $french['paragraphs'], Json::string($french, 'gallery', 'title'), Json::string($french, 'gallery', 'artworks', 0, 'alt')]);
+        self::assertSame(['Le studio', 'Un petit studio.', 'Il dessine.', 'Dessins récents', 'A moss'], [$french['title'], Json::string($french, 'text', 0, 'children', 0, 'text'), Json::string($french, 'text', 1, 'children', 0, 'text'), Json::string($french, 'gallery', 'title'), Json::string($french, 'gallery', 'artworks', 0, 'alt')]);
     }
 
     public function testThePrerenderOfTheHomeSaysWhatThePropsSay(): void
@@ -132,7 +133,7 @@ final class ShopPagesTest extends WebTestCase
         self::assertLayoutMatches($shop, $layout);
         self::assertSame(Json::string($data, 'intro'), $shop->filter('main h1')->text());
         self::assertSame(Json::string($data, 'about', 'title'), $shop->filter('main section h2')->text());
-        self::assertSame(Json::string($data, 'about', 'text'), $shop->filter('main section p')->first()->text());
+        self::assertSame(Json::string($data, 'about', 'text', 0, 'children', 0, 'text'), $shop->filter('main section p')->first()->text());
         self::assertSame([Json::string($data, 'about', 'url')], $shop->filter('main section p a')->each(static fn (Crawler $link): string => (string) $link->attr('href')));
     }
 
@@ -249,14 +250,14 @@ final class ShopPagesTest extends WebTestCase
     {
         $client = self::signedInClient();
         $snapshots = self::getContainer()->get(SiteSnapshots::class);
-        $expected = $snapshots->encode(self::getContainer()->get(ContentQueries::class)->site());
+        $expected = array_diff_key(Json::decode($snapshots->encode(self::getContainer()->get(ContentQueries::class)->site())), ['homeNote' => true]);
 
         foreach (['/', '/beta/note/'] as $url) {
             $crawler = $client->request('GET', $url);
 
             self::assertResponseStatusCodeSame(200, $url);
             self::assertSame('note', $crawler->filter('#site')->attr('data-page'), $url);
-            self::assertSame($expected, $crawler->filter('#site-content')->text(), $url);
+            self::assertSame($expected, array_diff_key(Json::decode($crawler->filter('#site-content')->text()), ['homeNote' => true]), $url);
             self::assertSame('en', $crawler->filter('html')->attr('lang'), $url);
             self::assertCount(0, $crawler->filter('meta[name^="turbo-"], [data-turbo-track], [data-turbo-permanent]'), $url);
         }

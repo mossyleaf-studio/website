@@ -6,6 +6,7 @@ namespace App\Presentation\Web\Shop;
 
 use App\Application\Content\ContentQueries;
 use App\Application\Content\ConventionQueries;
+use App\Application\Content\Markdown;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,6 +24,7 @@ final readonly class ConventionsPageController
         private ConventionQueries $conventions,
         private ShopPage $page,
         private SiteLabels $labels,
+        private Markdown $markdown,
     ) {
     }
 
@@ -38,7 +40,7 @@ final readonly class ConventionsPageController
         return $this->page->render($request, $preview, $this->queries->shop($preview), [
             'page' => 'conventions',
             'title' => $title,
-            'conventions' => LocalizedConvention::list($this->conventions->upcoming(), $locale),
+            'conventions' => LocalizedConvention::list($this->conventions->upcoming(), $locale, $this->markdown),
         ], $title);
     }
 }

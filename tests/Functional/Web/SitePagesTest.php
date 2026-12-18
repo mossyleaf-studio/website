@@ -77,7 +77,7 @@ final class SitePagesTest extends WebTestCase
             $content = Json::decode($source);
 
             self::assertSame(['studioName', 'intro', 'metaDescription', 'pageTitle', 'logo', 'homeNote', 'about', 'featured', 'gallery', 'links', 'fonts'], array_keys($content));
-            self::assertSame(['title', 'text'], array_keys(Json::array($content, 'homeNote')));
+            self::assertSame(['title', 'full' === $published ? 'text' : 'blocks'], array_keys(Json::array($content, 'homeNote')));
             self::assertSame(['title', 'paragraphs'], array_keys(Json::array($content, 'about')));
             self::assertSame(['id', 'url', 'alt', 'width', 'height', 'featured'], array_keys(Json::array($content, 'featured')));
             self::assertSame(['title', 'artworks'], array_keys(Json::array($content, 'gallery')));

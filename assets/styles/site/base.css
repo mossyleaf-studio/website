@@ -196,9 +196,8 @@ a {
     line-height: 1.15;
 }
 
-.prerender__note p {
+.prerender__note-text {
     max-width: var(--measure);
-    white-space: pre-line;
 }
 
 .prerender__footer {

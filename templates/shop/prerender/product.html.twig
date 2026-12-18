@@ -1,3 +1,4 @@
+{% import '_markdown.html.twig' as md %}
 {% set home = (layout.navigation|filter(entry => entry.key == 'home')|first).url %}
 {% set chosen = data.variants|filter(variant => variant.available > 0)|first %}
 <article class="shop-prerender__product">
@@ -42,13 +43,8 @@
                 </ul>
             {% endif %}
             <p class="shop-prerender__stock" data-stock>{{ ('product.' ~ (chosen ? chosen.state : 'soldOut'))|site_t }}</p>
-            {% set paragraphs = data.description|split("\n")|map(line => line|trim)|filter(line => line is not empty) %}
-            {% if paragraphs is not empty %}
-                <div class="shop-prerender__description" data-description>
-                    {% for paragraph in paragraphs %}
-                        <p>{{ paragraph|rich_text }}</p>
-                    {% endfor %}
-                </div>
+            {% if data.description is not empty %}
+                <div class="shop-prerender__description md" data-description>{{ md.nodes(data.description) }}</div>
             {% endif %}
         </div>
     </div>

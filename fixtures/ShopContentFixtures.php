@@ -30,8 +30,8 @@ final class ShopContentFixtures extends Fixture
             "## Politique de confidentialité provisoire\nRemplacez ce texte par la vraie politique de confidentialité.\n\n## Données conservées\n- Nom et adresse d'une commande\n- E-mail pour la confirmation\n\nPlus d'informations sur [le site de la CNIL](https://www.cnil.fr).",
         ],
         'shipping-returns' => [
-            "## Placeholder shipping and returns\nReplace this text with the real delivery and returns rules.\n\n## Delivery\n- France: 3 to 5 working days\n- Abroad: 5 to 15 working days\n\nReturns within 14 days: [write to us](https://example.com/contact).",
-            "## Livraison et retours provisoires\nRemplacez ce texte par les vraies règles de livraison et de retour.\n\n## Livraison\n- France : 3 à 5 jours ouvrés\n- Étranger : 5 à 15 jours ouvrés\n\nRetours sous 14 jours : [écrivez-nous](https://example.com/contact).",
+            "## Placeholder shipping and returns\nReplace this text with the real delivery and returns rules.\n\n## Delivery\n| Zone | Delay |\n| --- | --- |\n| France | 3 to 5 working days |\n| Abroad | 5 to 15 working days |\n\n## Returns\n**Returns within 14 days:**\n\n1. [Write to us](https://example.com/contact)\n2. Send the parcel back\n3. We refund you",
+            "## Livraison et retours provisoires\nRemplacez ce texte par les vraies règles de livraison et de retour.\n\n## Livraison\n| Zone | Délai |\n| --- | --- |\n| France | 3 à 5 jours ouvrés |\n| Étranger | 5 à 15 jours ouvrés |\n\n## Retours\n**Retours sous 14 jours :**\n\n1. [Écrivez-nous](https://example.com/contact)\n2. Renvoyez le colis\n3. Nous vous remboursons",
         ],
     ];
 

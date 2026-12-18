@@ -7,7 +7,7 @@ Four texts per language: Terms of sale, Legal notice, Privacy, Shipping and retu
 - `legal-tabs` tabs Terms of sale, Legal notice, Privacy, Shipping and returns.
 - `legal-hidden` badge "Empty: not shown in the shop".
 - `legal-changed` "Last changed {when}" / "Never written", "Preview in the shop".
-- `legal-form` text area in English and French with the block hint (`## ` heading, `- ` list, `[label](https://...)`); Save.
+- `legal-form` text area in English and French with the Markdown hint (headings, bold, lists, tables, `[label](https://...)`); Save.
 
 ## How to get to it (user POV)
 

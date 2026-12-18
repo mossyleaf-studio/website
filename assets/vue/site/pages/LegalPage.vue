@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatRange } from '../dates.js';
 import PaperSheet from '../components/PaperSheet.vue';
-import RichBlocks from '../components/RichBlocks.vue';
+import Markdown from '../components/Markdown.vue';
 
 const props = defineProps({
     data: { type: Object, required: true },
@@ -19,7 +19,7 @@ const updated = computed(() => (props.data.updatedAt ? formatRange(props.data.up
             <h1 class="legal__title">{{ data.title }}</h1>
             <p v-if="updated" class="legal__updated"><time :datetime="data.updatedAt">{{ $t('legal.updated', { date: updated }) }}</time></p>
         </header>
-        <RichBlocks :text="data.text" />
+        <Markdown data-blocks :nodes="data.text" />
     </PaperSheet>
 </template>
 

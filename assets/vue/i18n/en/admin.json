@@ -135,8 +135,7 @@
     "texts": {
         "title": "Texts",
         "subtitle": "Everything written on the site, section by section.",
-        "linksHint": "Write [Etsy](https://www.etsy.com/…) to turn a word into a link.",
-        "paragraphsHint": "Leave an empty line between two paragraphs.",
+        "markdownHint": "Markdown: **bold**, *italic*, [label](https://…), lists, tables, quotes. Leave an empty line between two paragraphs.",
         "seeHome": "Preview the growing note",
         "seeShop": "Preview in the shop",
         "logo": {
@@ -437,7 +436,7 @@
         "changed": "Last changed {when}",
         "neverChanged": "Never written",
         "preview": "Preview in the shop",
-        "hint": "Blocks: start a line with “## ” for a heading, with “- ” for a list item, leave a blank line between paragraphs, and write [label](https://…) for a link."
+        "hint": "Markdown: ## heading, **bold**, *italic*, - list, 1. numbered list, tables, > quote, [label](https://…) link. Leave an empty line between two paragraphs."
     },
     "shipping": {
         "title": "Shipping",

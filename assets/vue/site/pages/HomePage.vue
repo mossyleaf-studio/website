@@ -2,10 +2,10 @@
 import CategoryTiles from '../components/CategoryTiles.vue';
 import ConventionTeaser from '../components/ConventionTeaser.vue';
 import FeaturedArt from '../components/FeaturedArt.vue';
+import Markdown from '../components/Markdown.vue';
 import PaperSheet from '../components/PaperSheet.vue';
 import PillButton from '../components/PillButton.vue';
 import ProductCarousel from '../components/ProductCarousel.vue';
-import RichText from '../components/RichText.vue';
 
 defineProps({
     data: { type: Object, required: true },
@@ -38,7 +38,7 @@ defineProps({
 
         <PaperSheet tag="section" tape="blossom" class="home__about" aria-labelledby="about-title">
             <h2 id="about-title" class="home__about-title">{{ data.about.title }}</h2>
-            <p class="home__about-text"><RichText :text="data.about.text" /></p>
+            <Markdown v-if="data.about.text.length" class="home__about-text" :nodes="data.about.text" />
             <p class="home__about-more">
                 <PillButton :href="data.about.url" tone="paper">{{ $t('home.aboutLink') }}</PillButton>
             </p>

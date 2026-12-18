@@ -33,8 +33,9 @@ final class ShopLegalAndConventionPagesTest extends WebTestCase
         $props = Json::decode($crawler->filter('#site-content')->text());
         $data = Json::array($props, 'data');
         self::assertSame(['conventions', 'Conventions'], [$data['page'], $data['title']]);
+        $note = static fn (string $text): array => [['type' => 'paragraph', 'children' => [['type' => 'text', 'text' => $text]]]];
         self::assertSame(
-            [['Ends today', 'Paris', '2027-07-09', '2027-07-11', null, 'Hall 5'], ['Later', 'Paris', '2027-09-01', '2027-09-02', 'https://later.example/', 'Stand 4, près des fenêtres']],
+            [['Ends today', 'Paris', '2027-07-09', '2027-07-11', null, $note('Hall 5')], ['Later', 'Paris', '2027-09-01', '2027-09-02', 'https://later.example/', $note('Stand 4, près des fenêtres')]],
             array_map(static fn (mixed $convention): array => array_values(\array_slice(Json::array($convention), 1)), Json::array($data, 'conventions')),
         );
         self::assertContains(['key' => 'conventions', 'url' => '/beta/fr/conventions', 'current' => true], Json::array($props, 'layout', 'navigation'));
@@ -48,7 +49,7 @@ final class ShopLegalAndConventionPagesTest extends WebTestCase
         self::assertEveryInternalLinkStaysInThePreview($crawler);
 
         $english = Json::array(Json::decode($client->request('GET', '/beta/en/conventions')->filter('#site-content')->text()), 'data');
-        self::assertSame('Stand 4', Json::string($english, 'conventions', 1, 'note'));
+        self::assertSame('Stand 4', Json::string($english, 'conventions', 1, 'note', 0, 'children', 0, 'text'));
     }
 
     public function testThePrerenderOfTheConventionsShowsWhatThePropsCarry(): void
@@ -68,7 +69,7 @@ final class ShopLegalAndConventionPagesTest extends WebTestCase
             $tickets->each(static fn (Crawler $ticket): array => [$ticket->filter('h2')->text(), $ticket->filter('strong')->text()]),
         );
         foreach ($tickets as $index => $ticket) {
-            self::assertStringContainsString(Json::string($conventions, $index, 'note'), $ticket->textContent);
+            self::assertStringContainsString(Json::string($conventions, $index, 'note', 0, 'children', 0, 'text'), $ticket->textContent);
         }
         self::assertSame([['https://salon.example/', 'noopener']], $tickets->eq(0)->filter('a')->each(static fn (Crawler $link): array => [(string) $link->attr('href'), (string) $link->attr('rel')]));
         self::assertCount(0, $tickets->eq(1)->filter('a'));
@@ -103,7 +104,7 @@ final class ShopLegalAndConventionPagesTest extends WebTestCase
         $data = Json::array(Json::decode($crawler->filter('#site-content')->text()), 'data');
         $conventions = Json::array(Json::decode($client->request('GET', '/beta/fr/conventions')->filter('#site-content')->text()), 'data', 'conventions');
         self::assertSame($conventions[0], Json::array($data, 'nextConvention'));
-        self::assertSame('Hall 5, allée B', Json::string($data, 'nextConvention', 'note'));
+        self::assertSame('Hall 5, allée B', Json::string($data, 'nextConvention', 'note', 0, 'children', 0, 'text'));
 
         $teaser = $crawler->filter('#shop main [data-next-convention]');
         self::assertSame(self::label('fr', 'conventions.next'), $teaser->attr('aria-label'));
@@ -124,7 +125,7 @@ final class ShopLegalAndConventionPagesTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSame('fr', $crawler->filter('html')->attr('lang'));
-        self::assertSame(['page' => 'legal', 'kind' => 'terms', 'title' => 'Conditions générales de vente', 'text' => "## Commandes\nPayez d’abord, toujours.", 'updatedAt' => '2027-06-13'], Json::array(Json::decode($crawler->filter('#site-content')->text()), 'data'));
+        self::assertSame(['page' => 'legal', 'kind' => 'terms', 'title' => 'Conditions générales de vente', 'text' => [['type' => 'heading', 'level' => 2, 'children' => [['type' => 'text', 'text' => 'Commandes']]], ['type' => 'paragraph', 'children' => [['type' => 'text', 'text' => 'Payez d’abord, toujours.']]]], 'updatedAt' => '2027-06-13'], Json::array(Json::decode($crawler->filter('#site-content')->text()), 'data'));
         self::assertSame('Conditions générales de vente · mossyleaf.studio', $crawler->filter('title')->text());
         self::assertSame(['2027-06-13', 'Mis à jour le 13 juin 2027'], [$crawler->filter('#shop main time')->attr('datetime'), $crawler->filter('#shop main time')->text()]);
         self::assertSame(['Conditions générales de vente', 'Commandes', 'Payez d’abord, toujours.'], [$crawler->filter('#shop main h1')->text(), $crawler->filter('#shop main [data-blocks] h2')->text(), $crawler->filter('#shop main [data-blocks] p')->text()]);
@@ -142,8 +143,8 @@ final class ShopLegalAndConventionPagesTest extends WebTestCase
         $client->jsonRequest('PUT', '/api/admin/legal-pages/privacy', ['text' => 'No tracker.', 'textFr' => '']);
         $client->jsonRequest('PUT', '/api/admin/legal-pages/shipping-returns', ['text' => '', 'textFr' => 'Envoi sous 3 jours.']);
 
-        self::assertSame('No tracker.', self::pageData($client, '/beta/fr/legal/privacy')['text']);
-        self::assertSame('Envoi sous 3 jours.', self::pageData($client, '/beta/en/legal/shipping-returns')['text']);
+        self::assertSame('No tracker.', Json::string(self::pageData($client, '/beta/fr/legal/privacy'), 'text', 0, 'children', 0, 'text'));
+        self::assertSame('Envoi sous 3 jours.', Json::string(self::pageData($client, '/beta/en/legal/shipping-returns'), 'text', 0, 'children', 0, 'text'));
     }
 
     public function testAnEmptyLegalPageIsNotFoundAndLeftOutOfTheFooterAndNoLegalPageMeansNoLegalFooter(): void

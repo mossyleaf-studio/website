@@ -1,0 +1,134 @@
+html .md {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    overflow-wrap: break-word;
+}
+
+html .md :is(h2, h3, h4, h5, h6) {
+    padding-top: var(--space-4);
+    font-family: var(--font-display);
+    font-weight: var(--font-display-weight);
+    font-size: var(--font-size);
+    line-height: 1.2;
+}
+
+html .md h2 {
+    font-size: var(--font-size-lg);
+}
+
+html .md > :first-child {
+    padding-top: 0;
+}
+
+html .md a {
+    color: var(--color-ink);
+    text-decoration-thickness: 0.0625rem;
+    text-underline-offset: 0.2em;
+}
+
+html .md a:hover {
+    text-decoration-thickness: 0.125rem;
+}
+
+html .md :is(ul, ol) {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+}
+
+html .md ul {
+    padding: 0;
+    list-style: none;
+}
+
+html .md ul > li {
+    position: relative;
+    padding-left: var(--space-5);
+}
+
+html .md ul > li::before {
+    content: '';
+    position: absolute;
+    top: 0.62em;
+    left: var(--space-2);
+    width: 0.4375rem;
+    height: 0.4375rem;
+    background: var(--color-meadow);
+    border: 0.0625rem solid var(--color-ink);
+    border-radius: 50%;
+}
+
+html .md ol {
+    padding-left: var(--space-5);
+    list-style: decimal;
+}
+
+html .md li > * + * {
+    margin-top: var(--space-2);
+}
+
+html .md blockquote {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding-left: var(--space-4);
+    border-left: 0.25rem solid var(--color-wash-leaf);
+}
+
+html .md code {
+    padding: 0 0.25em;
+    font-family: ui-monospace, monospace;
+    font-size: 0.9em;
+    background: var(--color-wash-leaf);
+    border-radius: var(--radius-sm);
+}
+
+html .md pre {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    overflow-x: auto;
+    background: var(--color-card);
+    border: 0.0625rem solid var(--color-edge);
+    border-radius: var(--radius-sm);
+}
+
+html .md pre code {
+    padding: 0;
+    background: none;
+}
+
+html .md hr {
+    width: 100%;
+    margin: 0;
+    border: 0;
+    border-top: 0.0625rem solid var(--color-edge);
+}
+
+html .md .md__table {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+html .md table {
+    border-collapse: collapse;
+}
+
+html .md :is(th, td) {
+    padding: var(--space-2) var(--space-3);
+    text-align: left;
+    vertical-align: top;
+    border: 0.0625rem solid var(--color-edge);
+}
+
+html .md th {
+    background: var(--color-wash-leaf);
+}
+
+html .md :is(th, td)[data-align="center"] {
+    text-align: center;
+}
+
+html .md :is(th, td)[data-align="right"] {
+    text-align: right;
+}

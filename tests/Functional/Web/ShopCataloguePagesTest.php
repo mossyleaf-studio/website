@@ -147,7 +147,8 @@ final class ShopCataloguePagesTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         $data = self::data($crawler);
-        self::assertSame(['product', 'Affiche renard', "Un renard.\n\nImprimé sur [papier](https://example.com/papier).", 1500, 'TVA non applicable'], [$data['page'], $data['title'], $data['description'], $data['price'], $data['priceNote']]);
+        self::assertSame(['product', 'Affiche renard', 1500, 'TVA non applicable'], [$data['page'], $data['title'], $data['price'], $data['priceNote']]);
+        self::assertSame([['type' => 'paragraph', 'children' => [['type' => 'text', 'text' => 'Un renard.']]], ['type' => 'paragraph', 'children' => [['type' => 'text', 'text' => 'Imprimé sur '], ['type' => 'link', 'href' => 'https://example.com/papier', 'children' => [['type' => 'text', 'text' => 'papier']]], ['type' => 'text', 'text' => '.']]]], $data['description']);
         self::assertSame(['key' => 'prints', 'label' => 'Affiches', 'url' => '/beta/fr/category/prints'], $data['category']);
         self::assertCount(2, Json::array($data, 'photos'));
         self::assertSame('Affiche renard', Json::string($data, 'photos', 1, 'alt'));
@@ -173,7 +174,7 @@ final class ShopCataloguePagesTest extends WebTestCase
         $client = self::signedInClient();
         $ids = self::stockTheDemo($client);
         $title = 'Fox "print" </script><script>alert(1)</script>';
-        self::describe($client, $ids['prints-fox'], 'prints-fox', ['title' => $title, 'description' => 'A fox among [ferns](https://example.com/ferns), drawn by hand.']);
+        self::describe($client, $ids['prints-fox'], 'prints-fox', ['title' => $title, 'description' => 'A fox among [ferns](https://example.com/ferns), drawn **by hand**.']);
         self::photo($client, $ids['prints-fox']);
 
         $crawler = $client->request('GET', '/beta/en/shop/prints-fox');

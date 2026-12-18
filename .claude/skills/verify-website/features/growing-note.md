@@ -7,7 +7,7 @@ While the shop is closed `/` shows an English-only page: the studio name as a wo
 - `note-wordmark` studio name as a big wordmark, broken at each dot.
 - `note-lead` logo and introduction.
 - `note-art` featured drawing with two tapes (the image featured in admin Images).
-- `note-sheet` paper sheet with the note title and text ("Home page note" in admin Texts).
+- `note-sheet` paper sheet with the note title and text ("Home page note" in admin Texts, Markdown).
 - `note-links` studio links (Etsy, Instagram) on the page.
 - `note-preview` the draft version at `/beta/note/` with the draft banner.
 

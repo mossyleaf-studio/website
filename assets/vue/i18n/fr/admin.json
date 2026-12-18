@@ -135,8 +135,7 @@
     "texts": {
         "title": "Textes",
         "subtitle": "Tout ce qui est écrit sur le site, section par section.",
-        "linksHint": "Écrivez [Etsy](https://www.etsy.com/…) pour transformer un mot en lien.",
-        "paragraphsHint": "Laissez une ligne vide entre deux paragraphes.",
+        "markdownHint": "Markdown : **gras**, *italique*, [libellé](https://…), listes, tableaux, citations. Laissez une ligne vide entre deux paragraphes.",
         "seeHome": "Aperçu de la note",
         "seeShop": "Aperçu dans la boutique",
         "logo": {
@@ -437,7 +436,7 @@
         "changed": "Dernière modification {when}",
         "neverChanged": "Jamais écrite",
         "preview": "Voir dans la boutique",
-        "hint": "Blocs : commencez une ligne par ## suivi d’une espace pour un titre, par - suivi d’une espace pour un élément de liste, laissez une ligne vide entre les paragraphes, et écrivez [libellé](https://…) pour un lien."
+        "hint": "Markdown : ## titre, **gras**, *italique*, - liste, 1. liste numérotée, | tableau |, > citation, [libellé](https://…) lien. Laissez une ligne vide entre deux paragraphes."
     },
     "shipping": {
         "title": "Livraison",

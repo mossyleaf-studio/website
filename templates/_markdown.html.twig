@@ -1,0 +1,30 @@
+{% macro nodes(nodes) %}
+    {%- for node in nodes -%}
+        {%- if node.type == 'text' -%}
+            {{ node.text }}
+        {%- elseif node.type == 'br' -%}
+            <br>
+        {%- elseif node.type == 'hr' -%}
+            <hr>
+        {%- elseif node.type == 'link' -%}
+            <a href="{{ node.href }}">{{ _self.nodes(node.children) }}</a>
+        {%- elseif node.type == 'heading' -%}
+            <h{{ node.level }}>{{ _self.nodes(node.children) }}</h{{ node.level }}>
+        {%- elseif node.type == 'list' -%}
+            {%- set tag = node.ordered ? 'ol' : 'ul' -%}
+            <{{ tag }}{% if node.start is defined %} start="{{ node.start }}"{% endif %}>{{ _self.nodes(node.children) }}</{{ tag }}>
+        {%- elseif node.type == 'codeblock' -%}
+            <pre><code>{{ node.text }}</code></pre>
+        {%- elseif node.type == 'table' -%}
+            <div class="md__table"><table><tbody>{{ _self.nodes(node.children) }}</tbody></table></div>
+        {%- elseif node.type == 'cell' -%}
+            {%- set tag = node.header ? 'th' : 'td' -%}
+            <{{ tag }}{% if node.header %} scope="col"{% endif %}{% if node.align is defined %} data-align="{{ node.align }}"{% endif %}>{{ _self.nodes(node.children) }}</{{ tag }}>
+        {%- elseif node.type == 'code' -%}
+            <code>{{ node.text }}</code>
+        {%- else -%}
+            {%- set tag = {paragraph: 'p', blockquote: 'blockquote', em: 'em', strong: 'strong', del: 'del', item: 'li', row: 'tr'}[node.type] -%}
+            <{{ tag }}>{{ _self.nodes(node.children) }}</{{ tag }}>
+        {%- endif -%}
+    {%- endfor -%}
+{% endmacro %}

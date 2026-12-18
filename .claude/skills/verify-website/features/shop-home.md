@@ -10,7 +10,7 @@
 - `home-picks` "Studio picks" carousel (products picked in admin).
 - `home-latest` "New in the shop" carousel.
 - `home-arrows` carousel arrows "Previous products" / "Next products".
-- `home-about` paper sheet with the about text and "More about the studio".
+- `home-about` paper sheet with the first paragraph of the about text (Markdown) and "More about the studio".
 - `home-categories` "Browse by category" tiles.
 - `home-convention` "Next convention" ticket and "All the conventions" button.
 

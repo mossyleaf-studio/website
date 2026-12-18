@@ -4,12 +4,12 @@ Static pages the studio edits in the admin: where it will be selling, who it is,
 
 ## Sub-features
 
-- `conv-ticket` one ticket per upcoming convention: name, place, note, date stub; "Next" tape on the first.
+- `conv-ticket` one ticket per upcoming convention: name, place, note (Markdown), date stub; "Next" tape on the first.
 - `conv-website` "Convention website" button.
 - `conv-empty` "No convention is planned for now."
-- `about-text` title and paragraphs, featured drawing beside it.
+- `about-text` title and Markdown text, featured drawing beside it.
 - `about-gallery` gallery of drawings under a title, each taped.
-- `legal-page` Terms of sale, Legal notice, Privacy, Shipping and returns: title, "Last updated {date}", headings, paragraphs and lists.
+- `legal-page` Terms of sale, Legal notice, Privacy, Shipping and returns: title, "Last updated {date}", full Markdown: headings (`#` and `##` are h2), bold, italic, lists, tables in a scrolling `.md__table`, quotes, code, links (https and mailto only; raw HTML shows as text).
 
 ## How to get to it (user POV)
 
@@ -28,5 +28,5 @@ Preconditions: shop open or `/beta`; fixtures have 2 upcoming conventions and 1 
 
 ## Gotchas
 
-- `conv-empty`, `about-gallery` with images and legal "Last updated" were not driven; legal text blocks use `## ` headings, `- ` lists and `[label](https://...)` links.
+- `conv-empty`, `about-gallery` with images and legal "Last updated" were not driven; legal text is Markdown (CommonMark, tables, strikethrough, autolinks); `e2e/tests/markdown.spec.js` drives every syntax, the 390 px table and the no-JavaScript parity.
 - Convention dates use Europe/Paris; upcoming means ending today or later.

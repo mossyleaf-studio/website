@@ -1,3 +1,4 @@
+{% import '_markdown.html.twig' as md %}
 <div class="prerender">
     <header class="prerender__band">
         <h1 class="prerender__wordmark">{% for part in site.studioName|split('.') %}{% if not loop.first %}<wbr>.{% endif %}{{ part }}{% endfor %}</h1>
@@ -22,7 +23,7 @@
         <section class="prerender__note" aria-labelledby="note-title">
             <span class="prerender__tape prerender__tape--blossom" aria-hidden="true"></span>
             <h2 id="note-title">{{ site.homeNote.title }}</h2>
-            <p>{{ site.homeNote.text|rich_text }}</p>
+            <div class="md prerender__note-text">{{ md.nodes(site.homeNote.blocks) }}</div>
         </section>
     </main>
 
