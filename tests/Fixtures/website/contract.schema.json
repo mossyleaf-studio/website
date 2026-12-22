@@ -47,7 +47,14 @@
                 "id": { "type": "string" },
                 "reference": { "type": "string" },
                 "name": { "type": "string" },
-                "category": { "type": "string" },
+                "category": {
+                    "type": ["string", "object"],
+                    "properties": {
+                        "id": { "type": "string" },
+                        "name": { "type": "string" }
+                    },
+                    "required": ["id", "name"]
+                },
                 "displayName": { "type": "string" },
                 "price": { "type": "integer" },
                 "variants": { "type": "array", "items": { "$ref": "#/definitions/catalogueVariant" } },

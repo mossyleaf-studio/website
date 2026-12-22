@@ -14,7 +14,7 @@ final class CategoryTest extends TestCase
 {
     public function testACategoryIsLabelledInBothLanguages(): void
     {
-        $category = Category::named('Prints', 0);
+        $category = Category::named('Prints', 0, 'prints');
 
         $category->relabel(Translation::of(' Art prints ', ' Affiches '));
 
@@ -23,7 +23,7 @@ final class CategoryTest extends TestCase
 
     public function testALabelOfSixtyCharactersIsAcceptedAndOneMoreIsRefused(): void
     {
-        $category = Category::named('Prints', 0);
+        $category = Category::named('Prints', 0, 'prints');
         $category->relabel(Translation::of(str_repeat('é', Category::MAX_LABEL), ''));
 
         $this->expectException(TextTooLong::class);

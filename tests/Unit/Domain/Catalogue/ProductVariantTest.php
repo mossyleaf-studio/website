@@ -46,6 +46,6 @@ final class ProductVariantTest extends TestCase
 
     private static function variant(int $stock): ProductVariant
     {
-        return new ProductVariant(Product::pushed(new Ulid(), 'PRT-FOX', 'Fox', 'Prints Fox', Category::named('Prints', 0), 1500, 'prints-fox', 0), 'PRT-FOX-A4', 'A4', $stock, 0);
+        return new ProductVariant(Product::pushed(new Ulid(), 'PRT-FOX', 'Fox', 'Prints Fox', Category::named('Prints', 0, 'prints'), 1500, 'prints-fox', 0), 'PRT-FOX-A4', 'A4', $stock, 0);
     }
 }

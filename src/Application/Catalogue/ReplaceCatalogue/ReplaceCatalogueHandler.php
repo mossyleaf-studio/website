@@ -97,6 +97,7 @@ final readonly class ReplaceCatalogueHandler
     {
         $this->products->lock();
         [$known, $retired] = $this->keepPushedRetireTheRest($pushed);
+        $this->removeOrphans(self::keptCollections($pushed, $known), $known);
         $this->transaction->commit();
 
         $slugs = [];
@@ -106,9 +107,8 @@ final readonly class ReplaceCatalogueHandler
             $position = max($position, $product->position() + 1);
         }
         $sold = $this->uncountedLinesBySku($leftOut);
-        $categories = $this->categoriesByName();
+        $categories = $this->categories->all();
         [$collections, $nextCollection] = $this->collectionsBySourceId();
-        $created = [];
 
         foreach ($pushed as $id => $item) {
             try {
@@ -117,7 +117,6 @@ final readonly class ReplaceCatalogueHandler
                 if (null === $product) {
                     $product = Product::pushed($item->id, $item->reference, $item->name, $item->displayName, $category, $item->price, $this->freeSlug($item->displayName, $slugs), $position++);
                     $this->products->add($product);
-                    $created[] = $product;
                 } else {
                     $product->synchronise($item->reference, $item->name, $item->displayName, $category, $item->price);
                 }
@@ -129,7 +128,6 @@ final readonly class ReplaceCatalogueHandler
                 throw new ProductRefused($item->reference, $reason);
             }
         }
-        $this->removeOrphans($collections, [...array_values($known), ...$created]);
 
         $updated = \count(array_intersect_key($pushed, $known));
 
@@ -175,17 +173,6 @@ final readonly class ReplaceCatalogueHandler
         return $sold;
     }
 
-    /** @return array<string, Category> */
-    private function categoriesByName(): array
-    {
-        $categories = [];
-        foreach ($this->categories->all() as $category) {
-            $categories[$category->name()] = $category;
-        }
-
-        return $categories;
-    }
-
     /** @return array{array<string, Collection>, int} */
     private function collectionsBySourceId(): array
     {
@@ -200,15 +187,23 @@ final readonly class ReplaceCatalogueHandler
     }
 
     /**
-     * @param array<string, Category> $categories
+     * @param list<Category> $categories
      */
-    private function category(string $name, array &$categories): Category
+    private function category(PushedCategory $pushed, array &$categories): Category
     {
-        $category = $categories[$name] ?? null;
+        $named = static fn (Category $category): bool => $category->name() === $pushed->name;
+        $category = null === $pushed->id
+            ? array_find($categories, $named)
+            : array_find($categories, static fn (Category $category): bool => true === $category->sourceId()?->equals($pushed->id))
+                ?? array_find($categories, static fn (Category $category): bool => null === $category->sourceId() && $named($category));
         if (null === $category) {
-            $category = Category::named($name, \count($categories));
+            $category = Category::named($pushed->name, \count($categories), $this->address($pushed->name, $categories));
             $this->categories->add($category);
-            $categories[$name] = $category;
+            $categories[] = $category;
+        }
+        if (null !== $pushed->id) {
+            $category->identify($pushed->id);
+            $category->rename($pushed->name);
         }
 
         return $category;
@@ -231,27 +226,52 @@ final readonly class ReplaceCatalogueHandler
         if (isset($collections[$id])) {
             $collections[$id]->rename($pushed->name);
         } else {
-            $collections[$id] = Collection::pushed($pushed->id, $pushed->name, $next++);
+            $collections[$id] = Collection::pushed($pushed->id, $pushed->name, $next++, $this->address($pushed->name, $collections));
             $this->collections->add($collections[$id]);
         }
         $product->belongTo($collections[$id]);
     }
 
     /**
-     * @param array<string, Collection> $collections
-     * @param list<Product>             $products
+     * @param array<string, PushedProduct> $pushed
+     * @param array<string, Product>       $known
+     *
+     * @return array<string, true>
      */
-    private function removeOrphans(array $collections, array $products): void
+    private static function keptCollections(array $pushed, array $known): array
     {
-        $pointedAt = [];
-        foreach ($products as $product) {
-            $collection = $product->collection();
-            if (null !== $collection) {
-                $pointedAt[(string) $collection->sourceId()] = true;
+        $kept = [];
+        foreach ($pushed as $item) {
+            if ($item->collection instanceof PushedCollection) {
+                $kept[(string) $item->collection->id] = true;
             }
         }
-        foreach (array_diff_key($collections, $pointedAt) as $orphan) {
-            $this->collections->remove($orphan);
+        foreach ($known as $id => $product) {
+            $collection = $product->collection();
+            if (null !== $collection && (!isset($pushed[$id]) || false === $pushed[$id]->collection)) {
+                $kept[(string) $collection->sourceId()] = true;
+            }
+        }
+
+        return $kept;
+    }
+
+    /**
+     * @param array<string, true>    $kept
+     * @param array<string, Product> $known
+     */
+    private function removeOrphans(array $kept, array $known): void
+    {
+        foreach ($known as $product) {
+            $collection = $product->collection();
+            if (null !== $collection && !isset($kept[(string) $collection->sourceId()])) {
+                $product->belongTo(null);
+            }
+        }
+        foreach ($this->collections->all() as $collection) {
+            if (!isset($kept[(string) $collection->sourceId()])) {
+                $this->collections->remove($collection);
+            }
         }
     }
 
@@ -266,6 +286,16 @@ final readonly class ReplaceCatalogueHandler
         }
 
         return $pushed;
+    }
+
+    /**
+     * @param array<Category|Collection> $rows
+     */
+    private function address(string $name, array $rows): string
+    {
+        $slug = $this->slugger->slug($name, '-', self::SLUG_LOCALE)->lower()->toString();
+
+        return array_any($rows, static fn (Category|Collection $row): bool => $row->slug() === $slug) ? '' : $slug;
     }
 
     /**

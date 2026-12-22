@@ -18,9 +18,9 @@ final readonly class ShopCollectionView
     ) {
     }
 
-    public static function of(Collection $collection, string $key): self
+    public static function of(Collection $collection): self
     {
-        return new self($key, new LocalizedText($collection->labelIn(Locale::En), $collection->labelIn(Locale::Fr)), $collection->position(), $collection->isShown());
+        return new self($collection->slug(), new LocalizedText($collection->labelIn(Locale::En), $collection->labelIn(Locale::Fr)), $collection->position(), $collection->isShown());
     }
 
     /**

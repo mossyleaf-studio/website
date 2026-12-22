@@ -17,9 +17,9 @@ final readonly class ShopCategoryView
     ) {
     }
 
-    public static function of(Category $category, string $key): self
+    public static function of(Category $category): self
     {
-        return new self($key, new LocalizedText($category->labelIn(Locale::En), $category->labelIn(Locale::Fr)), $category->position());
+        return new self($category->slug(), new LocalizedText($category->labelIn(Locale::En), $category->labelIn(Locale::Fr)), $category->position());
     }
 
     /**

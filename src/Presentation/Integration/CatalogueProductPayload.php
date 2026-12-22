@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Presentation\Integration;
 
+use App\Application\Catalogue\ReplaceCatalogue\PushedCategory;
 use App\Application\Catalogue\ReplaceCatalogue\PushedCollection;
 use App\Application\Catalogue\ReplaceCatalogue\PushedProduct;
 use App\Application\Catalogue\ReplaceCatalogue\PushedVariant;
@@ -24,7 +25,7 @@ final readonly class CatalogueProductPayload
         public string $id,
         public string $reference,
         public string $name,
-        public string $category,
+        public mixed $category,
         public string $displayName,
         #[Assert\LessThanOrEqual(Product::MAX_PRICE)]
         public int $price,
@@ -33,6 +34,16 @@ final readonly class CatalogueProductPayload
         public array $variants,
         public mixed $collection = new \stdClass(),
     ) {
+    }
+
+    #[Assert\Callback]
+    public function categoryIsANameOrAnIdAndAName(ExecutionContextInterface $context): void
+    {
+        if (null !== $this->pushedCategory()) {
+            return;
+        }
+
+        $context->buildViolation('category.invalid')->atPath('category')->addViolation();
     }
 
     #[Assert\Callback]
@@ -51,12 +62,26 @@ final readonly class CatalogueProductPayload
             Ulid::fromString($this->id),
             $this->reference,
             $this->name,
-            $this->category,
+            $this->pushedCategory() ?? '',
             $this->displayName,
             $this->price,
             array_map(static fn (CatalogueVariantPayload $variant): PushedVariant => $variant->pushed(), $this->variants),
             $this->collection instanceof \stdClass ? false : $this->pushedCollection(),
         );
+    }
+
+    private function pushedCategory(): string|PushedCategory|null
+    {
+        if (!\is_array($this->category)) {
+            return \is_string($this->category) ? $this->category : null;
+        }
+        $id = $this->category['id'] ?? null;
+        $name = $this->category['name'] ?? null;
+        if (!\is_string($id) || !Ulid::isValid($id) || !\is_string($name)) {
+            return null;
+        }
+
+        return new PushedCategory($name, Ulid::fromString($id));
     }
 
     private function pushedCollection(): ?PushedCollection
