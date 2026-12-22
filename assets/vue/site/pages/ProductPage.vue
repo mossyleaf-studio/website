@@ -18,9 +18,11 @@ const props = defineProps({
 
 const cart = inject('cart');
 const added = ref(null);
-const add = (line) => {
-    const available = props.data.variants.find((variant) => variant.sku === line.sku)?.available ?? 0;
-    added.value = cart.add(line, available) ? 'added' : 'full';
+const busy = ref(false);
+const add = async (line) => {
+    busy.value = true;
+    added.value = await cart.add(line);
+    busy.value = false;
 };
 
 const { t, locale } = useI18n();
@@ -50,11 +52,11 @@ const price = computed(() => formatPrice(props.data.price, locale.value));
                     <p class="product__amount" data-price>{{ price }}</p>
                     <p v-if="data.priceNote" class="product__note" data-price-note>{{ data.priceNote }}</p>
                 </div>
-                <BuyBox :variants="data.variants" @add="add" />
+                <BuyBox :variants="data.variants" :busy="busy" @add="add" />
                 <div class="product__added" role="status">
-                    <Notice v-if="added" :tone="added === 'added' ? 'success' : 'error'" data-test="cart-added">
+                    <Notice v-if="added" :tone="added.status === 'added' ? 'success' : 'error'" data-test="cart-added">
                         <p>
-                            {{ $t(`product.${added}`) }}
+                            {{ $t(`product.${added.status}`, { count: added.count ?? 0 }, added.count ?? 0) }}
                             <a :href="cartUrl" data-test="see-cart">{{ $t('product.seeCart') }}</a>
                         </p>
                     </Notice>

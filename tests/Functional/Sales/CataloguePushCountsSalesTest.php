@@ -58,7 +58,7 @@ final class CataloguePushCountsSalesTest extends WebTestCase
         yield 'an exported order' => ['exported', 8];
         yield 'a cancelled order' => ['cancelled', 8];
         yield 'a pending order' => ['pending', 6];
-        yield 'a failed order' => ['failed', 8];
+        yield 'a failed order' => ['failed', 6];
         yield 'an expired order' => ['expired', 8];
     }
 

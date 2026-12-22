@@ -1,9 +1,11 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, inject } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { issueNotices } from '../cart.js';
 import AnnouncementBar from './AnnouncementBar.vue';
 import CartLink from './CartLink.vue';
 import DraftBanner from './DraftBanner.vue';
+import Notice from './Notice.vue';
 import SiteFooter from './SiteFooter.vue';
 import SiteHeader from './SiteHeader.vue';
 
@@ -13,7 +15,9 @@ defineProps({
     cartCurrent: { type: Boolean, default: false },
 });
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
+const cart = inject('cart');
+const stockAlert = computed(() => issueNotices(cart.alert.value, t, locale.value));
 const draft = computed(() => Object.fromEntries(['region', 'title', 'text', 'shop', 'note', 'admin'].map((key) => [key, t(`draft.${key}`)])));
 </script>
 
@@ -28,6 +32,12 @@ const draft = computed(() => Object.fromEntries(['region', 'title', 'text', 'sho
             </template>
         </SiteHeader>
         <main id="main" class="shop-layout__main" tabindex="-1">
+            <div class="shop-layout__alert" role="status">
+                <Notice v-if="stockAlert.length" tone="error" :title="$t('cart.issues.title')" data-test="stock-alert">
+                    <p v-for="text in stockAlert" :key="text">{{ text }}</p>
+                    <p v-if="!cartCurrent"><a :href="layout.cartUrl" data-test="stock-alert-cart">{{ $t('product.seeCart') }}</a></p>
+                </Notice>
+            </div>
             <slot />
         </main>
         <SiteFooter :studio-name="layout.studioName" :intro="layout.intro" :links="layout.footer.links" :legal="layout.footer.legal" :languages="layout.languages" />
@@ -68,6 +78,18 @@ const draft = computed(() => Object.fromEntries(['region', 'title', 'text', 'sho
 
 .shop-layout--preview .shop-layout__main {
     scroll-margin-top: 7rem;
+}
+
+.shop-layout__alert {
+    max-width: 44rem;
+}
+
+.shop-layout__alert:not(:empty) {
+    margin-bottom: var(--space-6);
+}
+
+.shop-layout__alert a {
+    font-weight: 600;
 }
 
 .shop-layout__main:focus {

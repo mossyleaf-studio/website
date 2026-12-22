@@ -48,6 +48,9 @@ class Order
     #[ORM\Column(length: 2, enumType: Locale::class)]
     private Locale $locale;
 
+    #[ORM\Column(length: Reservation::CART_LENGTH, nullable: true)]
+    private ?string $cart = null;
+
     #[ORM\Column(length: Delivery::MAX_EMAIL)]
     private string $email;
 
@@ -122,7 +125,7 @@ class Order
     /**
      * @param list<array{sku: string, name: string, title: string, variant: ?string, unitPrice: int, quantity: int}> $lines
      */
-    public static function place(string $reference, bool $test, Locale $locale, Delivery $delivery, Country $country, Zone $zone, array $lines, int $shipping, \DateTimeImmutable $now): self
+    public static function place(string $reference, bool $test, Locale $locale, Delivery $delivery, Country $country, Zone $zone, array $lines, int $shipping, \DateTimeImmutable $now, ?string $cart = null): self
     {
         if (Zone::World === $zone && null === $delivery->region) {
             throw new RegionRequired();
@@ -133,6 +136,7 @@ class Order
         $order->reference = $reference;
         $order->token = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
         $order->test = $test;
+        $order->cart = $cart;
         $order->locale = $locale;
         $order->email = $delivery->email;
         $order->name = $delivery->name;
@@ -165,6 +169,7 @@ class Order
     public function pay(?string $transactionCode, \DateTimeImmutable $at): void
     {
         $this->move(OrderStatus::Paid);
+        $this->cart = null;
         $this->transactionCode = $transactionCode;
         $this->paidAt = $at;
     }
@@ -179,14 +184,19 @@ class Order
         $this->move(OrderStatus::Expired);
     }
 
-    public function isHeldAt(\DateTimeImmutable $now): bool
+    public function isHeld(): bool
     {
-        return OrderStatus::Pending === $this->status && $this->expiresAt > $now;
+        return OrderStatus::Pending === $this->status || (OrderStatus::Failed === $this->status && null !== $this->paymentId);
+    }
+
+    public function hasTimedOut(\DateTimeImmutable $now): bool
+    {
+        return $this->expiresAt <= $now;
     }
 
     public function canBePaidAt(\DateTimeImmutable $now): bool
     {
-        return OrderStatus::Pending === $this->status && $this->createdAt->modify(self::PAYMENT_WINDOW) > $now;
+        return \in_array($this->status, [OrderStatus::Pending, OrderStatus::Failed], true) && $this->createdAt->modify(self::PAYMENT_WINDOW) > $now;
     }
 
     private function move(OrderStatus $next): void
@@ -225,6 +235,11 @@ class Order
     public function locale(): Locale
     {
         return $this->locale;
+    }
+
+    public function cart(): ?string
+    {
+        return $this->cart;
     }
 
     public function email(): string
@@ -389,7 +404,7 @@ class Order
         if (!$this->test) {
             throw new NotATestOrder($this->reference);
         }
-        if ($this->canBePaidAt($now)) {
+        if (OrderStatus::Pending === $this->status && $this->canBePaidAt($now)) {
             throw new CheckoutStillOpen($this->reference);
         }
     }

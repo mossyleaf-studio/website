@@ -10,7 +10,7 @@ export function statusView(order, { stalled = false } = {}) {
     return {
         state,
         progress: state === 'pending',
-        payUrl: pending ? order.paymentUrl : null,
+        payUrl: pending || order.status === 'failed' ? order.paymentUrl : null,
         backToCart: ['failed', 'expired'].includes(order.status),
         reload: pending,
         settled: ['paid', 'shipped'].includes(order.status),

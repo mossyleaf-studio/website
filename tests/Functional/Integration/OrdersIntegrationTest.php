@@ -118,6 +118,7 @@ final class OrdersIntegrationTest extends WebTestCase
     public function testOnlyPaidOrdersOfTheRealShopLeave(): void
     {
         self::stockTheShop();
+        self::push(self::shopProducts(8));
         $kept = [$this->paidOrder([['STI-MOTH', 1]], 950, test: true), $this->placeOrder([['STI-MOTH', 1]], 950)];
         $this->settleAs($kept[] = $this->placeOrder([['STI-MOTH', 1]], 950), PaymentState::Failed);
         $this->settleAs($kept[] = $this->placeOrder([['STI-MOTH', 1]], 950), PaymentState::Expired);

@@ -26,7 +26,7 @@ final class OrderTest extends TestCase
         'pending' => ['paid', 'failed', 'expired'],
         'paid' => ['shipped', 'cancelled'],
         'shipped' => ['cancelled'],
-        'failed' => ['paid'],
+        'failed' => ['paid', 'expired'],
         'expired' => ['paid'],
         'cancelled' => [],
     ];
@@ -58,8 +58,36 @@ final class OrderTest extends TestCase
         self::assertSame([3300, 650, 3950], [$order->goods(), $order->shipping(), $order->total()]);
         self::assertSame([3000, 300], array_map(static fn ($line): int => $line->total(), $order->lines()));
         self::assertEquals(new \DateTimeImmutable('2026-11-20 10:35:00'), $order->expiresAt());
-        self::assertTrue($order->isHeldAt($now->modify('+34 minutes')));
-        self::assertFalse($order->isHeldAt($now->modify('+35 minutes')));
+        self::assertFalse($order->hasTimedOut($now->modify('+34 minutes')));
+        self::assertTrue($order->hasTimedOut($now->modify('+35 minutes')));
+    }
+
+    public function testAnUnpaidOrderHoldsItsUnitsWhilePendingOrDeclinedWithAPaymentPage(): void
+    {
+        $pending = self::order(new \DateTimeImmutable(), cart: str_repeat('a', 32));
+        $declined = self::order(new \DateTimeImmutable());
+        $declined->openPayment('checkout-1', '/pay');
+        $declined->fail();
+        $neverOpened = self::order(new \DateTimeImmutable());
+        $neverOpened->fail();
+        $expired = self::order(new \DateTimeImmutable());
+        $expired->openPayment('checkout-2', '/pay');
+        $expired->fail();
+        $expired->expire();
+
+        self::assertSame([true, true, false, false], [$pending->isHeld(), $declined->isHeld(), $neverOpened->isHeld(), $expired->isHeld()]);
+    }
+
+    public function testAPaidOrderForgetsItsCart(): void
+    {
+        $order = self::order(new \DateTimeImmutable(), cart: str_repeat('a', 32));
+
+        self::assertSame(str_repeat('a', 32), $order->cart());
+
+        $order->pay('TX', new \DateTimeImmutable());
+
+        self::assertNull($order->cart());
+        self::assertFalse($order->isHeld());
     }
 
     public function testTheDeliveryFormIsTrimmedAndOptionalFieldsAreNullWhenEmpty(): void
@@ -107,7 +135,6 @@ final class OrderTest extends TestCase
 
         self::assertSame([OrderStatus::Paid, 'TX-1'], [$order->status(), $order->transactionCode()]);
         self::assertEquals($paidAt, $order->paidAt());
-        self::assertFalse($order->isHeldAt($paidAt));
 
         $this->expectException(OrderMoveRefused::class);
         $order->pay('TX-2', $paidAt);
@@ -297,7 +324,7 @@ final class OrderTest extends TestCase
         return $order;
     }
 
-    private static function order(\DateTimeImmutable $now, bool $test = false, ?Delivery $delivery = null): Order
+    private static function order(\DateTimeImmutable $now, bool $test = false, ?Delivery $delivery = null, ?string $cart = null): Order
     {
         return Order::place(
             'ML-AB12-CD34',
@@ -309,6 +336,7 @@ final class OrderTest extends TestCase
             self::lines(),
             650,
             $now,
+            $cart,
         );
     }
 

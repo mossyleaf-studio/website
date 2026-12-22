@@ -19,6 +19,7 @@ use App\Domain\Catalogue\ProductRepository;
 use App\Domain\Sales\Order;
 use App\Domain\Sales\OrderLine;
 use App\Domain\Sales\OrderRepository;
+use App\Domain\Sales\ReservationRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 
@@ -83,6 +84,7 @@ trait MovesOrders
             $this->gateway,
             $container->get(OrderRepository::class),
             $container->get(ProductRepository::class),
+            $container->get(ReservationRepository::class),
             $container->get(AtomicChange::class),
             $this->mails,
             $container->get(ClockInterface::class),

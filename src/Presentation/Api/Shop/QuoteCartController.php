@@ -42,6 +42,6 @@ final readonly class QuoteCartController
 
         $locale = ShopUrls::locale($request);
 
-        return new JsonResponse($this->json->of($this->pricer->quote($payload->lines(), $payload->country, $preview, $locale), $locale, $preview));
+        return new JsonResponse($this->json->of($this->pricer->quote($payload->lines(), $payload->country, $preview, $locale, $payload->cart), $locale, $preview));
     }
 }

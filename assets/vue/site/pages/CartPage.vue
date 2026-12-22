@@ -21,6 +21,8 @@ const cart = inject('cart');
 const quote = ref(null);
 const issues = ref([]);
 const failure = ref(null);
+const refused = ref([]);
+const unreserved = ref(null);
 const pending = ref(false);
 const heading = ref(null);
 let timer = null;
@@ -31,24 +33,28 @@ const country = computed({
     get: () => chosenCountry(stored.value.country, props.data.countries, props.data.defaultCountry),
     set: (code) => cart.setCountry(code),
 });
-const request = computed(() => JSON.stringify({ lines: stored.value.lines.map(({ sku, quantity }) => ({ sku, quantity })), country: country.value }));
+const request = computed(() => JSON.stringify({ lines: stored.value.lines.map(({ sku, quantity }) => ({ sku, quantity })), country: country.value, cart: cart.id.value ?? undefined }));
 const empty = computed(() => stored.value.lines.length === 0);
 const lines = computed(() => (quote.value ? pricedLines(stored.value, quote.value) : []));
 const units = computed(() => cart.units.value);
 
-const notices = computed(() => issueNotices(issues.value, t, locale.value));
+const notices = computed(() => issueNotices([...issues.value, ...refused.value], t, locale.value));
+const shown = computed(() => failure.value ?? unreserved.value);
 
 async function ask() {
     clearTimeout(timer);
-    const sent = request.value;
     failure.value = null;
+    pending.value = !empty.value;
+    const reserved = await cart.sync();
+    if (reserved.failure) unreserved.value = reserved.failure;
+    else if (reserved.issues.length) refused.value = reserved.issues;
+    const sent = request.value;
     if (empty.value) {
         pending.value = false;
         issues.value = [];
         return;
     }
 
-    pending.value = true;
     try {
         const answer = await postJson(props.data.quoteUrl, JSON.parse(sent));
         if (sent !== request.value) return;
@@ -70,11 +76,31 @@ watch(request, (current) => {
     else failure.value = null;
 });
 
-onMounted(ask);
+onMounted(async () => {
+    await cart.settled();
+    ask();
+});
 onBeforeUnmount(() => clearTimeout(timer));
 
+function changed() {
+    refused.value = [];
+    unreserved.value = null;
+}
+
+function changeQuantity(sku, quantity) {
+    changed();
+    cart.setQuantity(sku, quantity);
+}
+
+function retry() {
+    unreserved.value = null;
+    ask();
+}
+
 async function remove(sku) {
+    changed();
     cart.remove(sku);
+    cart.sync();
     await nextTick();
     heading.value?.focus();
 }
@@ -93,9 +119,9 @@ async function remove(sku) {
             </Notice>
         </div>
 
-        <Notice v-if="failure" class="cart__notice" tone="error" role="alert" data-test="cart-failure">
-            <p>{{ $t(`cart.failure.${failure}`) }}</p>
-            <PillButton class="cart__retry" tone="paper" data-test="cart-retry" @click="ask">{{ $t('cart.failure.retry') }}</PillButton>
+        <Notice v-if="shown" class="cart__notice" tone="error" role="alert" data-test="cart-failure">
+            <p>{{ $t(`cart.failure.${shown}`) }}</p>
+            <PillButton class="cart__retry" tone="paper" data-test="cart-retry" @click="retry">{{ $t('cart.failure.retry') }}</PillButton>
         </Notice>
 
         <div v-if="empty" class="cart__empty" data-test="cart-empty">
@@ -105,13 +131,13 @@ async function remove(sku) {
 
         <div v-else-if="quote" class="cart__body">
             <ul class="cart__lines" :aria-label="$t('cart.lines')">
-                <CartLine v-for="(line, index) in lines" :id="`cart-quantity-${index}`" :key="line.sku" :line="line" @quantity="cart.setQuantity(line.sku, $event)" @remove="remove(line.sku)" />
+                <CartLine v-for="(line, index) in lines" :id="`cart-quantity-${index}`" :key="line.sku" :line="line" @quantity="changeQuantity(line.sku, $event)" @remove="remove(line.sku)" />
             </ul>
-            <OrderSummary v-model:country="country" class="cart__summary" :quote="quote" :countries="data.countries" :checkout-url="data.checkoutUrl" :busy="pending || failure !== null" />
+            <OrderSummary v-model:country="country" class="cart__summary" :quote="quote" :countries="data.countries" :checkout-url="data.checkoutUrl" :busy="pending || shown !== null" />
             <p class="cart__more"><a :href="data.shopUrl" data-shop>{{ $t('cart.backToShop') }}</a></p>
         </div>
 
-        <div v-else-if="!failure" class="cart__loading" aria-busy="true" data-test="cart-loading">
+        <div v-else-if="!shown" class="cart__loading" aria-busy="true" data-test="cart-loading">
             <span class="visually-hidden">{{ $t('cart.loading') }}</span>
             <span v-for="row in Math.min(stored.lines.length, 3)" :key="row" class="cart__placeholder" aria-hidden="true" />
         </div>

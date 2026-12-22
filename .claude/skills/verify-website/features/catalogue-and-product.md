@@ -16,7 +16,8 @@ Browse products by category or collection (filter chips), then open a product: g
 - `prod-options` "Options" radio buttons when there is more than one variant.
 - `prod-stock` "In stock", "Last pieces" or "Sold out".
 - `prod-quantity` quantity with "One less" and "One more".
-- `prod-add` "Add to cart", green "Added to your cart." with "See the cart", red message when the cart is full.
+- `prod-add` "Add to cart", green "Added to your cart." with "See the cart" once the stock is reserved; red message when the cart is full, when only part or nothing was left, or when the shop cannot be reached.
+- `prod-in-cart` "In your cart: {count}" under the stock line when the cart holds the chosen option.
 - `prod-description` description (Markdown, `[data-description]`).
 - `prod-related` "You may also like".
 
@@ -30,10 +31,10 @@ Browse products by category or collection (filter chips), then open a product: g
 Preconditions: shop open or `/beta`.
 
 - **Browse.** `product-card` count; `[data-filters]` links; `/en/collection/autumn-market` is 404 for visitors, `[data-hidden]` in preview.
-- **Product.** `[data-breadcrumb]`, `buy-box`, `stock-state`, role spinbutton `Quantity`, buttons `One less`, `One more`, `Add to cart`; after adding, `cart-added`, `see-cart`, `cart-count` text `1`.
+- **Product.** `[data-breadcrumb]`, `buy-box`, `stock-state`, role spinbutton `Quantity`, buttons `One less`, `One more`, `Add to cart`; after adding, `cart-added`, `see-cart`, `in-cart`, `cart-count` text `1`. Last pieces taken by someone else and an unreachable shop: `verify spec reservation.spec.js`.
 - **Hidden note.** `/beta/en/shop/dew-greeting-card` shows `Visitors don’t see this product…`.
 - **Price.** `[data-price]`, `[data-price-note]`; description `[data-description]`; collection link `[data-product-collection]`.
-- **Proof.** `27-public-en-category-stickers.png` and `18-preview-product.png` from `steps/tour.mjs`, and `02-cart` of `steps/buy-a-product.mjs` after Add to cart (`cart-count` reads 1); nothing is stored; name the entry point (category tile, header menu or `/en/shop/<slug>`) next to each screenshot.
+- **Proof.** `27-public-en-category-stickers.png` and `18-preview-product.png` from `steps/tour.mjs`, and `02-cart` of `steps/buy-a-product.mjs` after Add to cart (`cart-count` reads 1); `scripts/verify sql "select sku, quantity from shop_reservation"` has the added line; name the entry point (category tile, header menu or `/en/shop/<slug>`) next to each screenshot.
 
 ## Gotchas
 

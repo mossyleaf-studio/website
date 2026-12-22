@@ -73,7 +73,7 @@ trait ShopsOnline
     /** @return array{reference: string, token: string, paymentId: string} */
     private static function placeWithoutRequest(): array
     {
-        self::push(self::shopProducts(3));
+        self::push(self::shopProducts(8));
         self::zone(Zone::France, 650, null, true);
         $placed = self::getContainer()->get(PlaceOrderHandler::class)(new PlaceOrder([new CartLine('STI-MOTH', 2)], 'FR', new Delivery(...self::CUSTOMER, region: null), Locale::En, true, 1250));
 

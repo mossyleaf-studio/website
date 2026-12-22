@@ -7,6 +7,7 @@ namespace App\Tests\Functional\Sales;
 use App\Application\Catalogue\CatalogueQueries;
 use App\Application\Sales\CartLine;
 use App\Application\Sales\CartPricer;
+use App\Application\Sales\PaymentState;
 use App\Domain\Sales\Exception\CartOutdated;
 use App\Domain\Sales\Exception\EmptyCart;
 use App\Domain\Sales\OrderLine;
@@ -115,19 +116,20 @@ final class PlaceOrderTest extends WebTestCase
         self::assertSame('reduced', $quote->issues[0]->type);
     }
 
-    public function testAnExpiredHoldFreesItsUnitsAtOnceWhateverTheStoredStatus(): void
+    public function testAnOrderPastItsTimeKeepsItsUnitsUntilSumUpAnswersThatItWasNotPaid(): void
     {
         $clock = self::mockTime('2026-11-20 10:00:00');
         self::stockTheShop();
         $placed = $this->placeOrder([['STI-MOTH', 3]], 1550);
+
+        $clock->sleep(36 * 60);
         self::assertSame(0, self::available('stickers-moth', 'STI-MOTH'));
 
-        $clock->sleep(35 * 60 - 1);
-        self::assertSame(0, self::available('stickers-moth', 'STI-MOTH'));
+        $this->gateway->script('checkout-1', PaymentState::Pending);
+        $this->confirm('checkout-1');
 
-        $clock->sleep(1);
+        self::assertSame(OrderStatus::Expired, self::order($placed->token, fresh: true)->status());
         self::assertSame(3, self::available('stickers-moth', 'STI-MOTH'));
-        self::assertSame(OrderStatus::Pending, self::order($placed->token)->status());
     }
 
     public function testTheLastUnitCannotBeOrderedTwice(): void

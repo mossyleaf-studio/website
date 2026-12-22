@@ -17,7 +17,8 @@ enum OrderStatus: string
     {
         return \in_array($next, match ($this) {
             self::Pending => [self::Paid, self::Failed, self::Expired],
-            self::Failed, self::Expired => [self::Paid],
+            self::Failed => [self::Paid, self::Expired],
+            self::Expired => [self::Paid],
             self::Paid => [self::Shipped, self::Cancelled],
             self::Shipped => [self::Cancelled],
             self::Cancelled => [],

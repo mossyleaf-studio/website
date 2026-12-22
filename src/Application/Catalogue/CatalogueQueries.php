@@ -11,8 +11,6 @@ use App\Domain\Catalogue\Collection;
 use App\Domain\Catalogue\CollectionRepository;
 use App\Domain\Catalogue\Product;
 use App\Domain\Catalogue\ProductRepository;
-use App\Domain\Sales\OrderRepository;
-use Psr\Clock\ClockInterface;
 use Symfony\Component\String\Slugger\SluggerInterface;
 
 final readonly class CatalogueQueries
@@ -23,8 +21,7 @@ final readonly class CatalogueQueries
         private ProductRepository $products,
         private CategoryRepository $categories,
         private SluggerInterface $slugger,
-        private OrderRepository $orders,
-        private ClockInterface $clock,
+        private HeldUnits $heldUnits,
         private CollectionRepository $collections,
     ) {
     }
@@ -48,11 +45,11 @@ final readonly class CatalogueQueries
     }
 
     /** @return list<ShopProductView> */
-    public function shop(bool $preview): array
+    public function shop(bool $preview, ?string $cart = null, bool $ownOrdersHold = false): array
     {
         $categoryKeys = $this->categoryKeys();
         $collectionKeys = $this->collectionKeys();
-        $held = $this->held();
+        $held = $this->held($cart, $ownOrdersHold);
 
         return array_map(fn (Product $product): ShopProductView => $this->shopView($product, $preview, $categoryKeys, $collectionKeys, $held), $this->products->forSale($preview));
     }
@@ -77,7 +74,7 @@ final readonly class CatalogueQueries
     {
         $product = $this->products->withSlug($slug);
 
-        return null !== $product && self::shows($product, $preview) ? $this->shopView($product, $preview, $this->categoryKeys(), $this->collectionKeys(), $this->held()) : null;
+        return null !== $product && self::shows($product, $preview) ? $this->shopView($product, $preview, $this->categoryKeys(), $this->collectionKeys(), $this->held(null, false)) : null;
     }
 
     /** @return list<ShopProductView> */
@@ -109,9 +106,16 @@ final readonly class CatalogueQueries
     }
 
     /** @return array<string, int> */
-    private function held(): array
+    private function held(?string $cart, bool $ownOrdersHold): array
     {
-        return $this->orders->heldUnits($this->clock->now());
+        $held = $this->heldUnits->byOthers($cart);
+        if ($ownOrdersHold && null !== $cart) {
+            foreach ($this->heldUnits->byOrdersOf($cart) as $sku => $units) {
+                $held[$sku] = ($held[$sku] ?? 0) + $units;
+            }
+        }
+
+        return $held;
     }
 
     /** @return array<string, string> */

@@ -109,6 +109,7 @@ final readonly class ShopPage
                 Locale::cases(),
             ),
             'cartUrl' => $this->urls->to('shop_cart', $locale, $preview),
+            'reservationUrl' => $this->urls->to('api_shop_reservation', $locale, $preview),
             'footer' => [
                 'links' => array_map(
                     static fn (ShopLinkView $link): array => ['id' => $link->id, 'title' => $link->title->in($locale), 'url' => $link->url],

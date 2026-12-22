@@ -21,6 +21,7 @@ function mount() {
     if (!content || !root) return null;
     const { layout, data } = JSON.parse(content.textContent);
     document.documentElement.lang = layout.locale;
+    cart.load(layout.reservationUrl);
     app = createApp(ShopApp, { layout, data }).use(createSiteI18n(layout.locale)).provide('cart', cart);
     app.mount(root);
     return root;
@@ -46,6 +47,11 @@ function arrive(root) {
     }, ANNOUNCE_DELAY);
 }
 
+window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    cart.refresh();
+    cart.load();
+});
 mount();
 document.addEventListener('turbo:before-render', unmount);
 document.addEventListener('turbo:render', () => {

@@ -10,6 +10,7 @@ use App\Application\Sales\OrderMails;
 use App\Domain\Catalogue\ProductRepository;
 use App\Domain\Sales\Exception\PaymentUnavailable;
 use App\Domain\Sales\OrderRepository;
+use App\Domain\Sales\ReservationRepository;
 use App\Presentation\VerifyPayment;
 use App\Tests\Support\InMemoryPaymentGateway;
 use App\Tests\Support\RecordingLogger;
@@ -32,7 +33,7 @@ final class VerifyPaymentTest extends TestCase
         $orders = $this->createStub(OrderRepository::class);
         $orders->method('withPaymentId')->willThrowException($failure);
         $logger = new RecordingLogger();
-        $handler = new ConfirmPaymentHandler(new InMemoryPaymentGateway(), $orders, $this->createStub(ProductRepository::class), $this->createStub(AtomicChange::class), $this->createStub(OrderMails::class), new MockClock(), new RecordingLogger());
+        $handler = new ConfirmPaymentHandler(new InMemoryPaymentGateway(), $orders, $this->createStub(ProductRepository::class), $this->createStub(ReservationRepository::class), $this->createStub(AtomicChange::class), $this->createStub(OrderMails::class), new MockClock(), new RecordingLogger());
 
         new VerifyPayment($handler, $logger)->verify('chk-secret');
 

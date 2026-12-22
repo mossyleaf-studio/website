@@ -12,7 +12,8 @@ Behaviour users and other systems rely on that has no screen.
 - `out-webhook` `POST /webhooks/sumup`: unsigned trigger that only asks SumUp to confirm that payment; always 204.
 - `out-catalogue` `PUT /integrations/catalogue` (mossytrunk pushes products and stock; token `MOSSYTRUNK_TOKEN`).
 - `out-orders-feed` `GET /integrations/orders` (mossytrunk pulls sales; settles stale orders first; 401 without the token).
-- `out-limits` rate limits: contact 5 per hour, quote 60 per minute, checkout 10 per 10 minutes, wrong integration tokens 10 per minute; 429 with Retry-After.
+- `out-settle` after a shop page or shop API answer, at most once a minute, unpaid orders past their 35 minutes are checked at SumUp and expire.
+- `out-limits` rate limits: contact 5 per hour, quote and reservation 60 per minute, 300 newly reserved units per hour, checkout 10 per 10 minutes, wrong integration tokens 10 per minute; 429 with Retry-After.
 - `out-door` shop door: closed means 302 to `/` for pages and 404 for the public API; `/beta/...` previews are editors only.
 
 ## How to get to it (user POV)

@@ -1,6 +1,6 @@
 # Cart
 
-`/en/cart`: lines, quantities, delivery country, shipping and total. The cart lives in the browser (`localStorage` key `mossyleaf.cart`), no cookie; prices come from the server.
+`/en/cart`: lines, quantities, delivery country, shipping and total. The cart lives in the browser (`localStorage` key `mossyleaf.cart`), no cookie; prices come from the server. Its units are reserved for an hour (`localStorage` key `mossyleaf.reservation`, table `shop_reservation`).
 
 ## Sub-features
 
@@ -12,8 +12,9 @@
 - `cart-shipping` Shipping amount, "Free" from the threshold, "{amount} more for free shipping."
 - `cart-total` Products, Shipping, Total.
 - `cart-empty` "Your cart is empty" and "Back to the shop".
-- `cart-issues` red "Your cart changed" when lines were removed or lowered.
-- `cart-failure` red box with "Try again" when the quote fails; grey placeholders while loading.
+- `cart-issues` red "Your cart changed" when lines were removed or lowered, also when a raised quantity is not granted (the quantity goes back).
+- `cart-stock-alert` the same red box at the top of any shop page, with "See the cart", when the hour is over and a line could not be reserved again; gone on the next page.
+- `cart-failure` red box with "Try again" when the quote fails or a raised quantity cannot be reserved; grey placeholders while loading.
 - `cart-checkout` "Go to checkout" when the quote is deliverable.
 
 ## How to get to it (user POV)
@@ -29,11 +30,14 @@ Preconditions: shop open or `/beta`; start empty (a fresh `visitor()`).
 - **Country.** `cart-country.selectOption('DE')` then `summary-shipping` contains 9.00; `FR` shows `missing-for-free` below the free threshold (40.00).
 - **Totals.** `summary-goods`, `summary-shipping`, `summary-total`.
 - **Empty.** `cart-empty`; seed an unknown SKU with `localStorage.setItem('mossyleaf.cart', ...)` to see `cart-issues`.
+- **Stock alert.** two visitors with the two blue `washi-tape-set` (STK-003-B): `page.clock.install()` before the first adds them, `request.post('/_fake/reservations/expire')`, the second adds them, `page.clock.fastForward('01:00:01')`, then any menu link of the first shows `stock-alert` and `cart-count` 0 (`verify spec reservation.spec.js`).
+- **Reserved.** `scripts/verify sql "select sku, quantity, expires_at from shop_reservation"` has one row per line, none after Remove.
 - **Checkout.** `checkout` button opens `/en/checkout`.
 - **Proof.** `shot('02-cart', buyer)` (journey `steps/buy-a-product.mjs` reaches the cart with one line, entry point: "See the cart" after Add to cart); the cart is the browser's storage, so the stored result is the line count and `summary-total` on screen; `scripts/verify sql "select count(*) from shop_order"` stays 0 until payment.
 
 ## Gotchas
 
-- `cart-failure` and the loading placeholders were not driven.
+- The loading placeholders were not driven; `cart-failure` shows with `page.route('**/reservation', (route) => route.abort())` and a raised quantity.
+- Every new browser context draws a new cart id: units reserved by an earlier run stay taken for an hour. Empty them with `request.delete('/_fake/reservations')` or `scripts/verify reset`.
 - The cart announcement (`cart-announcement`) is a screen-reader message on changes.
 - Shipping prices and thresholds are editable in admin Shipping; a run that changed them must restore them.

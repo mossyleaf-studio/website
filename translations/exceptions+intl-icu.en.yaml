@@ -32,6 +32,8 @@ sales:
     amount_too_large: '{field, select, price {A shipping price} other {A free shipping threshold}} is €{max, number} at most.'
     cart_too_large: 'A cart holds {max} different items at most.'
     cart_outdated: 'Your cart changed in the meantime: check the new total and try again.'
+    order_awaiting_payment: 'You already have an order waiting for its payment, and it holds the last pieces.'
+    reservation_quota_spent: 'Too many items reserved from this connection: try again later.'
     payment_unavailable: 'The payment could not be opened, nothing was charged: try again in a moment.'
     empty_cart: 'Your cart is empty.'
     region_required: 'Give the state, province or region of the address.'

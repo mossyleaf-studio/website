@@ -11,12 +11,12 @@ From "Go to checkout" to the paid order: contact and address form, terms, the ho
 - `co-terms` checkbox "I have read and accept the terms of sale." with a link to the terms page; `checkout-no-terms` note while the terms have no text.
 - `co-pay` "Pay {amount}" and the lock note.
 - `co-placed` green "An order is waiting for its payment" with "Follow this order".
-- `co-failure` red boxes: total changed (`checkout-outdated`), payment page failed, too many tries.
+- `co-failure` red boxes: total changed (`checkout-outdated`), payment page failed, too many tries, an order of the same cart already waiting for its payment and holding the last pieces (with a link to it).
 - `pay-page` hosted page `/_fake/sumup/<id>`: Pay, Decline, Back to the shop.
 - `order-page` `/en/order/<token>`: "Order {reference}", "Test order" tape (preview orders), status title and text (Thank you for your order, Payment not confirmed yet, The payment did not go through, Your order is on its way, cancelled), "Tracking number:", "Products ordered" with Products, Shipping, Total.
-- `order-actions` "Back to the payment page", "Back to the cart", "Reload the page" depending on the state.
+- `order-actions` "Back to the payment page" (also after a declined card, for 30 minutes), "Back to the cart", "Reload the page" depending on the state.
 - `order-mails` customer confirmation and studio notice (see emails).
-- `order-stock` stock is taken only when the order becomes paid.
+- `order-stock` stock is taken only when the order becomes paid; until then the cart's reservation, then the unpaid order, holds the units.
 
 ## How to get to it (user POV)
 
@@ -36,6 +36,7 @@ Preconditions: shop open (or `/beta`), a cart with one product; `await clearMail
 
 ## Gotchas
 
-- Proven by `steps/buy-a-product.mjs` and `steps/tour.mjs` (paid path); decline, `co-placed`, `co-failure`, region field and no-JS notes were not driven.
+- Proven by `steps/buy-a-product.mjs` and `steps/tour.mjs` (paid path); `co-placed`, `co-failure`, region field and no-JS notes were not driven.
 - Only the fake payment page exists here; real SumUp is never called.
-- A second buyer of the last unit gets "outdated"; rate limit: checkout 10 per 10 minutes per address.
+- The decline is driven by `verify spec checkout.spec.js`.
+- A second buyer of the last unit cannot add it to the cart; the checkout says "outdated" only when the reservation was lost; rate limit: checkout 10 per 10 minutes per address.

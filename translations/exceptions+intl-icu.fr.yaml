@@ -32,6 +32,8 @@ sales:
     amount_too_large: '{field, select, price {Un prix de livraison} other {Un seuil de livraison offerte}} ne dépasse pas {max, number} €.'
     cart_too_large: 'Un panier contient {max} articles différents au maximum.'
     cart_outdated: 'Votre panier a changé entre-temps : vérifiez le nouveau total et réessayez.'
+    order_awaiting_payment: 'Une de vos commandes attend déjà son paiement et garde les dernières pièces.'
+    reservation_quota_spent: 'Trop d’articles réservés depuis cette connexion : réessayez plus tard.'
     payment_unavailable: 'Le paiement n’a pas pu s’ouvrir, rien n’a été débité : réessayez dans un instant.'
     empty_cart: 'Votre panier est vide.'
     region_required: 'Indiquez l’État, la province ou la région de l’adresse.'

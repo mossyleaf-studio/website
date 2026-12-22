@@ -18,6 +18,8 @@ use Symfony\Component\Uid\Ulid;
 
 final readonly class DoctrineOrderRepository implements OrderRepository
 {
+    private const string HOLDING = 'o.status = :pending OR (o.status = :failed AND o.paymentId IS NOT NULL)';
+
     public function __construct(private EntityManagerInterface $entityManager)
     {
     }
@@ -54,25 +56,25 @@ final readonly class DoctrineOrderRepository implements OrderRepository
         return $order instanceof Order ? $order : null;
     }
 
-    public function heldUnits(\DateTimeImmutable $now): array
+    public function heldUnits(): array
     {
-        /** @var list<array{sku: string, units: int|string}> $rows */
+        /** @var list<array{cart: ?string, sku: string, units: int|string}> $rows */
         $rows = $this->entityManager
-            ->createQuery('SELECT l.sku AS sku, SUM(l.quantity) AS units FROM '.OrderLine::class.' l JOIN l.order o WHERE o.status = :pending AND o.expiresAt > :now GROUP BY l.sku')
+            ->createQuery('SELECT o.cart AS cart, l.sku AS sku, SUM(l.quantity) AS units FROM '.OrderLine::class.' l JOIN l.order o WHERE '.self::HOLDING.' GROUP BY o.cart, l.sku')
             ->setParameter('pending', OrderStatus::Pending->value)
-            ->setParameter('now', $now, Types::DATETIME_IMMUTABLE)
+            ->setParameter('failed', OrderStatus::Failed->value)
             ->getArrayResult();
 
-        return array_column(array_map(static fn (array $row): array => [$row['sku'], (int) $row['units']], $rows), 1, 0);
+        return array_map(static fn (array $row): array => ['cart' => $row['cart'], 'sku' => $row['sku'], 'units' => (int) $row['units']], $rows);
     }
 
-    public function testOrdersHoldingUnits(\DateTimeImmutable $now): int
+    public function testOrdersHoldingUnits(): int
     {
         return (int) $this->entityManager
-            ->createQuery('SELECT COUNT(o.id) FROM '.Order::class.' o WHERE o.test = true AND (o.status IN (:holding) OR (o.status = :pending AND o.expiresAt > :now))')
-            ->setParameter('holding', [OrderStatus::Paid->value, OrderStatus::Shipped->value])
+            ->createQuery('SELECT COUNT(o.id) FROM '.Order::class.' o WHERE o.test = true AND (o.status IN (:sold) OR ('.self::HOLDING.'))')
+            ->setParameter('sold', [OrderStatus::Paid->value, OrderStatus::Shipped->value])
             ->setParameter('pending', OrderStatus::Pending->value)
-            ->setParameter('now', $now, Types::DATETIME_IMMUTABLE)
+            ->setParameter('failed', OrderStatus::Failed->value)
             ->getSingleScalarResult();
     }
 
@@ -102,8 +104,9 @@ final readonly class DoctrineOrderRepository implements OrderRepository
     {
         /** @var list<Order> $orders */
         $orders = $this->entityManager
-            ->createQuery('SELECT o FROM '.Order::class.' o WHERE o.status = :pending AND o.expiresAt <= :now ORDER BY o.createdAt ASC, o.id ASC')
+            ->createQuery('SELECT o FROM '.Order::class.' o WHERE ('.self::HOLDING.') AND o.expiresAt <= :now ORDER BY o.createdAt ASC, o.id ASC')
             ->setParameter('pending', OrderStatus::Pending->value)
+            ->setParameter('failed', OrderStatus::Failed->value)
             ->setParameter('now', $now, Types::DATETIME_IMMUTABLE)
             ->getResult();
 

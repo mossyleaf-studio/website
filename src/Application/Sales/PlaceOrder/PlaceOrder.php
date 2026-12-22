@@ -18,6 +18,7 @@ final readonly class PlaceOrder
         public Locale $locale,
         public bool $preview,
         public int $expectedTotal,
+        public ?string $cart = null,
     ) {
     }
 }

@@ -18,10 +18,10 @@ interface OrderRepository
 
     public function lockWithPaymentId(string $paymentId): ?Order;
 
-    /** @return array<string, int> */
-    public function heldUnits(\DateTimeImmutable $now): array;
+    /** @return list<array{cart: ?string, sku: string, units: int}> */
+    public function heldUnits(): array;
 
-    public function testOrdersHoldingUnits(\DateTimeImmutable $now): int;
+    public function testOrdersHoldingUnits(): int;
 
     public function get(Ulid $id): Order;
 

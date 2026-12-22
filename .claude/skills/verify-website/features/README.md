@@ -4,7 +4,7 @@ Every user-facing feature of the public shop and the admin, one file per screen 
 
 ## Baseline preconditions
 
-- `scripts/verify up` finished and `scripts/verify doctor` says `doctor: ok`. `up` and `scripts/verify reset` reseed the test database with the e2e fixtures: shop closed, 3 categories (Prints, Stickers and tape, Paper goods), 2 collections (Forest critters shown, Autumn market hidden), 8 products (`moss-print`, `fern-print`, `meadow-sticker-sheet`, `leaf-sticker-pack` SKU STK-002 at 4.00 EUR, `washi-tape-set`, `postcard-set`, hidden `dew-greeting-card` CRD-002, retired `wall-calendar-2026`), 3 conventions (1 past, 2 upcoming), 2 links, 4 legal texts, no images, no orders, all three shipping zones on.
+- `scripts/verify up` finished and `scripts/verify doctor` says `doctor: ok`. `up` and `scripts/verify reset` reseed the test database with the e2e fixtures: shop closed, 3 categories (Prints, Stickers and tape, Paper goods), 2 collections (Forest critters shown, Autumn market hidden), 8 products (`moss-print`, `fern-print`, `meadow-sticker-sheet`, `leaf-sticker-pack` SKU STK-002 at 4.00 EUR, `washi-tape-set`, `postcard-set`, hidden `dew-greeting-card` CRD-002, retired `wall-calendar-2026`), 3 conventions (1 past, 2 upcoming), 2 links, 3 legal texts, no images, no orders, all three shipping zones on.
 - Admin sign-in: `await signIn()`. Public side: `const visitor = await visitor()` is a cookieless context.
 - The shop is closed at the start. While closed `/en/...` answers 302 to `/`. The editor sees the same pages under `/beta/en/...` at any time.
 - Handles in backticks written like `publish-bar` are `data-test` ids (`page.getByTestId('publish-bar')`); `[data-menu]` forms are CSS selectors; quoted names are button, link or label text on screen.
@@ -46,7 +46,7 @@ Each feature file starts with an H1 and one paragraph on what the user sees. The
 - [growing-note.md](./growing-note.md): the note at `/` while the shop is closed, wordmark, featured drawing, note sheet, `/beta/note/` preview.
 - [shop-home.md](./shop-home.md): home page, "Visit the shop", Studio picks, New in the shop, carousel arrows, about sheet, Browse by category tiles, Next convention ticket.
 - [catalogue-and-product.md](./catalogue-and-product.md): category and collection pages, filter chips, product cards, Sold out and Hidden tapes, product page, breadcrumb, gallery, options, stock line, quantity, Add to cart, related products.
-- [cart.md](./cart.md): cart page, lines, quantity, Remove, delivery country, shipping and free-shipping hint, total, empty cart, "Your cart changed", Go to checkout.
+- [cart.md](./cart.md): cart page, lines, quantity, Remove, delivery country, shipping and free-shipping hint, total, empty cart, "Your cart changed", stock reserved for an hour, Go to checkout.
 - [buy-a-product.md](./buy-a-product.md): checkout form, terms checkbox, Pay, hosted payment page (Pay, Decline), order status page, tracking number, "Test order" tape, order mails, stock.
 - [public-info-pages.md](./public-info-pages.md): Conventions tickets, About text and gallery, legal pages (Terms of sale, Legal notice, Privacy).
 - [contact.md](./contact.md): Contact page, Write to the studio form, spam trap, Message sent, rate limit, link cards, studio mail.
@@ -57,7 +57,7 @@ Each feature file starts with an H1 and one paragraph on what the user sees. The
 - [admin-conventions-shipping.md](./admin-conventions-shipping.md): admin Conventions (Add a convention, editor, Upcoming and Past) and Shipping (France, European Union, Rest of the world, price, Free from).
 - [admin-texts.md](./admin-texts.md): admin Texts (Logo, Fonts, Name and introduction, Home page note, About, Gallery heading, Shop notes: announcement bar and line under the prices).
 - [admin-links-images.md](./admin-links-images.md): admin Links (editor, tape, order) and Images (Add images, Featured, description).
-- [admin-legal.md](./admin-legal.md): admin Legal pages, four tabs, English and French texts.
+- [admin-legal.md](./admin-legal.md): admin Legal pages, three tabs, English and French texts.
 - [emails.md](./emails.md): order confirmation, new order notice, order shipped, contact message, `[TEST]` subjects.
 - [outside-the-window.md](./outside-the-window.md): robots.txt, sitemap.xml, favicon, uploaded media, SEO head, SumUp webhook, mossytrunk feeds, rate limits, shop door.
 

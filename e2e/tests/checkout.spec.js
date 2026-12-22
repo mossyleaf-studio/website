@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test.js';
 import { fillForm, MAILPIT, messages, openCheckout, pay, REFERENCE, stockOf } from './support/orders.js';
 import { signIn } from './support/session.js';
 
@@ -49,10 +49,11 @@ test('a declined payment says nothing was charged, keeps the cart and sends no m
     await expect(page.getByTestId('cart-line')).toHaveCount(1);
 });
 
-test('a second buyer of the last unit is told the cart changed', async ({ page, browser }) => {
+test('a second buyer of the last unit is told the cart changed once the first one lost the reservation', async ({ page, browser, request }) => {
     const units = await stockOf(page, 'STK-003-B');
     await openCheckout(page, [{ sku: 'STK-003-B', quantity: units }]);
     await fillForm(page);
+    expect((await request.post('/_fake/reservations/expire')).status()).toBe(204);
 
     const other = await browser.newContext();
     const rival = await other.newPage();
@@ -68,5 +69,27 @@ test('a second buyer of the last unit is told the cart changed', async ({ page, 
 
     await rival.getByTestId('fake-sumup-decline').click();
     await expect(rival.getByTestId('order-status')).toHaveAttribute('data-state', 'failed');
+    await deleteOrders(rival);
     await other.close();
 });
+
+test('a declined card keeps the last pieces: the order offers the payment page again and the cart keeps them', async ({ page }) => {
+    const units = await stockOf(page, 'STK-003-B');
+    await openCheckout(page, [{ sku: 'STK-003-B', quantity: units }]);
+    await fillForm(page);
+    await pay(page);
+    await page.getByTestId('fake-sumup-decline').click();
+
+    await expect(page.getByTestId('order-status')).toHaveAttribute('data-state', 'failed');
+    await expect(page.getByTestId('order-pay')).toBeVisible();
+    await page.getByTestId('order-cart').click();
+    await expect(page.getByTestId('cart-line')).toHaveCount(1);
+    await expect(page.getByTestId('cart-issues')).toHaveCount(0);
+    await deleteOrders(page);
+});
+
+async function deleteOrders(page) {
+    for (const order of await (await page.request.get('/api/admin/orders')).json()) {
+        if (order.status !== 'paid' && order.status !== 'shipped') await page.request.delete(`/api/admin/orders/${order.id}`);
+    }
+}
