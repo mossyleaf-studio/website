@@ -25,7 +25,7 @@ final class ShopContentFixtures extends Fixture
             "## Placeholder legal notice\nReplace this text with the studio's legal details.\n\n## Publisher\n- Studio name\n- Postal address\n\n### Hosting\n| Role | Name |\n| --- | --- |\n| Host | Example hosting |\n| Domain | Example registrar |\n\n#### Complaints\n**In this order:**\n\n1. Write to the studio\n2. Ask the mediator\n\nSee [the studio site](https://example.com).",
             "## Mentions légales provisoires\nRemplacez ce texte par les informations légales du studio.\n\n## Éditeur\n- Nom du studio\n- Adresse postale\n\n### Hébergement\n| Rôle | Nom |\n| --- | --- |\n| Hébergeur | Hébergeur d'exemple |\n| Domaine | Registraire d'exemple |\n\n#### Réclamations\n**Dans cet ordre :**\n\n1. Écrire au studio\n2. Saisir le médiateur\n\nVoir [le site du studio](https://example.com).",
         ],
-        'privacy' => [
+        'privacy-policy' => [
             "## Placeholder privacy policy\nReplace this text with the real privacy policy.\n\n## Data kept\n- Name and address of an order\n- Email for the confirmation\n\nMore on [the CNIL site](https://www.cnil.fr).",
             "## Politique de confidentialité provisoire\nRemplacez ce texte par la vraie politique de confidentialité.\n\n## Données conservées\n- Nom et adresse d'une commande\n- E-mail pour la confirmation\n\nPlus d'informations sur [le site de la CNIL](https://www.cnil.fr).",
         ],

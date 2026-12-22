@@ -24,7 +24,7 @@ final class LegalPagesApiTest extends WebTestCase
         self::assertEquals([
             ['kind' => 'terms', 'text' => '', 'textFr' => '', 'updatedAt' => null, 'preview' => ['en' => '/beta/en/legal/terms', 'fr' => '/beta/fr/legal/terms']],
             ['kind' => 'legal-notice', 'text' => '', 'textFr' => '', 'updatedAt' => null, 'preview' => ['en' => '/beta/en/legal/legal-notice', 'fr' => '/beta/fr/legal/legal-notice']],
-            ['kind' => 'privacy', 'text' => '', 'textFr' => '', 'updatedAt' => null, 'preview' => ['en' => '/beta/en/legal/privacy', 'fr' => '/beta/fr/legal/privacy']],
+            ['kind' => 'privacy-policy', 'text' => '', 'textFr' => '', 'updatedAt' => null, 'preview' => ['en' => '/beta/en/legal/privacy-policy', 'fr' => '/beta/fr/legal/privacy-policy']],
         ], self::pages($client));
     }
 
@@ -67,7 +67,7 @@ final class LegalPagesApiTest extends WebTestCase
         self::assertEquals([
             ['kind' => 'terms', 'text' => ['en' => 'Pay first.', 'fr' => 'Pay first.'], 'updatedAt' => '2027-06-13'],
             ['kind' => 'legal-notice', 'text' => ['en' => '', 'fr' => ''], 'updatedAt' => null],
-            ['kind' => 'privacy', 'text' => ['en' => '', 'fr' => ''], 'updatedAt' => null],
+            ['kind' => 'privacy-policy', 'text' => ['en' => '', 'fr' => ''], 'updatedAt' => null],
         ], Json::array(Json::decode((string) $site->shopContent()), 'legal'));
         self::assertStringNotContainsString('Pay first', $site->content());
         self::assertSame('Pay first.', self::getContainer()->get(ContentQueries::class)->shop(false)->legal[0]->text->fr);

@@ -35,7 +35,7 @@ const OPEN_SHOP = {
     about: 'about',
     contact: 'contact',
     'legal-terms': 'legal/terms',
-    'legal-privacy': 'legal/privacy',
+    'legal-privacy': 'legal/privacy-policy',
     'legal-notice': 'legal/legal-notice',
     'not-found': 'no-such-page',
 };
@@ -73,7 +73,7 @@ async function writeTheConventionsAndLegalPages(request) {
         text: '## Orders\nEvery order is confirmed by email once SumUp has taken the payment.\nPrices include VAT.\n\n## Delivery\n- France: 3 to 5 working days\n- European Union: 5 to 10 working days\n- Rest of the world: 10 to 20 working days\n\n## Questions\nWrite through [the contact page](https://mossyleaf.studio/en/contact).',
         textFr: '## Commandes\nChaque commande est confirmée par e-mail une fois le paiement accepté par SumUp.\nLes prix sont TTC.\n\n## Livraison\n- France : 3 à 5 jours ouvrés\n- Union européenne : 5 à 10 jours ouvrés\n- Reste du monde : 10 à 20 jours ouvrés\n\n## Questions\nÉcrivez via [la page contact](https://mossyleaf.studio/fr/contact).',
     });
-    await send(request, 'PUT', '/api/admin/legal-pages/privacy', { text: 'No tracker, no advertising cookie.', textFr: 'Aucun traceur, aucun cookie publicitaire.' });
+    await send(request, 'PUT', '/api/admin/legal-pages/privacy-policy', { text: 'No tracker, no advertising cookie.', textFr: 'Aucun traceur, aucun cookie publicitaire.' });
 }
 
 const CART = 'mossyleaf.cart';

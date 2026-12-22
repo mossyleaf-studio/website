@@ -8,6 +8,7 @@ The shell around every admin page.
 - `adm-signin-error` sign-in error page: message, "Sign in with mossyleaf", "Back to the site".
 - `adm-sidebar` brand "mossyleaf.studio" (links to Orders), groups Shop (Orders, Products, Conventions, Shipping) and Site (Texts, Links, Images, Legal pages); the current entry is highlighted; on small screens a scrolling strip.
 - `adm-user` signed-in email, "Public site" (opens `/` in a new tab), "Sign out".
+- `adm-language` button named after the other language ("Français" or "English"): reloads the page in it and remembers it a year in the `locale` cookie of this browser. Without the cookie the browser language decides.
 - `adm-toast` toasts at the bottom ("Saved.", deleted, errors).
 - `adm-selection` bottom bar when rows are selected: "{count} selected", "Deselect", page actions; Esc clears the selection.
 - `adm-confirm` delete buttons that ask twice ("Delete", "This cannot be undone.") and alert dialogs.
@@ -25,6 +26,7 @@ The shell around every admin page.
 Preconditions: baseline. `await signIn()` fills the mock form with the editor account and ends on `/admin/orders`.
 
 - **Sidebar.** role links named Orders, Products, Conventions, Shipping, Texts, Links, Images, Legal pages; text `editor@mossyleaf.test`; link `Public site`; button `Sign out`.
+- **Language.** button `Français`: `html[lang]` is `fr` and the link `Commandes` shows, also after a reload; button `English` goes back.
 - **Sign out.** click `Sign out`, URL matches `endsession` or `/`.
 - **Turned away.** sign in with groups `['mossydew']` (see the e2e `auth.spec.js`): role alert contains `does not have access`, link `Back to the site`.
 - **Selection.** tick `select-row` or `select-all`: `selection-bar` visible; `Escape` removes it.

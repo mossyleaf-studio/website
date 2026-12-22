@@ -13,3 +13,17 @@ test('the current menu entry is marked and Home leads to the shop home', async (
     await expect(navigation.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
     await expect(navigation.getByRole('link', { name: 'About' })).not.toHaveAttribute('aria-current', 'page');
 });
+
+test('the admin switches language from the sidebar, remembers it and switches back', async ({ page }) => {
+    await signIn(page);
+    await page.goto('/admin/legal');
+    const language = page.getByTestId('switch-language');
+    await expect(language).toHaveText('Français');
+    await language.click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+    await page.goto('/admin/orders');
+    await expect(page.getByRole('link', { name: 'Commandes' })).toBeVisible();
+    await expect(language).toHaveText('English');
+    await language.click();
+    await expect(page.getByRole('link', { name: 'Orders', exact: true })).toBeVisible();
+});

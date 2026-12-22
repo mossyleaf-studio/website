@@ -455,7 +455,7 @@
         "kinds": {
             "terms": "Conditions de vente",
             "legal-notice": "Mentions légales",
-            "privacy": "Politique de confidentialité"
+            "privacy-policy": "Politique de confidentialité"
         },
         "hidden": "Vide : non affichée dans la boutique",
         "changed": "Dernière modification {when}",

@@ -169,7 +169,7 @@
         "title": {
             "terms": "Conditions Générales de Vente",
             "legal-notice": "Mentions Légales",
-            "privacy": "Politique de Confidentialité"
+            "privacy-policy": "Politique de Confidentialité"
         }
     },
     "checkout": {

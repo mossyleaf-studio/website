@@ -16,7 +16,7 @@ test('the terms changed in the admin show on the preview, and the editor keeps u
     await expect(page.locator('[data-legal]').getByRole('link', { name: 'Terms of Sale' })).toBeVisible();
 
     await page.goto('/admin/legal');
-    const privacy = page.getByTestId('legal-tab-privacy');
+    const privacy = page.getByTestId('legal-tab-privacy-policy');
     await privacy.click();
     await expect(privacy).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByTestId('legal-tab-terms')).toHaveAttribute('aria-pressed', 'false');
@@ -31,7 +31,7 @@ test('the terms changed in the admin show on the preview, and the editor keeps u
     await privacy.click();
     await expect(editorOf(form, 'text')).toHaveText('');
     await expect(editorOf(form, 'textFr')).toHaveText('Brouillon en cours.');
-    await expect(page.getByTestId('legal-preview')).toHaveAttribute('href', '/beta/en/legal/privacy');
+    await expect(page.getByTestId('legal-preview')).toHaveAttribute('href', '/beta/en/legal/privacy-policy');
 });
 
 test('a legal text is formatted with the toolbar, saved as Markdown and shown formatted on the preview', async ({ page }) => {

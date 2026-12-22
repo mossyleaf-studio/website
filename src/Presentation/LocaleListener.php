@@ -25,8 +25,9 @@ final readonly class LocaleListener
         }
 
         $request = $event->getRequest();
-        $route = $request->attributes->get('_locale');
-        $locale = \in_array($route, self::LOCALES, true) ? $route : $request->getPreferredLanguage(self::LOCALES) ?? self::LOCALES[0];
+        $locale = array_find([$request->attributes->get('_locale'), $request->cookies->get('locale')], static fn (mixed $chosen): bool => \in_array($chosen, self::LOCALES, true))
+            ?? $request->getPreferredLanguage(self::LOCALES)
+            ?? self::LOCALES[0];
         $request->setLocale($locale);
         $this->locales->setLocale($locale);
     }

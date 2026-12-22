@@ -125,7 +125,7 @@ final class SeoTest extends WebTestCase
         self::assertResponseHeaderSame('Content-Type', 'application/xml; charset=UTF-8');
         self::assertResponseNotHasHeader('Set-Cookie');
         $sitemap = new \SimpleXMLElement((string) $client->getResponse()->getContent());
-        $pages = ['', 'category/prints', 'shop/prints-fox', 'shop/prints-owl', 'conventions', 'about', 'contact', 'legal/terms', 'legal/legal-notice', 'legal/privacy'];
+        $pages = ['', 'category/prints', 'shop/prints-fox', 'shop/prints-owl', 'conventions', 'about', 'contact', 'legal/terms', 'legal/legal-notice', 'legal/privacy-policy'];
         $expected = [];
         foreach ($pages as $page) {
             foreach (['en', 'fr'] as $locale) {

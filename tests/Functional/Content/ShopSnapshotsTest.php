@@ -39,7 +39,7 @@ final class ShopSnapshotsTest extends KernelTestCase
 
         self::assertEquals($shop, $read);
         self::assertSame(['Boutique Etsy', 'blossom', true, 'Caveat'], [$read->links[0]->title->fr, $read->links[0]->tape, $read->artworks[0]->featured, $read->headingFont?->family]);
-        self::assertSame([['terms', "## Terms\n\nPay first."], ['privacy', '']], array_map(static fn (ShopLegalPageView $page): array => [$page->kind, $page->text->fr], $read->legal));
+        self::assertSame([['terms', "## Terms\n\nPay first."], ['privacy-policy', '']], array_map(static fn (ShopLegalPageView $page): array => [$page->kind, $page->text->fr], $read->legal));
     }
 
     public function testADocumentFrozenBeforeAFieldExistedStillReads(): void

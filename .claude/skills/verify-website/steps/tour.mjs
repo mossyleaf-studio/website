@@ -160,8 +160,8 @@ export default async ({ expect, page, signIn, visitor, shot, mails, clearMails, 
     });
     await step('admin-legal', async () => {
         await page.goto('/admin/legal');
-        for (const kind of ['terms', 'legal-notice', 'privacy']) await expect(t(page, `legal-tab-${kind}`)).toBeVisible();
-        await t(page, 'legal-tab-privacy').click();
+        for (const kind of ['terms', 'legal-notice', 'privacy-policy']) await expect(t(page, `legal-tab-${kind}`)).toBeVisible();
+        await t(page, 'legal-tab-privacy-policy').click();
         await expect(t(page, 'legal-form')).toBeVisible();
         await expect(t(page, 'legal-preview')).toBeVisible();
         await shot('13-legal');
@@ -295,7 +295,7 @@ export default async ({ expect, page, signIn, visitor, shot, mails, clearMails, 
             ['/en/collection/forest-critters', (p) => expect(p.locator('[data-filters]')).toBeVisible()],
             ['/en/conventions', (p) => expect(t(p, 'convention-ticket').first()).toBeVisible()],
             ['/en/about', (p) => expect(p.locator('[data-paragraphs]')).toBeVisible()],
-            ['/en/legal/privacy', (p) => expect(t(p, 'legal-page')).toBeVisible()],
+            ['/en/legal/privacy-policy', (p) => expect(t(p, 'legal-page')).toBeVisible()],
             ['/en/nowhere', (p) => expect(p.getByRole('heading', { name: 'Page not found' })).toBeVisible()],
         ]) {
             await buyer.goto(url);

@@ -4,10 +4,16 @@ export const LANGUAGES = [
 ];
 
 const DEFAULT_LANGUAGE = 'en';
+const ONE_YEAR = 60 * 60 * 24 * 365;
 
 export function currentLanguage() {
     const language = document.body?.dataset.locale;
     return LANGUAGES.some((known) => known.value === language) ? language : DEFAULT_LANGUAGE;
+}
+
+export function chooseLanguage(language) {
+    document.cookie = `locale=${language}; path=/; max-age=${ONE_YEAR}; SameSite=Lax`;
+    window.location.reload();
 }
 
 export function intlLocale() {
