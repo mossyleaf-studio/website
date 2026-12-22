@@ -14,6 +14,7 @@ use App\Domain\Catalogue\PhotoFile;
 use App\Domain\Catalogue\Product;
 use App\Domain\Catalogue\ProductPhoto;
 use App\Domain\Catalogue\ProductVariant;
+use App\Domain\Content\Convention;
 use App\Domain\Shared\Locale;
 use App\Domain\Shared\Translation;
 use App\Presentation\Integration\CatalogueProductPayload;
@@ -24,10 +25,12 @@ use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\Uid\Ulid;
 
 final class CatalogueIntegrationTest extends WebTestCase
 {
+    use ClockSensitiveTrait;
     private const string TOKEN = 'test-mossytrunk-token-0123456789abcdef';
     private const string FOX = '01JD3K7Q0000000000000000F0';
     private const string OWL = '01JD3K7Q0000000000000000F1';
@@ -311,7 +314,7 @@ final class CatalogueIntegrationTest extends WebTestCase
         self::push($client, [
             self::fox(['collection' => ['id' => self::FOLK, 'name' => 'Forest folk']]),
             self::owl(['collection' => null]),
-        ], leftOut: ['NOT-AN-ORDER', '']);
+        ], leftOut: ['NOT-AN-ORDER', ''], events: [self::event()]);
 
         JsonContract::assertValid('catalogue', (string) $client->getRequest()->getContent());
         self::assertResponseIsSuccessful();
@@ -466,6 +469,9 @@ final class CatalogueIntegrationTest extends WebTestCase
     {
         yield 'no products' => [['items' => []]];
         yield 'a left out order that is not a text' => [['products' => [self::owl()], 'leftOut' => [12]]];
+        yield 'an event on a day that does not exist' => [['products' => [self::owl()], 'events' => [self::event(['startsOn' => '2027-02-30'])]]];
+        yield 'an event that ends before it starts' => [['products' => [self::owl()], 'events' => [self::event(['endsOn' => '2027-07-07'])]]];
+        yield 'an event sent twice' => [['products' => [self::owl()], 'events' => [self::event(), self::event()]]];
     }
 
     /**
@@ -481,6 +487,7 @@ final class CatalogueIntegrationTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(422);
         self::assertNothingChanged();
+        self::assertSame(0, self::rows('convention'));
     }
 
     public function testAPushThatFailsHalfwayLeavesTheCatalogueAsItWas(): void
@@ -637,6 +644,72 @@ final class CatalogueIntegrationTest extends WebTestCase
         self::assertSame(0, self::rows('collection'));
     }
 
+    public function testEventsBecomeHiddenConventionsThatFollowThemAndKeepTheWebsiteSide(): void
+    {
+        self::mockTime('2027-06-01 12:00');
+        $client = self::createClient();
+        $long = str_repeat('é', 255);
+
+        self::push($client, [self::fox()], events: [self::event(), self::event(['id' => self::NIGHT, 'name' => $long, 'place' => $long])]);
+
+        self::assertResponseIsSuccessful();
+        $cut = str_repeat('é', 120);
+        self::assertSame([['Japan Expo', 'Paris', '2027-07-08', '2027-07-11', null, '', false], [$cut, $cut, '2027-07-08', '2027-07-11', null, '', false]], self::conventions());
+
+        $japan = self::entityManager()->getRepository(Convention::class)->findOneBy(['sourceId' => new Ulid(self::FOLK)]);
+        self::assertNotNull($japan);
+        $japan->revise('Japan Expo', 'Paris', $japan->startsOn(), $japan->endsOn(), 'https://japan.example/', Translation::of('Hall 5', ''));
+        $japan->show();
+        self::entityManager()->flush();
+
+        $moved = self::event(['name' => 'Japan Expo 2027', 'startsOn' => '2027-07-15', 'endsOn' => '2027-07-18']);
+        self::push($client, [self::fox()], events: [$moved]);
+        self::push($client, [self::fox()], events: [$moved]);
+        self::push($client, [self::fox()]);
+
+        self::assertResponseIsSuccessful();
+        self::assertSame([['Japan Expo 2027', 'Paris', '2027-07-15', '2027-07-18', 'https://japan.example/', 'Hall 5', true]], self::conventions());
+    }
+
+    public function testAnEventGoneFromTheListIsRemovedUnlessItIsOverOrTypedByHand(): void
+    {
+        self::mockTime('2027-07-10 23:30 UTC');
+        $client = self::createClient();
+        self::push($client, [self::fox()], events: [
+            self::event(['name' => 'Ended yesterday in Paris', 'startsOn' => '2027-07-10', 'endsOn' => '2027-07-10']),
+            self::event(['id' => self::NIGHT, 'name' => 'Ends today', 'startsOn' => '2027-07-11', 'endsOn' => '2027-07-11']),
+        ]);
+        self::entityManager()->persist(Convention::plan('By hand', 'Lyon', new \DateTimeImmutable('2027-09-01'), new \DateTimeImmutable('2027-09-02'), null, Translation::none()));
+        self::entityManager()->flush();
+
+        self::push($client, [self::fox()], events: []);
+
+        self::assertResponseIsSuccessful();
+        self::assertSame(['By hand', 'Ended yesterday in Paris'], array_column(self::conventions(), 0));
+    }
+
+    /**
+     * @param array<string, mixed> $changes
+     *
+     * @return array<string, mixed>
+     */
+    private static function event(array $changes = []): array
+    {
+        return $changes + ['id' => self::FOLK, 'name' => 'Japan Expo', 'place' => 'Paris', 'startsOn' => '2027-07-08', 'endsOn' => '2027-07-11'];
+    }
+
+    /**
+     * @return list<array{string, string, string, string, ?string, string, bool}>
+     */
+    private static function conventions(): array
+    {
+        self::entityManager()->clear();
+        $conventions = self::entityManager()->getRepository(Convention::class)->findBy([], ['name' => 'ASC']);
+        usort($conventions, static fn (Convention $a, Convention $b): int => strcmp($a->name(), $b->name()));
+
+        return array_map(static fn (Convention $convention): array => [$convention->name(), $convention->place(), $convention->startsOn()->format('Y-m-d'), $convention->endsOn()->format('Y-m-d'), $convention->url(), $convention->note()->en, $convention->isShown()], $conventions);
+    }
+
     private static function assertNothingChanged(): void
     {
         self::assertSame(2, self::rows('product'));
@@ -648,12 +721,13 @@ final class CatalogueIntegrationTest extends WebTestCase
     }
 
     /**
-     * @param list<array<string, mixed>> $products
-     * @param list<string>|null          $leftOut
+     * @param list<array<string, mixed>>      $products
+     * @param list<string>|null               $leftOut
+     * @param list<array<string, mixed>>|null $events
      */
-    private static function push(KernelBrowser $client, array $products, string $token = self::TOKEN, ?array $leftOut = null): void
+    private static function push(KernelBrowser $client, array $products, string $token = self::TOKEN, ?array $leftOut = null, ?array $events = null): void
     {
-        $body = ['products' => $products] + (null === $leftOut ? [] : ['leftOut' => $leftOut]);
+        $body = ['products' => $products] + (null === $leftOut ? [] : ['leftOut' => $leftOut]) + (null === $events ? [] : ['events' => $events]);
         $client->jsonRequest('PUT', '/integrations/catalogue', $body, ['HTTP_AUTHORIZATION' => 'Bearer '.$token]);
     }
 

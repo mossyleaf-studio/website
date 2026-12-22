@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Api;
 
+use App\Domain\Content\Convention;
 use App\Tests\Support\Json;
 use App\Tests\Support\SignsInClient;
+use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -29,7 +31,7 @@ final class ConventionsApiTest extends WebTestCase
         self::assertResponseStatusCodeSame(201);
         $convention = Json::decode((string) $client->getResponse()->getContent());
         self::assertTrue(Ulid::isValid(Json::string($convention, 'id')));
-        self::assertEquals(['id' => $convention['id'], ...self::JAPAN_EXPO, 'upcoming' => true], $convention);
+        self::assertEquals(['id' => $convention['id'], ...self::JAPAN_EXPO, 'upcoming' => true, 'shown' => true, 'sourced' => false], $convention);
         self::assertSame([$convention], self::conventions($client));
 
         $client->jsonRequest('PUT', '/api/admin/conventions/'.Json::string($convention, 'id'), [...self::JAPAN_EXPO, 'endsOn' => '2027-07-12', 'url' => '', 'noteFr' => '']);
@@ -42,6 +44,34 @@ final class ConventionsApiTest extends WebTestCase
 
         $client->jsonRequest('DELETE', '/api/admin/conventions/'.Json::string($convention, 'id'));
         self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testAConventionFromMossytrunkIsShownAndHiddenAndOnlyItsLinkAndNoteAreEdited(): void
+    {
+        self::mockTime('2027-06-01 12:00');
+        $client = self::signedInClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $pushed = Convention::pushed(new Ulid(), 'Japan Expo', 'Paris Nord Villepinte', new \DateTimeImmutable('2027-07-08'), new \DateTimeImmutable('2027-07-11'));
+        $entityManager->persist($pushed);
+        $entityManager->flush();
+        $url = '/api/admin/conventions/'.$pushed->id();
+
+        self::assertSame([false, true], [Json::at(self::conventions($client), 0, 'shown'), Json::at(self::conventions($client), 0, 'sourced')]);
+        $client->jsonRequest('PUT', $url.'/visibility');
+        self::assertResponseIsSuccessful();
+        self::assertTrue(Json::at(self::conventions($client), 0, 'shown'));
+        $client->jsonRequest('DELETE', $url.'/visibility');
+        self::assertResponseIsSuccessful();
+        self::assertFalse(Json::at(self::conventions($client), 0, 'shown'));
+
+        $client->jsonRequest('PUT', $url, [...self::JAPAN_EXPO, 'endsOn' => '2027-07-12']);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame('content.convention_from_mossytrunk', Json::string(Json::decode((string) $client->getResponse()->getContent()), 'code'));
+        self::assertSame(['2027-07-11', null], [Json::at(self::conventions($client), 0, 'endsOn'), Json::at(self::conventions($client), 0, 'url')]);
+
+        $client->jsonRequest('PUT', $url, self::JAPAN_EXPO);
+        self::assertResponseIsSuccessful();
+        self::assertSame([self::JAPAN_EXPO['url'], 'Hall 5', false], [Json::at(self::conventions($client), 0, 'url'), Json::at(self::conventions($client), 0, 'note'), Json::at(self::conventions($client), 0, 'shown')]);
     }
 
     public function testTheAdminListsTheUpcomingConventionsFirstThenThePastOnes(): void

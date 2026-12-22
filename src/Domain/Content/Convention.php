@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Content;
 
 use App\Domain\Content\Exception\ConventionEndsBeforeStart;
+use App\Domain\Content\Exception\ConventionFromMossytrunk;
 use App\Domain\Shared\Exception\EmptyText;
 use App\Domain\Shared\Exception\TextTooLong;
 use App\Domain\Shared\Translation;
@@ -27,6 +28,12 @@ class Convention
     #[ORM\Column(type: UlidType::NAME, unique: true)]
     private Ulid $id;
 
+    #[ORM\Column(type: UlidType::NAME, unique: true, nullable: true)]
+    private ?Ulid $sourceId;
+
+    #[ORM\Column]
+    private bool $shown;
+
     #[ORM\Column(length: self::MAX_NAME)]
     private string $name;
 
@@ -45,9 +52,11 @@ class Convention
     #[ORM\Embedded(class: Translation::class, columnPrefix: 'note_')]
     private Translation $note;
 
-    private function __construct()
+    private function __construct(?Ulid $sourceId = null)
     {
         $this->id = new Ulid();
+        $this->sourceId = $sourceId;
+        $this->shown = null === $sourceId;
     }
 
     public static function plan(string $name, string $place, \DateTimeImmutable $startsOn, \DateTimeImmutable $endsOn, ?string $url, Translation $note): self
@@ -58,23 +67,52 @@ class Convention
         return $convention;
     }
 
+    public static function pushed(Ulid $sourceId, string $name, string $place, \DateTimeImmutable $startsOn, \DateTimeImmutable $endsOn): self
+    {
+        $convention = new self($sourceId);
+        $convention->reschedule($name, $place, $startsOn, $endsOn);
+        $convention->url = null;
+        $convention->note = Translation::none();
+
+        return $convention;
+    }
+
     public function revise(string $name, string $place, \DateTimeImmutable $startsOn, \DateTimeImmutable $endsOn, ?string $url, Translation $note): void
+    {
+        if (null !== $this->sourceId && !$this->isScheduled($name, $place, $startsOn, $endsOn)) {
+            throw new ConventionFromMossytrunk();
+        }
+        if ($note->exceeds(self::MAX_NOTE)) {
+            throw new TextTooLong('convention_note', self::MAX_NOTE);
+        }
+
+        $this->reschedule($name, $place, $startsOn, $endsOn);
+        $this->url = self::validUrl($url);
+        $this->note = $note;
+    }
+
+    public function reschedule(string $name, string $place, \DateTimeImmutable $startsOn, \DateTimeImmutable $endsOn): void
     {
         $startsOn = $startsOn->setTime(0, 0);
         $endsOn = $endsOn->setTime(0, 0);
         if ($endsOn < $startsOn) {
             throw new ConventionEndsBeforeStart();
         }
-        if ($note->exceeds(self::MAX_NOTE)) {
-            throw new TextTooLong('convention_note', self::MAX_NOTE);
-        }
 
         $this->name = self::text('convention_name', $name, self::MAX_NAME);
         $this->place = self::text('convention_place', $place, self::MAX_PLACE);
         $this->startsOn = $startsOn;
         $this->endsOn = $endsOn;
-        $this->url = self::validUrl($url);
-        $this->note = $note;
+    }
+
+    public function show(): void
+    {
+        $this->shown = true;
+    }
+
+    public function hide(): void
+    {
+        $this->shown = false;
     }
 
     public function isOverOn(\DateTimeImmutable $day): bool
@@ -85,6 +123,16 @@ class Convention
     public function id(): Ulid
     {
         return $this->id;
+    }
+
+    public function sourceId(): ?Ulid
+    {
+        return $this->sourceId;
+    }
+
+    public function isShown(): bool
+    {
+        return $this->shown;
     }
 
     public function name(): string
@@ -115,6 +163,12 @@ class Convention
     public function note(): Translation
     {
         return $this->note;
+    }
+
+    private function isScheduled(string $name, string $place, \DateTimeImmutable $startsOn, \DateTimeImmutable $endsOn): bool
+    {
+        return [trim($name), trim($place), $startsOn->format(self::DAY), $endsOn->format(self::DAY)]
+            === [$this->name, $this->place, $this->startsOn->format(self::DAY), $this->endsOn->format(self::DAY)];
     }
 
     private static function text(string $field, string $value, int $max): string

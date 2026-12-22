@@ -30,7 +30,7 @@ final readonly class ConventionQueries
     /** @return list<ConventionView> */
     public function upcoming(): array
     {
-        return array_values(array_filter($this->views(), static fn (ConventionView $view): bool => $view->upcoming));
+        return array_values(array_filter($this->views(), static fn (ConventionView $view): bool => $view->upcoming && $view->shown));
     }
 
     public function view(Convention $convention): ConventionView
@@ -46,7 +46,7 @@ final readonly class ConventionQueries
         return array_map(static fn (Convention $convention): ConventionView => ConventionView::of($convention, $today), $this->conventions->all());
     }
 
-    private function today(): \DateTimeImmutable
+    public function today(): \DateTimeImmutable
     {
         return $this->clock->now()->setTimezone(new \DateTimeZone(self::STUDIO_TIMEZONE));
     }

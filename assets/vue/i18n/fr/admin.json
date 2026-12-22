@@ -423,6 +423,10 @@
         "past": "Passées",
         "empty": "Aucune convention pour l’instant",
         "emptyHint": "Ajoutez le prochain pour que les visiteurs sachent où trouver le studio.",
+        "show": "Afficher {name}",
+        "hidden": "Masquée",
+        "sourced": "Venue de MossyTrunk",
+        "sourcedHint": "Le nom, le lieu et les dates viennent de MossyTrunk : modifiez-les là-bas.",
         "urlHint": "Facultatif, doit commencer par https://.",
         "fields": {
             "name": "Nom",

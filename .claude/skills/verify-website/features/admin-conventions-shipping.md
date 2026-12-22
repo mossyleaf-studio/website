@@ -5,7 +5,9 @@ Conventions are the dates the studio sells at (live at once, no Publish). Shippi
 ## Sub-features
 
 - `conv-add` "Add a convention" opens the editor.
-- `conv-lists` cards "Upcoming" and "Past" with a select-all checkbox; a row: name, place and days, pencil, trash.
+- `conv-lists` cards "Upcoming" and "Past" with a select-all checkbox; a row: name, place and days, "Show {name}" switch, pencil, trash; badges "Hidden" and "From MossyTrunk" when they apply.
+- `conv-shown` the switch is live, no Publish; a hidden convention is nowhere in the shop, preview included.
+- `conv-sourced` one that came from a MossyTrunk event (`PUT /integrations/catalogue`, `events`) arrives hidden; its editor shows a hint and Name, Place, First day and Last day are read-only; Website and Note stay editable.
 - `conv-editor` dialog "New convention" / "Edit the convention": Name, Place, First day, Last day, Website, Note (EN and FR, rich text editor saved as Markdown: `[data-name="note"]`, `[data-name="noteFr"]`; Escape in its link form closes only the form, a second Escape closes the dialog).
 - `conv-bulk` selection bar "Delete {count} conventions".
 - `conv-empty` "No convention yet".
@@ -25,7 +27,9 @@ Conventions are the dates the studio sells at (live at once, no Publish). Shippi
 Preconditions: baseline (3 conventions: 1 past, 2 upcoming).
 
 - **Conventions.** `convention-row` count 3, `convention-add`, `convention-editor` (role dialog), rows have pencil and trash buttons; Esc closes the editor.
-- **Public effect.** `/en/conventions` lists upcoming ones only.
+- **Public effect.** `/en/conventions` lists upcoming shown ones only.
+- **Shown switch.** `convention-shown` in a `convention-row`; click it, `convention-hidden` appears and the name leaves `/beta/en/conventions`; click again to restore.
+- **From MossyTrunk.** Seed one with `scripts/verify sql "insert into convention (id, source_id, shown, name, place, starts_on, ends_on, note_en, note_fr) values (gen_random_uuid(), gen_random_uuid(), false, 'Moss fair', 'Lille', current_date + 30, current_date + 31, '', '')"`, reload: the row has `convention-hidden` and `convention-sourced`, the editor `convention-sourced-hint` and read-only fields. `scripts/verify reset` afterwards.
 - **Shipping.** `shipping-hint`, `zone-france`, `zone-france-enabled`, `zone-france-price`, `zone-france-free-from`, `zone-france-save` (same for `eu`, `world`); `shipping-note` where present.
 - **Effect.** change France price, save, then the cart shows the new shipping (the e2e `cart.spec.js` does this).
 - **Proof.** `08-convention-editor.png` and `09-shipping.png` from `steps/tour.mjs`; `scripts/verify sql "select count(*) from convention"` returns 3 before any add, and after a shipping save the cart (cart.md) shows the new price. Entry point: sidebar Conventions or Shipping; `steps/tour.mjs` opens both.
