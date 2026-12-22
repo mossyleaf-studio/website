@@ -34,14 +34,23 @@ final class LocaleListenerTest extends TestCase
         self::assertSame('fr', $request->getLocale());
     }
 
+    public function testTheLanguageChosenInTheAdminWinsOverTheBrowserLanguageButNotOverTheAddress(): void
+    {
+        [$chosen] = self::listen([], 'en-GB,en;q=0.9', 'fr');
+        [$address] = self::listen(['_locale' => 'en'], 'en', 'fr');
+        [$unknown] = self::listen([], 'fr', 'de');
+
+        self::assertSame(['fr', 'en', 'fr'], [$chosen->getLocale(), $address->getLocale(), $unknown->getLocale()]);
+    }
+
     /**
      * @param array<string, string> $attributes
      *
      * @return array{Request, LocaleSwitcher}
      */
-    private static function listen(array $attributes, string $acceptLanguage): array
+    private static function listen(array $attributes, string $acceptLanguage, ?string $cookie = null): array
     {
-        $request = Request::create('/', server: ['HTTP_ACCEPT_LANGUAGE' => $acceptLanguage]);
+        $request = Request::create('/', cookies: array_filter(['locale' => $cookie]), server: ['HTTP_ACCEPT_LANGUAGE' => $acceptLanguage]);
         $request->attributes->add($attributes);
         $locales = new LocaleSwitcher('en', []);
         new LocaleListener($locales)(new RequestEvent(new class implements HttpKernelInterface {

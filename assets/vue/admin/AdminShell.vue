@@ -1,5 +1,5 @@
 <script setup>
-import { CalendarDays, ExternalLink, Image, Scale, Link2, LogOut, Package, ShoppingBag, Truck, Type } from '@lucide/vue';
+import { CalendarDays, ExternalLink, Image, Languages, Scale, Link2, LogOut, Package, ShoppingBag, Truck, Type } from '@lucide/vue';
 import { ConfigProvider, TooltipProvider } from 'reka-ui';
 import { nextTick, useTemplateRef, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -7,10 +7,11 @@ import { useI18n } from 'vue-i18n';
 import ToastHost from '../components/ui/ToastHost.vue';
 import PublishBar from './components/PublishBar.vue';
 import { useSession } from '../composables/useSession.js';
-import { intlLocale } from '../i18n/locale.js';
+import { LANGUAGES, chooseLanguage, currentLanguage, intlLocale } from '../i18n/locale.js';
 
 const { t } = useI18n();
 const session = useSession();
+const otherLanguage = LANGUAGES.find(({ value }) => value !== currentLanguage());
 
 const menu = useTemplateRef('menu');
 const route = useRoute();
@@ -76,6 +77,10 @@ const GROUPS = [
                     </nav>
                     <div class="admin__account">
                         <p v-if="session?.email" class="admin__email" :title="session.email">{{ session.email }}</p>
+                        <button class="admin__account-link" type="button" :lang="otherLanguage.value" data-test="switch-language" @click="chooseLanguage(otherLanguage.value)">
+                            <Languages size="1rem" :stroke-width="1.75" aria-hidden="true" />
+                            <span class="admin__account-label">{{ otherLanguage.label }}</span>
+                        </button>
                         <a class="admin__account-link" href="/" target="_blank" rel="noopener">
                             <ExternalLink size="1rem" :stroke-width="1.75" aria-hidden="true" />
                             <span class="admin__account-label">{{ t('admin.nav.site') }}</span>

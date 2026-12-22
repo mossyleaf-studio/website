@@ -455,7 +455,7 @@
         "kinds": {
             "terms": "Terms of sale",
             "legal-notice": "Legal notice",
-            "privacy": "Privacy"
+            "privacy-policy": "Privacy policy"
         },
         "hidden": "Empty: not shown in the shop",
         "changed": "Last changed {when}",

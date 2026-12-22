@@ -12,7 +12,7 @@ trait OpensTheShop
     {
         $client->jsonRequest('PUT', '/api/admin/shipping-zones/france', ['price' => 650, 'freeFrom' => null, 'enabled' => true]);
         self::assertResponseIsSuccessful();
-        foreach (['terms' => 'Terms of sale', 'legal-notice' => 'Legal notice', 'privacy' => 'Privacy'] as $kind => $title) {
+        foreach (['terms' => 'Terms of sale', 'legal-notice' => 'Legal notice', 'privacy-policy' => 'Privacy policy'] as $kind => $title) {
             $client->jsonRequest('PUT', '/api/admin/legal-pages/'.$kind, ['text' => "## {$title}\n\nThe studio sells drawings.", 'textFr' => '']);
             self::assertResponseIsSuccessful();
         }

@@ -155,10 +155,10 @@ final class ShopLegalAndConventionPagesTest extends WebTestCase
     public function testALegalPageWrittenInOneLanguageReadsInTheOther(): void
     {
         $client = self::signedInClient();
-        $client->jsonRequest('PUT', '/api/admin/legal-pages/privacy', ['text' => 'No tracker.', 'textFr' => '']);
+        $client->jsonRequest('PUT', '/api/admin/legal-pages/privacy-policy', ['text' => 'No tracker.', 'textFr' => '']);
         $client->jsonRequest('PUT', '/api/admin/legal-pages/legal-notice', ['text' => '', 'textFr' => 'Publié par le studio.']);
 
-        self::assertSame('No tracker.', Json::string(self::pageData($client, '/beta/fr/legal/privacy'), 'text', 0, 'children', 0, 'text'));
+        self::assertSame('No tracker.', Json::string(self::pageData($client, '/beta/fr/legal/privacy-policy'), 'text', 0, 'children', 0, 'text'));
         self::assertSame('Publié par le studio.', Json::string(self::pageData($client, '/beta/en/legal/legal-notice'), 'text', 0, 'children', 0, 'text'));
     }
 
@@ -170,9 +170,9 @@ final class ShopLegalAndConventionPagesTest extends WebTestCase
         self::assertCount(0, $crawler->filter('#shop footer nav[data-legal]'));
 
         $client->jsonRequest('PUT', '/api/admin/legal-pages/terms', ['text' => '', 'textFr' => 'Payez d’abord.']);
-        $client->jsonRequest('PUT', '/api/admin/legal-pages/privacy', ['text' => ' ', 'textFr' => '']);
+        $client->jsonRequest('PUT', '/api/admin/legal-pages/privacy-policy', ['text' => ' ', 'textFr' => '']);
 
-        foreach (['/beta/en/legal/privacy', '/beta/fr/legal/legal-notice', '/beta/en/legal/cookies'] as $url) {
+        foreach (['/beta/en/legal/privacy-policy', '/beta/fr/legal/legal-notice', '/beta/en/legal/cookies'] as $url) {
             $crawler = $client->request('GET', $url);
 
             self::assertResponseStatusCodeSame(404, $url);
