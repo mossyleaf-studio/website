@@ -8,6 +8,7 @@ use App\Application\Content\LocalizedText;
 use App\Domain\Catalogue\Product;
 use App\Domain\Catalogue\ProductVariant;
 use App\Domain\Shared\Locale;
+use Symfony\Component\Uid\Ulid;
 
 final readonly class ShopProductView
 {
@@ -17,6 +18,7 @@ final readonly class ShopProductView
      */
     private function __construct(
         public string $id,
+        public Ulid $sourceId,
         public string $slug,
         public string $displayName,
         public LocalizedText $title,
@@ -40,6 +42,7 @@ final readonly class ShopProductView
 
         return new self(
             (string) $product->id(),
+            $product->sourceId(),
             $product->slug(),
             $product->displayName(),
             new LocalizedText(self::titleIn($product, Locale::En), self::titleIn($product, Locale::Fr)),

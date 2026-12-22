@@ -17,6 +17,7 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\Exception\InvalidArgumentException;
+use Symfony\Component\Uid\Ulid;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class OrderMailsTest extends KernelTestCase
@@ -220,12 +221,12 @@ final class OrderMailsTest extends KernelTestCase
         return $order;
     }
 
-    /** @return list<array{sku: string, name: string, title: string, variant: ?string, unitPrice: int, quantity: int}> */
+    /** @return list<array{productId: Ulid, sku: string, name: string, title: string, variant: ?string, unitPrice: int, quantity: int}> */
     private static function lines(Locale $locale = Locale::Fr): array
     {
         return [
-            ['sku' => 'PRI-FOX-A4', 'name' => 'Fox print', 'title' => Locale::Fr === $locale ? 'Affiche renard' : 'Fox print', 'variant' => 'A4', 'unitPrice' => 1500, 'quantity' => 2],
-            ['sku' => 'STI-MOTH', 'name' => 'Moth sticker', 'title' => Locale::Fr === $locale ? 'Sticker papillon' : 'Moth sticker', 'variant' => null, 'unitPrice' => 350, 'quantity' => 1],
+            ['productId' => new Ulid(), 'sku' => 'PRI-FOX-A4', 'name' => 'Fox print', 'title' => Locale::Fr === $locale ? 'Affiche renard' : 'Fox print', 'variant' => 'A4', 'unitPrice' => 1500, 'quantity' => 2],
+            ['productId' => new Ulid(), 'sku' => 'STI-MOTH', 'name' => 'Moth sticker', 'title' => Locale::Fr === $locale ? 'Sticker papillon' : 'Moth sticker', 'variant' => null, 'unitPrice' => 350, 'quantity' => 1],
         ];
     }
 

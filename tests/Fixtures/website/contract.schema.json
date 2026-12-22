@@ -24,6 +24,7 @@
         "orderLine": {
             "type": "object",
             "properties": {
+                "productId": { "type": ["string", "null"] },
                 "sku": { "type": "string" },
                 "name": { "type": "string" },
                 "variant": { "type": ["string", "null"] },

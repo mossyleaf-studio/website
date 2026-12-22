@@ -17,6 +17,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Clock\ClockInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
+use Symfony\Component\Uid\Ulid;
 
 final class SettleStaleOrdersTest extends WebTestCase
 {
@@ -239,7 +240,7 @@ final class SettleStaleOrdersTest extends WebTestCase
             new Delivery('lou@example.test', 'Lou Martin', null, '1 rue des Fougères', null, '75011', 'Paris', null),
             Country::of('FR'),
             Zone::France,
-            [['sku' => 'STI-MOTH', 'name' => 'Stickers Moth', 'title' => 'Stickers Moth', 'variant' => null, 'unitPrice' => 300, 'quantity' => 1]],
+            [['productId' => new Ulid(), 'sku' => 'STI-MOTH', 'name' => 'Stickers Moth', 'title' => 'Stickers Moth', 'variant' => null, 'unitPrice' => 300, 'quantity' => 1]],
             650,
             $container->get(ClockInterface::class)->now(),
         );

@@ -10,12 +10,14 @@ use App\Application\Sales\PlaceOrder\PlacedOrder;
 use App\Application\Sales\PlaceOrder\PlaceOrder;
 use App\Application\Sales\PlaceOrder\PlaceOrderHandler;
 use App\Domain\Sales\Delivery;
+use App\Domain\Sales\OrderLine;
 use App\Domain\Sales\OrderStatus;
 use App\Domain\Shared\Locale;
 use App\Tests\Functional\Sales\SellsOrders;
 use App\Tests\Support\FakeSumUp;
 use App\Tests\Support\Json;
 use App\Tests\Support\JsonContract;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
@@ -74,6 +76,7 @@ final class OrdersIntegrationTest extends WebTestCase
         $cancelled = $this->paidOrder([['PRI-OWL', 1]], 1850);
         $clock->sleep(84480);
         self::cancel($cancelled);
+        self::push([self::product(12, 'Stickers', 'Moth-2', 300, 5)]);
 
         $answer = self::exportThroughTheRoute();
 
@@ -83,8 +86,8 @@ final class OrdersIntegrationTest extends WebTestCase
                 'reference' => $paid->reference,
                 'placedAt' => '2026-11-20T10:00:00+00:00',
                 'lines' => [
-                    ['sku' => 'PRI-FOX-A4', 'name' => 'Prints Fox', 'variant' => 'A4', 'unitPrice' => 1500, 'quantity' => 1],
-                    ['sku' => 'STI-MOTH', 'name' => 'Stickers Moth', 'variant' => null, 'unitPrice' => 300, 'quantity' => 2],
+                    ['productId' => '01JD3K7Q000000000000000011', 'sku' => 'PRI-FOX-A4', 'name' => 'Prints Fox', 'variant' => 'A4', 'unitPrice' => 1500, 'quantity' => 1],
+                    ['productId' => '01JD3K7Q000000000000000012', 'sku' => 'STI-MOTH', 'name' => 'Stickers Moth', 'variant' => null, 'unitPrice' => 300, 'quantity' => 2],
                 ],
                 'goods' => 2100,
                 'shipping' => 650,
@@ -94,7 +97,7 @@ final class OrdersIntegrationTest extends WebTestCase
                 'id' => $shipped->reference,
                 'reference' => $shipped->reference,
                 'placedAt' => '2026-11-20T10:01:00+00:00',
-                'lines' => [['sku' => 'STI-MOTH', 'name' => 'Stickers Moth', 'variant' => null, 'unitPrice' => 300, 'quantity' => 1]],
+                'lines' => [['productId' => '01JD3K7Q000000000000000012', 'sku' => 'STI-MOTH', 'name' => 'Stickers Moth', 'variant' => null, 'unitPrice' => 300, 'quantity' => 1]],
                 'goods' => 300,
                 'shipping' => 650,
                 'cancelledAt' => null,
@@ -103,7 +106,7 @@ final class OrdersIntegrationTest extends WebTestCase
                 'id' => $cancelled->reference,
                 'reference' => $cancelled->reference,
                 'placedAt' => '2026-11-20T10:02:00+00:00',
-                'lines' => [['sku' => 'PRI-OWL', 'name' => 'Prints Owl', 'variant' => null, 'unitPrice' => 1200, 'quantity' => 1]],
+                'lines' => [['productId' => '01JD3K7Q000000000000000015', 'sku' => 'PRI-OWL', 'name' => 'Prints Owl', 'variant' => null, 'unitPrice' => 1200, 'quantity' => 1]],
                 'goods' => 1200,
                 'shipping' => 650,
                 'cancelledAt' => '2026-11-21T09:30:00+00:00',
@@ -115,6 +118,18 @@ final class OrdersIntegrationTest extends WebTestCase
         foreach (['lou@example.test', 'Lou Martin', '+33 6 12 34 56 78', 'Fougères', '75011', 'Paris', 'Fox print', $paid->token, self::paymentId($paid), 'TX-1', '"en"'] as $personal) {
             self::assertStringNotContainsString($personal, $answer);
         }
+    }
+
+    public function testALineSoldBeforeTheProductIdWasKeptLeavesWithoutIt(): void
+    {
+        self::stockTheShop();
+        $this->paidOrder([['STI-MOTH', 1]], 950);
+        self::getContainer()->get(EntityManagerInterface::class)->createQuery('UPDATE '.OrderLine::class.' l SET l.productId = NULL')->execute();
+
+        $answer = self::exportThroughTheRoute();
+
+        self::assertNull(Json::at(Json::decode($answer), 'orders', 0, 'lines', 0, 'productId'));
+        JsonContract::assertValid('orders', $answer);
     }
 
     public function testOnlyPaidOrdersOfTheRealShopLeave(): void

@@ -46,10 +46,14 @@ class OrderLine
     #[ORM\Column(nullable: true)]
     private ?int $taken = null;
 
-    public function __construct(Order $order, string $sku, string $name, string $title, ?string $variant, int $unitPrice, int $quantity, int $position)
+    #[ORM\Column(type: UlidType::NAME, nullable: true)]
+    private ?Ulid $productId;
+
+    public function __construct(Order $order, Ulid $productId, string $sku, string $name, string $title, ?string $variant, int $unitPrice, int $quantity, int $position)
     {
         $this->id = new Ulid();
         $this->order = $order;
+        $this->productId = $productId;
         $this->sku = $sku;
         $this->name = $name;
         $this->title = $title;
@@ -57,6 +61,11 @@ class OrderLine
         $this->unitPrice = $unitPrice;
         $this->quantity = $quantity;
         $this->position = $position;
+    }
+
+    public function productId(): ?Ulid
+    {
+        return $this->productId;
     }
 
     public function sku(): string
