@@ -117,6 +117,7 @@ final class CatalogueIntegrationTest extends WebTestCase
         self::assertSame(['PRT-FOX', 'Fox', 'Prints Fox', 1500, 'prints-fox', 0], [$fox->reference(), $fox->name(), $fox->displayName(), $fox->price(), $fox->slug(), $fox->position()]);
         self::assertFalse($fox->isVisible());
         self::assertFalse($fox->isRetired());
+        self::assertSame(['', ''], [$fox->title()->fr, $fox->title()->en]);
         self::assertSame([['PRT-FOX-A4', 'A4', 12], ['PRT-FOX-A5', 'A5', 0]], self::variants($fox));
         self::assertSame(['Prints', 'Prints', ''], [$fox->category()->name(), $fox->category()->labelIn(Locale::Fr), $fox->category()->label()->in(Locale::En)]);
         $owl = self::product(self::OWL);
@@ -308,7 +309,7 @@ final class CatalogueIntegrationTest extends WebTestCase
         );
 
         self::push($client, [
-            self::fox(['collection' => ['id' => self::FOLK, 'name' => 'Forest folk'], 'descriptions' => ['fr' => 'Un renard.', 'en' => 'A fox.']]),
+            self::fox(['collection' => ['id' => self::FOLK, 'name' => 'Forest folk']]),
             self::owl(['collection' => null]),
         ]);
 
@@ -319,86 +320,24 @@ final class CatalogueIntegrationTest extends WebTestCase
         self::assertSame(['Fox', 'PRT-FOX', 1500], [$fox->name(), $fox->reference(), $fox->price()]);
         self::assertSame([['PRT-FOX-A4', 'A4', 12], ['PRT-FOX-A5', 'A5', 0]], self::variants($fox));
         self::assertSame('Forest folk', $fox->collection()?->name());
-        self::assertSame(['Un renard.', 'A fox.'], [$fox->description()->fr, $fox->description()->en]);
         self::assertSame([['STK-OWL', null, 4]], self::variants(self::product(self::OWL)));
     }
 
-    public function testANewProductArrivesHiddenWithThePushedDescriptions(): void
-    {
-        $client = self::createClient();
-
-        self::push($client, [self::fox(['descriptions' => ['fr' => "  Un renard.\nDans les fougères.\n\nTirage A4.  ", 'en' => 'A fox among ferns.']])]);
-
-        self::assertResponseIsSuccessful();
-        self::assertSame(['created' => 1, 'updated' => 0, 'retired' => 0], Json::decode((string) $client->getResponse()->getContent()));
-        $fox = self::product(self::FOX);
-        self::assertSame(["Un renard.\nDans les fougères.\n\nTirage A4.", 'A fox among ferns.'], [$fox->description()->fr, $fox->description()->en]);
-        self::assertSame(['', '', 'prints-fox', 0], [$fox->title()->fr, $fox->title()->en, $fox->slug(), $fox->position()]);
-        self::assertFalse($fox->isVisible());
-    }
-
-    public function testALaterPushFillsAnEmptyDescription(): void
+    public function testAPushNeverTouchesADescriptionEvenWhenItStillCarriesOne(): void
     {
         $client = self::createClient();
         self::push($client, [self::fox()]);
-
-        self::push($client, [self::fox(['descriptions' => ['fr' => 'Un renard.', 'en' => 'A fox.']])]);
-
-        self::assertSame(['created' => 0, 'updated' => 1, 'retired' => 0], Json::decode((string) $client->getResponse()->getContent()));
-        self::assertSame(['Un renard.', 'A fox.'], [self::product(self::FOX)->description()->fr, self::product(self::FOX)->description()->en]);
-    }
-
-    public function testADescriptionTheWebsiteHoldsIsKeptInEachLanguage(): void
-    {
-        $client = self::createClient();
-        self::push($client, [self::fox()]);
-        self::product(self::FOX)->describe(Translation::of('', 'Affiche renard'), Translation::of('', 'Écrit par le studio.'));
+        self::product(self::FOX)->describe(Translation::none(), Translation::of('', 'Écrit par le studio.'));
         self::entityManager()->flush();
 
-        self::push($client, [self::fox(['descriptions' => ['fr' => 'Texte Etsy.', 'en' => 'Etsy text.']])]);
+        self::push($client, [
+            self::fox(['descriptions' => ['fr' => 'Texte Etsy.', 'en' => 'Etsy text.']]),
+            self::owl(['descriptions' => 'Une chouette.']),
+        ]);
 
         self::assertResponseIsSuccessful();
-        $fox = self::product(self::FOX);
-        self::assertSame(['Écrit par le studio.', 'Etsy text.', 'Affiche renard'], [$fox->description()->fr, $fox->description()->en, $fox->title()->fr]);
-
-        self::push($client, [self::fox(['descriptions' => ['fr' => 'Autre texte.', 'en' => 'Another text.']])]);
-
-        self::assertSame(['Écrit par le studio.', 'Etsy text.'], [self::product(self::FOX)->description()->fr, self::product(self::FOX)->description()->en]);
-    }
-
-    public function testABlankTextOrAnUnknownLanguageChangesNothing(): void
-    {
-        $client = self::createClient();
-
-        self::push($client, [self::fox(['descriptions' => ['fr' => " \n\t ", 'de' => 'Ein Fuchs.', 'EN' => 'A fox.']]), self::owl(['descriptions' => []])]);
-
-        self::assertResponseIsSuccessful();
-        self::assertSame(['', ''], [self::product(self::FOX)->description()->fr, self::product(self::FOX)->description()->en]);
+        self::assertSame(['Écrit par le studio.', ''], [self::product(self::FOX)->description()->fr, self::product(self::FOX)->description()->en]);
         self::assertSame(['', ''], [self::product(self::OWL)->description()->fr, self::product(self::OWL)->description()->en]);
-    }
-
-    /**
-     * @return iterable<string, array{mixed, string}>
-     */
-    public static function malformedDescriptions(): iterable
-    {
-        $notTexts = 'products[1].descriptions: Descriptions are texts keyed by language, such as {"fr": "…", "en": "…"}.';
-        yield 'a list' => [['Un renard.'], $notTexts];
-        yield 'a text' => ['Un renard.', 'products[1].descriptions: This value should be of type array.'];
-    }
-
-    #[DataProvider('malformedDescriptions')]
-    public function testMalformedDescriptionsRefuseTheCatalogue(mixed $descriptions, string $detail): void
-    {
-        $client = self::createClient();
-        self::push($client, [self::fox(), self::owl()]);
-
-        self::push($client, [self::owl(['descriptions' => ['fr' => 'Une chouette.']]), self::fox(['descriptions' => $descriptions])]);
-
-        self::assertResponseStatusCodeSame(422);
-        self::assertSame($detail, Json::string(Json::decode((string) $client->getResponse()->getContent()), 'detail'));
-        self::assertNothingChanged();
-        self::assertSame(['', ''], [self::product(self::OWL)->description()->fr, self::product(self::FOX)->description()->fr]);
     }
 
     /**

@@ -120,7 +120,6 @@ final readonly class ReplaceCatalogueHandler
                 } else {
                     $product->synchronise($item->reference, $item->name, $item->displayName, $category, $item->price);
                 }
-                $product->prefillDescription($item->descriptions);
                 $this->fileUnder($product, $item->collection, $collections, $nextCollection);
                 foreach ($item->variants as $index => $variant) {
                     $product->stock($variant->sku, $variant->name, self::unsold($variant->stock, $sold[trim($variant->sku)] ?? []), $index);
