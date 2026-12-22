@@ -143,12 +143,13 @@ final readonly class DoctrineOrderRepository implements OrderRepository
         return $orders;
     }
 
-    public function unexportedLines(): array
+    public function uncountedLines(array $leftOut): array
     {
         /** @var list<OrderLine> $lines */
         $lines = $this->entityManager
-            ->createQuery('SELECT l, o FROM '.OrderLine::class.' l JOIN l.order o WHERE o.status IN (:holding) AND o.exportedAt IS NULL ORDER BY o.createdAt ASC, o.id ASC, l.position ASC')
+            ->createQuery('SELECT l, o FROM '.OrderLine::class.' l JOIN l.order o WHERE o.status IN (:holding) AND (o.exportedAt IS NULL OR o.reference IN (:leftOut)) ORDER BY o.createdAt ASC, o.id ASC, l.position ASC')
             ->setParameter('holding', [OrderStatus::Paid->value, OrderStatus::Shipped->value])
+            ->setParameter('leftOut', $leftOut)
             ->setHint(Query::HINT_REFRESH, true)
             ->getResult();
 

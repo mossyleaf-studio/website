@@ -8,8 +8,9 @@ final readonly class ReplaceCatalogue
 {
     /**
      * @param list<PushedProduct> $products
+     * @param list<string>        $leftOut
      */
-    public function __construct(public array $products)
+    public function __construct(public array $products, public array $leftOut = [])
     {
     }
 }
