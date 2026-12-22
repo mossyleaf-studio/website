@@ -51,6 +51,6 @@ final class ShopVariantViewTest extends TestCase
 
     private static function variant(string $sku, ?string $name, int $stock): ProductVariant
     {
-        return new ProductVariant(Product::pushed(new Ulid(), 'PRT-FOX', 'Fox', 'Prints Fox', Category::named('Prints', 0), 1500, 'prints-fox', 0), $sku, $name, $stock, 0);
+        return new ProductVariant(Product::pushed(new Ulid(), 'PRT-FOX', 'Fox', 'Prints Fox', Category::named('Prints', 0, 'prints'), 1500, 'prints-fox', 0), $sku, $name, $stock, 0);
     }
 }

@@ -9,6 +9,7 @@ use App\Domain\Shared\Exception\TextTooLong;
 use App\Domain\Shared\Locale;
 use App\Domain\Shared\Orderable;
 use App\Domain\Shared\Translation;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Component\Uid\Ulid;
@@ -24,8 +25,14 @@ class Category implements Orderable
     #[ORM\Column(type: UlidType::NAME, unique: true)]
     private Ulid $id;
 
-    #[ORM\Column(length: self::MAX_NAME, unique: true)]
+    #[ORM\Column(type: UlidType::NAME, unique: true, nullable: true)]
+    private ?Ulid $sourceId = null;
+
+    #[ORM\Column(length: self::MAX_NAME)]
     private string $name;
+
+    #[ORM\Column(type: Types::TEXT, unique: true)]
+    private string $slug;
 
     #[ORM\Embedded(class: Translation::class, columnPrefix: 'label_')]
     private Translation $label;
@@ -33,15 +40,26 @@ class Category implements Orderable
     #[ORM\Column]
     private int $position;
 
-    private function __construct(string $name, int $position)
+    private function __construct(string $name, int $position, string $slug)
     {
         $this->id = new Ulid();
-        $this->name = $name;
         $this->label = Translation::none();
         $this->position = $position;
+        $this->slug = '' === $slug ? strtolower((string) $this->id) : $slug;
+        $this->rename($name);
     }
 
-    public static function named(string $name, int $position): self
+    public static function named(string $name, int $position, string $slug): self
+    {
+        return new self($name, $position, $slug);
+    }
+
+    public function identify(Ulid $sourceId): void
+    {
+        $this->sourceId ??= $sourceId;
+    }
+
+    public function rename(string $name): void
     {
         $name = trim($name);
         if ('' === $name) {
@@ -51,7 +69,7 @@ class Category implements Orderable
             throw new TextTooLong('category_name', self::MAX_NAME);
         }
 
-        return new self($name, $position);
+        $this->name = $name;
     }
 
     public function relabel(Translation $label): void
@@ -73,9 +91,19 @@ class Category implements Orderable
         return $this->id;
     }
 
+    public function sourceId(): ?Ulid
+    {
+        return $this->sourceId;
+    }
+
     public function name(): string
     {
         return $this->name;
+    }
+
+    public function slug(): string
+    {
+        return $this->slug;
     }
 
     public function label(): Translation

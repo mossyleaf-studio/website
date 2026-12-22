@@ -20,7 +20,7 @@ final class DescribeProductHandlerTest extends TestCase
 {
     public function testASlugTakenByAWriterThatHeldTheCatalogueLockIsRefused(): void
     {
-        $prints = Category::named('Prints', 0);
+        $prints = Category::named('Prints', 0, 'prints');
         $fox = Product::pushed(new Ulid(), 'PRT-FOX', 'Fox', 'Prints Fox', $prints, 1500, 'prints-fox', 0);
         $owl = Product::pushed(new Ulid(), 'PRT-OWL', 'Owl', 'Prints Owl', $prints, 1500, 'prints-owl', 1);
         $atomicChange = new class implements AtomicChange {

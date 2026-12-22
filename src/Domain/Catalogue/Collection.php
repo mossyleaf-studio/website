@@ -9,6 +9,7 @@ use App\Domain\Shared\Exception\TextTooLong;
 use App\Domain\Shared\Locale;
 use App\Domain\Shared\Orderable;
 use App\Domain\Shared\Translation;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Component\Uid\Ulid;
@@ -30,6 +31,9 @@ class Collection implements Orderable
     #[ORM\Column(length: self::MAX_NAME)]
     private string $name;
 
+    #[ORM\Column(type: Types::TEXT, unique: true)]
+    private string $slug;
+
     #[ORM\Embedded(class: Translation::class, columnPrefix: 'label_')]
     private Translation $label;
 
@@ -39,18 +43,19 @@ class Collection implements Orderable
     #[ORM\Column]
     private int $position;
 
-    private function __construct(Ulid $sourceId, string $name, int $position)
+    private function __construct(Ulid $sourceId, string $name, int $position, string $slug)
     {
         $this->id = new Ulid();
         $this->sourceId = $sourceId;
         $this->label = Translation::none();
         $this->position = $position;
+        $this->slug = '' === $slug ? strtolower((string) $this->id) : $slug;
         $this->rename($name);
     }
 
-    public static function pushed(Ulid $sourceId, string $name, int $position): self
+    public static function pushed(Ulid $sourceId, string $name, int $position, string $slug): self
     {
-        return new self($sourceId, $name, $position);
+        return new self($sourceId, $name, $position, $slug);
     }
 
     public function rename(string $name): void
@@ -103,6 +108,11 @@ class Collection implements Orderable
     public function name(): string
     {
         return $this->name;
+    }
+
+    public function slug(): string
+    {
+        return $this->slug;
     }
 
     public function label(): Translation

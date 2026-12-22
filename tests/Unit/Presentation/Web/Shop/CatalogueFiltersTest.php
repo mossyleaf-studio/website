@@ -164,14 +164,14 @@ final class CatalogueFiltersTest extends TestCase
 
     private static function product(string $slug, ?string $collection, int $position, string $category = 'prints'): ShopProductView
     {
-        $product = Product::pushed(new Ulid(), strtoupper($slug), $slug, $slug, Category::named($category, 0), 1000, $slug, $position);
+        $product = Product::pushed(new Ulid(), strtoupper($slug), $slug, $slug, Category::named($category, 0, $category), 1000, $slug, $position);
         $view = null;
         if (null !== $collection) {
-            $entity = Collection::pushed(new Ulid(), ucfirst($collection), 'forest' === $collection ? 0 : 1);
+            $entity = Collection::pushed(new Ulid(), ucfirst($collection), 'forest' === $collection ? 0 : 1, $collection);
             $entity->relabel(Translation::of(ucfirst($collection), ucfirst($collection)));
-            $view = ShopCollectionView::of($entity, $collection);
+            $view = ShopCollectionView::of($entity);
         }
 
-        return ShopProductView::of($product, ShopCategoryView::of($product->category(), $category), $view, []);
+        return ShopProductView::of($product, ShopCategoryView::of($product->category()), $view, []);
     }
 }

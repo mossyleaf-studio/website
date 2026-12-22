@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Integration;
 
+use App\Application\Catalogue\CatalogueQueries;
 use App\Application\Catalogue\ReplaceCatalogue\PushedProduct;
 use App\Application\Catalogue\ReplaceCatalogue\PushedVariant;
 use App\Application\Catalogue\ReplaceCatalogue\ReplaceCatalogue;
 use App\Application\Catalogue\ReplaceCatalogue\ReplaceCatalogueHandler;
+use App\Application\Catalogue\ShopCollectionView;
+use App\Domain\Catalogue\Category;
 use App\Domain\Catalogue\Collection;
 use App\Domain\Catalogue\Exception\ProductRefused;
 use App\Domain\Catalogue\PhotoFile;
@@ -38,6 +41,8 @@ final class CatalogueIntegrationTest extends WebTestCase
     private const string FOLK = '01JD3K7Q0000000000000000C0';
     private const string NIGHT = '01JD3K7Q0000000000000000C1';
     private const string MOSS = '01JD3K7Q0000000000000000C2';
+    private const string PRINTS = '01JD3K7Q0000000000000000A0';
+    private const string STICKERS = '01JD3K7Q0000000000000000A1';
     private const int MAX_BODY = 8 * 1024 * 1024;
 
     protected function tearDown(): void
@@ -125,6 +130,74 @@ final class CatalogueIntegrationTest extends WebTestCase
         self::assertSame(['Prints', 'Prints', ''], [$fox->category()->name(), $fox->category()->labelIn(Locale::Fr), $fox->category()->label()->in(Locale::En)]);
         $owl = self::product(self::OWL);
         self::assertSame(['stickers-owl', 1, 1], [$owl->slug(), $owl->position(), $owl->category()->position()]);
+    }
+
+    public function testARenamedTypeKeepsItsCategoryLabelsAndAddress(): void
+    {
+        $client = self::createClient();
+        self::push($client, [self::fox()]);
+        self::product(self::FOX)->category()->relabel(Translation::of('Art prints', 'Affiches'));
+        self::entityManager()->flush();
+
+        self::push($client, [self::fox(['category' => ['id' => self::PRINTS, 'name' => 'Prints']])]);
+        self::push($client, [self::fox(['category' => ['id' => self::PRINTS, 'name' => 'Posters']])]);
+
+        self::assertResponseIsSuccessful();
+        self::assertSame([['Posters', 'prints', 0, 'Art prints', 'Affiches']], self::categories());
+    }
+
+    public function testTwoTypesThatSwapNamesKeepTheirOwnLabels(): void
+    {
+        $client = self::createClient();
+        $push = static fn (string $first, string $second) => self::push($client, [
+            self::fox(['category' => ['id' => self::PRINTS, 'name' => $first]]),
+            self::owl(['category' => ['id' => self::STICKERS, 'name' => $second]]),
+        ]);
+        $push('Prints', 'Stickers');
+        self::product(self::FOX)->category()->relabel(Translation::of('Art prints', ''));
+        self::product(self::OWL)->category()->relabel(Translation::of('Vinyls', ''));
+        self::entityManager()->flush();
+
+        $push('Stickers', 'Prints');
+
+        self::assertResponseIsSuccessful();
+        self::assertSame([['Stickers', 'prints', 0, 'Art prints', ''], ['Prints', 'stickers', 1, 'Vinyls', '']], self::categories());
+    }
+
+    public function testARenamedCollectionKeepsItsAddress(): void
+    {
+        $client = self::createClient();
+        self::push($client, [self::fox(['collection' => ['id' => self::FOLK, 'name' => 'Forest folk']])]);
+
+        self::push($client, [self::fox(['collection' => ['id' => self::FOLK, 'name' => 'Night owls']])]);
+
+        self::assertResponseIsSuccessful();
+        $collections = self::getContainer()->get(CatalogueQueries::class)->shopCollections(true);
+        self::assertSame(['forest-folk'], array_map(static fn (ShopCollectionView $collection): string => $collection->key, $collections));
+    }
+
+    public function testACollectionRecreatedUnderTheSameNameKeepsItsAddress(): void
+    {
+        $client = self::createClient();
+        self::push($client, [self::fox(['collection' => ['id' => self::FOLK, 'name' => 'Forest folk']])]);
+
+        self::push($client, [self::fox(['collection' => ['id' => self::NIGHT, 'name' => 'Forest folk']])]);
+
+        self::assertResponseIsSuccessful();
+        $collections = self::getContainer()->get(CatalogueQueries::class)->shopCollections(true);
+        self::assertSame(['forest-folk'], array_map(static fn (ShopCollectionView $collection): string => $collection->key, $collections));
+    }
+
+    public function testAMalformedCategoryRefusesTheCatalogueAndNamesTheField(): void
+    {
+        $client = self::createClient();
+        self::push($client, [self::fox(), self::owl()]);
+
+        self::push($client, [self::owl(), self::fox(['category' => ['id' => 'prints', 'name' => 'Posters']])]);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertStringStartsWith('products[1].category: ', Json::string(Json::decode((string) $client->getResponse()->getContent()), 'detail'));
+        self::assertNothingChanged();
     }
 
     public function testTheEndpointStartsNoSession(): void
@@ -313,7 +386,7 @@ final class CatalogueIntegrationTest extends WebTestCase
 
         self::push($client, [
             self::fox(['collection' => ['id' => self::FOLK, 'name' => 'Forest folk']]),
-            self::owl(['collection' => null]),
+            self::owl(['collection' => null, 'category' => ['id' => self::STICKERS, 'name' => 'Stickers']]),
         ], leftOut: ['NOT-AN-ORDER', ''], events: [self::event()]);
 
         JsonContract::assertValid('catalogue', (string) $client->getRequest()->getContent());
@@ -792,6 +865,16 @@ final class CatalogueIntegrationTest extends WebTestCase
         $collections = self::entityManager()->getRepository(Collection::class)->findBy([], ['position' => 'ASC']);
 
         return array_map(static fn (Collection $collection): array => [$collection->name(), $collection->position(), $collection->isShown(), $collection->label()->en, $collection->label()->fr], $collections);
+    }
+
+    /**
+     * @return list<array{string, string, int, string, string}>
+     */
+    private static function categories(): array
+    {
+        $categories = self::entityManager()->getRepository(Category::class)->findBy([], ['position' => 'ASC']);
+
+        return array_map(static fn (Category $category): array => [$category->name(), $category->slug(), $category->position(), $category->label()->en, $category->label()->fr], $categories);
     }
 
     private static function rows(string $table): int
