@@ -88,6 +88,40 @@ test('a declined card keeps the last pieces: the order offers the payment page a
     await deleteOrders(page);
 });
 
+test('the address is chosen from the list with the keyboard, a mistyped one is corrected and a wrong postal code is told on leaving the field', async ({ page }) => {
+    await openCheckout(page, [{ sku: 'STK-002', quantity: 1 }]);
+    const street = page.getByLabel('Address', { exact: true });
+    const postalCode = page.getByLabel('Postal code');
+    const city = page.getByLabel('City');
+
+    await street.pressSequentially('8 boul');
+    await expect(page.getByTestId('address-suggestion')).toHaveCount(2);
+    await street.press('ArrowDown');
+    await street.press('Enter');
+    await expect(street).toHaveValue('8 Boulevard du Port');
+    await expect(postalCode).toHaveValue('95000');
+    await expect(city).toHaveValue('Cergy');
+    await expect(page.getByTestId('address-suggestion')).toHaveCount(0);
+
+    await postalCode.fill('9500');
+    await city.focus();
+    await expect(postalCode).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.getByTestId('checkout-form')).toBeVisible();
+
+    await postalCode.fill('95000');
+    await street.fill('8 boulevard du pot');
+    await city.focus();
+    await page.getByTestId('address-use').click();
+    await expect(street).toHaveValue('8 Boulevard du Port');
+    await expect(page.getByTestId('address-advice')).toHaveCount(0);
+
+    await street.fill('1 rue nulle part');
+    await city.focus();
+    await expect(page.getByTestId('address-advice')).toBeVisible();
+    await expect(page.getByTestId('address-use')).toHaveCount(0);
+    await expect(page.getByTestId('checkout-pay')).toBeEnabled();
+});
+
 async function deleteOrders(page) {
     for (const order of await (await page.request.get('/api/admin/orders')).json()) {
         if (order.status !== 'paid' && order.status !== 'shipped') await page.request.delete(`/api/admin/orders/${order.id}`);

@@ -11,6 +11,8 @@ email.invalid: 'Saisissez une adresse e-mail valide, par exemple nom@exemple.fr.
 amount.negative: 'Un montant ne peut pas être négatif.'
 amount.too_large: 'Un montant ne dépasse pas 10 000 €.'
 country.required: 'Choisissez le pays de livraison.'
+phone.invalid: 'Saisissez un numéro de téléphone valide, par exemple 06 12 34 56 78 ou +33 6 12 34 56 78.'
+postal_code.invalid: 'Ce code postal n’existe pas dans le pays de livraison.'
 region.required: 'Indiquez l’État, la province ou la région de l’adresse.'
 terms.required: 'Acceptez les conditions de vente pour commander.'
 category.invalid: 'Une catégorie s’envoie sous la forme d’un nom ou de {"id": "<ULID>", "name": "…"}.'

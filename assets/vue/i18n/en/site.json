@@ -199,7 +199,21 @@
         "showSummary": "Show the summary",
         "hideSummary": "Hide the summary",
         "loading": "Working out the total…",
+        "address": {
+            "hint": "Start typing, then choose your address in the list.",
+            "suggestions": "Suggested addresses",
+            "count": "{count} suggested address. Use the arrow keys. | {count} suggested addresses. Use the arrow keys.",
+            "source": "Addresses from the Base Adresse Nationale",
+            "didYouMean": "Did you mean this address?",
+            "use": "Use this address",
+            "unknown": "We could not find this address. Check the street, the postal code and the city: you can still order if they are right."
+        },
         "errors": {
+            "phone": "Enter a valid phone number, such as 06 12 34 56 78 or +33 6 12 34 56 78.",
+            "postalCode": {
+                "FR": "Enter a French postal code: five digits, such as 69001.",
+                "MC": "Enter a Monaco postal code: five digits starting with 980."
+            },
             "terms": "Accept the terms of sale to order.",
             "country": "Choose the delivery country."
         },

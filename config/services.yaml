@@ -38,6 +38,10 @@ when@test:
             decorates: http_client
             arguments: ['@.inner']
 
+        App\Tests\Support\FakeAddresses:
+            decorates: http_client
+            arguments: ['@.inner']
+
         App\Tests\Support\FakeGoogleFonts:
             decorates: http_client
             arguments: ['@.inner']

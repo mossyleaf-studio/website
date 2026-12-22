@@ -15,6 +15,8 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 final readonly class OrderPayload
 {
+    private const array POSTAL_CODES = ['FR' => '/^(?:0[1-9]|[1-9]\d) ?\d{3}$/D', 'MC' => '/^980 ?\d{2}$/D'];
+    private const string PHONE = '~^\+?(?:[\s().\/-]*\d){6,15}[\s().\/-]*$~D';
     private const string NO_LINE_BREAK = '/[\x00-\x1F\x7F\x{2028}\x{2029}]/u';
 
     /** @param list<QuoteLinePayload> $lines */
@@ -35,6 +37,7 @@ final readonly class OrderPayload
         public string $name = '',
         #[Assert\Length(max: Delivery::MAX_PHONE, maxMessage: 'text.too_long', normalizer: 'trim')]
         #[Assert\Regex(pattern: self::NO_LINE_BREAK, match: false, message: 'text.line_break')]
+        #[Assert\Regex(pattern: self::PHONE, message: 'phone.invalid', normalizer: 'trim')]
         public ?string $phone = null,
         #[Assert\NotBlank(message: 'text.required', normalizer: 'trim')]
         #[Assert\Length(max: Delivery::MAX_LINE, maxMessage: 'text.too_long', normalizer: 'trim')]
@@ -59,6 +62,16 @@ final readonly class OrderPayload
         #[Assert\Regex(pattern: Reservation::CART_PATTERN, message: 'id.invalid')]
         public ?string $cart = null,
     ) {
+    }
+
+    #[Assert\Callback]
+    public function postalCodeOfTheCountry(ExecutionContextInterface $context): void
+    {
+        $postalCode = trim($this->postalCode);
+        $pattern = self::POSTAL_CODES[$this->country] ?? null;
+        if ('' !== $postalCode && null !== $pattern && 1 !== preg_match($pattern, $postalCode)) {
+            $context->buildViolation('postal_code.invalid')->atPath('postalCode')->addViolation();
+        }
     }
 
     #[Assert\Callback]
