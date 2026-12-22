@@ -9,6 +9,7 @@ use App\Domain\Sales\OrderLine;
 final readonly class ExportedLine
 {
     private function __construct(
+        public ?string $productId,
         public string $sku,
         public string $name,
         public ?string $variant,
@@ -19,6 +20,6 @@ final readonly class ExportedLine
 
     public static function of(OrderLine $line): self
     {
-        return new self($line->sku(), $line->name(), $line->variant(), $line->unitPrice(), $line->quantity());
+        return new self($line->productId()?->toString(), $line->sku(), $line->name(), $line->variant(), $line->unitPrice(), $line->quantity());
     }
 }

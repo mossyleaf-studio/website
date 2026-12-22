@@ -123,7 +123,7 @@ class Order
     private Collection $lines;
 
     /**
-     * @param list<array{sku: string, name: string, title: string, variant: ?string, unitPrice: int, quantity: int}> $lines
+     * @param list<array{productId: Ulid, sku: string, name: string, title: string, variant: ?string, unitPrice: int, quantity: int}> $lines
      */
     public static function place(string $reference, bool $test, Locale $locale, Delivery $delivery, Country $country, Zone $zone, array $lines, int $shipping, \DateTimeImmutable $now, ?string $cart = null): self
     {
@@ -153,7 +153,7 @@ class Order
         $order->expiresAt = $now->modify(self::HOLD);
         $order->lines = new ArrayCollection();
         foreach ($lines as $position => $line) {
-            $order->lines->add(new OrderLine($order, $line['sku'], $line['name'], $line['title'], $line['variant'], $line['unitPrice'], $line['quantity'], $position));
+            $order->lines->add(new OrderLine($order, $line['productId'], $line['sku'], $line['name'], $line['title'], $line['variant'], $line['unitPrice'], $line['quantity'], $position));
         }
         $order->goods = array_sum(array_map(static fn (OrderLine $line): int => $line->total(), $order->lines()));
 
