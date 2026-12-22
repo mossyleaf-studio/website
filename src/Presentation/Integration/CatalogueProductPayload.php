@@ -9,7 +9,6 @@ use App\Application\Catalogue\ReplaceCatalogue\PushedProduct;
 use App\Application\Catalogue\ReplaceCatalogue\PushedVariant;
 use App\Domain\Catalogue\Collection;
 use App\Domain\Catalogue\Product;
-use App\Domain\Shared\Translation;
 use Symfony\Component\Uid\Ulid;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
@@ -18,7 +17,6 @@ final readonly class CatalogueProductPayload
 {
     /**
      * @param list<CatalogueVariantPayload> $variants
-     * @param array<mixed>                  $descriptions
      */
     public function __construct(
         #[Assert\NotBlank(message: 'id.invalid')]
@@ -33,17 +31,8 @@ final readonly class CatalogueProductPayload
         #[Assert\Valid]
         #[Assert\Count(min: 1)]
         public array $variants,
-        public array $descriptions = [],
         public mixed $collection = new \stdClass(),
     ) {
-    }
-
-    #[Assert\Callback]
-    public function descriptionsAreTextsByLanguage(ExecutionContextInterface $context): void
-    {
-        if (([] !== $this->descriptions && array_is_list($this->descriptions)) || [] !== array_filter($this->descriptions, static fn (mixed $text): bool => !\is_string($text))) {
-            $context->buildViolation('descriptions.invalid')->atPath('descriptions')->addViolation();
-        }
     }
 
     #[Assert\Callback]
@@ -66,7 +55,6 @@ final readonly class CatalogueProductPayload
             $this->displayName,
             $this->price,
             array_map(static fn (CatalogueVariantPayload $variant): PushedVariant => $variant->pushed(), $this->variants),
-            Translation::of(self::text($this->descriptions['en'] ?? ''), self::text($this->descriptions['fr'] ?? '')),
             $this->collection instanceof \stdClass ? false : $this->pushedCollection(),
         );
     }
@@ -80,10 +68,5 @@ final readonly class CatalogueProductPayload
         }
 
         return new PushedCollection(Ulid::fromString($id), $name);
-    }
-
-    private static function text(mixed $text): string
-    {
-        return \is_string($text) ? $text : '';
     }
 }
