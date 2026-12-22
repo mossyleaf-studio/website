@@ -311,7 +311,7 @@ final class CatalogueIntegrationTest extends WebTestCase
         self::push($client, [
             self::fox(['collection' => ['id' => self::FOLK, 'name' => 'Forest folk']]),
             self::owl(['collection' => null]),
-        ]);
+        ], leftOut: ['NOT-AN-ORDER', '']);
 
         JsonContract::assertValid('catalogue', (string) $client->getRequest()->getContent());
         self::assertResponseIsSuccessful();
@@ -459,12 +459,25 @@ final class CatalogueIntegrationTest extends WebTestCase
         self::assertNothingChanged();
     }
 
-    public function testABodyWithoutProductsIsRefused(): void
+    /**
+     * @return iterable<string, array{array<string, mixed>}>
+     */
+    public static function malformedBodies(): iterable
+    {
+        yield 'no products' => [['items' => []]];
+        yield 'a left out order that is not a text' => [['products' => [self::owl()], 'leftOut' => [12]]];
+    }
+
+    /**
+     * @param array<string, mixed> $body
+     */
+    #[DataProvider('malformedBodies')]
+    public function testAMalformedBodyChangesNothing(array $body): void
     {
         $client = self::createClient();
         self::push($client, [self::fox(), self::owl()]);
 
-        $client->jsonRequest('PUT', '/integrations/catalogue', ['items' => []], ['HTTP_AUTHORIZATION' => 'Bearer '.self::TOKEN]);
+        $client->jsonRequest('PUT', '/integrations/catalogue', $body, ['HTTP_AUTHORIZATION' => 'Bearer '.self::TOKEN]);
 
         self::assertResponseStatusCodeSame(422);
         self::assertNothingChanged();
@@ -636,10 +649,12 @@ final class CatalogueIntegrationTest extends WebTestCase
 
     /**
      * @param list<array<string, mixed>> $products
+     * @param list<string>|null          $leftOut
      */
-    private static function push(KernelBrowser $client, array $products, string $token = self::TOKEN): void
+    private static function push(KernelBrowser $client, array $products, string $token = self::TOKEN, ?array $leftOut = null): void
     {
-        $client->jsonRequest('PUT', '/integrations/catalogue', ['products' => $products], ['HTTP_AUTHORIZATION' => 'Bearer '.$token]);
+        $body = ['products' => $products] + (null === $leftOut ? [] : ['leftOut' => $leftOut]);
+        $client->jsonRequest('PUT', '/integrations/catalogue', $body, ['HTTP_AUTHORIZATION' => 'Bearer '.$token]);
     }
 
     /**

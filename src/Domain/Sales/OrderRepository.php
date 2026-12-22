@@ -41,6 +41,10 @@ interface OrderRepository
     /** @return list<Order> */
     public function lockSold(): array;
 
-    /** @return list<OrderLine> */
-    public function unexportedLines(): array;
+    /**
+     * @param list<string> $leftOut
+     *
+     * @return list<OrderLine>
+     */
+    public function uncountedLines(array $leftOut): array;
 }

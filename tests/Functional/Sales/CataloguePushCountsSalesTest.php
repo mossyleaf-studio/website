@@ -7,6 +7,7 @@ namespace App\Tests\Functional\Sales;
 use App\Application\Catalogue\CatalogueQueries;
 use App\Application\Catalogue\ShopVariantView;
 use App\Application\Sales\PaymentState;
+use App\Application\Sales\PlaceOrder\PlacedOrder;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -247,6 +248,73 @@ final class CataloguePushCountsSalesTest extends WebTestCase
         self::assertSame(6, self::stockOf('STI-MOTH'));
         self::push(self::shopProducts(5));
         self::assertSame([3, 3], [self::stockOf('STI-MOTH'), self::available('stickers-moth', 'STI-MOTH')]);
+    }
+
+    public function testAnExportedOrderIsSubtractedOnlyWhileThePushLeavesItOut(): void
+    {
+        self::stockTheShop();
+        self::push(self::shopProducts(8));
+        $paid = $this->paidOrder([['STI-MOTH', 2]], 1250);
+        $shipped = $this->paidOrder([['STI-MOTH', 1]], 950);
+        self::ship($shipped);
+        self::export();
+
+        self::push(self::shopProducts(8), [self::reference($paid), self::reference($shipped)]);
+
+        self::assertSame([5, 5], [self::stockOf('STI-MOTH'), self::available('stickers-moth', 'STI-MOTH')]);
+
+        self::push(self::shopProducts(8));
+
+        self::assertSame([8, 8], [self::stockOf('STI-MOTH'), self::available('stickers-moth', 'STI-MOTH')]);
+    }
+
+    public function testAnOrderLeftOutAndNeverExportedIsSubtractedOnce(): void
+    {
+        self::stockTheShop();
+        self::push(self::shopProducts(8));
+        $placed = $this->paidOrder([['STI-MOTH', 2]], 1250);
+
+        self::push(self::shopProducts(8), [self::reference($placed)]);
+
+        self::assertSame(6, self::stockOf('STI-MOTH'));
+    }
+
+    public function testCancelledTestAndUnknownOrdersLeftOutChangeNothing(): void
+    {
+        self::stockTheShop();
+        self::push(self::shopProducts(8));
+        $cancelled = $this->paidOrder([['STI-MOTH', 2]], 1250);
+        self::export();
+        self::cancel($cancelled);
+        $test = $this->paidOrder([['STI-MOTH', 2]], 1250, test: true);
+
+        self::push(self::shopProducts(8), [self::reference($cancelled), self::reference($test), 'NOT-AN-ORDER', '']);
+
+        self::assertSame(6, self::stockOf('STI-MOTH'));
+    }
+
+    public function testOrdersLeftOutAreServedOldestFirstAndGiveBackOnlyWhatTheyTook(): void
+    {
+        self::stockTheShop();
+        self::push(self::shopProducts(8));
+        $older = $this->paidOrder([['STI-MOTH', 2]], 1250);
+        $newer = $this->paidOrder([['STI-MOTH', 2]], 1250);
+        self::export();
+        self::push(self::shopProducts(3), [self::reference($newer), self::reference($older)]);
+        self::assertSame(0, self::stockOf('STI-MOTH'));
+
+        self::cancel($newer);
+
+        self::assertSame(1, self::stockOf('STI-MOTH'));
+
+        self::cancel($older);
+
+        self::assertSame(3, self::stockOf('STI-MOTH'));
+    }
+
+    private static function reference(PlacedOrder $placed): string
+    {
+        return self::order($placed->token)->reference();
     }
 
     private static function variant(string $slug, string $sku): ShopVariantView
