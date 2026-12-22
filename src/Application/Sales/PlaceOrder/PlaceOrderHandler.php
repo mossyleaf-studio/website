@@ -82,6 +82,7 @@ final readonly class PlaceOrderHandler
             Country::of($command->country),
             Zone::from($quote->shipping->zone),
             array_map(static fn (QuoteLine $line): array => [
+                'productId' => $line->productId,
                 'sku' => $line->sku,
                 'name' => $line->name,
                 'title' => $line->title,

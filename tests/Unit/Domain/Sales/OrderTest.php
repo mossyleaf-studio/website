@@ -19,6 +19,7 @@ use App\Domain\Shared\Exception\TextTooLong;
 use App\Domain\Shared\Locale;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Uid\Ulid;
 
 final class OrderTest extends TestCase
 {
@@ -340,12 +341,12 @@ final class OrderTest extends TestCase
         );
     }
 
-    /** @return list<array{sku: string, name: string, title: string, variant: ?string, unitPrice: int, quantity: int}> */
+    /** @return list<array{productId: Ulid, sku: string, name: string, title: string, variant: ?string, unitPrice: int, quantity: int}> */
     private static function lines(): array
     {
         return [
-            ['sku' => 'PRI-FOX-A4', 'name' => 'Prints Fox', 'title' => 'Affiche renard', 'variant' => 'A4', 'unitPrice' => 1500, 'quantity' => 2],
-            ['sku' => 'STI-MOTH', 'name' => 'Stickers Moth', 'title' => 'Stickers Moth', 'variant' => null, 'unitPrice' => 300, 'quantity' => 1],
+            ['productId' => new Ulid(), 'sku' => 'PRI-FOX-A4', 'name' => 'Prints Fox', 'title' => 'Affiche renard', 'variant' => 'A4', 'unitPrice' => 1500, 'quantity' => 2],
+            ['productId' => new Ulid(), 'sku' => 'STI-MOTH', 'name' => 'Stickers Moth', 'title' => 'Stickers Moth', 'variant' => null, 'unitPrice' => 300, 'quantity' => 1],
         ];
     }
 }

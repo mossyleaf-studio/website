@@ -25,6 +25,7 @@ final class ListOrdersController extends AbstractController
             'reference' => $order->reference,
             'placedAt' => $order->placedAt->format(\DATE_ATOM),
             'lines' => array_map(static fn (ExportedLine $line): array => [
+                'productId' => $line->productId,
                 'sku' => $line->sku,
                 'name' => $line->name,
                 'variant' => $line->variant,
