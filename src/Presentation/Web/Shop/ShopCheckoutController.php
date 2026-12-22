@@ -50,6 +50,7 @@ final readonly class ShopCheckoutController
             'title' => $title,
             'quoteUrl' => $this->urls->to('api_shop_quote', $locale, $preview),
             'ordersUrl' => $this->urls->to('api_shop_orders_place', $locale, $preview),
+            'addressesUrl' => $this->urls->to('api_shop_addresses', $locale, $preview),
             'countries' => $this->countries->deliverable($locale),
             'defaultCountry' => ShopCartController::DEFAULT_COUNTRY,
             'termsUrl' => null === $terms ? null : $this->urls->to('shop_legal', $locale, $preview, ['kind' => $terms->kind]),

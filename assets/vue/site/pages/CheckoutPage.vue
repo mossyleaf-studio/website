@@ -175,7 +175,7 @@ async function place(delivery) {
                 </div>
             </aside>
 
-            <CheckoutForm ref="form" v-model:country="country" class="checkout__form" :countries="data.countries" :terms-url="data.termsUrl" :zone="zone" :total="quote ? quote.total : null" :busy="!payable" :sending="sending" @submit="place">
+            <CheckoutForm ref="form" v-model:country="country" class="checkout__form" :countries="data.countries" :addresses-url="data.addressesUrl" :terms-url="data.termsUrl" :zone="zone" :total="quote ? quote.total : null" :busy="!payable" :sending="sending" @submit="place">
                 <template #notice>
                     <Notice v-if="returned" tone="success" :title="$t('checkout.placed.title')" data-test="checkout-placed">
                         <p>{{ $t('checkout.placed.text') }}</p>

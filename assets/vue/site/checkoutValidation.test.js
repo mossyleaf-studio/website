@@ -45,6 +45,21 @@ describe('checkoutErrors', () => {
         expect(checkoutErrors(filled({ email: '  lou.moss+shop@example.co.uk ' }), france)).toEqual({});
     });
 
+    it('checks the postal code of France and Monaco, and leaves the other countries alone', () => {
+        const of = (postalCode, country) => checkoutErrors(filled({ postalCode }), { country, zone: 'france' }).postalCode;
+
+        for (const code of ['6900', '690011', '00100', 'SW1A 1AA', '69-001']) expect(of(code, 'FR'), code).toEqual({ key: 'checkout.errors.postalCode.FR' });
+        for (const code of ['69001', '69 001', ' 01000 ', '20090']) expect(of(code, 'FR'), code).toBeUndefined();
+        expect(of('69001', 'MC')).toEqual({ key: 'checkout.errors.postalCode.MC' });
+        expect(of('98000', 'MC')).toBeUndefined();
+        expect(of('D02 AF30', 'IE')).toBeUndefined();
+    });
+
+    it('checks the phone only when there is one', () => {
+        for (const phone of ['06 12', 'call me', '06 12 34 56 78 ext 4', '1234567890123456']) expect(checkoutErrors(filled({ phone }), france), phone).toEqual({ phone: { key: 'checkout.errors.phone' } });
+        for (const phone of ['06 12 34 56 78', '+33 (0)6.12.34.56.78', '0612345678', '+1 415-555-0132']) expect(checkoutErrors(filled({ phone }), france), phone).toEqual({});
+    });
+
     it('keeps every field within the limits of the order', () => {
         const long = Object.fromEntries(Object.entries(CHECKOUT_LIMITS).map(([field, max]) => [field, 'a'.repeat(max + 1)]));
         const errors = checkoutErrors(filled({ ...long, email: `${'a'.repeat(250)}@example.com` }), world);

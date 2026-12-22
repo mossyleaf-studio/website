@@ -29,11 +29,15 @@ final class OrderPayloadTest extends TestCase
         yield 'a street with a line separator' => [['line1' => "12 rue\u{2028}des Fougères"], 'line1'];
         yield 'a phone with a delete' => [['phone' => "06\u{7f}12"], 'phone'];
         yield 'a phone too long' => [['phone' => str_repeat('1', 33)], 'phone'];
+        yield 'a phone without enough digits' => [['phone' => '06 12'], 'phone'];
+        yield 'a phone with words' => [['phone' => 'call me on 0612345678'], 'phone'];
         yield 'no street' => [['line1' => ''], 'line1'];
         yield 'a street too long' => [['line1' => str_repeat('a', 121)], 'line1'];
         yield 'a second line too long' => [['line2' => str_repeat('a', 121)], 'line2'];
         yield 'no postal code' => [['postalCode' => ''], 'postalCode'];
         yield 'a postal code too long' => [['postalCode' => str_repeat('1', 17)], 'postalCode'];
+        yield 'a French postal code of four digits' => [['postalCode' => '7501'], 'postalCode'];
+        yield 'a French postal code for Monaco' => [['country' => 'MC'], 'postalCode'];
         yield 'no city' => [['city' => ''], 'city'];
         yield 'a city too long' => [['city' => str_repeat('a', 81)], 'city'];
         yield 'a region too long' => [['region' => str_repeat('a', 81)], 'region'];
@@ -55,6 +59,9 @@ final class OrderPayloadTest extends TestCase
     public function testACompleteOrderIsAccepted(): void
     {
         self::assertSame([], self::paths([]));
+        self::assertSame([], self::paths(['postalCode' => '69 001', 'phone' => '+33 (0)6.12.34.56.78']));
+        self::assertSame([], self::paths(['country' => 'MC', 'postalCode' => '98000']));
+        self::assertSame([], self::paths(['country' => 'IE', 'postalCode' => 'D02 AF30']));
         self::assertSame([], self::paths(['country' => 'US', 'region' => 'California']));
     }
 

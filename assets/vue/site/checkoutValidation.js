@@ -3,6 +3,9 @@ import { EMAIL, characters } from './contactForm.js';
 export const CHECKOUT_LIMITS = { email: 254, name: 120, phone: 32, line1: 120, line2: 120, postalCode: 16, city: 80, region: 80 };
 export const CHECKOUT_FIELDS = ['email', 'name', 'phone', 'line1', 'line2', 'postalCode', 'city', 'country', 'region', 'terms'];
 
+const POSTAL_CODES = { FR: /^(?:0[1-9]|[1-9]\d) ?\d{3}$/, MC: /^980 ?\d{2}$/ };
+const PHONE = /^\+?(?:[\s().\/-]*\d){6,15}[\s().\/-]*$/;
+
 const REQUIRED = ['email', 'name', 'line1', 'postalCode', 'city'];
 const TEXTS = Object.keys(CHECKOUT_LIMITS);
 
@@ -28,17 +31,19 @@ export const orderPayload = (form, { lines, country, expectedTotal, zone, cart }
     terms: form.terms,
 });
 
-function textError(field, value, required) {
+function textError(field, value, required, country) {
     if (value === '') return required ? { key: 'form.required' } : null;
     if (/[\u0000-\u001f\u007f\u2028\u2029]/u.test(value)) return { key: 'form.lineBreak' };
     if (characters(value) > CHECKOUT_LIMITS[field]) return { key: 'form.tooLong', max: CHECKOUT_LIMITS[field] };
     if (field === 'email' && !EMAIL.test(value)) return { key: 'form.email' };
+    if (field === 'phone' && !PHONE.test(value)) return { key: 'checkout.errors.phone' };
+    if (field === 'postalCode' && country in POSTAL_CODES && !POSTAL_CODES[country].test(value)) return { key: `checkout.errors.postalCode.${country}` };
     return null;
 }
 
 export function checkoutErrors(form, { country, zone }) {
     const region = needsRegion(zone);
-    const errors = TEXTS.filter((field) => field !== 'region' || region).map((field) => [field, textError(field, form[field].trim(), REQUIRED.includes(field) || field === 'region')]);
+    const errors = TEXTS.filter((field) => field !== 'region' || region).map((field) => [field, textError(field, form[field].trim(), REQUIRED.includes(field) || field === 'region', country)]);
     errors.push(['country', country ? null : { key: 'checkout.errors.country' }], ['terms', form.terms ? null : { key: 'checkout.errors.terms' }]);
 
     return Object.fromEntries(errors.filter(([, error]) => error !== null));

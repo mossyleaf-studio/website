@@ -2,13 +2,17 @@
 import { CircleAlert, LockKeyhole } from '@lucide/vue';
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { checkoutErrors, emptyDelivery, firstInvalid, needsRegion } from '../checkoutValidation.js';
+import { addressAdvice, addressQuery, looksUp } from '../addresses.js';
+import { postJson } from '../api.js';
+import { CHECKOUT_LIMITS, checkoutErrors, emptyDelivery, firstInvalid, needsRegion } from '../checkoutValidation.js';
 import { formatPrice } from '../money.js';
+import AddressField from './AddressField.vue';
 import PillButton from './PillButton.vue';
 import SiteField from './SiteField.vue';
 
 const props = defineProps({
     countries: { type: Array, required: true },
+    addressesUrl: { type: String, required: true },
     termsUrl: { type: String, default: null },
     zone: { type: String, default: null },
     total: { type: Number, default: null },
@@ -16,20 +20,63 @@ const props = defineProps({
     sending: { type: Boolean, default: false },
 });
 
+const ADDRESS = ['line1', 'postalCode', 'city'];
+
 const country = defineModel('country', { type: String, default: null });
 const emit = defineEmits(['submit']);
 
 const { t, locale } = useI18n();
 const form = reactive(emptyDelivery());
 const errors = ref({});
+const advice = ref(null);
 
 watch(
     () => ({ ...form, country: country.value }),
     (current, previous) => {
         const changed = Object.keys(current).filter((field) => current[field] !== previous[field] && field in errors.value);
         if (changed.length) errors.value = Object.fromEntries(Object.entries(errors.value).filter(([field]) => !changed.includes(field)));
+        if (current.country !== previous.country) recheck('postalCode');
+        if ([...ADDRESS, 'country'].some((field) => current[field] !== previous[field])) {
+            advice.value = null;
+            verified = null;
+        }
     },
 );
+
+let verified = null;
+
+function recheck(field) {
+    if (form[field].trim() === '') return;
+    const { [field]: replaced, ...others } = errors.value;
+    const error = checkoutErrors(form, { country: country.value, zone: props.zone })[field];
+    errors.value = error ? { ...others, [field]: error } : others;
+}
+
+async function lookUp() {
+    const query = looksUp(country.value) ? addressQuery(form) : null;
+    if (query === null) return null;
+    try {
+        return (await postJson(props.addressesUrl, { query }))?.suggestions ?? null;
+    } catch {
+        return null;
+    }
+}
+
+const suggest = async () => (await lookUp()) ?? [];
+
+async function verify() {
+    const query = addressQuery(form);
+    if (query === verified || ADDRESS.some((field) => form[field].trim() === '' || field in errors.value)) return;
+    verified = query;
+    const found = await lookUp();
+    if (found !== null && verified === query) advice.value = addressAdvice(form, found);
+}
+
+function left({ target }) {
+    if (!(target.name in CHECKOUT_LIMITS)) return;
+    recheck(target.name);
+    if (ADDRESS.includes(target.name)) verify();
+}
 
 const id = (field) => `checkout-${field}`;
 const region = computed(() => needsRegion(props.zone));
@@ -43,6 +90,11 @@ const payLabel = computed(() => {
     if (props.total === null) return t('checkout.loading');
     return t('checkout.pay', { amount: formatPrice(props.total, locale.value) });
 });
+
+function use(suggestion) {
+    Object.assign(form, suggestion);
+    document.getElementById(id('line1'))?.focus();
+}
 
 async function showErrors(found) {
     errors.value = found;
@@ -66,7 +118,7 @@ defineExpose({ showErrors });
 </script>
 
 <template>
-    <form class="checkout-form" novalidate :aria-busy="sending ? 'true' : undefined" data-test="checkout-form" @submit.prevent="submit">
+    <form class="checkout-form" novalidate :aria-busy="sending ? 'true' : undefined" data-test="checkout-form" @focusout="left" @submit.prevent="submit">
         <fieldset class="checkout-form__group">
             <legend class="checkout-form__legend">{{ $t('checkout.contact') }}</legend>
             <SiteField v-slot="{ control }" :id="id('email')" :label="$t('checkout.email')" :hint="$t('checkout.emailHint')" :error="errorText('email')">
@@ -82,9 +134,7 @@ defineExpose({ showErrors });
 
         <fieldset class="checkout-form__group">
             <legend class="checkout-form__legend">{{ $t('checkout.delivery') }}</legend>
-            <SiteField v-slot="{ control }" :id="id('line1')" :label="$t('checkout.line1')" :error="errorText('line1')">
-                <input v-bind="control" v-model="form.line1" type="text" name="line1" required autocomplete="shipping address-line1" inputmode="text" enterkeyhint="next" />
-            </SiteField>
+            <AddressField :id="id('line1')" v-model="form.line1" :label="$t('checkout.line1')" :hint="looksUp(country) ? $t('checkout.address.hint') : null" :error="errorText('line1')" :find="suggest" @choose="Object.assign(form, $event)" />
             <SiteField v-slot="{ control }" :id="id('line2')" :label="$t('checkout.line2')" :error="errorText('line2')">
                 <input v-bind="control" v-model="form.line2" type="text" name="line2" autocomplete="shipping address-line2" inputmode="text" enterkeyhint="next" />
             </SiteField>
@@ -95,6 +145,16 @@ defineExpose({ showErrors });
                 <SiteField v-slot="{ control }" :id="id('city')" :label="$t('checkout.city')" :error="errorText('city')">
                     <input v-bind="control" v-model="form.city" type="text" name="city" required autocomplete="shipping address-level2" inputmode="text" enterkeyhint="next" autocapitalize="words" />
                 </SiteField>
+            </div>
+            <div role="status" :class="{ 'checkout-form__quiet': !advice }">
+                <div v-if="advice" class="checkout-form__advice" data-test="address-advice">
+                    <template v-if="advice.suggestion">
+                        <p>{{ $t('checkout.address.didYouMean') }}</p>
+                        <p class="checkout-form__advice-address">{{ advice.suggestion.line1 }}, {{ advice.suggestion.postalCode }} {{ advice.suggestion.city }}</p>
+                        <PillButton class="checkout-form__advice-use" tone="paper" data-test="address-use" @click="use(advice.suggestion)">{{ $t('checkout.address.use') }}</PillButton>
+                    </template>
+                    <p v-else>{{ $t('checkout.address.unknown') }}</p>
+                </div>
             </div>
             <SiteField v-slot="{ control }" :id="id('country')" :label="$t('checkout.country')" :error="errorText('country')">
                 <select v-bind="control" v-model="country" name="country" required autocomplete="shipping country" data-test="checkout-country">
@@ -164,6 +224,29 @@ defineExpose({ showErrors });
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     gap: var(--space-4);
     align-items: start;
+}
+
+.checkout-form__quiet {
+    position: absolute;
+}
+
+.checkout-form__advice {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    font-size: var(--font-size-sm);
+    line-height: 1.45;
+    background: var(--color-fur);
+    border: var(--border-strong);
+    border-radius: var(--radius-photo);
+}
+
+.checkout-form__advice-address {
+    font-weight: 600;
+}
+
+.checkout-form__advice-use {
+    justify-self: start;
 }
 
 .checkout-form__pay {

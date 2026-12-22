@@ -15,6 +15,11 @@ framework:
             limit: 60
             interval: '1 minute'
             lock_factory: null
+        addresses:
+            policy: fixed_window
+            limit: 120
+            interval: '1 minute'
+            lock_factory: null
         reservation:
             policy: fixed_window
             limit: 60

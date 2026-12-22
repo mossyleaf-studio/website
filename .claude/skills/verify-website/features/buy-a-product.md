@@ -8,6 +8,8 @@ From "Go to checkout" to the paid order: contact and address form, terms, the ho
 - `co-summary` summary sheet; "Show the summary" / "Hide the summary" toggle on small screens.
 - `co-form` groups "Contact details" and "Delivery address": Email, Full name, Phone (optional), Address, Apartment, building, floor (optional), Postal code, City, Country; "State, province or region" for the rest of the world.
 - `co-errors` "Fill in this field." under empty fields; "Accept the terms of sale to order."
+- `co-format` a wrong email, phone or postal code (France, Monaco) is told when the field is left.
+- `co-address` France only: a list of addresses under Address while typing (mouse, arrows and Enter, Escape) fills the street, the postal code and the city; an address typed by hand gets "Did you mean this address?" with "Use this address", or "We could not find this address". The order is never blocked.
 - `co-terms` checkbox "I have read and accept the terms of sale." with a link to the terms page; `checkout-no-terms` note while the terms have no text.
 - `co-pay` "Pay {amount}" and the lock note.
 - `co-placed` green "An order is waiting for its payment" with "Follow this order".
@@ -28,6 +30,7 @@ From "Go to checkout" to the paid order: contact and address form, terms, the ho
 Preconditions: shop open (or `/beta`), a cart with one product; `await clearMails()`.
 
 - **Form.** labels `Email`, `Full name`, `Address`, `Postal code`, `City`; role checkbox; `checkout-form`, `checkout-pay`. Clicking pay with an empty form shows `field-error`s.
+- **Address.** type `8 boul` in `Address`: `address-suggestion` options (the stack knows 8 Boulevard du Port in Cergy and Amiens, 12 Rue des Mousses in Lyon and Bordeaux); `address-advice`, `address-use`.
 - **Pay.** `checkout-pay` goes to `/_fake/sumup/...`; `fake-sumup-pay` or `fake-sumup-decline`.
 - **Order.** `order-status` has `data-state` `paid` or `failed`; `order-reference` reads `ML-XXXX-XXXX`; `order-state`, `order-cart`, `order-pay`, `order-reload`; `order-total`.
 - **Mails.** `mails()` returns 2 after payment, none after a decline.

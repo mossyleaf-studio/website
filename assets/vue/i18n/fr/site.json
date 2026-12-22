@@ -199,7 +199,21 @@
         "showSummary": "Voir le récapitulatif",
         "hideSummary": "Masquer le récapitulatif",
         "loading": "Calcul du total…",
+        "address": {
+            "hint": "Commencez à écrire, puis choisissez votre adresse dans la liste.",
+            "suggestions": "Adresses proposées",
+            "count": "{count} adresse proposée. Utilisez les flèches du clavier. | {count} adresses proposées. Utilisez les flèches du clavier.",
+            "source": "Adresses de la Base Adresse Nationale",
+            "didYouMean": "Est-ce plutôt cette adresse ?",
+            "use": "Utiliser cette adresse",
+            "unknown": "Nous n’avons pas trouvé cette adresse. Vérifiez la rue, le code postal et la ville : vous pouvez commander si tout est juste."
+        },
         "errors": {
+            "phone": "Saisissez un numéro de téléphone valide, par exemple 06 12 34 56 78 ou +33 6 12 34 56 78.",
+            "postalCode": {
+                "FR": "Saisissez un code postal français : cinq chiffres, par exemple 69001.",
+                "MC": "Saisissez un code postal de Monaco : cinq chiffres commençant par 980."
+            },
             "terms": "Acceptez les conditions générales de vente pour commander.",
             "country": "Choisissez le pays de livraison."
         },
