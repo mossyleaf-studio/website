@@ -146,7 +146,7 @@ defineExpose({ showErrors });
                     <input v-bind="control" v-model="form.city" type="text" name="city" required autocomplete="shipping address-level2" inputmode="text" enterkeyhint="next" autocapitalize="words" />
                 </SiteField>
             </div>
-            <div role="status">
+            <div role="status" :class="{ 'checkout-form__quiet': !advice }">
                 <div v-if="advice" class="checkout-form__advice" data-test="address-advice">
                     <template v-if="advice.suggestion">
                         <p>{{ $t('checkout.address.didYouMean') }}</p>
@@ -224,6 +224,10 @@ defineExpose({ showErrors });
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     gap: var(--space-4);
     align-items: start;
+}
+
+.checkout-form__quiet {
+    position: absolute;
 }
 
 .checkout-form__advice {

@@ -20,7 +20,7 @@ final class NationalAddressBookTest extends TestCase
             self::search('8 bd du port', [
                 self::found('8 Boulevard du Port', '95000', 'Cergy'),
                 self::found('8 Boulevard du Port', '95000', 'Cergy'),
-                self::found('12 Rue des Mots Passants 50170 Pontorson', '50170', 'Pontorson'),
+                self::found('12 Rue des Mots Passants 50170 Pontorson', '50170', 'Pontorson', score: 0.64),
             ]),
         );
     }
@@ -41,6 +41,16 @@ final class NationalAddressBookTest extends TestCase
             ['properties' => ['score' => 0.9, 'type' => 'street']],
             'nonsense',
         ]));
+    }
+
+    public function testAbbreviationsAreSearchedInFull(): void
+    {
+        foreach (['20 bd voltaire' => '20 boulevard voltaire', '9 Av. Gal Leclerc' => '9 avenue général Leclerc', '5 rue St-Jean' => '5 rue saint-Jean', '2 allée du Stade' => '2 allée du Stade', "3 rue de l'Avenir" => "3 rue de l'Avenir"] as $typed => $searched) {
+            $response = new JsonMockResponse(['features' => []]);
+            new NationalAddressBook(new MockHttpClient($response))->search($typed);
+            parse_str((string) parse_url($response->getRequestUrl(), \PHP_URL_QUERY), $query);
+            self::assertSame($searched, $query['q'] ?? null);
+        }
     }
 
     public function testAServiceThatFailsAnswersNothingRatherThanNoAddress(): void
