@@ -20,12 +20,13 @@ trait PushesCatalogue
 {
     /**
      * @param list<PushedProduct> $products
+     * @param list<string>        $leftOut
      *
      * @return array<string, string>
      */
-    private static function push(array $products): array
+    private static function push(array $products, array $leftOut = []): array
     {
-        self::getContainer()->get(ReplaceCatalogueHandler::class)(new ReplaceCatalogue($products));
+        self::getContainer()->get(ReplaceCatalogueHandler::class)(new ReplaceCatalogue($products, $leftOut));
 
         return array_column(array_map(static fn (ProductView $product): array => [$product->slug, $product->id], self::getContainer()->get(CatalogueQueries::class)->products()), 1, 0);
     }

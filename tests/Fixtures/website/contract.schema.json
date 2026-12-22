@@ -36,7 +36,8 @@
         "catalogue": {
             "type": "object",
             "properties": {
-                "products": { "type": "array", "items": { "$ref": "#/definitions/catalogueProduct" } }
+                "products": { "type": "array", "items": { "$ref": "#/definitions/catalogueProduct" } },
+                "leftOut": { "type": "array", "items": { "type": "string" } }
             },
             "required": ["products"]
         },

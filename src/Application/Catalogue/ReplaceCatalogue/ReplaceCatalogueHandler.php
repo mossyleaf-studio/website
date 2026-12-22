@@ -46,7 +46,7 @@ final readonly class ReplaceCatalogueHandler
     {
         $pushed = self::bySourceId($command->products);
 
-        return $this->atomicChange->apply(fn (): CatalogueReport => $this->replace($pushed));
+        return $this->atomicChange->apply(fn (): CatalogueReport => $this->replace($pushed, $command->leftOut));
     }
 
     /**
@@ -91,8 +91,9 @@ final readonly class ReplaceCatalogueHandler
 
     /**
      * @param array<string, PushedProduct> $pushed
+     * @param list<string>                 $leftOut
      */
-    private function replace(array $pushed): CatalogueReport
+    private function replace(array $pushed, array $leftOut): CatalogueReport
     {
         $this->products->lock();
         [$known, $retired] = $this->keepPushedRetireTheRest($pushed);
@@ -104,7 +105,7 @@ final readonly class ReplaceCatalogueHandler
             $slugs[$product->slug()] = true;
             $position = max($position, $product->position() + 1);
         }
-        $sold = $this->unexportedLinesBySku();
+        $sold = $this->uncountedLinesBySku($leftOut);
         $categories = $this->categoriesByName();
         [$collections, $nextCollection] = $this->collectionsBySourceId();
         $created = [];
@@ -159,11 +160,15 @@ final readonly class ReplaceCatalogueHandler
         return [$known, $retired];
     }
 
-    /** @return array<string, list<OrderLine>> */
-    private function unexportedLinesBySku(): array
+    /**
+     * @param list<string> $leftOut
+     *
+     * @return array<string, list<OrderLine>>
+     */
+    private function uncountedLinesBySku(array $leftOut): array
     {
         $sold = [];
-        foreach ($this->orders->unexportedLines() as $line) {
+        foreach ($this->orders->uncountedLines($leftOut) as $line) {
             $sold[$line->sku()][] = $line;
         }
 
