@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Application\Catalogue\ReplaceCatalogue;
 
 use App\Application\AtomicChange;
+use App\Application\Content\ReplaceEvents\ReplaceEvents;
+use App\Application\Content\ReplaceEvents\ReplaceEventsHandler;
 use App\Application\Transaction;
 use App\Domain\Catalogue\Category;
 use App\Domain\Catalogue\CategoryRepository;
@@ -39,6 +41,7 @@ final readonly class ReplaceCatalogueHandler
         private Transaction $transaction,
         private OrderRepository $orders,
         private CollectionRepository $collections,
+        private ReplaceEventsHandler $replaceEvents,
     ) {
     }
 
@@ -46,7 +49,14 @@ final readonly class ReplaceCatalogueHandler
     {
         $pushed = self::bySourceId($command->products);
 
-        return $this->atomicChange->apply(fn (): CatalogueReport => $this->replace($pushed, $command->leftOut));
+        return $this->atomicChange->apply(function () use ($pushed, $command): CatalogueReport {
+            $report = $this->replace($pushed, $command->leftOut);
+            if (null !== $command->events) {
+                ($this->replaceEvents)(new ReplaceEvents($command->events));
+            }
+
+            return $report;
+        });
     }
 
     /**

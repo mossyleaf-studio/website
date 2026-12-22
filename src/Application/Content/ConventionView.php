@@ -20,6 +20,8 @@ final readonly class ConventionView
         public string $note,
         public string $noteFr,
         public bool $upcoming,
+        public bool $shown,
+        public bool $sourced,
     ) {
     }
 
@@ -35,6 +37,8 @@ final readonly class ConventionView
             $convention->note()->en,
             $convention->note()->fr,
             !$convention->isOverOn($today),
+            $convention->isShown(),
+            null !== $convention->sourceId(),
         );
     }
 }

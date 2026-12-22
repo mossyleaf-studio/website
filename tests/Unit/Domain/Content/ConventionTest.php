@@ -6,12 +6,14 @@ namespace App\Tests\Unit\Domain\Content;
 
 use App\Domain\Content\Convention;
 use App\Domain\Content\Exception\ConventionEndsBeforeStart;
+use App\Domain\Content\Exception\ConventionFromMossytrunk;
 use App\Domain\Content\Exception\InvalidLinkUrl;
 use App\Domain\Shared\Exception\EmptyText;
 use App\Domain\Shared\Exception\TextTooLong;
 use App\Domain\Shared\Translation;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Uid\Ulid;
 
 final class ConventionTest extends TestCase
 {
@@ -23,6 +25,27 @@ final class ConventionTest extends TestCase
             ['Japan Expo', 'Paris Nord Villepinte', '2027-07-08', '2027-07-11', 'https://www.japan-expo-paris.com/', 'Hall 5, stand B12'],
             [$convention->name(), $convention->place(), $convention->startsOn()->format('Y-m-d'), $convention->endsOn()->format('Y-m-d'), $convention->url(), $convention->note()->fr],
         );
+    }
+
+    #[DataProvider('scheduleChanges')]
+    public function testAConventionFromMossytrunkKeepsItsNamePlaceAndDays(string $name, string $place, string $startsOn, string $endsOn): void
+    {
+        $convention = Convention::pushed(new Ulid(), 'Japan Expo', 'Paris', new \DateTimeImmutable('2027-07-08'), new \DateTimeImmutable('2027-07-11'));
+        $convention->revise(' Japan Expo ', 'Paris', new \DateTimeImmutable('2027-07-08'), new \DateTimeImmutable('2027-07-11'), 'https://japan.example/', Translation::of('Hall 5', ''));
+        self::assertSame(['https://japan.example/', 'Hall 5', false], [$convention->url(), $convention->note()->en, $convention->isShown()]);
+
+        $this->expectException(ConventionFromMossytrunk::class);
+
+        $convention->revise($name, $place, new \DateTimeImmutable($startsOn), new \DateTimeImmutable($endsOn), null, Translation::none());
+    }
+
+    /** @return iterable<string, array{string, string, string, string}> */
+    public static function scheduleChanges(): iterable
+    {
+        yield 'name' => ['Japan Expo Sud', 'Paris', '2027-07-08', '2027-07-11'];
+        yield 'place' => ['Japan Expo', 'Lyon', '2027-07-08', '2027-07-11'];
+        yield 'first day' => ['Japan Expo', 'Paris', '2027-07-09', '2027-07-11'];
+        yield 'last day' => ['Japan Expo', 'Paris', '2027-07-08', '2027-07-12'];
     }
 
     public function testTheWebsiteIsOptional(): void

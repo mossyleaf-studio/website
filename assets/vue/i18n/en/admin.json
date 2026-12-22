@@ -423,6 +423,10 @@
         "past": "Past",
         "empty": "No convention yet",
         "emptyHint": "Add the next one so visitors know where to find the studio.",
+        "show": "Show {name}",
+        "hidden": "Hidden",
+        "sourced": "From MossyTrunk",
+        "sourcedHint": "Name, place and dates come from MossyTrunk: change them there.",
         "urlHint": "Optional, must start with https://.",
         "fields": {
             "name": "Name",

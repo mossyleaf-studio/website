@@ -4,10 +4,12 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../components/ui/BaseButton.vue';
 import BaseCard from '../../components/ui/BaseCard.vue';
+import BaseSwitch from '../../components/ui/BaseSwitch.vue';
 import ConfirmButton from '../../components/ui/ConfirmButton.vue';
 import EmptyState from '../../components/ui/EmptyState.vue';
 import IconButton from '../../components/ui/IconButton.vue';
 import PageHeader from '../../components/ui/PageHeader.vue';
+import StatusBadge from '../../components/ui/StatusBadge.vue';
 import { useToast } from '../../composables/useToast.js';
 import { dateFormat } from '../../i18n/locale.js';
 import BulkBar from '../components/BulkBar.vue';
@@ -19,7 +21,7 @@ import { useConventions } from '../useShop.js';
 
 const { t } = useI18n();
 const toast = useToast();
-const { conventions, load, remove } = useConventions();
+const { conventions, load, remove, show, hide } = useConventions();
 load();
 
 const groups = computed(() => splitConventions(conventions.value));
@@ -48,6 +50,10 @@ const actions = [{
     done: 'admin.conventions.bulk.deleted',
 }];
 
+function toggle(convention, shown) {
+    toast.attempt(() => (shown ? show(convention.id) : hide(convention.id)));
+}
+
 function confirmRemove(convention) {
     toast.attempt(async () => {
         await remove(convention.id);
@@ -75,8 +81,13 @@ function confirmRemove(convention) {
                         <div class="conventions-page__text">
                             <p class="conventions-page__name">{{ convention.name }}</p>
                             <p class="conventions-page__meta">{{ convention.place }} · {{ days(convention) }}</p>
+                            <p v-if="convention.sourced || !convention.shown" class="conventions-page__badges">
+                                <StatusBadge v-if="!convention.shown" tone="warning" data-test="convention-hidden">{{ t('admin.conventions.hidden') }}</StatusBadge>
+                                <StatusBadge v-if="convention.sourced" data-test="convention-sourced">{{ t('admin.conventions.sourced') }}</StatusBadge>
+                            </p>
                         </div>
                         <div class="conventions-page__actions">
+                            <BaseSwitch :model-value="convention.shown" :label="t('admin.conventions.show', { name: convention.name })" :disabled="selection.locked.value" data-test="convention-shown" @update:model-value="(shown) => toggle(convention, shown)" />
                             <IconButton :icon="Pencil" :label="t('admin.conventions.edit', { name: convention.name })" :disabled="selection.locked.value" @click="openEditor(convention)" />
                             <ConfirmButton :icon="Trash2" :label="t('admin.conventions.delete', { name: convention.name })" :disabled="selection.locked.value" :message="t('admin.conventions.deleteMessage', { name: convention.name })" @confirm="confirmRemove(convention)" />
                         </div>
@@ -112,5 +123,11 @@ function confirmRemove(convention) {
 .conventions-page__text { display: flex; flex: 1; flex-direction: column; gap: 0.125rem; min-width: 0; }
 .conventions-page__name { color: var(--color-ink); font-weight: 600; }
 .conventions-page__meta { color: var(--color-muted); font-size: var(--font-size-md); }
-.conventions-page__actions { display: flex; flex-shrink: 0; gap: var(--space-1); }
+.conventions-page__actions { display: flex; flex-shrink: 0; align-items: center; gap: var(--space-1); }
+.conventions-page__badges { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+@media (max-width: 40rem) {
+    .conventions-page__item { flex-wrap: wrap; }
+    .conventions-page__text { flex-basis: 70%; }
+    .conventions-page__actions { margin-left: auto; }
+}
 </style>

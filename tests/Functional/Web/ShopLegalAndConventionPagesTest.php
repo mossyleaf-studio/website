@@ -113,6 +113,21 @@ final class ShopLegalAndConventionPagesTest extends WebTestCase
         self::assertSame([[self::label('fr', 'conventions.all'), '/beta/fr/conventions']], $teaser->filter('a')->each(static fn (Crawler $link): array => [$link->text(), (string) $link->attr('href')]));
     }
 
+    public function testAHiddenConventionIsNowhereInThePublicPages(): void
+    {
+        self::mockTime('2027-07-10 12:00');
+        $client = self::signedInClient();
+        self::addConvention($client, 'Kept secret', '2027-07-20', '2027-07-21');
+        $client->jsonRequest('DELETE', '/api/admin/conventions/'.Json::string(Json::decode((string) $client->getResponse()->getContent()), 'id').'/visibility');
+        self::assertResponseIsSuccessful();
+
+        foreach (['/beta/en/conventions', '/beta/en/'] as $url) {
+            $client->request('GET', $url);
+            self::assertResponseIsSuccessful($url);
+            self::assertStringNotContainsString('Kept secret', (string) $client->getResponse()->getContent(), $url);
+        }
+    }
+
     public function testALegalPagePreviewShowsTheDraftTextInItsLanguage(): void
     {
         self::mockTime('2027-06-12 22:30:00 UTC');

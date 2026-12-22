@@ -60,18 +60,19 @@ async function submit() {
 <template>
     <BaseModal v-model:open="open" :title="convention ? t('admin.conventions.editTitle') : t('admin.conventions.newTitle')">
         <form class="convention-editor" data-test="convention-editor" @submit.prevent="submit">
+            <p v-if="convention?.sourced" class="convention-editor__sourced" data-test="convention-sourced-hint">{{ t('admin.conventions.sourcedHint') }}</p>
             <FormField :label="t('admin.conventions.fields.name')" :error="errors.name">
-                <input v-model="form.name" type="text" name="name" :maxlength="LIMITS.conventionName" required />
+                <input v-model="form.name" type="text" :readonly="convention?.sourced" name="name" :maxlength="LIMITS.conventionName" required />
             </FormField>
             <FormField :label="t('admin.conventions.fields.place')" :error="errors.place">
-                <input v-model="form.place" type="text" name="place" :maxlength="LIMITS.conventionPlace" required />
+                <input v-model="form.place" type="text" :readonly="convention?.sourced" name="place" :maxlength="LIMITS.conventionPlace" required />
             </FormField>
             <div class="convention-editor__dates">
                 <FormField :label="t('admin.conventions.fields.startsOn')" :error="errors.startsOn">
-                    <input v-model="form.startsOn" type="date" name="startsOn" required />
+                    <input v-model="form.startsOn" type="date" :readonly="convention?.sourced" name="startsOn" required />
                 </FormField>
                 <FormField :label="t('admin.conventions.fields.endsOn')" :error="errors.endsOn">
-                    <input v-model="form.endsOn" type="date" name="endsOn" :min="form.startsOn || null" required />
+                    <input v-model="form.endsOn" type="date" :readonly="convention?.sourced" name="endsOn" :min="form.startsOn || null" required />
                 </FormField>
             </div>
             <FormField v-slot="{ describedBy }" :label="t('admin.conventions.fields.url')" :hint="t('admin.conventions.urlHint')" :error="errors.url">
@@ -88,5 +89,7 @@ async function submit() {
 
 <style scoped>
 .convention-editor { display: flex; flex-direction: column; gap: var(--space-4); }
+.convention-editor__sourced { color: var(--color-muted); font-size: var(--font-size-md); }
+.convention-editor input[readonly] { background: var(--color-bg); color: var(--color-muted); }
 .convention-editor__dates { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
 </style>
