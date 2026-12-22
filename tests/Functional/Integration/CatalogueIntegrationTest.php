@@ -173,6 +173,18 @@ final class CatalogueIntegrationTest extends WebTestCase
         self::assertSame(['forest-folk'], array_map(static fn (ShopCollectionView $collection): string => $collection->key, $collections));
     }
 
+    public function testACollectionRecreatedUnderTheSameNameKeepsItsAddress(): void
+    {
+        $client = self::createClient();
+        self::push($client, [self::fox(['collection' => ['id' => self::FOLK, 'name' => 'Forest folk']])]);
+
+        self::push($client, [self::fox(['collection' => ['id' => self::NIGHT, 'name' => 'Forest folk']])]);
+
+        self::assertResponseIsSuccessful();
+        $collections = self::getContainer()->get(CatalogueQueries::class)->shopCollections(true);
+        self::assertSame(['forest-folk'], array_map(static fn (ShopCollectionView $collection): string => $collection->key, $collections));
+    }
+
     public function testAMalformedCategoryRefusesTheCatalogueAndNamesTheField(): void
     {
         $client = self::createClient();

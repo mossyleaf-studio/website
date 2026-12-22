@@ -96,6 +96,7 @@ final readonly class ReplaceCatalogueHandler
     {
         $this->products->lock();
         [$known, $retired] = $this->keepPushedRetireTheRest($pushed);
+        $this->removeOrphans(self::keptCollections($pushed, $known), $known);
         $this->transaction->commit();
 
         $slugs = [];
@@ -107,7 +108,6 @@ final readonly class ReplaceCatalogueHandler
         $sold = $this->unexportedLinesBySku();
         $categories = $this->categories->all();
         [$collections, $nextCollection] = $this->collectionsBySourceId();
-        $created = [];
 
         foreach ($pushed as $id => $item) {
             try {
@@ -116,7 +116,6 @@ final readonly class ReplaceCatalogueHandler
                 if (null === $product) {
                     $product = Product::pushed($item->id, $item->reference, $item->name, $item->displayName, $category, $item->price, $this->freeSlug($item->displayName, $slugs), $position++);
                     $this->products->add($product);
-                    $created[] = $product;
                 } else {
                     $product->synchronise($item->reference, $item->name, $item->displayName, $category, $item->price);
                 }
@@ -128,7 +127,6 @@ final readonly class ReplaceCatalogueHandler
                 throw new ProductRefused($item->reference, $reason);
             }
         }
-        $this->removeOrphans($collections, [...array_values($known), ...$created]);
 
         $updated = \count(array_intersect_key($pushed, $known));
 
@@ -230,20 +228,45 @@ final readonly class ReplaceCatalogueHandler
     }
 
     /**
-     * @param array<string, Collection> $collections
-     * @param list<Product>             $products
+     * @param array<string, PushedProduct> $pushed
+     * @param array<string, Product>       $known
+     *
+     * @return array<string, true>
      */
-    private function removeOrphans(array $collections, array $products): void
+    private static function keptCollections(array $pushed, array $known): array
     {
-        $pointedAt = [];
-        foreach ($products as $product) {
-            $collection = $product->collection();
-            if (null !== $collection) {
-                $pointedAt[(string) $collection->sourceId()] = true;
+        $kept = [];
+        foreach ($pushed as $item) {
+            if ($item->collection instanceof PushedCollection) {
+                $kept[(string) $item->collection->id] = true;
             }
         }
-        foreach (array_diff_key($collections, $pointedAt) as $orphan) {
-            $this->collections->remove($orphan);
+        foreach ($known as $id => $product) {
+            $collection = $product->collection();
+            if (null !== $collection && (!isset($pushed[$id]) || false === $pushed[$id]->collection)) {
+                $kept[(string) $collection->sourceId()] = true;
+            }
+        }
+
+        return $kept;
+    }
+
+    /**
+     * @param array<string, true>    $kept
+     * @param array<string, Product> $known
+     */
+    private function removeOrphans(array $kept, array $known): void
+    {
+        foreach ($known as $product) {
+            $collection = $product->collection();
+            if (null !== $collection && !isset($kept[(string) $collection->sourceId()])) {
+                $product->belongTo(null);
+            }
+        }
+        foreach ($this->collections->all() as $collection) {
+            if (!isset($kept[(string) $collection->sourceId()])) {
+                $this->collections->remove($collection);
+            }
         }
     }
 
