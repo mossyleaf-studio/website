@@ -15,6 +15,7 @@ use App\Domain\Shared\Locale;
 use App\Tests\Functional\Sales\SellsOrders;
 use App\Tests\Support\FakeSumUp;
 use App\Tests\Support\Json;
+use App\Tests\Support\JsonContract;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
@@ -109,6 +110,7 @@ final class OrdersIntegrationTest extends WebTestCase
             ],
         ]];
         self::assertSame(json_encode($expected, JsonResponse::DEFAULT_ENCODING_OPTIONS), $answer);
+        JsonContract::assertValid('orders', $answer);
         self::assertMatchesRegularExpression('/^ML-[0-9A-Z]{4}-[0-9A-Z]{4}$/', $paid->reference);
         foreach (['lou@example.test', 'Lou Martin', '+33 6 12 34 56 78', 'Fougères', '75011', 'Paris', 'Fox print', $paid->token, self::paymentId($paid), 'TX-1', '"en"'] as $personal) {
             self::assertStringNotContainsString($personal, $answer);

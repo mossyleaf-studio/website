@@ -16,7 +16,9 @@ use App\Domain\Catalogue\ProductPhoto;
 use App\Domain\Catalogue\ProductVariant;
 use App\Domain\Shared\Locale;
 use App\Domain\Shared\Translation;
+use App\Presentation\Integration\CatalogueProductPayload;
 use App\Tests\Support\Json;
+use App\Tests\Support\JsonContract;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -294,6 +296,31 @@ final class CatalogueIntegrationTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertLessThanOrEqual(Product::MAX_SLUG, mb_strlen(self::product(self::FOX)->slug()));
+    }
+
+    public function testACatalogueThatFollowsTheSharedSchemaIsStoredAndItsAnswerFollowsIt(): void
+    {
+        $client = self::createClient();
+        $schema = Json::decode((string) file_get_contents(__DIR__.'/../../Fixtures/website/contract.schema.json'));
+        self::assertEqualsCanonicalizing(
+            array_keys((array) Json::at($schema, 'definitions', 'catalogueProduct', 'properties')),
+            array_map(static fn (\ReflectionParameter $parameter): string => $parameter->name, (new \ReflectionMethod(CatalogueProductPayload::class, '__construct'))->getParameters()),
+        );
+
+        self::push($client, [
+            self::fox(['collection' => ['id' => self::FOLK, 'name' => 'Forest folk'], 'descriptions' => ['fr' => 'Un renard.', 'en' => 'A fox.']]),
+            self::owl(['collection' => null]),
+        ]);
+
+        JsonContract::assertValid('catalogue', (string) $client->getRequest()->getContent());
+        self::assertResponseIsSuccessful();
+        JsonContract::assertValid('catalogueChanges', (string) $client->getResponse()->getContent());
+        $fox = self::product(self::FOX);
+        self::assertSame(['Fox', 'PRT-FOX', 1500], [$fox->name(), $fox->reference(), $fox->price()]);
+        self::assertSame([['PRT-FOX-A4', 'A4', 12], ['PRT-FOX-A5', 'A5', 0]], self::variants($fox));
+        self::assertSame('Forest folk', $fox->collection()?->name());
+        self::assertSame(['Un renard.', 'A fox.'], [$fox->description()->fr, $fox->description()->en]);
+        self::assertSame([['STK-OWL', null, 4]], self::variants(self::product(self::OWL)));
     }
 
     public function testANewProductArrivesHiddenWithThePushedDescriptions(): void
