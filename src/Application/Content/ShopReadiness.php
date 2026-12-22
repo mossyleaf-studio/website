@@ -16,7 +16,6 @@ use App\Domain\Content\LegalPageRepository;
 use App\Domain\Content\SiteTextRepository;
 use App\Domain\Sales\OrderRepository;
 use App\Domain\Shared\Locale;
-use Psr\Clock\ClockInterface;
 
 final readonly class ShopReadiness
 {
@@ -31,7 +30,6 @@ final readonly class ShopReadiness
         private LegalPageRepository $legalPages,
         private IntegrationToken $mossytrunk,
         private OrderRepository $orders,
-        private ClockInterface $clock,
     ) {
     }
 
@@ -47,7 +45,7 @@ final readonly class ShopReadiness
             $legal[] = ReadinessItem::unless($key, !($written[$kind->value] ?? false), ReadinessState::Blocker);
         }
         $withoutPhoto = \count(array_filter($onSale, static fn (Product $product): bool => [] === $product->photos()));
-        $testOrders = $this->orders->testOrdersHoldingUnits($this->clock->now());
+        $testOrders = $this->orders->testOrdersHoldingUnits();
 
         return new ReadinessView([
             ReadinessItem::unless('identity', '' === trim($this->texts->current()->studioName()), ReadinessState::Blocker),

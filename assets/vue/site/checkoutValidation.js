@@ -12,8 +12,9 @@ export const emptyDelivery = () => ({ email: '', name: '', phone: '', line1: '',
 
 const optional = (text) => text.trim() || null;
 
-export const orderPayload = (form, { lines, country, expectedTotal, zone }) => ({
+export const orderPayload = (form, { lines, country, expectedTotal, zone, cart }) => ({
     lines: lines.map(({ sku, quantity }) => ({ sku, quantity })),
+    cart: cart ?? undefined,
     country,
     expectedTotal,
     email: form.email.trim(),

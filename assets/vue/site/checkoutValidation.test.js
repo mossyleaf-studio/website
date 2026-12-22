@@ -107,6 +107,13 @@ describe('orderPayload', () => {
         });
     });
 
+    it('sends the cart id when the browser has one', () => {
+        const id = 'a'.repeat(32);
+
+        expect(orderPayload(filled(), { ...cart, cart: id }).cart).toBe(id);
+        expect(JSON.parse(JSON.stringify(orderPayload(filled(), cart)))).not.toHaveProperty('cart');
+    });
+
     it('sends the region only outside Europe', () => {
         expect(orderPayload(filled({ region: ' Québec ' }), { ...cart, country: 'CA', zone: 'world' }).region).toBe('Québec');
     });

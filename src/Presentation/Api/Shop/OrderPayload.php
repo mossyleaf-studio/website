@@ -8,6 +8,7 @@ use App\Application\Sales\CartLine;
 use App\Domain\Sales\Country;
 use App\Domain\Sales\Delivery;
 use App\Domain\Sales\Exception\UnknownCountry;
+use App\Domain\Sales\Reservation;
 use App\Domain\Sales\Zone;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
@@ -55,6 +56,8 @@ final readonly class OrderPayload
         public ?string $region = null,
         #[Assert\IsTrue(message: 'terms.required')]
         public bool $terms = false,
+        #[Assert\Regex(pattern: Reservation::CART_PATTERN, message: 'id.invalid')]
+        public ?string $cart = null,
     ) {
     }
 

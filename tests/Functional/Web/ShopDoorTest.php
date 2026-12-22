@@ -160,6 +160,7 @@ final class ShopDoorTest extends WebTestCase
     {
         return [
             '/api/shop/en/quote' => ['lines' => [], 'country' => 'FR'],
+            '/api/shop/en/reservation' => ['cart' => 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'lines' => []],
             '/api/shop/fr/orders' => self::form(),
             '/api/shop/en/contact' => ['name' => 'Lou', 'email' => 'lou@example.test', 'message' => 'Hello there, a question about the fox.'],
         ];

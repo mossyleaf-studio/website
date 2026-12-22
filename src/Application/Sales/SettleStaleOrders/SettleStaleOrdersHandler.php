@@ -81,7 +81,7 @@ final readonly class SettleStaleOrdersHandler
     private function expire(Ulid $id): void
     {
         $order = $this->orders->lock($id);
-        if (OrderStatus::Pending === $order->status() && !$order->isHeldAt($this->clock->now())) {
+        if (OrderStatus::Pending === $order->status() && $order->hasTimedOut($this->clock->now())) {
             $order->expire();
         }
     }

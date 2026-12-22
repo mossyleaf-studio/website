@@ -26,8 +26,13 @@ describe('statusView', () => {
         }
     });
 
-    it('never offers the payment outside a pending order', () => {
-        for (const status of ['paid', 'failed', 'expired', 'shipped', 'cancelled']) {
+    it('offers the payment again for a declined order that still has its payment page', () => {
+        expect(statusView(order({ status: 'failed' }))).toEqual({ state: 'failed', progress: false, payUrl: '/_fake/sumup/fake-1', backToCart: true, reload: false, settled: false });
+        expect(statusView(order({ status: 'failed', paymentUrl: null })).payUrl).toBeNull();
+    });
+
+    it('never offers the payment outside a pending or declined order', () => {
+        for (const status of ['paid', 'expired', 'shipped', 'cancelled']) {
             expect(statusView(order({ status })).payUrl, status).toBeNull();
         }
     });

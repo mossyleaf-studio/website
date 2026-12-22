@@ -14,6 +14,7 @@ use App\Domain\Sales\Order;
 use App\Domain\Sales\OrderLine;
 use App\Domain\Sales\OrderRepository;
 use App\Domain\Sales\OrderStatus;
+use App\Domain\Sales\ReservationRepository;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 
@@ -23,6 +24,7 @@ final readonly class ConfirmPaymentHandler
         private PaymentGateway $gateway,
         private OrderRepository $orders,
         private ProductRepository $products,
+        private ReservationRepository $reservations,
         private AtomicChange $atomicChange,
         private OrderMails $mails,
         private ClockInterface $clock,
@@ -69,25 +71,31 @@ final readonly class ConfirmPaymentHandler
             }
             $this->products->lock();
             $this->take($order);
+            null === $order->cart() || $this->reservations->releaseCart($order->cart());
             $order->pay($checkout->transactionCode, $this->clock->now());
 
             return $order;
         }
 
+        $this->settleUnpaid($order, $checkout);
+
+        return null;
+    }
+
+    private function settleUnpaid(Order $order, CheckoutState $checkout): void
+    {
         if (PaymentState::Paid === $checkout->state) {
             $this->logger->warning('A paid checkout does not match its order.', ['reference' => $order->reference()]);
         }
-        if (OrderStatus::Pending !== $order->status()) {
-            return null;
+        if (!$order->isHeld()) {
+            return;
         }
 
         match (true) {
-            PaymentState::Failed === $checkout->state => $order->fail(),
-            PaymentState::Expired === $checkout->state, !$order->isHeldAt($this->clock->now()) => $order->expire(),
+            PaymentState::Expired === $checkout->state, $order->hasTimedOut($this->clock->now()) => $order->expire(),
+            PaymentState::Failed === $checkout->state && OrderStatus::Pending === $order->status() => $order->fail(),
             default => null,
         };
-
-        return null;
     }
 
     private function take(Order $order): void

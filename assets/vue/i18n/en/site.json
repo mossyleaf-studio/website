@@ -55,7 +55,12 @@
         "quantityOf": "Quantity of {product}",
         "lessOf": "One less: {product}",
         "moreOf": "One more: {product}",
-        "collection": "Collection:"
+        "collection": "Collection:",
+        "inCart": "In your cart: {count}",
+        "partly": "Not enough stock left: only {count} added to your cart.",
+        "gone": "The stock has run out. Nothing was added to your cart.",
+        "unreachable": "Nothing was added: the shop could not be reached. Check your connection, then try again.",
+        "tooMany": "Nothing was added: too many requests from this connection. Try again later."
     },
     "filter": {
         "all": "All",
@@ -77,8 +82,8 @@
         "loading": "Loading your cart…",
         "issues": {
             "title": "Your cart changed",
-            "removed": "Removed: {products}.",
-            "reduced": "Quantity lowered: {products}.",
+            "removed": "Out of stock, removed from your cart: {products}.",
+            "reduced": "Not enough stock left, quantity lowered: {products}.",
             "unnamed": "{count} product no longer sold | {count} products no longer sold"
         },
         "failure": {
@@ -201,7 +206,8 @@
         "failure": {
             "outdated": "The total is now {amount}. Check the summary, then pay again.",
             "payment": "The payment page could not be opened. Nothing was charged: try again in a moment.",
-            "tooMany": "Too many attempts from this connection. Try again in a few minutes: what you typed is still here."
+            "tooMany": "Too many attempts from this connection. Try again in a few minutes: what you typed is still here.",
+            "waiting": "You already have an order waiting for its payment, and it holds the last pieces. Pay that order, or order again once it has expired, about 35 minutes after you placed it."
         },
         "placed": {
             "title": "An order is waiting for its payment",
@@ -234,7 +240,7 @@
             },
             "failed": {
                 "title": "The payment did not go through",
-                "text": "Nothing was charged. Your cart is kept: go back to it to try again."
+                "text": "Nothing was charged. Try again on the payment page while it is open, or go back to your cart: it is kept."
             },
             "expired": {
                 "title": "The time to pay ran out",

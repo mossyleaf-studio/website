@@ -31,27 +31,33 @@ const form = ref(null);
 const notice = ref(null);
 const placedUrl = ref(null);
 const returned = ref(false);
+const waitingUrl = ref(null);
 
 const stored = computed(() => cart.cart.value);
 const country = computed({
     get: () => chosenCountry(stored.value.country, props.data.countries, props.data.defaultCountry),
     set: (code) => cart.setCountry(code),
 });
-const request = computed(() => JSON.stringify({ lines: stored.value.lines.map(({ sku, quantity }) => ({ sku, quantity })), country: country.value }));
+const request = computed(() => JSON.stringify({ lines: stored.value.lines.map(({ sku, quantity }) => ({ sku, quantity })), country: country.value, cart: cart.id.value ?? undefined }));
 const lines = computed(() => (quote.value ? pricedLines(stored.value, quote.value) : []));
 const zone = computed(() => quote.value?.shipping?.zone ?? null);
 const payable = computed(() => quote.value !== null && quote.value.deliverable && !pending.value && quoteFailure.value === null);
 const total = computed(() => (quote.value ? formatPrice(quote.value.total, locale.value) : ''));
 
 let active = true;
-const leaveForTheCart = () => active && window.location.replace(props.data.cartUrl);
+const leaveForTheCart = () => {
+    if (!active) return;
+    cart.carry();
+    window.Turbo ? window.Turbo.visit(props.data.cartUrl, { action: 'replace' }) : window.location.replace(props.data.cartUrl);
+};
 
 async function ask() {
+    pending.value = true;
+    await cart.settled();
     const sent = request.value;
     quoteFailure.value = null;
     if (stored.value.lines.length === 0) return leaveForTheCart();
 
-    pending.value = true;
     try {
         const answer = await postJson(props.data.quoteUrl, JSON.parse(sent));
         if (sent !== request.value) return;
@@ -114,10 +120,11 @@ async function place(delivery) {
     failure.value = null;
     outdated.value = null;
     returned.value = false;
+    waitingUrl.value = null;
     sending.value = true;
     try {
-        const placed = await postJson(props.data.ordersUrl, orderPayload(delivery, { lines: stored.value.lines, country: country.value, expectedTotal: quote.value.total, zone: zone.value }));
-        cart.placed(placed.reference);
+        const placed = await postJson(props.data.ordersUrl, orderPayload(delivery, { lines: stored.value.lines, country: country.value, expectedTotal: quote.value.total, zone: zone.value, cart: cart.id.value }));
+        cart.placed(placed.reference, placed.statusUrl);
         placedUrl.value = placed.statusUrl;
         window.location.assign(placed.paymentUrl);
         return;
@@ -126,8 +133,14 @@ async function place(delivery) {
         const fields = error instanceof ApiError && error.status === 422 ? serverErrors(error.violations) : {};
         if (Object.keys(fields).length) return form.value.showErrors(fields);
         if (error instanceof ApiError && error.code === 'sales.empty_cart') return leaveForTheCart();
-        if (error instanceof ApiError && (error.status === 409 || error.status === 422)) return refresh();
-        failure.value = failureOf(error);
+        if (error instanceof ApiError && error.code === 'sales.order_awaiting_payment') {
+            waitingUrl.value = cart.placedUrl();
+            failure.value = 'waiting';
+        } else if (error instanceof ApiError && (error.status === 409 || error.status === 422)) {
+            return refresh();
+        } else {
+            failure.value = failureOf(error);
+        }
         await showNotice();
     }
 }
@@ -173,6 +186,7 @@ async function place(delivery) {
                     </Notice>
                     <Notice v-else-if="failure" ref="notice" tone="error" tabindex="-1" role="alert" data-test="checkout-failure">
                         <p>{{ $t(`checkout.failure.${failure}`) }}</p>
+                        <p v-if="failure === 'waiting' && waitingUrl"><a :href="waitingUrl" data-turbo="false" data-test="checkout-waiting-link">{{ $t('checkout.placed.link') }}</a></p>
                     </Notice>
                 </template>
             </CheckoutForm>

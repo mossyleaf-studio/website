@@ -13,6 +13,7 @@ use App\Domain\Catalogue\ProductRepository;
 use App\Domain\Sales\Country;
 use App\Domain\Sales\Exception\CartOutdated;
 use App\Domain\Sales\Exception\EmptyCart;
+use App\Domain\Sales\Exception\OrderAwaitingPayment;
 use App\Domain\Sales\Exception\PaymentUnavailable;
 use App\Domain\Sales\Order;
 use App\Domain\Sales\OrderReference;
@@ -65,8 +66,11 @@ final readonly class PlaceOrderHandler
     {
         $this->products->lock();
 
-        $quote = $this->pricer->quote($command->lines, $command->country, $command->preview, $command->locale);
-        if ([] !== $quote->issues || !$quote->deliverable || null === $quote->shipping || $quote->total !== $command->expectedTotal) {
+        $quote = $this->pricer->quote($command->lines, $command->country, $command->preview, $command->locale, $command->cart, true);
+        if ([] !== $quote->issues) {
+            throw $this->onlyItsOwnOrdersExplain($command) ? new OrderAwaitingPayment() : new CartOutdated();
+        }
+        if (!$quote->deliverable || null === $quote->shipping || $quote->total !== $command->expectedTotal) {
             throw new CartOutdated();
         }
 
@@ -87,9 +91,15 @@ final readonly class PlaceOrderHandler
             ], $quote->lines),
             $quote->shipping->price,
             $this->clock->now(),
+            $command->cart,
         );
         $this->orders->add($order);
 
         return $order;
+    }
+
+    private function onlyItsOwnOrdersExplain(PlaceOrder $command): bool
+    {
+        return null !== $command->cart && [] === $this->pricer->quote($command->lines, $command->country, $command->preview, $command->locale, $command->cart)->issues;
     }
 }

@@ -1,6 +1,6 @@
 # Conventions, About and legal pages (public)
 
-Static pages the studio edits in the admin: where it will be selling, who it is, and the four legal texts.
+Static pages the studio edits in the admin: where it will be selling, who it is, and the three legal texts.
 
 ## Sub-features
 
@@ -19,7 +19,7 @@ Static pages the studio edits in the admin: where it will be selling, who it is,
 
 ## Driving it with scripts/verify
 
-Preconditions: shop open or `/beta`; fixtures have 2 upcoming conventions and 1 past one, four legal texts, no images.
+Preconditions: shop open or `/beta`; fixtures have 2 upcoming conventions and 1 past one, three legal texts, no images.
 
 - **Conventions.** `convention-ticket` count 2 (past ones hidden); `conventions-empty` when none.
 - **About.** `[data-paragraphs]`; gallery needs images from admin Images.

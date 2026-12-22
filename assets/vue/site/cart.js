@@ -1,9 +1,12 @@
 export const CART_KEY = 'mossyleaf.cart';
 export const PLACED_KEY = 'mossyleaf.placed';
+export const PLACED_URL_KEY = 'mossyleaf.placedUrl';
+export const RESERVATION_KEY = 'mossyleaf.reservation';
 export const MAX_QUANTITY = 10;
 export const MAX_LINES = 30;
 
 const MAX_SKU = 320;
+const CART_ID = /^[0-9a-f]{32}$/;
 
 export const emptyCart = () => ({ lines: [], country: null });
 
@@ -66,3 +69,30 @@ export function issueNotices(issues, t, locale) {
 
     return ['removed', 'reduced'].map(listed).filter(Boolean);
 }
+
+export const newCartId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
+
+export function readReservation(stored) {
+    let value;
+    try {
+        value = JSON.parse(stored);
+    } catch {
+        return null;
+    }
+
+    return CART_ID.test(value?.id) ? { id: value.id, until: Number.isFinite(value.until) ? value.until : null } : null;
+}
+
+export const reservationDue = (cart, reservation, now) => cart.lines.length > 0 && !(reservation?.until != null && now < reservation.until);
+
+export const quantityOf = (lines, sku) => lines.find((line) => line.sku === sku)?.quantity ?? 0;
+
+export const differsFrom = (cart, reserved) => cart.lines.length !== reserved.length || cart.lines.some((line) => quantityOf(reserved, line.sku) !== line.quantity);
+
+export const keepReserved = (cart, reserved, sent = cart.lines) => ({
+    ...cart,
+    lines: cart.lines.flatMap(({ sku, quantity }) => {
+        const kept = quantity === quantityOf(sent, sku) ? Math.min(quantity, quantityOf(reserved, sku)) : quantity;
+        return kept > 0 ? [{ sku, quantity: kept }] : [];
+    }),
+});

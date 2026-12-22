@@ -65,6 +65,14 @@ when@test:
             autowire: true
             autoconfigure: true
 
+        App\Tests\Support\FakeReservationsClearController:
+            autowire: true
+            autoconfigure: true
+
+        App\Tests\Support\FakeReservationsExpireController:
+            autowire: true
+            autoconfigure: true
+
         App\Tests\Support\FakeProductsAddController:
             autowire: true
             autoconfigure: true

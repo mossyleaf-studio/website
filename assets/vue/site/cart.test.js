@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addLine, cartUnits, emptyCart, issueNames, pricedLines, readCart, removeLine, setCountry, setQuantity, settle } from './cart.js';
+import { addLine, cartUnits, differsFrom, emptyCart, issueNames, keepReserved, newCartId, pricedLines, readCart, readReservation, removeLine, reservationDue, setCountry, setQuantity, settle } from './cart.js';
 
 const cart = (lines, country = null) => ({ lines: lines.map(([sku, quantity]) => ({ sku, quantity })), country });
 const priced = (sku, quantity, unitPrice = 1000, available = 10) => ({ sku, title: `Title ${sku}`, variant: null, unitPrice, quantity, lineTotal: unitPrice * quantity, image: null, url: `/fr/shop/${sku}`, available });
@@ -131,5 +131,43 @@ describe('applying a quote', () => {
         expect(issueNames(issues, 'removed')).toEqual({ titles: ['Fern print'], unnamed: 2 });
         expect(issueNames(issues, 'reduced')).toEqual({ titles: ['Moss print'], unnamed: 0 });
         expect(issueNames([], 'reduced')).toEqual({ titles: [], unnamed: 0 });
+    });
+});
+
+describe('the reservation of a cart', () => {
+    it('draws 32 hexadecimal characters, a different set each time', () => {
+        const ids = [newCartId(), newCartId()];
+
+        expect(ids[0]).toMatch(/^[0-9a-f]{32}$/);
+        expect(ids[0]).not.toBe(ids[1]);
+    });
+
+    it('reads the stored id and moment, and drops what is damaged', () => {
+        const id = 'a'.repeat(32);
+
+        expect(readReservation(JSON.stringify({ id, until: 5 }))).toEqual({ id, until: 5 });
+        expect(readReservation(JSON.stringify({ id, until: 'soon' }))).toEqual({ id, until: null });
+        for (const stored of ['nope', 'null', '{"id":"ABC"}', JSON.stringify({ id: id.toUpperCase() }), JSON.stringify({ id: `${id}0` })]) {
+            expect(readReservation(stored), stored).toBeNull();
+        }
+    });
+
+    it('is due only for a cart with lines, without a moment or past it', () => {
+        const lines = cart([['A', 1]]);
+
+        expect(reservationDue(emptyCart(), null, 10)).toBe(false);
+        expect(reservationDue(lines, null, 10)).toBe(true);
+        expect(reservationDue(lines, { id: 'x', until: null }, 10)).toBe(true);
+        expect(reservationDue(lines, { id: 'x', until: 11 }, 10)).toBe(false);
+        expect(reservationDue(lines, { id: 'x', until: 10 }, 10)).toBe(true);
+    });
+
+    it('keeps of each line no more than what is reserved', () => {
+        const reserved = [{ sku: 'A', quantity: 2 }, { sku: 'C', quantity: 1 }];
+
+        expect(keepReserved(cart([['A', 5], ['B', 1], ['C', 1]], 'FR'), reserved)).toEqual(cart([['A', 2], ['C', 1]], 'FR'));
+        expect(differsFrom(cart([['A', 2]]), [{ sku: 'A', quantity: 2 }])).toBe(false);
+        expect(differsFrom(cart([['A', 1]]), [{ sku: 'A', quantity: 2 }])).toBe(true);
+        expect(differsFrom(cart([]), [{ sku: 'A', quantity: 2 }])).toBe(true);
     });
 });

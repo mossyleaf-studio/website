@@ -55,7 +55,12 @@
         "quantityOf": "Quantité de {product}",
         "lessOf": "Un de moins : {product}",
         "moreOf": "Un de plus : {product}",
-        "collection": "Collection :"
+        "collection": "Collection :",
+        "inCart": "Dans votre panier : {count}",
+        "partly": "Stock insuffisant : {count} seul article ajouté à votre panier. | Stock insuffisant : seulement {count} articles ajoutés à votre panier.",
+        "gone": "Le stock est épuisé. Rien n’a été ajouté à votre panier.",
+        "unreachable": "Rien n’a été ajouté : la boutique est injoignable. Vérifiez votre connexion, puis réessayez.",
+        "tooMany": "Rien n’a été ajouté : trop de demandes depuis cette connexion. Réessayez plus tard."
     },
     "filter": {
         "all": "Tout",
@@ -77,8 +82,8 @@
         "loading": "Chargement de votre panier…",
         "issues": {
             "title": "Votre panier a changé",
-            "removed": "Retiré : {products}.",
-            "reduced": "Quantité réduite : {products}.",
+            "removed": "Stock épuisé, retiré de votre panier : {products}.",
+            "reduced": "Stock insuffisant, quantité réduite : {products}.",
             "unnamed": "{count} produit qui n’est plus vendu | {count} produits qui ne sont plus vendus"
         },
         "failure": {
@@ -201,7 +206,8 @@
         "failure": {
             "outdated": "Le total est maintenant de {amount}. Vérifiez le récapitulatif, puis payez à nouveau.",
             "payment": "La page de paiement n’a pas pu s’ouvrir. Rien n’a été débité : réessayez dans un instant.",
-            "tooMany": "Trop de tentatives depuis cette connexion. Réessayez dans quelques minutes : ce que vous avez saisi est conservé."
+            "tooMany": "Trop de tentatives depuis cette connexion. Réessayez dans quelques minutes : ce que vous avez saisi est conservé.",
+            "waiting": "Une de vos commandes attend déjà son paiement et garde les dernières pièces. Payez-la, ou commandez à nouveau une fois qu’elle a expiré, environ 35 minutes après l’avoir passée."
         },
         "placed": {
             "title": "Une commande attend son paiement",
@@ -234,7 +240,7 @@
             },
             "failed": {
                 "title": "Le paiement n’est pas passé",
-                "text": "Rien n’a été débité. Votre panier est conservé : retournez-y pour réessayer."
+                "text": "Rien n’a été débité. Réessayez sur la page de paiement tant qu’elle est ouverte, ou retournez à votre panier : il est conservé."
             },
             "expired": {
                 "title": "Le délai de paiement est dépassé",

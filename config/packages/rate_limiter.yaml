@@ -15,6 +15,21 @@ framework:
             limit: 60
             interval: '1 minute'
             lock_factory: null
+        reservation:
+            policy: fixed_window
+            limit: 60
+            interval: '1 minute'
+            lock_factory: null
+        reserved_units:
+            policy: fixed_window
+            limit: 300
+            interval: '1 hour'
+            lock_factory: null
+        settle:
+            policy: fixed_window
+            limit: 1
+            interval: '1 minute'
+            lock_factory: null
         checkout:
             policy: fixed_window
             limit: 10

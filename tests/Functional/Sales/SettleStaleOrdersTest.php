@@ -140,7 +140,7 @@ final class SettleStaleOrdersTest extends WebTestCase
 
         $this->settle();
 
-        self::assertSame(['checkout-2'], $this->gateway->asked);
+        self::assertSame(['checkout-1'], $this->gateway->asked);
         self::assertSame(OrderStatus::Pending, self::fresh($stale)->status());
         self::assertTrue(self::exists($old));
         self::assertSame(OrderStatus::Failed, self::fresh($old)->status());
@@ -173,7 +173,7 @@ final class SettleStaleOrdersTest extends WebTestCase
         self::assertFalse(self::exists($old));
         self::assertTrue(self::exists($young));
         self::assertSame(1, self::lineCount());
-        self::assertSame(['checkout-1'], $this->gateway->asked);
+        self::assertSame(PaymentState::Failed === $state ? ['checkout-1', 'checkout-2'] : ['checkout-1'], $this->gateway->asked);
     }
 
     public function testAnOldOrderThatNeverHadACheckoutIsDeletedWithoutAnyCall(): void

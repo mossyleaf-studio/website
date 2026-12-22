@@ -6,6 +6,7 @@ namespace App\Presentation\Api;
 
 use App\Domain\Content\Exception\ShopNotReady;
 use App\Domain\Sales\Exception\CartOutdated;
+use App\Domain\Sales\Exception\OrderAwaitingPayment;
 use App\Domain\Sales\Exception\PaymentUnavailable;
 use App\Domain\Shared\Exception\DomainException;
 use App\Domain\Shared\Exception\NotFound;
@@ -32,7 +33,7 @@ final readonly class DomainExceptionListener
 
         $status = match (true) {
             $exception instanceof NotFound => Response::HTTP_NOT_FOUND,
-            $exception instanceof CartOutdated => Response::HTTP_CONFLICT,
+            $exception instanceof CartOutdated, $exception instanceof OrderAwaitingPayment => Response::HTTP_CONFLICT,
             $exception instanceof PaymentUnavailable => Response::HTTP_SERVICE_UNAVAILABLE,
             default => Response::HTTP_UNPROCESSABLE_ENTITY,
         };

@@ -42,7 +42,7 @@ final readonly class PlaceOrderController
         }
 
         $locale = ShopUrls::locale($request);
-        $placed = ($this->placeOrder)(new PlaceOrder($payload->lines(), $payload->country, $payload->delivery(), $locale, $preview, $payload->expectedTotal));
+        $placed = ($this->placeOrder)(new PlaceOrder($payload->lines(), $payload->country, $payload->delivery(), $locale, $preview, $payload->expectedTotal, $payload->cart));
 
         return new JsonResponse([
             'reference' => $placed->reference,

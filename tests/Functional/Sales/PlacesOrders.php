@@ -21,6 +21,7 @@ use App\Domain\Catalogue\ProductRepository;
 use App\Domain\Sales\Delivery;
 use App\Domain\Sales\Order;
 use App\Domain\Sales\OrderRepository;
+use App\Domain\Sales\ReservationRepository;
 use App\Domain\Sales\Zone;
 use App\Domain\Shared\Locale;
 use App\Tests\Functional\Catalogue\PushesCatalogue;
@@ -78,7 +79,7 @@ trait PlacesOrders
     }
 
     /** @param list<array{string, int}> $lines */
-    private function placeOrder(array $lines, int $expectedTotal, string $country = 'FR', bool $preview = false, Locale $locale = Locale::En, ?Delivery $delivery = null): PlacedOrder
+    private function placeOrder(array $lines, int $expectedTotal, string $country = 'FR', bool $preview = false, Locale $locale = Locale::En, ?Delivery $delivery = null, ?string $cart = null): PlacedOrder
     {
         $container = self::getContainer();
         $handler = new PlaceOrderHandler(
@@ -98,6 +99,7 @@ trait PlacesOrders
             $locale,
             $preview,
             $expectedTotal,
+            $cart,
         ));
     }
 
@@ -108,6 +110,7 @@ trait PlacesOrders
             $this->gateway,
             $container->get(OrderRepository::class),
             $container->get(ProductRepository::class),
+            $container->get(ReservationRepository::class),
             $container->get(AtomicChange::class),
             $this->mails,
             $container->get(ClockInterface::class),

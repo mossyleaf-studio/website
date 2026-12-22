@@ -25,14 +25,14 @@ final readonly class CartPricer
     }
 
     /** @param list<CartLine> $lines */
-    public function quote(array $lines, ?string $country, bool $preview, Locale $locale): Quote
+    public function quote(array $lines, ?string $country, bool $preview, Locale $locale, ?string $cart = null, bool $ownOrdersHold = false): Quote
     {
         $wanted = self::merge($lines);
         if (\count($wanted) > self::MAX_LINES) {
             throw new CartTooLarge(self::MAX_LINES);
         }
         $zone = null === $country ? null : $this->zones->get(Zone::of(Country::of($country)));
-        [$kept, $issues] = self::keepAvailable($wanted, $this->offers($preview), $locale);
+        [$kept, $issues] = self::keepAvailable($wanted, $this->offers($preview, $cart, $ownOrdersHold), $locale);
 
         $goods = array_sum(array_map(static fn (QuoteLine $line): int => $line->lineTotal, $kept));
         $units = array_sum(array_map(static fn (QuoteLine $line): int => $line->quantity, $kept));
@@ -92,10 +92,10 @@ final readonly class CartPricer
     }
 
     /** @return array<string, array{ShopProductView, ShopVariantView}> */
-    private function offers(bool $preview): array
+    private function offers(bool $preview, ?string $cart, bool $ownOrdersHold): array
     {
         $offers = [];
-        foreach ($this->catalogue->shop($preview) as $product) {
+        foreach ($this->catalogue->shop($preview, $cart, $ownOrdersHold) as $product) {
             foreach ($product->variants as $variant) {
                 $offers[$variant->sku] = [$product, $variant];
             }

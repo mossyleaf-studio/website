@@ -115,15 +115,15 @@ final class ConfirmPaymentTest extends WebTestCase
         self::assertSame([['warning', $placed->reference]], array_map(static fn (array $log): array => [$log[0], $log[2]['reference'] ?? null], $this->logger->logs));
     }
 
-    /** @return iterable<string, array{PaymentState, OrderStatus}> */
+    /** @return iterable<string, array{PaymentState, OrderStatus, int}> */
     public static function settledWithoutPayment(): iterable
     {
-        yield 'failed' => [PaymentState::Failed, OrderStatus::Failed];
-        yield 'expired' => [PaymentState::Expired, OrderStatus::Expired];
+        yield 'failed' => [PaymentState::Failed, OrderStatus::Failed, 1];
+        yield 'expired' => [PaymentState::Expired, OrderStatus::Expired, 3];
     }
 
     #[DataProvider('settledWithoutPayment')]
-    public function testAFailedOrExpiredCheckoutSettlesThePendingOrderAndFreesTheHold(PaymentState $state, OrderStatus $status): void
+    public function testADeclinedCheckoutKeepsTheHoldAndAnExpiredOneFreesIt(PaymentState $state, OrderStatus $status, int $available): void
     {
         self::stockTheShop();
         $placed = $this->placeOrder([['STI-MOTH', 2]], 1250);
@@ -132,7 +132,7 @@ final class ConfirmPaymentTest extends WebTestCase
         $this->confirm('checkout-1');
 
         self::assertSame($status, self::order($placed->token, fresh: true)->status());
-        self::assertSame(3, self::available('stickers-moth', 'STI-MOTH'));
+        self::assertSame($available, self::available('stickers-moth', 'STI-MOTH'));
         self::assertSame(3, self::stockOf('STI-MOTH'));
         self::assertSame([], $this->mails->sent);
     }
