@@ -9,7 +9,7 @@ use Symfony\Component\Uid\Ulid;
 final readonly class PushedProduct
 {
     public string $reference;
-    public string $category;
+    public PushedCategory $category;
 
     /**
      * @param list<PushedVariant> $variants
@@ -18,13 +18,13 @@ final readonly class PushedProduct
         public Ulid $id,
         string $reference,
         public string $name,
-        string $category,
+        string|PushedCategory $category,
         public string $displayName,
         public int $price,
         public array $variants,
         public PushedCollection|false|null $collection = false,
     ) {
         $this->reference = trim($reference);
-        $this->category = trim($category);
+        $this->category = $category instanceof PushedCategory ? $category : new PushedCategory($category);
     }
 }

@@ -18,14 +18,14 @@ final class CollectionTest extends TestCase
     {
         $source = new Ulid();
 
-        $collection = Collection::pushed($source, ' Forest folk ', 2);
+        $collection = Collection::pushed($source, ' Forest folk ', 2, 'forest-folk');
 
         self::assertSame([true, 'Forest folk', '', '', false, 2], [$collection->sourceId()->equals($source), $collection->name(), $collection->label()->en, $collection->label()->fr, $collection->isShown(), $collection->position()]);
     }
 
     public function testTheLabelFallsBackOnTheOtherLanguageThenOnTheName(): void
     {
-        $collection = Collection::pushed(new Ulid(), 'Forest folk', 0);
+        $collection = Collection::pushed(new Ulid(), 'Forest folk', 0, 'forest-folk');
         self::assertSame(['Forest folk', 'Forest folk'], [$collection->labelIn(Locale::En), $collection->labelIn(Locale::Fr)]);
 
         $collection->relabel(Translation::of('', ' Peuple des bois '));
@@ -37,7 +37,7 @@ final class CollectionTest extends TestCase
 
     public function testALabelOfSixtyCharactersIsAcceptedAndOneMoreIsRefused(): void
     {
-        $collection = Collection::pushed(new Ulid(), 'Forest folk', 0);
+        $collection = Collection::pushed(new Ulid(), 'Forest folk', 0, 'forest-folk');
         $collection->relabel(Translation::of(str_repeat('é', Collection::MAX_LABEL), ''));
 
         $this->expectException(TextTooLong::class);
@@ -47,11 +47,11 @@ final class CollectionTest extends TestCase
 
     public function testANameHolds255CharactersAndCannotBeBlank(): void
     {
-        $collection = Collection::pushed(new Ulid(), str_repeat('n', Collection::MAX_NAME), 0);
+        $collection = Collection::pushed(new Ulid(), str_repeat('n', Collection::MAX_NAME), 0, 'forest-folk');
         self::assertSame(255, mb_strlen($collection->name()));
 
         try {
-            Collection::pushed(new Ulid(), str_repeat('n', Collection::MAX_NAME + 1), 0);
+            Collection::pushed(new Ulid(), str_repeat('n', Collection::MAX_NAME + 1), 0, 'forest-folk');
             self::fail('A name of 256 characters went through.');
         } catch (TextTooLong) {
         }
@@ -63,7 +63,7 @@ final class CollectionTest extends TestCase
 
     public function testACollectionIsRenamedAndKeepsItsWebsiteSide(): void
     {
-        $collection = Collection::pushed(new Ulid(), 'Forest folk', 0);
+        $collection = Collection::pushed(new Ulid(), 'Forest folk', 0, 'forest-folk');
         $collection->relabel(Translation::of('Woodland folk', ''));
         $collection->show();
 
@@ -74,7 +74,7 @@ final class CollectionTest extends TestCase
 
     public function testACollectionIsShownAndHidden(): void
     {
-        $collection = Collection::pushed(new Ulid(), 'Forest folk', 0);
+        $collection = Collection::pushed(new Ulid(), 'Forest folk', 0, 'forest-folk');
 
         $collection->show();
         self::assertTrue($collection->isShown());

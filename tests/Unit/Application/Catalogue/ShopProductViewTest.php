@@ -37,7 +37,7 @@ final class ShopProductViewTest extends TestCase
     /** @param array<string, int> $stocks */
     private static function product(array $stocks): Product
     {
-        $product = Product::pushed(new Ulid(), 'PRT-FOX', 'Fox', 'Prints Fox', Category::named('Prints', 0), 1500, 'prints-fox', 0);
+        $product = Product::pushed(new Ulid(), 'PRT-FOX', 'Fox', 'Prints Fox', Category::named('Prints', 0, 'prints'), 1500, 'prints-fox', 0);
         $position = 0;
         foreach ($stocks as $sku => $stock) {
             $product->stock((string) $sku, 'V'.$position, $stock, $position++);
@@ -49,6 +49,6 @@ final class ShopProductViewTest extends TestCase
     /** @param array<string, int> $held */
     private static function view(Product $product, array $held): ShopProductView
     {
-        return ShopProductView::of($product, ShopCategoryView::of($product->category(), 'prints'), null, $held);
+        return ShopProductView::of($product, ShopCategoryView::of($product->category()), null, $held);
     }
 }

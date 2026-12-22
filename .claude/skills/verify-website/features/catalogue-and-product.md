@@ -39,5 +39,5 @@ Preconditions: shop open or `/beta`.
 ## Gotchas
 
 - `prod-options`, `prod-gallery` thumbnails, `prod-related` and the "cart is full" message were not driven.
-- Category and collection keys are lower-case slugs of the names in the page language; the ULID is the fallback.
+- Category and collection keys are stored when the row is created (lower-case slug of the name, the same in both languages; the ULID is the fallback) and survive a rename in MossyTrunk.
 - Shop door rules and sitemap: see outside-the-window.

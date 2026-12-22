@@ -26,7 +26,7 @@ final class ProductTest extends TestCase
 {
     public function testAPushedProductArrivesHiddenWithItsFieldsTrimmed(): void
     {
-        $product = Product::pushed(new Ulid(), ' PRT-FOX ', ' Fox ', ' Prints Fox ', Category::named(' Prints ', 0), 1500, 'prints-fox', 4);
+        $product = Product::pushed(new Ulid(), ' PRT-FOX ', ' Fox ', ' Prints Fox ', Category::named(' Prints ', 0, 'prints'), 1500, 'prints-fox', 4);
 
         self::assertSame(['PRT-FOX', 'Fox', 'Prints Fox'], [$product->reference(), $product->name(), $product->displayName()]);
         self::assertSame(['Prints'], [$product->category()->labelIn(Locale::Fr)]);
@@ -41,7 +41,7 @@ final class ProductTest extends TestCase
         $product->show();
         $product->pick();
         $product->moveTo(7);
-        $stickers = Category::named('Stickers', 1);
+        $stickers = Category::named('Stickers', 1, 'stickers');
 
         $product->synchronise('STK-FOX', 'Fox sticker', 'Stickers Fox sticker', $stickers, 300);
 
@@ -105,7 +105,7 @@ final class ProductTest extends TestCase
     {
         $this->expectException(NegativeAmount::class);
 
-        Product::pushed(new Ulid(), 'PRT-FOX', 'Fox', 'Prints Fox', Category::named('Prints', 0), -1, 'prints-fox', 0);
+        Product::pushed(new Ulid(), 'PRT-FOX', 'Fox', 'Prints Fox', Category::named('Prints', 0, 'prints'), -1, 'prints-fox', 0);
     }
 
     public function testANegativeStockIsRefused(): void
@@ -119,14 +119,14 @@ final class ProductTest extends TestCase
     {
         $this->expectException(TextTooLong::class);
 
-        self::product()->synchronise(str_repeat('R', Product::MAX_REFERENCE + 1), 'Fox', 'Prints Fox', Category::named('Prints', 0), 1500);
+        self::product()->synchronise(str_repeat('R', Product::MAX_REFERENCE + 1), 'Fox', 'Prints Fox', Category::named('Prints', 0, 'prints'), 1500);
     }
 
     public function testAProductNeedsAName(): void
     {
         $this->expectException(EmptyText::class);
 
-        self::product()->synchronise('PRT-FOX', ' ', 'Prints Fox', Category::named('Prints', 0), 1500);
+        self::product()->synchronise('PRT-FOX', ' ', 'Prints Fox', Category::named('Prints', 0, 'prints'), 1500);
     }
 
     public function testATitleLongerThanItsLimitIsRefused(): void
@@ -258,7 +258,7 @@ final class ProductTest extends TestCase
 
     public function testACategoryWithoutLabelShowsItsMossytrunkName(): void
     {
-        self::assertSame('Prints', Category::named('Prints', 0)->labelIn(Locale::Fr));
+        self::assertSame('Prints', Category::named('Prints', 0, 'prints')->labelIn(Locale::Fr));
     }
 
     private static function photo(Product $product): ProductPhoto
@@ -268,6 +268,6 @@ final class ProductTest extends TestCase
 
     private static function product(): Product
     {
-        return Product::pushed(new Ulid(), 'PRT-FOX', 'Fox', 'Prints Fox', Category::named('Prints', 0), 1500, 'prints-fox', 0);
+        return Product::pushed(new Ulid(), 'PRT-FOX', 'Fox', 'Prints Fox', Category::named('Prints', 0, 'prints'), 1500, 'prints-fox', 0);
     }
 }
