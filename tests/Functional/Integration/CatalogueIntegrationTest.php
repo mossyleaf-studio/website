@@ -16,6 +16,7 @@ use App\Domain\Catalogue\ProductPhoto;
 use App\Domain\Catalogue\ProductVariant;
 use App\Domain\Shared\Locale;
 use App\Domain\Shared\Translation;
+use App\Presentation\Integration\CatalogueProductPayload;
 use App\Tests\Support\Json;
 use App\Tests\Support\JsonContract;
 use Doctrine\DBAL\Connection;
@@ -300,6 +301,11 @@ final class CatalogueIntegrationTest extends WebTestCase
     public function testACatalogueThatFollowsTheSharedSchemaIsStoredAndItsAnswerFollowsIt(): void
     {
         $client = self::createClient();
+        $schema = Json::decode((string) file_get_contents(__DIR__.'/../../Fixtures/website/contract.schema.json'));
+        self::assertEqualsCanonicalizing(
+            array_keys((array) Json::at($schema, 'definitions', 'catalogueProduct', 'properties')),
+            array_map(static fn (\ReflectionParameter $parameter): string => $parameter->name, (new \ReflectionMethod(CatalogueProductPayload::class, '__construct'))->getParameters()),
+        );
 
         self::push($client, [
             self::fox(['collection' => ['id' => self::FOLK, 'name' => 'Forest folk'], 'descriptions' => ['fr' => 'Un renard.', 'en' => 'A fox.']]),
