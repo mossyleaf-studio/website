@@ -15,11 +15,13 @@ final readonly class CatalogueVariantPayload
         #[Assert\LessThanOrEqual(ProductVariant::MAX_STOCK)]
         public int $stock,
         public ?string $name = null,
+        public ?string $format = null,
+        public ?string $option = null,
     ) {
     }
 
     public function pushed(): PushedVariant
     {
-        return new PushedVariant($this->name, $this->sku, $this->stock);
+        return new PushedVariant($this->name, $this->sku, $this->stock, $this->format, $this->option);
     }
 }

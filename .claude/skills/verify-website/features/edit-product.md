@@ -25,7 +25,7 @@ Products come from mossytrunk (reference, name, category, price, stock, variants
 ## How to get to it (user POV)
 
 - Sidebar Products; the name link or pencil opens `/admin/products/<id>`; "Category names and order" and "Collections" buttons at the top; "Preview in the shop" and the Publish bar preview.
-- Fixtures: 8 products (moss-print, fern-print, meadow-sticker-sheet, leaf-sticker-pack, washi-tape-set, postcard-set, hidden dew-greeting-card, retired wall-calendar-2026), 3 categories, 2 collections.
+- Fixtures: 9 products (moss-print, fern-print, meadow-sticker-sheet, leaf-sticker-pack, washi-tape-set, clover-sticky-notes, postcard-set, hidden dew-greeting-card, retired wall-calendar-2026), 3 categories, 2 collections.
 
 ## Driving it with scripts/verify
 

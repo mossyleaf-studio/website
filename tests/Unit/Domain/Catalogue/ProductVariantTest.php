@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Domain\Catalogue;
 use App\Domain\Catalogue\Category;
 use App\Domain\Catalogue\Product;
 use App\Domain\Catalogue\ProductVariant;
+use App\Domain\Shared\Exception\TextTooLong;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Ulid;
@@ -42,6 +43,30 @@ final class ProductVariantTest extends TestCase
         $variant->giveBack(2);
 
         self::assertSame(7, $variant->stock());
+    }
+
+    public function testTheFormatAndTheOptionAreTrimmedAndAnEmptyOneIsNone(): void
+    {
+        $variant = self::variant(1);
+
+        $variant->rewrite('15x15 · green', 1, 0, ' 15x15 ', '  ');
+
+        self::assertSame(['15x15', null], [$variant->format(), $variant->option()]);
+    }
+
+    /** @return iterable<string, array{?string, ?string}> */
+    public static function tooLong(): iterable
+    {
+        yield 'a format' => [str_repeat('f', ProductVariant::MAX_NAME + 1), null];
+        yield 'an option' => [null, str_repeat('o', ProductVariant::MAX_NAME + 1)];
+    }
+
+    #[DataProvider('tooLong')]
+    public function testAFormatOrAnOptionIsAsShortAsAName(?string $format, ?string $option): void
+    {
+        $this->expectException(TextTooLong::class);
+
+        self::variant(1)->rewrite(null, 1, 0, $format, $option);
     }
 
     private static function variant(int $stock): ProductVariant

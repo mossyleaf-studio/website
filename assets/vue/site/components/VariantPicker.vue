@@ -1,20 +1,21 @@
 <script setup>
 defineProps({
-    variants: { type: Array, required: true },
+    legend: { type: String, required: true },
+    options: { type: Array, required: true },
     name: { type: String, required: true },
 });
 
-const sku = defineModel({ type: String, required: true });
+const chosen = defineModel({ type: String, required: true });
 </script>
 
 <template>
     <fieldset class="variant-picker" data-test="variant-picker">
-        <legend class="variant-picker__legend">{{ $t('product.variants') }}</legend>
+        <legend class="variant-picker__legend">{{ legend }}</legend>
         <div class="variant-picker__options">
-            <label v-for="variant in variants" :key="variant.sku" :class="['variant-picker__option', { 'variant-picker__option--sold-out': variant.soldOut, 'variant-picker__option--chosen': sku === variant.sku && !variant.soldOut }]">
-                <input v-model="sku" class="variant-picker__input" type="radio" :name="name" :value="variant.sku" :disabled="variant.soldOut" />
-                <span>{{ variant.name }}</span>
-                <span v-if="variant.soldOut" class="variant-picker__note">{{ $t('product.soldOut') }}</span>
+            <label v-for="option in options" :key="option.value" :class="['variant-picker__option', { 'variant-picker__option--sold-out': option.mark, 'variant-picker__option--disabled': option.disabled, 'variant-picker__option--chosen': chosen === option.value }]">
+                <input v-model="chosen" class="variant-picker__input" type="radio" :name="name" :value="option.value" :disabled="option.disabled" />
+                <span>{{ option.label }}</span>
+                <span v-if="option.mark" class="variant-picker__note">{{ $t(`product.${option.mark}`) }}</span>
             </label>
         </div>
     </fieldset>
@@ -84,11 +85,19 @@ const sku = defineModel({ type: String, required: true });
     color: var(--color-muted);
     background: var(--color-paper);
     border-style: dashed;
-    cursor: not-allowed;
 }
 
-.variant-picker__option--sold-out:hover {
+.variant-picker__option--disabled:hover {
     background: var(--color-paper);
+}
+
+.variant-picker__option--chosen.variant-picker__option--sold-out {
+    color: var(--color-ink);
+    background: var(--color-meadow);
+}
+
+.variant-picker__option--disabled {
+    cursor: not-allowed;
 }
 
 .variant-picker__input {
