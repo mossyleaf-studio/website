@@ -47,6 +47,7 @@ final readonly class ShopProductController
             'title' => $title,
             'description' => $this->markdown->parse($product->description->in($locale)),
             'price' => $product->price,
+            ...($product->priceVaries ? ['priceVaries' => true] : []),
             'priceNote' => $content->priceNote->in($locale),
             'category' => $this->props->category($product->category, $locale, $preview),
             ...(null === $product->collection ? [] : ['collection' => $this->props->collection($product->collection, $locale, $preview)]),

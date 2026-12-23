@@ -30,7 +30,7 @@
                 {% endif %}
             </div>
             <div>
-                <p class="shop-prerender__price" data-price>{{ data.price|money }}</p>
+                <p class="shop-prerender__price" data-price>{% if chosen %}{{ chosen.price|money }}{% else %}{{ data.priceVaries ?? false ? 'product.fromPrice'|site_t({price: data.price|money}) : data.price|money }}{% endif %}</p>
                 {% if data.priceNote %}
                     <p class="shop-prerender__note" data-price-note>{{ data.priceNote }}</p>
                 {% endif %}

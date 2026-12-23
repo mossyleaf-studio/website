@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { formatPrice } from '../money.js';
+import { priceLabel } from '../money.js';
 import TapeLabel from './TapeLabel.vue';
 
 const props = defineProps({
@@ -9,8 +9,8 @@ const props = defineProps({
     eager: { type: Boolean, default: false },
 });
 
-const { locale } = useI18n();
-const price = computed(() => formatPrice(props.product.price, locale.value));
+const { t, locale } = useI18n();
+const price = computed(() => priceLabel(t, props.product.price, locale.value, props.product.priceVaries));
 </script>
 
 <template>

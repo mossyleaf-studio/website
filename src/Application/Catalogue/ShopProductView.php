@@ -24,6 +24,7 @@ final readonly class ShopProductView
         public LocalizedText $title,
         public LocalizedText $description,
         public int $price,
+        public bool $priceVaries,
         public ShopCategoryView $category,
         public ?ShopCollectionView $collection,
         public array $photos,
@@ -38,8 +39,10 @@ final readonly class ShopProductView
     public static function of(Product $product, ShopCategoryView $category, ?ShopCollectionView $collection, array $held): self
     {
         $several = \count($product->variants()) > 1;
-        $split = self::splitsInTwo($product->variants());
-        $variants = array_map(static fn (ProductVariant $variant): ShopVariantView => ShopVariantView::of($variant, $several, $held[$variant->sku()] ?? 0, $split), $product->variants());
+        $sold = array_values(array_filter($product->variants(), static fn (ProductVariant $variant): bool => $variant->price() > 0));
+        $split = self::splitsInTwo($sold);
+        $variants = array_map(static fn (ProductVariant $variant): ShopVariantView => ShopVariantView::of($variant, $several, $held[$variant->sku()] ?? 0, $split), $sold);
+        $prices = array_map(static fn (ShopVariantView $variant): int => $variant->price, $variants);
 
         return new self(
             (string) $product->id(),
@@ -48,7 +51,8 @@ final readonly class ShopProductView
             $product->displayName(),
             new LocalizedText(self::titleIn($product, Locale::En), self::titleIn($product, Locale::Fr)),
             new LocalizedText($product->description()->in(Locale::En), $product->description()->in(Locale::Fr)),
-            $product->price(),
+            [] === $prices ? $product->price() : min($prices),
+            \count(array_unique($prices)) > 1,
             $category,
             $collection,
             array_map(PhotoView::of(...), $product->photos()),

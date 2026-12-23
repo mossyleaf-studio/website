@@ -14,6 +14,7 @@ final readonly class ShopVariantView
     private function __construct(
         public string $sku,
         public ?string $name,
+        public int $price,
         public int $available,
         public bool $soldOut,
         public string $state,
@@ -29,6 +30,7 @@ final readonly class ShopVariantView
         return new self(
             $variant->sku(),
             $variant->name() ?? ($amongSeveral ? $variant->sku() : null),
+            $variant->price(),
             $available,
             0 === $available,
             match (true) {

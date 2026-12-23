@@ -127,18 +127,18 @@ class Product implements Orderable
         $this->collection = $collection;
     }
 
-    public function stock(string $sku, ?string $name, int $stock, int $position, ?string $format = null, ?string $option = null): void
+    public function stock(string $sku, ?string $name, int $stock, int $position, ?string $format = null, ?string $option = null, ?int $price = null): void
     {
         $sku = trim($sku);
         $variant = $this->variants->findFirst(static fn (int $key, ProductVariant $variant): bool => $variant->sku() === $sku);
 
         if (null === $variant) {
-            $this->variants->add(new ProductVariant($this, $sku, $name, $stock, $position, $format, $option));
+            $this->variants->add(new ProductVariant($this, $sku, $name, $stock, $position, $format, $option, $price));
 
             return;
         }
 
-        $variant->rewrite($name, $stock, $position, $format, $option);
+        $variant->rewrite($name, $stock, $position, $format, $option, $price);
     }
 
     /**
@@ -276,6 +276,13 @@ class Product implements Orderable
     public function price(): int
     {
         return $this->price;
+    }
+
+    public function isOnSale(): bool
+    {
+        $variants = $this->variants->toArray();
+
+        return [] === $variants ? $this->price > 0 : array_any($variants, static fn (ProductVariant $variant): bool => $variant->price() > 0);
     }
 
     public function isRetired(): bool

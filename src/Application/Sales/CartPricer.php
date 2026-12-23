@@ -65,7 +65,7 @@ final readonly class CartPricer
             if ($allowed < $quantity) {
                 $issues[] = QuoteIssue::reduced($sku, $title);
             }
-            $kept[] = new QuoteLine($product->sourceId, $sku, $product->displayName, $title, $variant->name, $product->price, $allowed, $product->price * $allowed, $product->slug, $product->photos[0] ?? null, $variant->available);
+            $kept[] = new QuoteLine($product->sourceId, $sku, $product->displayName, $title, $variant->name, $variant->price, $allowed, $variant->price * $allowed, $product->slug, $product->photos[0] ?? null, $variant->available);
         }
 
         return [$kept, $issues];

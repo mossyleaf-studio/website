@@ -61,6 +61,19 @@ final class PlaceOrderTest extends WebTestCase
         self::assertEquals(new \DateTimeImmutable('2026-11-20 10:30:00'), $opened['validUntil']);
     }
 
+    public function testTheAmountAskedToThePaymentAddsUpTheVariantPrices(): void
+    {
+        $client = self::signedInClient();
+        $ids = self::push([self::product(11, 'Prints', 'Fox', 500, ['A4' => 5, 'A5' => 5], prices: ['A5' => 300])]);
+        self::show($client, $ids['prints-fox']);
+        self::zone(Zone::France, 650, null, true);
+
+        $order = self::order($this->placeOrder([['PRI-FOX-A4', 1], ['PRI-FOX-A5', 2]], 1750)->token);
+
+        self::assertSame(1750, $order->total());
+        self::assertSame([500, 300], array_map(static fn (OrderLine $line): int => $line->unitPrice(), $order->lines()));
+    }
+
     public function testAnOrderPlacedThroughThePreviewIsATestOrderAndMaySellAHiddenProduct(): void
     {
         self::stockTheShop();

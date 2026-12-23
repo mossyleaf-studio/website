@@ -43,6 +43,7 @@
         "inStock": "En stock",
         "hidden": "Masqué",
         "variants": "Options",
+        "fromPrice": "À partir de {price}",
         "related": "Vous aimerez aussi",
         "hiddenNote": "Les visiteurs ne voient pas ce produit tant que vous ne l’affichez pas dans l’admin.",
         "lastPieces": "Dernières pièces",

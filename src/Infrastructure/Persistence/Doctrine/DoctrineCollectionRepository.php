@@ -40,7 +40,7 @@ final readonly class DoctrineCollectionRepository implements CollectionRepositor
     public function forSale(bool $hiddenToo): array
     {
         return $this->entityManager
-            ->createQuery('SELECT co FROM '.Collection::class.' co WHERE '.($hiddenToo ? '' : 'co.shown = true AND ').'EXISTS (SELECT p.id FROM '.Product::class.' p WHERE p.collection = co AND p.retiredAt IS NULL AND p.price > 0'.($hiddenToo ? '' : ' AND p.visible = true').')')
+            ->createQuery('SELECT co FROM '.Collection::class.' co WHERE '.($hiddenToo ? '' : 'co.shown = true AND ').'EXISTS (SELECT p.id FROM '.Product::class.' p WHERE p.collection = co AND p.retiredAt IS NULL AND '.OnSale::PRODUCT_P.($hiddenToo ? '' : ' AND p.visible = true').')')
             ->getResult();
     }
 
@@ -48,7 +48,7 @@ final readonly class DoctrineCollectionRepository implements CollectionRepositor
     {
         /** @var list<array{id: string, products: int|string}> $rows */
         $rows = $this->entityManager
-            ->createQuery('SELECT IDENTITY(p.collection) AS id, COUNT(p.id) AS products FROM '.Product::class.' p WHERE p.collection IS NOT NULL AND p.retiredAt IS NULL AND p.price > 0 GROUP BY p.collection')
+            ->createQuery('SELECT IDENTITY(p.collection) AS id, COUNT(p.id) AS products FROM '.Product::class.' p WHERE p.collection IS NOT NULL AND p.retiredAt IS NULL AND '.OnSale::PRODUCT_P.' GROUP BY p.collection')
             ->getArrayResult();
 
         return array_column(array_map(static fn (array $row): array => [(string) Ulid::fromString($row['id']), (int) $row['products']], $rows), 1, 0);

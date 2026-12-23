@@ -8,7 +8,8 @@ import Notice from '../components/Notice.vue';
 import ProductGallery from '../components/ProductGallery.vue';
 import ProductGrid from '../components/ProductGrid.vue';
 import TapeLabel from '../components/TapeLabel.vue';
-import { formatPrice } from '../money.js';
+import { preselectedVariant } from '../buying.js';
+import { formatPrice, priceLabel } from '../money.js';
 
 const props = defineProps({
     data: { type: Object, required: true },
@@ -27,7 +28,8 @@ const add = async (line) => {
 
 const { t, locale } = useI18n();
 const trail = computed(() => [{ label: t('nav.home'), url: props.home }, { label: props.data.category.label, url: props.data.category.url }, { label: props.data.title }]);
-const price = computed(() => formatPrice(props.data.price, locale.value));
+const picked = ref(preselectedVariant(props.data.variants));
+const price = computed(() => (picked.value ? formatPrice(picked.value.price, locale.value) : priceLabel(t, props.data.price, locale.value, props.data.priceVaries)));
 </script>
 
 <template>
@@ -49,10 +51,10 @@ const price = computed(() => formatPrice(props.data.price, locale.value));
                     </p>
                 </div>
                 <div class="product__price">
-                    <p class="product__amount" data-price>{{ price }}</p>
+                    <p class="product__amount" aria-live="polite" data-price>{{ price }}</p>
                     <p v-if="data.priceNote" class="product__note" data-price-note>{{ data.priceNote }}</p>
                 </div>
-                <BuyBox :variants="data.variants" :busy="busy" @add="add" />
+                <BuyBox :variants="data.variants" :busy="busy" @add="add" @pick="picked = $event" />
                 <div class="product__added" role="status">
                     <Notice v-if="added" :tone="added.status === 'added' ? 'success' : 'error'" data-test="cart-added">
                         <p>

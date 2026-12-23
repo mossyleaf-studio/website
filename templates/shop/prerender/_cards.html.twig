@@ -8,7 +8,7 @@
                     <span class="shop-prerender__blank"></span>
                 {% endif %}
                 <span data-card-title>{{ product.title }}</span>
-                <strong data-card-price>{{ product.price|money }}</strong>
+                <strong data-card-price>{{ product.priceVaries ?? false ? 'product.fromPrice'|site_t({price: product.price|money}) : product.price|money }}</strong>
                 {% if product.soldOut or (product.hidden ?? false) %}
                     <span class="shop-prerender__labels">
                         {% if product.soldOut %}

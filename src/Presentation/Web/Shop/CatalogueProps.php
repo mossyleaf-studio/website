@@ -27,6 +27,7 @@ final readonly class CatalogueProps
             'title' => $product->title->in($locale),
             'url' => $this->urls->to('shop_product', $locale, $preview, ['slug' => $product->slug]),
             'price' => $product->price,
+            ...($product->priceVaries ? ['priceVaries' => true] : []),
             'image' => self::cover($product),
             'soldOut' => $product->soldOut,
             ...($preview ? ['hidden' => $product->hidden] : []),

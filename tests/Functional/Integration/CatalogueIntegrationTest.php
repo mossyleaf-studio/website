@@ -402,6 +402,29 @@ final class CatalogueIntegrationTest extends WebTestCase
         self::assertSame([['STK-OWL', null, 4]], self::variants(self::product(self::OWL)));
     }
 
+    public function testAVariantKeepsItsPriceUntilAPushLeavesItOut(): void
+    {
+        $client = self::createClient();
+        self::push($client, [self::fox(['collection' => null, 'variants' => [['name' => 'A4', 'sku' => 'PRT-FOX-A4', 'stock' => 1], ['name' => 'A5', 'sku' => 'PRT-FOX-A5', 'stock' => 1, 'price' => 300]]])]);
+        JsonContract::assertValid('catalogue', (string) $client->getRequest()->getContent());
+        $prices = static fn (): array => array_map(static fn (ProductVariant $variant): int => $variant->price(), self::product(self::FOX)->variants());
+        self::assertSame([1500, 300], $prices());
+
+        self::push($client, [self::fox()]);
+
+        self::assertSame([1500, 1500], $prices());
+    }
+
+    public function testANegativeVariantPriceIsRefused(): void
+    {
+        $client = self::createClient();
+
+        self::push($client, [self::fox(['variants' => [['name' => 'A4', 'sku' => 'PRT-FOX-A4', 'stock' => 1, 'price' => -1]]])]);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame(0, self::rows('product'));
+    }
+
     public function testAVariantKeepsItsFormatAndOptionUntilACatalogueComesWithoutThem(): void
     {
         $client = self::createClient();
