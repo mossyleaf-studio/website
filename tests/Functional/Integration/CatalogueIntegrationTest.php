@@ -399,6 +399,22 @@ final class CatalogueIntegrationTest extends WebTestCase
         self::assertSame([['STK-OWL', null, 4]], self::variants(self::product(self::OWL)));
     }
 
+    public function testAVariantKeepsItsFormatAndOptionUntilACatalogueComesWithoutThem(): void
+    {
+        $client = self::createClient();
+        $parts = static fn (): array => array_map(static fn (ProductVariant $variant): array => [$variant->format(), $variant->option()], self::product(self::FOX)->variants());
+
+        self::push($client, [self::fox(['variants' => [['name' => '15x15 · green', 'sku' => 'PRT-FOX-A4', 'stock' => 1, 'format' => '15x15', 'option' => 'green']]])]);
+
+        self::assertResponseIsSuccessful();
+        self::assertSame([['15x15', 'green']], $parts());
+
+        self::entityManager()->clear();
+        self::push($client, [self::fox()]);
+
+        self::assertSame([[null, null], [null, null]], $parts());
+    }
+
     public function testAPushNeverTouchesADescriptionEvenWhenItStillCarriesOne(): void
     {
         $client = self::createClient();
@@ -457,6 +473,8 @@ final class CatalogueIntegrationTest extends WebTestCase
     public static function refusalsThatNameTheProduct(): iterable
     {
         yield 'a variant name longer than 255 characters' => [self::fern(['variants' => [['name' => str_repeat('v', 256), 'sku' => 'PIN-FERN-V', 'stock' => 1]]]), 'The product “PIN-FERN” is refused: a variant name is longer than 255 characters.'];
+        yield 'a format longer than 255 characters' => [self::fern(['variants' => [['name' => null, 'sku' => 'PIN-FERN-V', 'stock' => 1, 'format' => str_repeat('f', 256)]]]), 'The product “PIN-FERN” is refused: a variant format is longer than 255 characters.'];
+        yield 'an option longer than 255 characters' => [self::fern(['variants' => [['name' => null, 'sku' => 'PIN-FERN-V', 'stock' => 1, 'option' => str_repeat('o', 256)]]]), 'The product “PIN-FERN” is refused: a variant option is longer than 255 characters.'];
         yield 'a sku longer than 320 characters' => [self::fern(['variants' => [['name' => null, 'sku' => str_repeat('s', 321), 'stock' => 1]]]), 'The product “PIN-FERN” is refused: a SKU is longer than 320 characters.'];
         yield 'a category longer than 100 characters' => [self::fern(['category' => str_repeat('c', 101)]), 'The product “PIN-FERN” is refused: its category is longer than 100 characters.'];
         yield 'a blank name' => [self::fern(['name' => ' ']), 'The product “PIN-FERN” is refused: its name is empty.'];

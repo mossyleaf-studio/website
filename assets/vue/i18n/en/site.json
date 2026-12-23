@@ -36,6 +36,9 @@
         "next": "Next products"
     },
     "product": {
+        "format": "Format",
+        "option": "Variant",
+        "missing": "Not offered",
         "soldOut": "Sold out",
         "inStock": "In stock",
         "hidden": "Hidden",

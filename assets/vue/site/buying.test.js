@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boundedQuantity, preselectedVariant } from './buying.js';
+import { boundedQuantity, partOptions, preselectedVariant, variantAfterChoosing } from './buying.js';
 
 const variant = (sku, available) => ({ sku, name: sku, available, soldOut: available === 0 });
 
@@ -28,5 +28,37 @@ describe('boundedQuantity', () => {
         [4, 0, 1],
     ])('keeps %s within 1 and %i as %i', (value, available, quantity) => {
         expect(boundedQuantity(value, available)).toBe(quantity);
+    });
+});
+
+const combination = (format, option, available) => ({ sku: `${format}-${option}`, format, option, available, soldOut: available === 0 });
+
+const sizes = [combination('15x15', 'green', 3), combination('15x15', 'red', 0), combination('8x8', 'blue', 0), combination('8x8', 'green', 2)];
+
+describe('variantAfterChoosing', () => {
+    it.each([
+        ['keeps the other part when the combination exists', '8x8-green', 'format', '15x15', '15x15-green'],
+        ['keeps the other part even when the combination is sold out', '15x15-green', 'option', 'red', '15x15-red'],
+        ['takes the first available one when the combination is missing', '15x15-red', 'format', '8x8', '8x8-green'],
+        ['takes a sold out one when nothing with the value is available', '8x8-green', 'option', 'red', '15x15-red'],
+    ])('%s', (_rule, from, part, value, sku) => {
+        const current = sizes.find((entry) => entry.sku === from);
+
+        expect(variantAfterChoosing(sizes, current, part, value).sku).toBe(sku);
+    });
+});
+
+describe('partOptions', () => {
+    it('lists the values in catalogue order and tells a missing combination from a sold out one', () => {
+        const marks = (current, part) => partOptions(sizes, current, part).map(({ value, mark }) => [value, mark]);
+
+        expect(marks(sizes[0], 'option')).toEqual([['green', null], ['red', 'soldOut'], ['blue', 'missing']]);
+        expect(marks(sizes[1], 'format')).toEqual([['15x15', 'soldOut'], ['8x8', 'missing']]);
+    });
+
+    it('marks every value sold out when nothing can be chosen', () => {
+        const gone = [combination('15x15', 'green', 0), combination('8x8', 'red', 0)];
+
+        expect(partOptions(gone, null, 'format').map(({ mark }) => mark)).toEqual(['soldOut', 'soldOut']);
     });
 });

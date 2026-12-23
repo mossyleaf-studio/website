@@ -1,7 +1,7 @@
 <script setup>
 import { computed, inject, ref, useId, watch } from 'vue';
 import { quantityOf } from '../cart.js';
-import { boundedQuantity, preselectedVariant } from '../buying.js';
+import { PARTS, boundedQuantity, partOptions, preselectedVariant, variantAfterChoosing } from '../buying.js';
 import PillButton from './PillButton.vue';
 import QuantityStepper from './QuantityStepper.vue';
 import VariantPicker from './VariantPicker.vue';
@@ -22,6 +22,12 @@ const available = computed(() => variant.value?.available ?? 0);
 const state = computed(() => variant.value?.state ?? 'soldOut');
 const inCart = computed(() => (cart ? quantityOf(cart.cart.value.lines, sku.value) : 0));
 const picking = computed(() => props.variants.length > 1 || Boolean(props.variants[0]?.name));
+const split = computed(() => Boolean(props.variants[0]?.format));
+const options = computed(() => props.variants.map((entry) => ({ value: entry.sku, label: entry.name, mark: entry.soldOut ? 'soldOut' : null, disabled: entry.soldOut })));
+
+const choose = (part, value) => {
+    sku.value = variantAfterChoosing(props.variants, variant.value, part, value).sku;
+};
 
 watch(available, (max) => {
     quantity.value = boundedQuantity(quantity.value, max);
@@ -30,7 +36,10 @@ watch(available, (max) => {
 
 <template>
     <div class="buy-box" data-test="buy-box">
-        <VariantPicker v-if="picking" v-model="sku" :variants="variants" :name="`${id}-variant`" />
+        <template v-if="split">
+            <VariantPicker v-for="part in PARTS" :key="part" :model-value="variant?.[part] ?? ''" :legend="$t(`product.${part}`)" :options="partOptions(variants, variant, part)" :name="`${id}-${part}`" @update:model-value="choose(part, $event)" />
+        </template>
+        <VariantPicker v-else-if="picking" v-model="sku" :legend="$t('product.variants')" :options="options" :name="`${id}-variant`" />
         <p :class="['buy-box__stock', `buy-box__stock--${state}`]" aria-live="polite" data-stock data-test="stock-state">{{ $t(`product.${state}`) }}</p>
         <p v-if="inCart" class="buy-box__in-cart" data-test="in-cart">{{ $t('product.inCart', { count: inCart }) }}</p>
         <div v-if="state !== 'soldOut' || cart" class="buy-box__row">

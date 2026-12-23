@@ -753,6 +753,12 @@ html[data-layout="shop"] .shop-prerender__tape--blossom {
     background: color-mix(in oklch, var(--color-tape-blossom) 85%, white);
 }
 
+html[data-layout="shop"] .shop-prerender__legend {
+    margin-bottom: var(--space-2);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+}
+
 html[data-layout="shop"] .shop-prerender__variants {
     display: flex;
     flex-wrap: wrap;

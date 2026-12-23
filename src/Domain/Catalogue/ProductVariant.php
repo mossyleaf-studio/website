@@ -33,13 +33,19 @@ class ProductVariant
     #[ORM\Column(length: self::MAX_NAME, nullable: true)]
     private ?string $name;
 
+    #[ORM\Column(length: self::MAX_NAME, nullable: true)]
+    private ?string $format;
+
+    #[ORM\Column(length: self::MAX_NAME, nullable: true)]
+    private ?string $option;
+
     #[ORM\Column]
     private int $stock;
 
     #[ORM\Column]
     private int $position;
 
-    public function __construct(Product $product, string $sku, ?string $name, int $stock, int $position)
+    public function __construct(Product $product, string $sku, ?string $name, int $stock, int $position, ?string $format = null, ?string $option = null)
     {
         if ('' === $sku) {
             throw new EmptyText('sku');
@@ -51,20 +57,21 @@ class ProductVariant
         $this->id = new Ulid();
         $this->product = $product;
         $this->sku = $sku;
-        $this->rewrite($name, $stock, $position);
+        $this->rewrite($name, $stock, $position, $format, $option);
     }
 
-    public function rewrite(?string $name, int $stock, int $position): void
+    public function rewrite(?string $name, int $stock, int $position, ?string $format = null, ?string $option = null): void
     {
-        $name = trim($name ?? '');
-        if (mb_strlen($name) > self::MAX_NAME) {
-            throw new TextTooLong('variant_name', self::MAX_NAME);
-        }
+        $name = self::label('variant_name', $name);
+        $format = self::label('variant_format', $format);
+        $option = self::label('variant_option', $option);
         if ($stock < 0) {
             throw new NegativeAmount('stock');
         }
 
-        $this->name = '' === $name ? null : $name;
+        $this->name = $name;
+        $this->format = $format;
+        $this->option = $option;
         $this->stock = $stock;
         $this->position = $position;
     }
@@ -105,5 +112,25 @@ class ProductVariant
     public function position(): int
     {
         return $this->position;
+    }
+
+    public function format(): ?string
+    {
+        return $this->format;
+    }
+
+    public function option(): ?string
+    {
+        return $this->option;
+    }
+
+    private static function label(string $field, ?string $value): ?string
+    {
+        $value = trim($value ?? '');
+        if (mb_strlen($value) > self::MAX_NAME) {
+            throw new TextTooLong($field, self::MAX_NAME);
+        }
+
+        return '' === $value ? null : $value;
     }
 }

@@ -81,3 +81,23 @@ test('at 1440px a category page has 5 grid tracks of square cards, prices aligne
     }
     expect(tileLayout[1]).toEqual(tileLayout[0]);
 });
+
+test('choosing a format then a variant puts that combination in the cart, and a missing or sold out one cannot be bought', async ({ page }) => {
+    await page.goto('/beta/en/shop/clover-sticky-notes');
+    const format = page.locator('#shop').getByRole('group', { name: 'Format' });
+    const variant = page.locator('#shop').getByRole('group', { name: 'Variant' });
+    const add = page.getByTestId('add-to-cart');
+    await expect(format.getByRole('radio', { name: '15x15' })).toBeChecked();
+    await expect(variant.getByRole('radio', { name: 'Green' })).toBeChecked();
+    await expect(variant.getByRole('radio', { name: 'Red Sold out' })).toBeEnabled();
+
+    await variant.getByRole('radio', { name: 'Red' }).check();
+    await expect(add).toBeDisabled();
+    await expect(format.getByRole('radio', { name: '8x8 Not offered' })).toBeEnabled();
+
+    await format.getByRole('radio', { name: '8x8' }).check();
+    await expect(variant.getByRole('radio', { name: 'Green' })).toBeChecked();
+    await add.click();
+    await expect(page.getByTestId('cart-added')).toBeVisible();
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('mossyleaf.cart')).lines)).toEqual([{ sku: 'STK-004-8-G', quantity: 1 }]);
+});

@@ -12,6 +12,8 @@ final readonly class PushedVariant
         public ?string $name,
         string $sku,
         public int $stock,
+        public ?string $format = null,
+        public ?string $option = null,
     ) {
         $this->sku = trim($sku);
     }
