@@ -37,7 +37,7 @@ services:
     volumes:
       - ./:/app
     ports:
-      - "${VITE_DEV_PORT:-5175}:5175"
+      - "127.0.0.1:${VITE_DEV_PORT:-5175}:5175"
 
   playwright:
     image: mcr.microsoft.com/playwright:v1.63.0-noble
