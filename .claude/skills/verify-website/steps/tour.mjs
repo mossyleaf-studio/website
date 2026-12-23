@@ -66,7 +66,7 @@ export default async ({ expect, page, signIn, visitor, shot, mails, clearMails, 
     });
     await step('admin-products', async () => {
         await page.goto('/admin/products');
-        await expect(t(page, 'product-row')).toHaveCount(8);
+        await expect(t(page, 'product-row')).toHaveCount(9);
         await expect(t(page, 'product-search')).toBeVisible();
         await t(page, 'product-search').fill('moss');
         await expect(t(page, 'product-row')).toHaveCount(1);

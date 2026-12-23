@@ -87,7 +87,7 @@ const chosen = defineModel({ type: String, required: true });
     border-style: dashed;
 }
 
-.variant-picker__option--sold-out:hover {
+.variant-picker__option--disabled:hover {
     background: var(--color-paper);
 }
 

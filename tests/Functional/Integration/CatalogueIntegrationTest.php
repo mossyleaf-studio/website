@@ -385,7 +385,10 @@ final class CatalogueIntegrationTest extends WebTestCase
         );
 
         self::push($client, [
-            self::fox(['collection' => ['id' => self::FOLK, 'name' => 'Forest folk']]),
+            self::fox(['collection' => ['id' => self::FOLK, 'name' => 'Forest folk'], 'variants' => [
+                ['name' => 'A4', 'sku' => 'PRT-FOX-A4', 'stock' => 12, 'format' => 'A4', 'option' => 'green'],
+                ['name' => 'A5', 'sku' => 'PRT-FOX-A5', 'stock' => 0],
+            ]]),
             self::owl(['collection' => null, 'category' => ['id' => self::STICKERS, 'name' => 'Stickers']]),
         ], leftOut: ['NOT-AN-ORDER', ''], events: [self::event()]);
 
