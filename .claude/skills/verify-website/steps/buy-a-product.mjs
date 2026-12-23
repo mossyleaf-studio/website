@@ -16,7 +16,8 @@ export default async (h) => {
     await shot('02-cart', buyer);
 
     await buyer.goto('/en/checkout');
-    await buyer.getByTestId('checkout-pay').click({ force: true }).catch(() => {});
+    await expect(buyer.getByTestId('checkout-pay')).toBeEnabled();
+    await buyer.getByTestId('checkout-pay').click();
     await expect(buyer.getByTestId('field-error').first()).toBeVisible();
     await shot('03-checkout-empty-errors', buyer);
     await buyer.getByLabel('Email', { exact: true }).fill('camille@example.test');
