@@ -35,7 +35,27 @@
                     <p class="shop-prerender__note" data-price-note>{{ data.priceNote }}</p>
                 {% endif %}
             </div>
-            {% if data.variants|length > 1 or (data.variants|first).name %}
+            {% if (data.variants|first).format %}
+                {% for part in ['format', 'option'] %}
+                    {% set other = part == 'format' ? 'option' : 'format' %}
+                    {% set values = [] %}
+                    {% for variant in data.variants %}
+                        {% if attribute(variant, part) not in values %}
+                            {% set values = values|merge([attribute(variant, part)]) %}
+                        {% endif %}
+                    {% endfor %}
+                    <div>
+                        <p class="shop-prerender__legend" id="variants-{{ part }}">{{ ('product.' ~ part)|site_t }}</p>
+                        <ul class="shop-prerender__variants" aria-labelledby="variants-{{ part }}" data-variants="{{ part }}">
+                            {% for value in values %}
+                                {% set combination = data.variants|filter(variant => attribute(variant, part) == value and (not chosen or attribute(variant, other) == attribute(chosen, other)))|first %}
+                                {% set mark = not combination ? 'missing' : (combination.soldOut ? 'soldOut' : null) %}
+                                <li{% if mark %} class="shop-prerender__variant--sold-out"{% elseif chosen and value == attribute(chosen, part) %} class="shop-prerender__variant--chosen" aria-current="true"{% endif %}><span data-variant>{{ value }}</span>{% if mark %} <span>{{ ('product.' ~ mark)|site_t }}</span>{% endif %}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endfor %}
+            {% elseif data.variants|length > 1 or (data.variants|first).name %}
                 <ul class="shop-prerender__variants" aria-label="{{ 'product.variants'|site_t }}" data-variants>
                     {% for variant in data.variants %}
                         <li{% if variant.soldOut %} class="shop-prerender__variant--sold-out"{% elseif chosen and variant.sku == chosen.sku %} class="shop-prerender__variant--chosen" aria-current="true"{% endif %}><span data-variant>{{ variant.name }}</span>{% if variant.soldOut %} <span>{{ 'product.soldOut'|site_t }}</span>{% endif %}</li>

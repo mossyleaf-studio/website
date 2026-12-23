@@ -40,7 +40,7 @@ trait PushesCatalogue
         $reference = strtoupper(substr($category, 0, 3).'-'.$name);
         $variants = \is_int($stocks)
             ? [new PushedVariant(null, $reference, $stocks)]
-            : array_map(static fn (string $variant, int $stock): PushedVariant => new PushedVariant($variant, $reference.'-'.$variant, $stock, $prices[$variant] ?? null), array_keys($stocks), array_values($stocks));
+            : array_map(static fn (string $variant, int $stock): PushedVariant => new PushedVariant($variant, $reference.'-'.$variant, $stock, price: $prices[$variant] ?? null), array_keys($stocks), array_values($stocks));
 
         return new PushedProduct(new Ulid(\sprintf('01JD3K7Q%018d', $number)), $reference, $name, $category, $category.' '.$name, $price, $variants, collection: $collection);
     }

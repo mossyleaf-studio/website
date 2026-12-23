@@ -8,6 +8,7 @@ use App\Application\Catalogue\ShopCategoryView;
 use App\Application\Catalogue\ShopProductView;
 use App\Domain\Catalogue\Category;
 use App\Domain\Catalogue\Product;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Ulid;
 
@@ -38,8 +39,8 @@ final class ShopProductViewTest extends TestCase
     {
         $product = self::product([]);
         $product->stock('PRT-FOX-A4', 'A4', 0, 0);
-        $product->stock('PRT-FOX-A5', 'A5', 2, 1, 300);
-        $product->stock('PRT-FOX-A6', 'A6', 2, 2, 0);
+        $product->stock('PRT-FOX-A5', 'A5', 2, 1, price: 300);
+        $product->stock('PRT-FOX-A6', 'A6', 2, 2, price: 0);
 
         $view = self::view($product, []);
 
@@ -51,9 +52,33 @@ final class ShopProductViewTest extends TestCase
     {
         $product = self::product([]);
         $product->stock('PRT-FOX-A4', 'A4', 1, 0);
-        $product->stock('PRT-FOX-A5', 'A5', 1, 1, 1500);
+        $product->stock('PRT-FOX-A5', 'A5', 1, 1, price: 1500);
 
         self::assertSame([1500, false], [self::view($product, [])->price, self::view($product, [])->priceVaries]);
+    }
+
+    /** @return iterable<string, array{list<array{?string, ?string}>, list<array{?string, ?string}>}> */
+    public static function parts(): iterable
+    {
+        yield 'every variant has both' => [[['15x15', 'green'], ['8x8', 'green']], [['15x15', 'green'], ['8x8', 'green']]];
+        yield 'one lacks the option' => [[['15x15', 'green'], ['8x8', null]], [[null, null], [null, null]]];
+        yield 'one lacks the format' => [[[null, 'green'], ['8x8', 'red']], [[null, null], [null, null]]];
+        yield 'two share a combination' => [[['8x8', 'green'], ['8x8', 'green']], [[null, null], [null, null]]];
+    }
+
+    /**
+     * @param list<array{?string, ?string}> $pushed
+     * @param list<array{?string, ?string}> $shown
+     */
+    #[DataProvider('parts')]
+    public function testTheTwoPartsAreShownOnlyWhenTheyTellEveryVariantApart(array $pushed, array $shown): void
+    {
+        $product = self::product([]);
+        foreach ($pushed as $position => [$format, $option]) {
+            $product->stock('PRT-FOX-'.$position, null, 1, $position, $format, $option);
+        }
+
+        self::assertSame($shown, array_map(static fn ($variant): array => [$variant->format, $variant->option], self::view($product, [])->variants));
     }
 
     /** @param array<string, int> $stocks */

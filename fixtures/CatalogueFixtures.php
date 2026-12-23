@@ -34,7 +34,7 @@ use Doctrine\Persistence\ObjectManager;
 use Symfony\Component\Uid\Ulid;
 
 /**
- * @phpstan-type FixtureProduct array{category: string, name: string, price: int, variants: list<array{0: ?string, 1: string, 2: int, 3?: int}>, title: string, titleFr: string, description: string, descriptionFr: string, photos: list<string>, visible: bool, retired?: bool, collection?: string}
+ * @phpstan-type FixtureProduct array{category: string, name: string, price: int, variants: list<array{0: ?string, 1: string, 2: int, 3?: string, 4?: string, price?: int}>, title: string, titleFr: string, description: string, descriptionFr: string, photos: list<string>, visible: bool, retired?: bool, collection?: string}
  */
 final class CatalogueFixtures extends Fixture
 {
@@ -54,7 +54,7 @@ final class CatalogueFixtures extends Fixture
     /** @var array<string, FixtureProduct> */
     private const array PRODUCTS = [
         'PRT-001' => [
-            'collection' => 'Forest critters', 'category' => 'Prints', 'name' => 'Moss print', 'price' => 1800, 'variants' => [['A4', 'PRT-001-A4', 12], ['A3', 'PRT-001-A3', 5, 2800]],
+            'collection' => 'Forest critters', 'category' => 'Prints', 'name' => 'Moss print', 'price' => 1800, 'variants' => [['A4', 'PRT-001-A4', 12], ['A3', 'PRT-001-A3', 5, 'price' => 2800]],
             'title' => 'Moss print', 'titleFr' => 'Tirage Mousse',
             'description' => 'A watercolour of moss and fallen leaves, printed on cotton paper.',
             'descriptionFr' => 'Une aquarelle de mousse et de feuilles tombées, imprimée sur papier coton.',
@@ -87,6 +87,13 @@ final class CatalogueFixtures extends Fixture
             'description' => 'Two rolls of washi tape printed with the studio leaves.',
             'descriptionFr' => '',
             'photos' => ['a58361'], 'visible' => true,
+        ],
+        'STK-004' => [
+            'category' => 'Stickers', 'name' => 'Clover sticky notes', 'price' => 500, 'variants' => [['15x15 · Green', 'STK-004-15-G', 6, '15x15', 'Green'], ['15x15 · Red', 'STK-004-15-R', 0, '15x15', 'Red'], ['8x8 · Green', 'STK-004-8-G', 2, '8x8', 'Green']],
+            'title' => 'Clover sticky notes', 'titleFr' => 'Bloc-notes Trèfle',
+            'description' => 'A pad of sticky notes with a clover in the corner.',
+            'descriptionFr' => 'Un bloc de notes repositionnables avec un trèfle dans le coin.',
+            'photos' => [], 'visible' => true,
         ],
         'CRD-001' => [
             'collection' => 'Forest critters', 'category' => 'Cards', 'name' => 'Postcard set', 'price' => 1200, 'variants' => [[null, 'CRD-001', 20]],

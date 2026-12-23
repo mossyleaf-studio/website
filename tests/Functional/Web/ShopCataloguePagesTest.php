@@ -7,6 +7,7 @@ namespace App\Tests\Functional\Web;
 use App\Application\Catalogue\CatalogueQueries;
 use App\Application\Catalogue\CategoryView;
 use App\Application\Catalogue\ReplaceCatalogue\PushedProduct;
+use App\Application\Catalogue\ReplaceCatalogue\PushedVariant;
 use App\Presentation\Web\Shop\SiteLabels;
 use App\Tests\Functional\Catalogue\PushesCatalogue;
 use App\Tests\Support\Json;
@@ -17,6 +18,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpKernel\Profiler\Profile;
+use Symfony\Component\Uid\Ulid;
 
 final class ShopCataloguePagesTest extends WebTestCase
 {
@@ -152,7 +154,7 @@ final class ShopCataloguePagesTest extends WebTestCase
         self::assertSame(['key' => 'prints', 'label' => 'Affiches', 'url' => '/beta/fr/category/prints'], $data['category']);
         self::assertCount(2, Json::array($data, 'photos'));
         self::assertSame('Affiche renard', Json::string($data, 'photos', 1, 'alt'));
-        self::assertSame([['sku' => 'PRI-FOX-A4', 'name' => 'A4', 'price' => 1500, 'available' => 10, 'soldOut' => false, 'state' => 'inStock'], ['sku' => 'PRI-FOX-A5', 'name' => 'A5', 'price' => 1500, 'available' => 0, 'soldOut' => true, 'state' => 'soldOut']], $data['variants']);
+        self::assertSame([['sku' => 'PRI-FOX-A4', 'name' => 'A4', 'price' => 1500, 'available' => 10, 'soldOut' => false, 'state' => 'inStock', 'format' => null, 'option' => null], ['sku' => 'PRI-FOX-A5', 'name' => 'A5', 'price' => 1500, 'available' => 0, 'soldOut' => true, 'state' => 'soldOut', 'format' => null, 'option' => null]], $data['variants']);
         self::assertSame([false, false], [$data['soldOut'], $data['hidden']]);
         self::assertSame([['title' => 'Prints Owl', 'url' => '/beta/fr/shop/prints-owl', 'price' => 1200, 'image' => null, 'soldOut' => true, 'hidden' => false]], $data['related']);
 
@@ -457,6 +459,25 @@ final class ShopCataloguePagesTest extends WebTestCase
         self::assertSame(self::price('fr', 500), $fox->filter('#shop main [data-price]')->text());
         self::assertSame(['5.00', '3.00'], array_column(Json::array(Json::decode($fox->filter('script[type="application/ld+json"]')->text()), 'offers'), 'price'));
         self::assertSame($from, $client->request('GET', '/beta/fr/shop/prints-wren')->filter('#shop main [data-price]')->text());
+    }
+
+    public function testThePrerenderOfATwoPartProductShowsOneListPerPart(): void
+    {
+        $client = self::signedInClient();
+        $variants = [
+            new PushedVariant('15x15 · green', 'PAD-15-G', 6, '15x15', 'green'),
+            new PushedVariant('15x15 · red', 'PAD-15-R', 0, '15x15', 'red'),
+            new PushedVariant('8x8 · blue', 'PAD-8-B', 2, '8x8', 'blue'),
+        ];
+        $ids = self::push([new PushedProduct(new Ulid(), 'STK-PAD', 'Pad', 'Stickers', 'Stickers Pad', 500, $variants)]);
+        self::show($client, $ids['stickers-pad']);
+
+        $main = $client->request('GET', '/beta/fr/shop/stickers-pad')->filter('#shop main');
+        $list = static fn (string $part): array => $main->filter("[data-variants=\"{$part}\"] li")->each(static fn (Crawler $value): string => $value->text());
+
+        self::assertSame(['15x15', '8x8 Non proposé'], $list('format'));
+        self::assertSame(['green', 'red Épuisé', 'blue Non proposé'], $list('option'));
+        self::assertSame(['15x15', 'green'], $main->filter('[data-variants] li[aria-current="true"]')->each(static fn (Crawler $value): string => $value->text()));
     }
 
     private static function price(string $locale, int $cents): string

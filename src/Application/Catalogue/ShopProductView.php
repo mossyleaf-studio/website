@@ -39,8 +39,9 @@ final readonly class ShopProductView
     public static function of(Product $product, ShopCategoryView $category, ?ShopCollectionView $collection, array $held): self
     {
         $several = \count($product->variants()) > 1;
-        $variants = array_map(static fn (ProductVariant $variant): ShopVariantView => ShopVariantView::of($variant, $several, $held[$variant->sku()] ?? 0), $product->variants());
-        $variants = array_values(array_filter($variants, static fn (ShopVariantView $variant): bool => $variant->price > 0));
+        $sold = array_values(array_filter($product->variants(), static fn (ProductVariant $variant): bool => $variant->price() > 0));
+        $split = self::splitsInTwo($sold);
+        $variants = array_map(static fn (ProductVariant $variant): ShopVariantView => ShopVariantView::of($variant, $several, $held[$variant->sku()] ?? 0, $split), $sold);
         $prices = array_map(static fn (ShopVariantView $variant): int => $variant->price, $variants);
 
         return new self(
@@ -60,6 +61,20 @@ final readonly class ShopProductView
             null === array_find($variants, static fn (ShopVariantView $variant): bool => !$variant->soldOut),
             $product->isPicked(),
         );
+    }
+
+    /** @param list<ProductVariant> $variants */
+    private static function splitsInTwo(array $variants): bool
+    {
+        $combinations = [];
+        foreach ($variants as $variant) {
+            if (null === $variant->format() || null === $variant->option()) {
+                return false;
+            }
+            $combinations[json_encode([$variant->format(), $variant->option()], \JSON_THROW_ON_ERROR)] = true;
+        }
+
+        return \count($combinations) === \count($variants);
     }
 
     private static function titleIn(Product $product, Locale $locale): string

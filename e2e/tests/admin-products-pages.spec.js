@@ -5,7 +5,7 @@ import { EDITOR_STATE, signIn } from './support/session.js';
 test.beforeAll(async ({ browser }) => {
     const editor = await browser.newContext({ storageState: EDITOR_STATE });
     await removeAddedProducts(editor.request);
-    await addProducts(editor.request, 37);
+    await addProducts(editor.request, 36);
     await editor.close();
 });
 

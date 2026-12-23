@@ -127,18 +127,18 @@ class Product implements Orderable
         $this->collection = $collection;
     }
 
-    public function stock(string $sku, ?string $name, int $stock, int $position, ?int $price = null): void
+    public function stock(string $sku, ?string $name, int $stock, int $position, ?string $format = null, ?string $option = null, ?int $price = null): void
     {
         $sku = trim($sku);
         $variant = $this->variants->findFirst(static fn (int $key, ProductVariant $variant): bool => $variant->sku() === $sku);
 
         if (null === $variant) {
-            $this->variants->add(new ProductVariant($this, $sku, $name, $stock, $position, $price));
+            $this->variants->add(new ProductVariant($this, $sku, $name, $stock, $position, $format, $option, $price));
 
             return;
         }
 
-        $variant->rewrite($name, $stock, $position, $price);
+        $variant->rewrite($name, $stock, $position, $format, $option, $price);
     }
 
     /**

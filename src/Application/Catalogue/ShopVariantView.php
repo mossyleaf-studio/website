@@ -18,10 +18,12 @@ final readonly class ShopVariantView
         public int $available,
         public bool $soldOut,
         public string $state,
+        public ?string $format,
+        public ?string $option,
     ) {
     }
 
-    public static function of(ProductVariant $variant, bool $amongSeveral, int $held): self
+    public static function of(ProductVariant $variant, bool $amongSeveral, int $held, bool $split = false): self
     {
         $available = min(max(0, $variant->stock() - $held), self::MAX_AVAILABLE);
 
@@ -36,6 +38,8 @@ final readonly class ShopVariantView
                 $available <= self::LAST_PIECES => 'lastPieces',
                 default => 'inStock',
             },
+            $split ? $variant->format() : null,
+            $split ? $variant->option() : null,
         );
     }
 }
