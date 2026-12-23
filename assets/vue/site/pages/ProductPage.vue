@@ -51,7 +51,7 @@ const price = computed(() => (picked.value ? formatPrice(picked.value.price, loc
                     </p>
                 </div>
                 <div class="product__price">
-                    <p class="product__amount" data-price>{{ price }}</p>
+                    <p class="product__amount" aria-live="polite" data-price>{{ price }}</p>
                     <p v-if="data.priceNote" class="product__note" data-price-note>{{ data.priceNote }}</p>
                 </div>
                 <BuyBox :variants="data.variants" :busy="busy" @add="add" @pick="picked = $event" />
