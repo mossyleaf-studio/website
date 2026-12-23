@@ -34,6 +34,28 @@ final class ShopProductViewTest extends TestCase
         self::assertSame([3, 5], array_map(static fn ($variant): int => $variant->available, $view->variants));
     }
 
+    public function testThePriceIsTheLowestOfTheVariantsOnSaleAndSaysWhenTheyDiffer(): void
+    {
+        $product = self::product([]);
+        $product->stock('PRT-FOX-A4', 'A4', 0, 0);
+        $product->stock('PRT-FOX-A5', 'A5', 2, 1, 300);
+        $product->stock('PRT-FOX-A6', 'A6', 2, 2, 0);
+
+        $view = self::view($product, []);
+
+        self::assertSame([300, true], [$view->price, $view->priceVaries]);
+        self::assertSame([['PRT-FOX-A4', 1500], ['PRT-FOX-A5', 300]], array_map(static fn ($variant): array => [$variant->sku, $variant->price], $view->variants));
+    }
+
+    public function testVariantsAtTheSamePriceDoNotVary(): void
+    {
+        $product = self::product([]);
+        $product->stock('PRT-FOX-A4', 'A4', 1, 0);
+        $product->stock('PRT-FOX-A5', 'A5', 1, 1, 1500);
+
+        self::assertSame([1500, false], [self::view($product, [])->price, self::view($product, [])->priceVaries]);
+    }
+
     /** @param array<string, int> $stocks */
     private static function product(array $stocks): Product
     {

@@ -34,7 +34,7 @@ use Doctrine\Persistence\ObjectManager;
 use Symfony\Component\Uid\Ulid;
 
 /**
- * @phpstan-type FixtureProduct array{category: string, name: string, price: int, variants: list<array{0: ?string, 1: string, 2: int}>, title: string, titleFr: string, description: string, descriptionFr: string, photos: list<string>, visible: bool, retired?: bool, collection?: string}
+ * @phpstan-type FixtureProduct array{category: string, name: string, price: int, variants: list<array{0: ?string, 1: string, 2: int, 3?: int}>, title: string, titleFr: string, description: string, descriptionFr: string, photos: list<string>, visible: bool, retired?: bool, collection?: string}
  */
 final class CatalogueFixtures extends Fixture
 {
@@ -54,7 +54,7 @@ final class CatalogueFixtures extends Fixture
     /** @var array<string, FixtureProduct> */
     private const array PRODUCTS = [
         'PRT-001' => [
-            'collection' => 'Forest critters', 'category' => 'Prints', 'name' => 'Moss print', 'price' => 1800, 'variants' => [['A4', 'PRT-001-A4', 12], ['A3', 'PRT-001-A3', 5]],
+            'collection' => 'Forest critters', 'category' => 'Prints', 'name' => 'Moss print', 'price' => 1800, 'variants' => [['A4', 'PRT-001-A4', 12], ['A3', 'PRT-001-A3', 5, 2800]],
             'title' => 'Moss print', 'titleFr' => 'Tirage Mousse',
             'description' => 'A watercolour of moss and fallen leaves, printed on cotton paper.',
             'descriptionFr' => 'Une aquarelle de mousse et de feuilles tombées, imprimée sur papier coton.',

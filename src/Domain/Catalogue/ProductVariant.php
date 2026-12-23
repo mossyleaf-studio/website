@@ -39,7 +39,10 @@ class ProductVariant
     #[ORM\Column]
     private int $position;
 
-    public function __construct(Product $product, string $sku, ?string $name, int $stock, int $position)
+    #[ORM\Column(nullable: true)]
+    private ?int $price = null;
+
+    public function __construct(Product $product, string $sku, ?string $name, int $stock, int $position, ?int $price = null)
     {
         if ('' === $sku) {
             throw new EmptyText('sku');
@@ -51,10 +54,10 @@ class ProductVariant
         $this->id = new Ulid();
         $this->product = $product;
         $this->sku = $sku;
-        $this->rewrite($name, $stock, $position);
+        $this->rewrite($name, $stock, $position, $price);
     }
 
-    public function rewrite(?string $name, int $stock, int $position): void
+    public function rewrite(?string $name, int $stock, int $position, ?int $price = null): void
     {
         $name = trim($name ?? '');
         if (mb_strlen($name) > self::MAX_NAME) {
@@ -63,10 +66,14 @@ class ProductVariant
         if ($stock < 0) {
             throw new NegativeAmount('stock');
         }
+        if ($price < 0) {
+            throw new NegativeAmount('price');
+        }
 
         $this->name = '' === $name ? null : $name;
         $this->stock = $stock;
         $this->position = $position;
+        $this->price = $price;
     }
 
     public function take(int $quantity): int
@@ -100,6 +107,11 @@ class ProductVariant
     public function stock(): int
     {
         return $this->stock;
+    }
+
+    public function price(): int
+    {
+        return $this->price ?? $this->product->price();
     }
 
     public function position(): int

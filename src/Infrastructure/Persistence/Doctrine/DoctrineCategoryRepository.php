@@ -35,7 +35,7 @@ final readonly class DoctrineCategoryRepository implements CategoryRepository
     public function forSale(bool $hiddenToo): array
     {
         return $this->entityManager
-            ->createQuery('SELECT c FROM '.Category::class.' c WHERE EXISTS (SELECT p.id FROM '.Product::class.' p WHERE p.category = c AND p.retiredAt IS NULL AND p.price > 0'.($hiddenToo ? '' : ' AND p.visible = true').')')
+            ->createQuery('SELECT c FROM '.Category::class.' c WHERE EXISTS (SELECT p.id FROM '.Product::class.' p WHERE p.category = c AND p.retiredAt IS NULL AND '.OnSale::PRODUCT_P.($hiddenToo ? '' : ' AND p.visible = true').')')
             ->getResult();
     }
 }

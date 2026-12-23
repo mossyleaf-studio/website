@@ -152,7 +152,7 @@ final class ShopCataloguePagesTest extends WebTestCase
         self::assertSame(['key' => 'prints', 'label' => 'Affiches', 'url' => '/beta/fr/category/prints'], $data['category']);
         self::assertCount(2, Json::array($data, 'photos'));
         self::assertSame('Affiche renard', Json::string($data, 'photos', 1, 'alt'));
-        self::assertSame([['sku' => 'PRI-FOX-A4', 'name' => 'A4', 'available' => 10, 'soldOut' => false, 'state' => 'inStock'], ['sku' => 'PRI-FOX-A5', 'name' => 'A5', 'available' => 0, 'soldOut' => true, 'state' => 'soldOut']], $data['variants']);
+        self::assertSame([['sku' => 'PRI-FOX-A4', 'name' => 'A4', 'price' => 1500, 'available' => 10, 'soldOut' => false, 'state' => 'inStock'], ['sku' => 'PRI-FOX-A5', 'name' => 'A5', 'price' => 1500, 'available' => 0, 'soldOut' => true, 'state' => 'soldOut']], $data['variants']);
         self::assertSame([false, false], [$data['soldOut'], $data['hidden']]);
         self::assertSame([['title' => 'Prints Owl', 'url' => '/beta/fr/shop/prints-owl', 'price' => 1200, 'image' => null, 'soldOut' => true, 'hidden' => false]], $data['related']);
 
@@ -439,6 +439,24 @@ final class ShopCataloguePagesTest extends WebTestCase
         self::assertSame(['A4'], $wren->filter('#shop main [data-variants] li[aria-current="true"]')->each(static fn (Crawler $variant): string => $variant->text()));
         self::assertSame('Masqué', $client->request('GET', '/beta/fr/shop/stickers-moth')->filter('#shop main [data-hidden] [data-label]')->text());
         self::assertCount(0, $client->getCrawler()->filter('#shop main [data-variants]'));
+    }
+
+    public function testAProductWithVariantPricesShowsItsLowestPriceOnCardsAndTheChosenOneOnItsPage(): void
+    {
+        $client = self::signedInClient();
+        $ids = self::push([self::product(1, 'Prints', 'Fox', 0, ['A4' => 2, 'A5' => 2], prices: ['A4' => 500, 'A5' => 300]), self::product(6, 'Prints', 'Wren', 500, ['A4' => 0, 'A5' => 0], prices: ['A5' => 300])]);
+        self::show($client, $ids['prints-fox']);
+        self::show($client, $ids['prints-wren']);
+        $from = str_replace('{price}', self::price('fr', 300), self::siteLabel('fr', 'product.fromPrice'));
+
+        $category = $client->request('GET', '/beta/fr/category/prints');
+        self::assertSame([[300, true], [300, true]], array_map(static fn (mixed $card): array => [Json::int($card, 'price'), Json::at($card, 'priceVaries')], Json::array(self::data($category), 'products')));
+        self::assertSame([$from, $from], $category->filter('#shop main [data-card-price]')->each(static fn (Crawler $price): string => $price->text()));
+
+        $fox = $client->request('GET', '/beta/fr/shop/prints-fox');
+        self::assertSame(self::price('fr', 500), $fox->filter('#shop main [data-price]')->text());
+        self::assertSame(['5.00', '3.00'], array_column(Json::array(Json::decode($fox->filter('script[type="application/ld+json"]')->text()), 'offers'), 'price'));
+        self::assertSame($from, $client->request('GET', '/beta/fr/shop/prints-wren')->filter('#shop main [data-price]')->text());
     }
 
     private static function price(string $locale, int $cents): string

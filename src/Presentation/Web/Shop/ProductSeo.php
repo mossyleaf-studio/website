@@ -26,7 +26,6 @@ final readonly class ProductSeo
         $description = $this->plain($product->description->in($locale));
         $url = $this->urls->canonical('shop_product', $locale, ['slug' => $product->slug]);
         $cover = $product->photos[0] ?? null;
-        $price = number_format($product->price / 100, 2, '.', '');
 
         $jsonLd = array_filter([
             '@context' => 'https://schema.org',
@@ -38,7 +37,7 @@ final readonly class ProductSeo
             'offers' => array_map(static fn (ShopVariantView $variant): array => [
                 '@type' => 'Offer',
                 'sku' => $variant->sku,
-                'price' => $price,
+                'price' => number_format($variant->price / 100, 2, '.', ''),
                 'priceCurrency' => 'EUR',
                 'availability' => 'https://schema.org/'.($variant->soldOut ? 'OutOfStock' : 'InStock'),
                 'url' => $url,

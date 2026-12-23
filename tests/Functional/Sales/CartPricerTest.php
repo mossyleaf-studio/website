@@ -39,6 +39,26 @@ final class CartPricerTest extends WebTestCase
         self::assertSame('Fox print', self::quote([['PRI-FOX-A4', 1]], null)->lines[0]->title);
     }
 
+    public function testEachVariantIsPricedAtItsOwnPriceAndAProductAtZeroSellsItsPricedVariants(): void
+    {
+        $client = self::signedInClient();
+        $ids = self::push([
+            self::product(1, 'Prints', 'Fox', 500, ['A4' => 5, 'A5' => 5], prices: ['A5' => 300]),
+            self::product(4, 'Prints', 'Hare', 0, ['A4' => 5, 'A5' => 5], prices: ['A5' => 200]),
+        ]);
+        self::show($client, $ids['prints-fox']);
+        self::show($client, $ids['prints-hare']);
+
+        $quote = self::quote([['PRI-FOX-A4', 2], ['PRI-FOX-A5', 1], ['PRI-HARE-A4', 1], ['PRI-HARE-A5', 1]], null);
+
+        self::assertSame(
+            [['PRI-FOX-A4', 500, 1000], ['PRI-FOX-A5', 300, 300], ['PRI-HARE-A5', 200, 200]],
+            array_map(static fn (QuoteLine $line): array => [$line->sku, $line->unitPrice, $line->lineTotal], $quote->lines),
+        );
+        self::assertSame(['removed', 'PRI-HARE-A4'], \array_slice(self::issues($quote)[0], 0, 2));
+        self::assertSame(1500, $quote->goods);
+    }
+
     public function testTheSameSkuGivenTwiceIsMergedInTheOrderItCameFirst(): void
     {
         self::stock();

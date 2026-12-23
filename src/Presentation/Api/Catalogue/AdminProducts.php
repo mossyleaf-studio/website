@@ -33,7 +33,7 @@ final readonly class AdminProducts
     /** @return array<string, string>|null */
     private function preview(ProductView $product): ?array
     {
-        if ($product->retired || $product->price <= 0) {
+        if ($product->retired || !$product->onSale) {
             return null;
         }
 

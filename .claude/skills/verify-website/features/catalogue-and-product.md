@@ -7,12 +7,12 @@ Browse products by category or collection (filter chips), then open a product: g
 - `cat-title` category or collection title (names set in admin Products).
 - `cat-hidden` "Hidden" tape on a collection visitors cannot see (preview only).
 - `cat-chips` filter chips "All" and one per collection or category, current one checked.
-- `cat-grid` product grid; cards with photo, title, price, "Sold out" and "Hidden" tapes.
+- `cat-grid` product grid; cards with photo, title, price ("From €x" when the variants differ), "Sold out" and "Hidden" tapes.
 - `prod-breadcrumb` Home > category > product.
 - `prod-gallery` cover and thumbnails.
 - `prod-hidden-note` note on a product not shown yet (preview only).
 - `prod-title` title and "Collection:" link.
-- `prod-price` price and the line under it ("Line under the prices" in admin Texts).
+- `prod-price` price of the chosen option (`moss-print`: A4 €18.00, A3 €28.00) and the line under it ("Line under the prices" in admin Texts).
 - `prod-options` "Options" radio buttons when there is more than one variant.
 - `prod-stock` "In stock", "Last pieces" or "Sold out".
 - `prod-quantity` quantity with "One less" and "One more".
@@ -33,7 +33,7 @@ Preconditions: shop open or `/beta`.
 - **Browse.** `product-card` count; `[data-filters]` links; `/en/collection/autumn-market` is 404 for visitors, `[data-hidden]` in preview.
 - **Product.** `[data-breadcrumb]`, `buy-box`, `stock-state`, role spinbutton `Quantity`, buttons `One less`, `One more`, `Add to cart`; after adding, `cart-added`, `see-cart`, `in-cart`, `cart-count` text `1`. Last pieces taken by someone else and an unreachable shop: `verify spec reservation.spec.js`.
 - **Hidden note.** `/beta/en/shop/dew-greeting-card` shows `Visitors don’t see this product…`.
-- **Price.** `[data-price]`, `[data-price-note]`; description `[data-description]`; collection link `[data-product-collection]`.
+- **Price.** `[data-price]`, `[data-price-note]`; on `/beta/en/shop/moss-print` check the radio `A3` and `[data-price]` goes from `€18.00` to `€28.00` (its card reads `From €18.00`; `verify spec shop-browse.spec.js`); description `[data-description]`; collection link `[data-product-collection]`.
 - **Proof.** `27-public-en-category-stickers.png` and `18-preview-product.png` from `steps/tour.mjs`, and `02-cart` of `steps/buy-a-product.mjs` after Add to cart (`cart-count` reads 1); `scripts/verify sql "select sku, quantity from shop_reservation"` has the added line; name the entry point (category tile, header menu or `/en/shop/<slug>`) next to each screenshot.
 
 ## Gotchas

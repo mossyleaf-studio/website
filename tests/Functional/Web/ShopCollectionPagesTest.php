@@ -388,7 +388,7 @@ final class ShopCollectionPagesTest extends WebTestCase
                 $sql .= "\n".Json::string($query, 'sql');
             }
         }
-        self::assertStringNotContainsString('product_variant', $sql);
+        self::assertStringNotContainsString('.stock AS ', $sql);
         self::assertStringNotContainsString('product_photo', $sql);
     }
 

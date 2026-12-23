@@ -28,6 +28,15 @@ test('a product opens from its card and choosing a variant changes the stock and
     await expect(page.getByRole('button', { name: 'Add to cart' })).toBeVisible();
 });
 
+test('the price follows the variant picked', async ({ page }) => {
+    await page.goto('/beta/en/shop/moss-print');
+    const price = page.locator('[data-price]');
+    await expect(price).toHaveText('€18.00');
+
+    await page.getByLabel('A3').check({ force: true });
+    await expect(price).toHaveText('€28.00');
+});
+
 test('the language switch keeps the product page', async ({ page }) => {
     await page.goto('/beta/fr/shop/moss-print');
     await expect(page.getByRole('heading', { level: 1, name: 'Tirage Mousse' })).toBeVisible();

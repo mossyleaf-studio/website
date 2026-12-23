@@ -33,6 +33,7 @@ final readonly class ProductView
         public bool $picked,
         public int $position,
         public array $photos,
+        public bool $onSale,
     ) {
     }
 
@@ -57,6 +58,7 @@ final readonly class ProductView
             $product->isPicked(),
             $product->position(),
             array_map(PhotoView::of(...), $product->photos()),
+            $product->isOnSale(),
         );
     }
 

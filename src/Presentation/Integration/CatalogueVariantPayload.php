@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Presentation\Integration;
 
 use App\Application\Catalogue\ReplaceCatalogue\PushedVariant;
+use App\Domain\Catalogue\Product;
 use App\Domain\Catalogue\ProductVariant;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -15,11 +16,13 @@ final readonly class CatalogueVariantPayload
         #[Assert\LessThanOrEqual(ProductVariant::MAX_STOCK)]
         public int $stock,
         public ?string $name = null,
+        #[Assert\LessThanOrEqual(Product::MAX_PRICE)]
+        public ?int $price = null,
     ) {
     }
 
     public function pushed(): PushedVariant
     {
-        return new PushedVariant($this->name, $this->sku, $this->stock);
+        return new PushedVariant($this->name, $this->sku, $this->stock, $this->price);
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Presentation\Integration;
 
+use App\Domain\Catalogue\Product;
 use App\Presentation\Integration\CatalogueProductPayload;
 use App\Presentation\Integration\CatalogueVariantPayload;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -50,10 +51,16 @@ final class CatalogueProductPayloadTest extends TestCase
         self::assertSame(['category'], self::paths($category));
     }
 
-    /** @return list<string> */
-    private static function paths(mixed $category): array
+    public function testAVariantPriceHasTheLimitOfAProductPrice(): void
     {
-        $payload = new CatalogueProductPayload('01JD3K7Q0000000000000000F0', 'PRT-FOX', 'Fox', $category, 'Prints Fox', 1500, [new CatalogueVariantPayload('PRT-FOX', 1)]);
+        self::assertSame([], self::paths('Prints', new CatalogueVariantPayload('PRT-FOX', 1, price: Product::MAX_PRICE)));
+        self::assertSame(['variants[0].price'], self::paths('Prints', new CatalogueVariantPayload('PRT-FOX', 1, price: Product::MAX_PRICE + 1)));
+    }
+
+    /** @return list<string> */
+    private static function paths(mixed $category, CatalogueVariantPayload $variant = new CatalogueVariantPayload('PRT-FOX', 1)): array
+    {
+        $payload = new CatalogueProductPayload('01JD3K7Q0000000000000000F0', 'PRT-FOX', 'Fox', $category, 'Prints Fox', 1500, [$variant]);
         $validator = Validation::createValidatorBuilder()->enableAttributeMapping()->getValidator();
 
         return array_values(array_map(static fn (ConstraintViolationInterface $violation): string => $violation->getPropertyPath(), iterator_to_array($validator->validate($payload))));

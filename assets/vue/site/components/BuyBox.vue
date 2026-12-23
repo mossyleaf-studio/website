@@ -11,7 +11,7 @@ const props = defineProps({
     busy: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(['add']);
+const emit = defineEmits(['add', 'pick']);
 
 const cart = inject('cart', null);
 const id = useId();
@@ -23,6 +23,7 @@ const state = computed(() => variant.value?.state ?? 'soldOut');
 const inCart = computed(() => (cart ? quantityOf(cart.cart.value.lines, sku.value) : 0));
 const picking = computed(() => props.variants.length > 1 || Boolean(props.variants[0]?.name));
 
+watch(variant, (value) => emit('pick', value));
 watch(available, (max) => {
     quantity.value = boundedQuantity(quantity.value, max);
 });

@@ -77,7 +77,7 @@ final readonly class CatalogueQueries
 
     private static function shows(Product $product, bool $preview): bool
     {
-        return !$product->isRetired() && $product->price() > 0 && ($preview || $product->isVisible());
+        return !$product->isRetired() && $product->isOnSale() && ($preview || $product->isVisible());
     }
 
     /**

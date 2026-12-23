@@ -24,6 +24,7 @@ final readonly class ShopProductView
         public LocalizedText $title,
         public LocalizedText $description,
         public int $price,
+        public bool $priceVaries,
         public ShopCategoryView $category,
         public ?ShopCollectionView $collection,
         public array $photos,
@@ -39,6 +40,8 @@ final readonly class ShopProductView
     {
         $several = \count($product->variants()) > 1;
         $variants = array_map(static fn (ProductVariant $variant): ShopVariantView => ShopVariantView::of($variant, $several, $held[$variant->sku()] ?? 0), $product->variants());
+        $variants = array_values(array_filter($variants, static fn (ShopVariantView $variant): bool => $variant->price > 0));
+        $prices = array_map(static fn (ShopVariantView $variant): int => $variant->price, $variants);
 
         return new self(
             (string) $product->id(),
@@ -47,7 +50,8 @@ final readonly class ShopProductView
             $product->displayName(),
             new LocalizedText(self::titleIn($product, Locale::En), self::titleIn($product, Locale::Fr)),
             new LocalizedText($product->description()->in(Locale::En), $product->description()->in(Locale::Fr)),
-            $product->price(),
+            [] === $prices ? $product->price() : min($prices),
+            \count(array_unique($prices)) > 1,
             $category,
             $collection,
             array_map(PhotoView::of(...), $product->photos()),
