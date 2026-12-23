@@ -9,6 +9,9 @@ services:
     App\:
         resource: '../src/'
 
+    Mossyleaf\SignIn\:
+        resource: '../sign-in/'
+
     Symfony\Component\HttpFoundation\Session\Storage\Handler\PdoSessionHandler:
         arguments:
             - !service { class: PDO, factory: ['@doctrine.dbal.default_connection', 'getNativeConnection'] }

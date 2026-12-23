@@ -26,6 +26,18 @@ final class SameOriginGuardTest extends WebTestCase
         self::assertNotContains('Stolen', array_column(Json::decode((string) $client->getResponse()->getContent()), 'title'));
     }
 
+    public function testACrossSiteWriteToTheShopPreviewIsRefused(): void
+    {
+        $client = self::signedInClient();
+
+        foreach (['/beta/api/shop/en/quote', '/beta/%61pi/shop/en/quote'] as $url) {
+            $client->jsonRequest('POST', $url, ['lines' => [], 'country' => 'FR'], ['HTTP_SEC_FETCH_SITE' => 'cross-site']);
+
+            self::assertResponseStatusCodeSame(403, $url);
+            self::assertResponseHeaderSame('Content-Type', 'application/problem+json');
+        }
+    }
+
     public function testASameOriginWriteStillPasses(): void
     {
         $client = self::signedInClient();

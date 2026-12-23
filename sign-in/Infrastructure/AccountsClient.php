@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Security\Accounts;
+namespace Mossyleaf\SignIn\Infrastructure;
 
-use App\Application\Identity\SignIn\SignIn;
+use Mossyleaf\SignIn\Application\SignIn;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -17,7 +17,7 @@ final readonly class AccountsClient
     ) {
     }
 
-    public function signIn(string $code, string $verifier, string $redirectUri): SignIn
+    public function signIn(string $code, string $verifier, string $redirectUri): AccountsSignIn
     {
         try {
             $tokens = $this->httpClient->request('POST', $this->configuration->tokenUrl, ['body' => [
@@ -43,7 +43,27 @@ final readonly class AccountsClient
             throw new CustomUserMessageAuthenticationException('login.failed');
         }
 
-        return new SignIn($accountId, self::text($claims, 'email'), self::text($claims, 'name') ?? self::text($claims, 'preferred_username'), self::groups($claims));
+        return new AccountsSignIn(
+            new SignIn(
+                $accountId,
+                email: self::text($claims, 'email'),
+                name: self::text($claims, 'name'),
+                workspace: self::text($claims, 'mossytrunk_workspace'),
+                emailVerified: true === ($claims['email_verified'] ?? null),
+                username: self::text($claims, 'preferred_username'),
+                timezone: self::text($claims, 'zoneinfo'),
+                groups: self::groups($claims),
+            ),
+            self::text($tokens, 'id_token'),
+        );
+    }
+
+    /** @param array<mixed> $claims */
+    private static function text(array $claims, string $claim): ?string
+    {
+        $value = $claims[$claim] ?? null;
+
+        return \is_string($value) && '' !== trim($value) ? $value : null;
     }
 
     /**
@@ -56,13 +76,5 @@ final readonly class AccountsClient
         $groups = $claims['groups'] ?? [];
 
         return \is_array($groups) ? array_values(array_filter($groups, \is_string(...))) : [];
-    }
-
-    /** @param array<mixed> $claims */
-    private static function text(array $claims, string $claim): ?string
-    {
-        $value = $claims[$claim] ?? null;
-
-        return \is_string($value) && '' !== trim($value) ? $value : null;
     }
 }

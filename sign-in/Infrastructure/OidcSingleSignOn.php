@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Security\Accounts;
+namespace Mossyleaf\SignIn\Infrastructure;
 
-use App\Application\Identity\SingleSignOn;
+use Mossyleaf\SignIn\Application\SingleSignOn;
+use Symfony\Component\HttpFoundation\UrlHelper;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 final readonly class OidcSingleSignOn implements SingleSignOn
@@ -12,7 +13,9 @@ final readonly class OidcSingleSignOn implements SingleSignOn
     public function __construct(
         private AccountsConfiguration $configuration,
         private SignInAttempts $attempts,
+        private AccountsSession $session,
         private UrlGeneratorInterface $urls,
+        private UrlHelper $address,
     ) {
     }
 
@@ -33,9 +36,15 @@ final readonly class OidcSingleSignOn implements SingleSignOn
 
     public function signOutUrl(): string
     {
+        $idToken = $this->session->idToken();
+        if (null === $idToken) {
+            return self::withQuery($this->configuration->logoutUrl, ['client_id' => $this->configuration->clientId]);
+        }
+
         return self::withQuery($this->configuration->logoutUrl, [
             'client_id' => $this->configuration->clientId,
-            'post_logout_redirect_uri' => $this->urls->generate('home', [], UrlGeneratorInterface::ABSOLUTE_URL),
+            'id_token_hint' => $idToken,
+            'post_logout_redirect_uri' => $this->address->getAbsoluteUrl('/'),
         ]);
     }
 

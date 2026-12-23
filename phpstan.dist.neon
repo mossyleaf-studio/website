@@ -3,6 +3,7 @@ parameters:
     tmpDir: var/cache/phpstan
     paths:
         - src
+        - sign-in
         - tests
         - fixtures
     excludePaths:

@@ -29,7 +29,7 @@ make ci             # full suite from a fresh checkout, as GitHub Actions runs i
 make deploy         # run the image CI published to Docker Hub for the release tag on HEAD on DEPLOY_HOST (.deploy.env; TAG=<tag> overrides)
 ```
 
-Shared make targets (`common.mk`), CI and the deptrac/PHPUnit configs are synced from `~/Sites/mossyleaf-studio/toolchain`: change them there and run its `./sync`, never edit the copies here.
+Shared make targets (`common.mk`), CI, the deptrac/PHPUnit configs and the sign-in classes (`sign-in/`) are synced from `~/Sites/mossyleaf-studio/toolchain`: change them there and run its `./sync`, never edit the copies here.
 
 ## Tests
 
@@ -69,7 +69,7 @@ Read the guide before touching its area (plain links, not imports: open one only
 
 ## Accounts & security
 
-- Sign-in = mossyleaf accounts (Authentik at `accounts.mossyleaf.studio`, project `~/Sites/mossyleaf-studio/accounts`), OIDC code flow + PKCE, same classes as MossyDew. Only accounts whose `groups` claim contains `OIDC_REQUIRED_GROUP` (`mossyleaf-studio`) get in; dev leaves it empty.
+- Sign-in = mossyleaf accounts (Authentik at `accounts.mossyleaf.studio`, project `~/Sites/mossyleaf-studio/accounts`), OIDC code flow + PKCE. The classes shared with the other mossyleaf apps are in `sign-in/` (namespace `Mossyleaf\SignIn`, never uses `App`, changed in the toolchain); `AccountsAuthenticator`, `UserProvider`, `SignInHandler`, `LoginController` and `AuthenticationEntryPoint` stay in `src`. Signing out sends the sign-in's id token, which mossyleaf accounts requires before it comes back to the site; a session restored by the remember-me cookie has none, so it ends on the page of mossyleaf accounts. Only accounts whose `groups` claim contains `OIDC_REQUIRED_GROUP` (`mossyleaf-studio`) get in; dev leaves it empty.
 - Dev and e2e use the mock OIDC server (`oidc` service): type any username plus claims such as `{"email": "editor@mossyleaf.test", "groups": ["mossyleaf-studio"]}`. PHPUnit uses `Tests\Support\FakeAccounts`.
 - `/` (note, or 302 to the shop), `/media`, `/robots.txt`, `/sitemap.xml` and, once the shop is open, its pages and `/api/shop/` are public and start no session; `/admin`, `/beta` and `/api/` need `ROLE_USER`.
 - The admin shell (`AppShellController`, `/admin/…`) preloads API answers into its HTML, customers' names and addresses included, and answers `Cache-Control: private, no-store`.

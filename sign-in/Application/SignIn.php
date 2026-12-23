@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Application\Identity\SignIn;
+namespace Mossyleaf\SignIn\Application;
 
 final readonly class SignIn
 {
@@ -10,7 +10,11 @@ final readonly class SignIn
     public function __construct(
         public string $accountId,
         public ?string $email,
-        public ?string $displayName = null,
+        public ?string $name = null,
+        public ?string $workspace = null,
+        public bool $emailVerified = false,
+        public ?string $username = null,
+        public ?string $timezone = null,
         public array $groups = [],
     ) {
     }

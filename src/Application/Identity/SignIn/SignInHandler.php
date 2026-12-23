@@ -10,6 +10,7 @@ use App\Domain\Identity\Exception\EmailAlreadyTaken;
 use App\Domain\Identity\Exception\InvalidEmail;
 use App\Domain\Identity\User;
 use App\Domain\Identity\UserRepository;
+use Mossyleaf\SignIn\Application\SignIn;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
@@ -34,7 +35,7 @@ final readonly class SignInHandler
         if (null !== $command->email) {
             $this->followEmail($user, $command->email);
         }
-        $user->rename($command->displayName ?? $user->displayName());
+        $user->rename(self::displayName($command) ?? $user->displayName());
         $this->transaction->commit();
 
         return $user;
@@ -47,10 +48,15 @@ final readonly class SignInHandler
             throw new EmailAlreadyTaken($email);
         }
 
-        $user = User::join($command->accountId, $email, $command->displayName, $this->clock->now());
+        $user = User::join($command->accountId, $email, self::displayName($command), $this->clock->now());
         $this->users->add($user);
 
         return $user;
+    }
+
+    private static function displayName(SignIn $command): ?string
+    {
+        return $command->name ?? $command->username;
     }
 
     private function followEmail(User $user, string $email): void
