@@ -105,18 +105,65 @@ final class AuthenticationTest extends WebTestCase
         self::assertSame('This sign-in took too long or was opened in another tab, please try again.', Json::string(self::props($client), 'error'));
     }
 
+    public function testTooManyPendingSignInsRefuseTheOldest(): void
+    {
+        $client = self::createClient();
+        $states = [];
+        for ($attempt = 0; $attempt < 6; ++$attempt) {
+            $client->request('GET', '/login');
+            $states[] = $this->authorizeQuery($client)['state'];
+        }
+
+        $client->request('GET', '/login/check', ['state' => $states[0], 'code' => FakeAccounts::code(self::EDITOR)]);
+        self::assertResponseRedirects('/login');
+        $client->followRedirect();
+        self::assertSame('This sign-in took too long or was opened in another tab, please try again.', Json::string(self::props($client), 'error'));
+
+        $client->request('GET', '/login/check', ['state' => $states[1], 'code' => FakeAccounts::code(self::EDITOR)]);
+        self::assertResponseRedirects('/admin');
+    }
+
+    public function testAnAccountWithoutANameIsCalledByItsUsername(): void
+    {
+        $client = self::createClient();
+        $client->request('GET', '/login');
+
+        $client->request('GET', '/login/check', ['state' => $this->authorizeQuery($client)['state'], 'code' => FakeAccounts::code(['sub' => 'account-1', 'email' => 'fern@example.com', 'preferred_username' => 'fern-moss', 'groups' => ['mossyleaf-studio']])]);
+
+        self::assertSame('fern-moss', self::getContainer()->get(UserRepository::class)->findByAccountId('account-1')?->displayName());
+    }
+
     public function testSigningOutAlsoSignsOutOfTheMossyleafAccount(): void
     {
         $client = self::createClient();
-        $client->loginUser(SecurityUser::fromUser(self::createUser()));
-        $client->request('GET', '/admin/texts');
-        $token = Json::string(Json::decode((string) $client->getCrawler()->filter('#app-session')->text()), 'logoutToken');
+        $client->request('GET', '/login');
+        $code = FakeAccounts::code(self::EDITOR);
+        $client->request('GET', '/login/check', ['state' => $this->authorizeQuery($client)['state'], 'code' => $code]);
 
-        $client->request('POST', '/logout', ['_csrf_token' => $token]);
+        $client->request('POST', '/logout', ['_csrf_token' => self::logoutToken($client)]);
 
-        self::assertResponseRedirects('https://accounts.test/end-session?client_id=mossyleaf-studio&post_logout_redirect_uri=http%3A%2F%2Flocalhost%2F');
+        self::assertResponseRedirects('https://accounts.test/end-session?client_id=mossyleaf-studio&id_token_hint=id.'.$code.'&post_logout_redirect_uri=http%3A%2F%2Flocalhost%2F');
         $client->jsonRequest('GET', '/api/admin/texts');
         self::assertResponseStatusCodeSame(401);
+    }
+
+    public function testSigningOutOfASessionWithoutIdTokenAsksForNoReturnAddress(): void
+    {
+        $client = self::createClient();
+        $client->loginUser(SecurityUser::fromUser(self::createUser()));
+
+        $client->request('POST', '/logout', ['_csrf_token' => self::logoutToken($client)]);
+
+        self::assertResponseRedirects('https://accounts.test/end-session?client_id=mossyleaf-studio');
+        $client->jsonRequest('GET', '/api/admin/texts');
+        self::assertResponseStatusCodeSame(401);
+    }
+
+    private static function logoutToken(KernelBrowser $client): string
+    {
+        $client->request('GET', '/admin/texts');
+
+        return Json::string(Json::decode((string) $client->getCrawler()->filter('#app-session')->text()), 'logoutToken');
     }
 
     /** @return array<string, string> */
