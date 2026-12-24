@@ -187,6 +187,10 @@ async function remove(sku) {
     max-width: 44rem;
 }
 
+.cart__sandbox p {
+    overflow-wrap: anywhere;
+}
+
 .cart__notice:empty {
     margin-top: calc(-1 * var(--space-6));
 }
