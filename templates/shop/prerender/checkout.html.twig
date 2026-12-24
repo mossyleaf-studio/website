@@ -1,3 +1,6 @@
 <h1>{{ data.title }}</h1>
+{% if data.testCard|default(false) %}
+<p class="shop-prerender__sheet">{{ 'checkout.testCard'|site_t }}</p>
+{% endif %}
 <p class="shop-prerender__sheet" data-noscript>{{ 'checkout.noscript'|site_t }}</p>
 <p><a href="{{ data.cartUrl }}" data-cart-back>{{ 'checkout.backToCart'|site_t }}</a></p>

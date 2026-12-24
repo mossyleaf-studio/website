@@ -113,6 +113,10 @@ async function remove(sku) {
             <p v-if="!empty" class="cart__units" data-test="cart-units">{{ $t('cart.units', { count: units }, units) }}</p>
         </header>
 
+        <Notice v-if="data.sandboxMissing" class="cart__sandbox" tone="error" data-test="cart-sandbox-missing">
+            <p>{{ $t('cart.sandboxMissing') }}</p>
+        </Notice>
+
         <div class="cart__notice" role="status">
             <Notice v-if="notices.length" tone="error" :title="$t('cart.issues.title')" data-test="cart-issues">
                 <p v-for="text in notices" :key="text">{{ text }}</p>
@@ -178,7 +182,8 @@ async function remove(sku) {
     color: var(--color-muted);
 }
 
-.cart__notice {
+.cart__notice,
+.cart__sandbox {
     max-width: 44rem;
 }
 

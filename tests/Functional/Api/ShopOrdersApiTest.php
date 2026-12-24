@@ -19,7 +19,7 @@ final class ShopOrdersApiTest extends WebTestCase
     use ShopsOnline;
 
     private const string URL = '/beta/api/shop/fr/orders';
-    private const array SETTINGS = ['SUMUP_API_KEY', 'SUMUP_MERCHANT_CODE'];
+    private const array SETTINGS = ['SUMUP_SANDBOX_API_KEY', 'SUMUP_SANDBOX_MERCHANT_CODE'];
 
     /** @var array<string, mixed> */
     private array $saved = [];
@@ -72,7 +72,7 @@ final class ShopOrdersApiTest extends WebTestCase
             'checkout_reference' => $reference,
             'amount' => 12.5,
             'currency' => 'EUR',
-            'merchant_code' => 'MTEST0001',
+            'merchant_code' => 'MTEST0002',
             'description' => 'TEST mossyleaf.studio order '.$reference,
             'return_url' => 'http://localhost/webhooks/sumup',
             'redirect_url' => 'http://localhost/beta/fr/order/'.$token,

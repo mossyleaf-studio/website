@@ -49,7 +49,7 @@ final readonly class ShopReadiness
 
         return new ReadinessView([
             ReadinessItem::unless('identity', '' === trim($this->texts->current()->studioName()), ReadinessState::Blocker),
-            ReadinessItem::unless('payment', !$this->gateway->isReady(), ReadinessState::Blocker),
+            ReadinessItem::unless('payment', !$this->gateway->isReady(false), ReadinessState::Blocker),
             ReadinessItem::unless('mail', !$this->mailbox->isOpen() || !$this->mailbox->hasTransport(), ReadinessState::Blocker),
             ReadinessItem::unless('shipping', [] === $this->zones->enabled(), ReadinessState::Blocker),
             ReadinessItem::unless('products', [] === $onSale, ReadinessState::Blocker, \count($onSale)),

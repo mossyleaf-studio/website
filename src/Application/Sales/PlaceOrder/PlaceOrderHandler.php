@@ -50,6 +50,7 @@ final readonly class PlaceOrderHandler
                 $this->urls->webhook(),
                 $this->urls->statusPage($order->token(), $order->locale(), $order->isTest()),
                 $order->createdAt()->modify(Order::PAYMENT_WINDOW),
+                $order->isTest(),
             );
         } catch (\Throwable) {
             $this->atomicChange->apply(static fn () => $order->fail());

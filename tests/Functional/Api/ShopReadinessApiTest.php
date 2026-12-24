@@ -21,7 +21,7 @@ final class ShopReadinessApiTest extends WebTestCase
 
     private const string URL = '/api/admin/shop/readiness';
     private const array KEYS = ['identity', 'payment', 'mail', 'shipping', 'products', 'terms', 'legalNotice', 'privacy', 'photos', 'mossytrunk', 'testOrders'];
-    private const array SETTINGS = ['MAILER_DSN', 'STUDIO_EMAIL', 'MAILER_FROM', 'SUMUP_API_KEY', 'SUMUP_MERCHANT_CODE', 'MOSSYTRUNK_TOKEN'];
+    private const array SETTINGS = ['MAILER_DSN', 'STUDIO_EMAIL', 'MAILER_FROM', 'SUMUP_API_KEY', 'SUMUP_MERCHANT_CODE', 'SUMUP_SANDBOX_API_KEY', 'MOSSYTRUNK_TOKEN'];
 
     /** @var array<string, mixed> */
     private array $saved = [];
@@ -106,6 +106,13 @@ final class ShopReadinessApiTest extends WebTestCase
         $_ENV['SUMUP_API_KEY'] = $_SERVER['SUMUP_API_KEY'] = '';
 
         self::assertSame('blocker', self::item(self::readiness(self::signedInClient()), 'payment')['state']);
+    }
+
+    public function testPaymentLooksAtTheLiveAccountOnly(): void
+    {
+        $_ENV['SUMUP_SANDBOX_API_KEY'] = $_SERVER['SUMUP_SANDBOX_API_KEY'] = '';
+
+        self::assertSame('ok', self::item(self::readiness(self::signedInClient()), 'payment')['state']);
     }
 
     public function testAnEmptyStudioNameIsABlocker(): void

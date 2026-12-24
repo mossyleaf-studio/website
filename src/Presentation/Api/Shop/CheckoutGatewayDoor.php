@@ -20,7 +20,8 @@ final readonly class CheckoutGatewayDoor
 
     public function __invoke(RequestEvent $event): void
     {
-        if ('api_shop_orders_place' === ShopUrls::route($event->getRequest()) && !$this->gateway->isReady()) {
+        $request = $event->getRequest();
+        if ('api_shop_orders_place' === ShopUrls::route($request) && !$this->gateway->isReady($request->attributes->getBoolean('preview'))) {
             throw new NotFoundHttpException();
         }
     }

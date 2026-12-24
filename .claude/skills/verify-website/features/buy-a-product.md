@@ -13,6 +13,7 @@ From "Go to checkout" to the paid order: contact and address form, terms, the ho
 - `co-terms` checkbox "I have read and accept the terms of sale." with a link to the terms page; `checkout-no-terms` note while the terms have no text.
 - `co-pay` "Pay {amount}" and the lock note.
 - `co-placed` green "An order is waiting for its payment" with "Follow this order".
+- `co-test-card` preview only: green note that no money is taken, with the SumUp sandbox test card. Without the sandbox variables the preview cart has no "Go to checkout" and says why (`cart-sandbox-missing`), and `/beta/en/checkout` is a 404.
 - `co-failure` red boxes: total changed (`checkout-outdated`), payment page failed, too many tries, an order of the same cart already waiting for its payment and holding the last pieces (with a link to it).
 - `pay-page` hosted page `/_fake/sumup/<id>`: Pay, Decline, Back to the shop.
 - `order-page` `/en/order/<token>`: "Order {reference}", "Test order" tape (preview orders), status title and text (Thank you for your order, Payment not confirmed yet, The payment did not go through, Your order is on its way, cancelled), "Tracking number:", "Products ordered" with Products, Shipping, Total.
@@ -23,7 +24,7 @@ From "Go to checkout" to the paid order: contact and address form, terms, the ho
 ## How to get to it (user POV)
 
 - Cart "Go to checkout", or `/en/checkout`; payment page by "Pay"; the order page by the return from the payment page, "Follow this order", or the link in the confirmation mail (works while the shop is closed).
-- Editor: the same under `/beta/en/...`; those orders are test orders.
+- Editor: the same under `/beta/en/...`; those orders are test orders, paid on the SumUp sandbox account.
 
 ## Driving it with scripts/verify
 
@@ -33,6 +34,7 @@ Preconditions: shop open (or `/beta`), a cart with one product; `await clearMail
 - **Address.** type `8 boul` in `Address`: `address-suggestion` options (the stack knows 8 Boulevard du Port in Cergy and Amiens, 12 Rue des Mousses in Lyon and Bordeaux); `address-advice`, `address-use`.
 - **Pay.** `checkout-pay` goes to `/_fake/sumup/...`; `fake-sumup-pay` or `fake-sumup-decline`.
 - **Order.** `order-status` has `data-state` `paid` or `failed`; `order-reference` reads `ML-XXXX-XXXX`; `order-state`, `order-cart`, `order-pay`, `order-reload`; `order-total`.
+- **Preview note.** under `/beta`, `checkout-test-card` shows `4200 0000 0000 0091`; the fake payment page takes no card.
 - **Mails.** `mails()` returns 2 after payment, none after a decline.
 - **Stored.** `scripts/verify sql "select reference, status, goods, shipping, test from shop_order"`; stock: `select sku, stock from product_variant where sku='STK-002'`.
 - **Proof.** `shot('05-fake-payment-page', buyer)` and `shot('06-order-paid', buyer)` (journey `steps/buy-a-product.mjs`, entry point: the product page then cart then checkout); `scripts/verify sql "select reference, status, goods, shipping, test from shop_order"` returns one row `paid | 400 | 450 | f` for the reference the run printed, `select sku, stock from product_variant where sku='STK-002'` returns 29 (30 before), and Mailpit holds the two mails.

@@ -147,6 +147,30 @@ final class SettleStaleOrdersTest extends WebTestCase
         self::assertSame(OrderStatus::Failed, self::fresh($old)->status());
     }
 
+    /** @return iterable<string, array{bool}> */
+    public static function brokenAccounts(): iterable
+    {
+        yield 'the sandbox' => [true];
+        yield 'the live account' => [false];
+    }
+
+    #[DataProvider('brokenAccounts')]
+    public function testABrokenAccountStopsNeitherTheOtherNorExpiresOrDeletesItsOwnOrders(bool $test): void
+    {
+        $clock = self::mockTime('2026-11-01 10:00:00');
+        self::stockTheShop();
+        $unasked = $this->placeOrder([['STI-MOTH', 1]], 950, preview: $test)->token;
+        $asked = $this->placeOrder([['STI-MOTH', 1]], 950, preview: !$test)->token;
+        $clock->sleep(15 * 86400);
+        $test ? $this->gateway->sandboxDown = true : $this->gateway->down = true;
+
+        $this->settle();
+
+        self::assertSame(OrderStatus::Pending, self::fresh($unasked)->status());
+        self::assertFalse(self::exists($asked));
+        self::assertSame(['checkout-1', 'checkout-2'], $this->gateway->asked);
+    }
+
     /** @return iterable<string, array{PaymentState}> */
     public static function unpaidStates(): iterable
     {

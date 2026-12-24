@@ -39,6 +39,8 @@ final readonly class ShopCartController
         $title = $this->labels->label($locale->value, 'cart.title');
         $robots = $preview ? 'noindex, nofollow' : 'noindex';
 
+        $ready = $this->gateway->isReady($preview);
+
         $response = $this->page->render($request, $preview, $this->content->shop($preview), [
             'page' => 'cart',
             'title' => $title,
@@ -46,7 +48,8 @@ final readonly class ShopCartController
             'countries' => $this->countries->deliverable($locale),
             'defaultCountry' => self::DEFAULT_COUNTRY,
             'shopUrl' => $this->urls->to('shop_listing', $locale, $preview),
-            'checkoutUrl' => $this->gateway->isReady() ? $this->urls->to('shop_checkout', $locale, $preview) : null,
+            'checkoutUrl' => $ready ? $this->urls->to('shop_checkout', $locale, $preview) : null,
+            ...($preview && !$ready ? ['sandboxMissing' => true] : []),
         ], $title, seo: ['robots' => $robots, 'canonical' => null, 'alternates' => []]);
         $response->headers->set('X-Robots-Tag', $robots);
 
