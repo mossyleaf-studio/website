@@ -10,6 +10,7 @@ test.beforeEach(async ({ page, request }) => {
 test('a paid order says so, is mailed to the customer and the studio, takes the stock and empties the cart', async ({ page, request }) => {
     const before = await stockOf(page, 'STK-002');
     await openCheckout(page, [{ sku: 'STK-002', quantity: 2 }]);
+    await expect(page.getByTestId('checkout-test-card')).toContainText('4200 0000 0000 0091');
     await fillForm(page);
     await pay(page);
     await page.getByTestId('fake-sumup-pay').click();

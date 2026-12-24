@@ -34,11 +34,12 @@ final readonly class ConfirmPaymentHandler
 
     public function __invoke(ConfirmPayment $command): void
     {
-        if (true !== $this->orders->withPaymentId($command->paymentId)?->status()->allows(OrderStatus::Paid)) {
+        $order = $this->orders->withPaymentId($command->paymentId);
+        if (true !== $order?->status()->allows(OrderStatus::Paid)) {
             return;
         }
 
-        $checkout = $this->gateway->find($command->paymentId);
+        $checkout = $this->gateway->find($command->paymentId, $order->isTest());
         $paid = $this->atomicChange->apply(fn (): ?Order => $this->settle($command->paymentId, $checkout));
         if (null === $paid) {
             return;

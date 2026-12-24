@@ -28,31 +28,41 @@ final readonly class SumUpGateway implements PaymentGateway
 
     private string $apiKey;
     private string $merchantCode;
+    private string $sandboxApiKey;
+    private string $sandboxMerchantCode;
 
     public function __construct(
         private HttpClientInterface $http,
         #[Autowire('%env(default::SUMUP_API_KEY)%')]
+        #[\SensitiveParameter]
         ?string $apiKey,
         #[Autowire('%env(default::SUMUP_MERCHANT_CODE)%')]
         ?string $merchantCode,
+        #[Autowire('%env(default::SUMUP_SANDBOX_API_KEY)%')]
+        #[\SensitiveParameter]
+        ?string $sandboxApiKey,
+        #[Autowire('%env(default::SUMUP_SANDBOX_MERCHANT_CODE)%')]
+        ?string $sandboxMerchantCode,
         private string $hostedCheckout = self::HOSTED_CHECKOUT,
     ) {
         $this->apiKey = trim((string) $apiKey);
         $this->merchantCode = trim((string) $merchantCode);
+        $this->sandboxApiKey = trim((string) $sandboxApiKey);
+        $this->sandboxMerchantCode = trim((string) $sandboxMerchantCode);
     }
 
-    public function isReady(): bool
+    public function isReady(bool $test): bool
     {
-        return '' !== $this->apiKey && '' !== $this->merchantCode;
+        return !\in_array('', $this->account($test), true);
     }
 
-    public function open(string $reference, int $amount, string $description, string $webhookUrl, string $redirectUrl, \DateTimeImmutable $validUntil): OpenedCheckout
+    public function open(string $reference, int $amount, string $description, string $webhookUrl, string $redirectUrl, \DateTimeImmutable $validUntil, bool $test): OpenedCheckout
     {
-        $answer = $this->call('POST', self::CHECKOUTS, [...self::OPENING, 'json' => [
+        $answer = $this->call($test, 'POST', self::CHECKOUTS, [...self::OPENING, 'json' => [
             'checkout_reference' => $reference,
             'amount' => $amount / 100,
             'currency' => CheckoutState::CURRENCY,
-            'merchant_code' => $this->merchantCode,
+            'merchant_code' => $this->account($test)[1],
             'description' => $description,
             'return_url' => $webhookUrl,
             'redirect_url' => $redirectUrl,
@@ -69,9 +79,9 @@ final readonly class SumUpGateway implements PaymentGateway
         return new OpenedCheckout($id, $url);
     }
 
-    public function find(string $id): CheckoutState
+    public function find(string $id, bool $test): CheckoutState
     {
-        $answer = $this->call('GET', self::CHECKOUTS.'/'.rawurlencode($id), self::FINDING, self::UNKNOWN_CHECKOUT);
+        $answer = $this->call($test, 'GET', self::CHECKOUTS.'/'.rawurlencode($id), self::FINDING, self::UNKNOWN_CHECKOUT);
 
         $status = $answer['status'] ?? null;
         $state = \is_string($status) ? (self::STATES[$status] ?? null) : null;
@@ -85,20 +95,26 @@ final readonly class SumUpGateway implements PaymentGateway
         return new CheckoutState($state, $reference, (int) round($amount * 100), $currency, self::transactionCode($answer['transactions'] ?? null));
     }
 
+    /** @return array{string, string} */
+    private function account(bool $test): array
+    {
+        return $test ? [$this->sandboxApiKey, $this->sandboxMerchantCode] : [$this->apiKey, $this->merchantCode];
+    }
+
     /**
      * @param array<string, mixed>      $options
      * @param array<string, mixed>|null $unknown
      *
      * @return array<mixed>
      */
-    private function call(string $method, string $url, array $options, ?array $unknown = null): array
+    private function call(bool $test, string $method, string $url, array $options, ?array $unknown = null): array
     {
-        if (!$this->isReady()) {
+        if (!$this->isReady($test)) {
             throw new PaymentUnavailable();
         }
 
         try {
-            $response = $this->http->request($method, $url, [...self::OPTIONS, 'auth_bearer' => $this->apiKey, ...$options]);
+            $response = $this->http->request($method, $url, [...self::OPTIONS, 'auth_bearer' => $this->account($test)[0], ...$options]);
             if (null !== $unknown && self::NOT_FOUND === $response->getStatusCode()) {
                 return $unknown;
             }

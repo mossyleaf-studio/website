@@ -1,3 +1,6 @@
 <h1>{{ data.title }}</h1>
+{% if data.sandboxMissing|default(false) %}
+<p class="shop-prerender__sheet">{{ 'cart.sandboxMissing'|site_t }}</p>
+{% endif %}
 <p class="shop-prerender__sheet" data-noscript>{{ 'cart.noscript'|site_t }}</p>
 <p><a href="{{ data.shopUrl }}" data-shop>{{ 'cart.backToShop'|site_t }}</a></p>

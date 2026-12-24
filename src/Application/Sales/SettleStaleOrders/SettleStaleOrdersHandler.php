@@ -31,25 +31,25 @@ final readonly class SettleStaleOrdersHandler
     {
         $checks = self::MAX_CHECKS;
         $deadline = $this->clock->now()->modify(self::MAX_RUN);
+        $unavailable = [];
 
-        try {
-            $verified = $this->settleStaleHolds($checks, $deadline);
-            $this->purgeOldUnpaid($verified, $checks, $deadline);
-        } catch (PaymentUnavailable) {
-        }
+        $verified = $this->settleStaleHolds($checks, $deadline, $unavailable);
+        $this->purgeOldUnpaid($verified, $checks, $deadline, $unavailable);
     }
 
-    /** @return list<string> */
-    private function settleStaleHolds(int &$checks, \DateTimeImmutable $deadline): array
+    /**
+     * @param list<bool> $unavailable
+     *
+     * @return list<string>
+     */
+    private function settleStaleHolds(int &$checks, \DateTimeImmutable $deadline, array &$unavailable): array
     {
         $verified = [];
         foreach ($this->orders->staleHolds($this->clock->now()) as $order) {
             $paymentId = $order->paymentId();
             if (null === $paymentId) {
                 $this->atomicChange->apply(fn () => $this->expire($order->id()));
-            } elseif ($this->mayCallGateway($checks, $deadline)) {
-                --$checks;
-                ($this->confirmPayment)(new ConfirmPayment($paymentId));
+            } elseif ($this->verify($paymentId, $order->isTest(), $checks, $deadline, $unavailable)) {
                 $verified[] = $paymentId;
             }
         }
@@ -57,25 +57,37 @@ final readonly class SettleStaleOrdersHandler
         return $verified;
     }
 
-    /** @param list<string> $verified */
-    private function purgeOldUnpaid(array $verified, int &$checks, \DateTimeImmutable $deadline): void
+    /**
+     * @param list<string> $verified
+     * @param list<bool>   $unavailable
+     */
+    private function purgeOldUnpaid(array $verified, int &$checks, \DateTimeImmutable $deadline, array &$unavailable): void
     {
         foreach ($this->orders->unpaidPlacedBefore($this->clock->now()->modify(self::KEEP_UNPAID)) as $order) {
             $paymentId = $order->paymentId();
-            if (null !== $paymentId && !\in_array($paymentId, $verified, true)) {
-                if (!$this->mayCallGateway($checks, $deadline)) {
-                    continue;
-                }
-                --$checks;
-                ($this->confirmPayment)(new ConfirmPayment($paymentId));
+            if (null !== $paymentId && !\in_array($paymentId, $verified, true) && !$this->verify($paymentId, $order->isTest(), $checks, $deadline, $unavailable)) {
+                continue;
             }
             $this->atomicChange->apply(fn () => $this->purge($order->id()));
         }
     }
 
-    private function mayCallGateway(int $checks, \DateTimeImmutable $deadline): bool
+    /** @param list<bool> $unavailable */
+    private function verify(string $paymentId, bool $test, int &$checks, \DateTimeImmutable $deadline, array &$unavailable): bool
     {
-        return $checks > 0 && $this->clock->now() < $deadline;
+        if (\in_array($test, $unavailable, true) || $checks <= 0 || $this->clock->now() >= $deadline) {
+            return false;
+        }
+        --$checks;
+        try {
+            ($this->confirmPayment)(new ConfirmPayment($paymentId));
+        } catch (PaymentUnavailable) {
+            $unavailable[] = $test;
+
+            return false;
+        }
+
+        return true;
     }
 
     private function expire(Ulid $id): void

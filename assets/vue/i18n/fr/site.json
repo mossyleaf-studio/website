@@ -73,6 +73,7 @@
     },
     "cart": {
         "title": "Panier",
+        "sandboxMissing": "Pas de paiement dans l’aperçu : le bac à sable SumUp n’est pas configuré, et une commande de test n’est jamais payée avec de l’argent réel. Renseignez SUMUP_SANDBOX_API_KEY et SUMUP_SANDBOX_MERCHANT_CODE sur le serveur.",
         "noscript": "Le panier a besoin de JavaScript pour compter vos articles et calculer la livraison.",
         "backToShop": "Retour à la boutique",
         "link": "Panier",
@@ -178,6 +179,7 @@
     },
     "checkout": {
         "title": "Commande",
+        "testCard": "Commande de test : aucun argent n’est prélevé. Payez avec la carte de test SumUp VISA 4200 0000 0000 0091, n’importe quelle date d’expiration à venir et 3 chiffres quelconques.",
         "noscript": "La commande a besoin de JavaScript pour calculer le total et ouvrir le paiement.",
         "backToCart": "Retour au panier",
         "contact": "Vos coordonnées",

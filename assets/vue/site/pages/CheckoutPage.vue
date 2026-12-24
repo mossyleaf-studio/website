@@ -153,6 +153,10 @@ async function place(delivery) {
             <a class="checkout__back" :href="data.cartUrl" data-cart-back>{{ $t('checkout.backToCart') }}</a>
         </header>
 
+        <Notice v-if="data.testCard" class="checkout__test-card" tone="success" data-test="checkout-test-card">
+            <p>{{ $t('checkout.testCard') }}</p>
+        </Notice>
+
         <Notice v-if="quoteFailure" class="checkout__quote-failure" tone="error" role="alert" data-test="checkout-quote-failure">
             <p>{{ $t(`cart.failure.${quoteFailure}`) }}</p>
             <PillButton class="checkout__retry" tone="paper" @click="ask">{{ $t('cart.failure.retry') }}</PillButton>
@@ -223,7 +227,8 @@ async function place(delivery) {
     font-size: var(--font-size-sm);
 }
 
-.checkout__quote-failure {
+.checkout__quote-failure,
+.checkout__test-card {
     max-width: 44rem;
 }
 

@@ -73,6 +73,7 @@
     },
     "cart": {
         "title": "Cart",
+        "sandboxMissing": "No checkout in the preview: the SumUp sandbox is not set up, and a test order is never paid with real money. Set SUMUP_SANDBOX_API_KEY and SUMUP_SANDBOX_MERCHANT_CODE on the server.",
         "noscript": "The cart needs JavaScript to count your items and work out the shipping.",
         "backToShop": "Back to the shop",
         "link": "Cart",
@@ -178,6 +179,7 @@
     },
     "checkout": {
         "title": "Checkout",
+        "testCard": "Test order: no money is taken. Pay with the SumUp test card VISA 4200 0000 0000 0091, any future expiry date and any 3 digits.",
         "noscript": "The checkout needs JavaScript to work out the total and open the payment.",
         "backToCart": "Back to the cart",
         "contact": "Contact details",

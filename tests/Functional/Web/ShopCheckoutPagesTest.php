@@ -13,7 +13,8 @@ final class ShopCheckoutPagesTest extends WebTestCase
 {
     use ShopsOnline;
 
-    private const array SETTINGS = ['SUMUP_API_KEY', 'SUMUP_MERCHANT_CODE'];
+    private const array SANDBOX = ['SUMUP_SANDBOX_API_KEY', 'SUMUP_SANDBOX_MERCHANT_CODE'];
+    private const array SETTINGS = ['SUMUP_API_KEY', 'SUMUP_MERCHANT_CODE', ...self::SANDBOX];
 
     /** @var array<string, mixed> */
     private array $saved = [];
@@ -74,7 +75,7 @@ final class ShopCheckoutPagesTest extends WebTestCase
 
     public function testWithoutSumUpThereIsNoCheckout(): void
     {
-        foreach (self::SETTINGS as $name) {
+        foreach (self::SANDBOX as $name) {
             $_ENV[$name] = '';
             $client = self::signedInClient();
 

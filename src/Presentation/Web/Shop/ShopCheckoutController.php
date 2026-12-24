@@ -35,7 +35,7 @@ final readonly class ShopCheckoutController
         if (!$this->door->admits($preview)) {
             return new RedirectResponse($this->urls->closed());
         }
-        if (!$this->gateway->isReady()) {
+        if (!$this->gateway->isReady($preview)) {
             throw new NotFoundHttpException();
         }
 
@@ -55,6 +55,7 @@ final readonly class ShopCheckoutController
             'defaultCountry' => ShopCartController::DEFAULT_COUNTRY,
             'termsUrl' => null === $terms ? null : $this->urls->to('shop_legal', $locale, $preview, ['kind' => $terms->kind]),
             'cartUrl' => $this->urls->to('shop_cart', $locale, $preview),
+            ...($preview ? ['testCard' => true] : []),
         ], $title, seo: ['robots' => $robots, 'canonical' => null, 'alternates' => []]);
         $response->headers->set('X-Robots-Tag', $robots);
 

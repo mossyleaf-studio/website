@@ -27,6 +27,10 @@ Fill `.env`:
 | `STUDIO_EMAIL` | Inbox of the studio: it receives the contact messages (the visitor as Reply-To) and the notice of each paid order, and it is the Reply-To of the mails to customers. Empty: same as an empty `MAILER_FROM` |
 | `SUMUP_API_KEY` | Secret API key of the SumUp account (`sup_sk_…`), with online payments enabled by SumUp. Empty: the shop offers no checkout |
 | `SUMUP_MERCHANT_CODE` | Merchant code of the same SumUp account (profile, `M…`). Empty: the shop offers no checkout |
+| `SUMUP_SANDBOX_API_KEY` | Optional. API key of a SumUp sandbox account (dashboard, Developer Settings › Sandboxes), used for the test orders of the preview. Empty: the preview offers no checkout; the public shop does not depend on it |
+| `SUMUP_SANDBOX_MERCHANT_CODE` | Optional. Merchant code of that sandbox account. Empty: same as an empty `SUMUP_SANDBOX_API_KEY` |
+
+Never put a sandbox key or merchant code in `SUMUP_API_KEY` or `SUMUP_MERCHANT_CODE`: nothing can tell them apart, and public orders would count as paid for free.
 
 Then `docker compose up -d`. The entrypoint waits for the database and runs the migrations.
 
@@ -49,7 +53,7 @@ To open it for the first time:
 1. Server `.env`: `SUMUP_API_KEY`, `SUMUP_MERCHANT_CODE`, `MAILER_DSN` (a real SMTP, not `null://`), `MAILER_FROM`, `STUDIO_EMAIL` and `MOSSYTRUNK_TOKEN` (32 characters or more), then `docker compose up -d`. Without a real mail transport, the shop refuses to open: order mails would be dropped silently.
 2. mossytrunk: add the « Site web » service with the same token, the « En ligne » channel, then « Publier le catalogue ».
 3. Admin, Products: give each product its title, description and photos, and make the ones for sale visible. Settings: turn at least one shipping zone on with its price. Legal pages: write the terms of sale, the legal notice and the privacy policy. Texts: the studio name, introduction and shop notes in both languages. Conventions as needed.
-4. Check the preview with « Preview the draft » (`/beta/`, editors only), run one test order through it, then cancel or delete it in Orders.
+4. Set `SUMUP_SANDBOX_API_KEY` and `SUMUP_SANDBOX_MERCHANT_CODE` in the server `.env` and `docker compose up -d`. Check the preview with « Preview the draft » (`/beta/`, editors only), run one test order through it with the test card shown on the checkout (no money is taken), then cancel or delete it in Orders.
 5. Open the admin « Publish » bar. Its list shows what blocks (« Publier » stays disabled and the server refuses it too) and what only deserves a look (photos missing, stock not following mossytrunk, test orders still holding stock). Fix the blockers, click « Publish » and confirm. `/` now leads visitors to `/fr/` or `/en/` by their browser language, and the sitemap lists the shop pages.
 
 Later « Publish » clicks put the waiting texts, links, images and legal pages live; products, photos, conventions, shipping and stock are live without it.
