@@ -8,6 +8,7 @@ use App\Domain\Catalogue\CategoryRepository;
 use App\Domain\Catalogue\Product;
 use App\Domain\Catalogue\ProductRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -28,8 +29,9 @@ final readonly class FakeProductsAddController
     ) {
     }
 
-    public function __invoke(int $count): Response
+    public function __invoke(Request $request, int $count): Response
     {
+        $name = $request->query->getString('name');
         $category = $this->categories->all()[0] ?? throw new NotFoundHttpException();
 
         if ($count < 1 || $count > self::MAX) {
@@ -41,8 +43,8 @@ final readonly class FakeProductsAddController
 
         for ($number = 1; $number <= $count; ++$number) {
             $label = \sprintf('%s%03d', self::PREFIX, $number);
-            $product = Product::pushed(new Ulid(), $label, 'Extra '.$number, 'Extra product '.$number, $category, 1000, strtolower($label), $position++);
-            $product->stock($label.'-A', null, 5, 0);
+            $product = Product::pushed(new Ulid(), $label, '' === $name ? 'Extra '.$number : $name, '' === $name ? 'Extra product '.$number : $name, $category, 1000, strtolower($label), $position++);
+            $product->stock($label.'-A', '' === $name ? null : $name, 5, 0);
             $product->show();
             $this->products->add($product);
         }

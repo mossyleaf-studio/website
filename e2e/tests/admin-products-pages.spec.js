@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test.js';
 import { addProducts, removeAddedProducts } from './support/orders.js';
 import { EDITOR_STATE, signIn } from './support/session.js';
 

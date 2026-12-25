@@ -470,6 +470,10 @@ html[data-layout="shop"] .shop-prerender__languages li + li a {
     }
 }
 
+html[data-layout="shop"] :is(.shop-prerender__main, .shop-prerender__footer) {
+    overflow-wrap: anywhere;
+}
+
 html[data-layout="shop"] .shop-prerender__main {
     flex: 1 0 auto;
     display: grid;

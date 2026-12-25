@@ -18,6 +18,7 @@ use App\Domain\Shared\Exception\OrderMismatch;
 use App\Domain\Shared\Exception\TextTooLong;
 use App\Domain\Shared\Locale;
 use App\Domain\Shared\Translation;
+use App\Tests\Support\Stamp;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Ulid;
@@ -63,7 +64,7 @@ final class ProductTest extends TestCase
         $product->retire(new \DateTimeImmutable('2026-11-21 10:00'));
 
         self::assertTrue($product->isRetired());
-        self::assertSame($first, $product->retiredAt());
+        self::assertSame($first, Stamp::of($product, 'retiredAt'));
         self::assertSame([], $product->variants());
 
         self::assertTrue($product->isPicked());

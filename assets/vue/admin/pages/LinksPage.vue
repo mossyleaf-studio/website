@@ -86,7 +86,7 @@ function confirmRemove(link) {
                     <div class="links-page__text">
                         <p class="links-page__title">{{ link.title }}</p>
                         <p class="links-page__description">{{ link.description }}</p>
-                        <a class="links-page__url" :href="link.url" target="_blank" rel="noopener">{{ link.url }}</a>
+                        <a class="links-page__url" :href="link.url" :title="link.url" target="_blank" rel="noopener">{{ link.url }}</a>
                     </div>
                     <div class="links-page__actions">
                         <IconButton :icon="ArrowUp" :label="t('admin.moveUp')" :disabled="selection.locked.value || index === 0" @click="move(index, -1)" />
@@ -131,8 +131,8 @@ function confirmRemove(link) {
 .links-page__tape--blossom { background: radial-gradient(circle, var(--tape-blossom-dot) 0 0.1rem, transparent 0.12rem) 0 0 / 0.4rem 0.4rem, var(--tape-blossom); }
 
 .links-page__text { display: flex; flex-direction: column; gap: 0.125rem; min-width: 0; flex: 1; }
-.links-page__title { color: var(--color-ink); font-weight: 600; }
-.links-page__description { color: var(--color-muted); font-size: var(--font-size-md); }
+.links-page__title { overflow-wrap: anywhere; color: var(--color-ink); font-weight: 600; }
+.links-page__description { overflow-wrap: anywhere; color: var(--color-muted); font-size: var(--font-size-md); }
 .links-page__url { overflow: hidden; color: var(--color-subtle); font-size: var(--font-size-sm); text-overflow: ellipsis; white-space: nowrap; }
 .links-page__actions { display: flex; flex-shrink: 0; gap: var(--space-1); }
 

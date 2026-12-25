@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test.js';
 import { signIn } from './support/session.js';
 
 const latest = (page) => page.locator('[data-latest]');

@@ -4,6 +4,7 @@ import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ConfirmButton from '../../components/ui/ConfirmButton.vue';
 import { useToast } from '../../composables/useToast.js';
+import { ignoreUnavailable } from '../../composables/unavailableClick.js';
 import { usePreview, useTexts } from '../useContent.js';
 
 defineProps({
@@ -49,7 +50,7 @@ function remove() {
                     <label :class="['logo-section__upload', { 'logo-section__upload--busy': sending }]">
                         <ImagePlus size="1rem" aria-hidden="true" />
                         {{ logo ? t('admin.texts.logo.replace') : t('admin.texts.logo.upload') }}
-                        <input class="visually-hidden" type="file" name="logo" accept="image/png,image/webp,image/jpeg,image/avif" :disabled="sending" @change="send" />
+                        <input class="visually-hidden" type="file" name="logo" accept="image/png,image/webp,image/jpeg,image/avif" :aria-disabled="sending || undefined" @click="ignoreUnavailable($event, sending)" @change="send" />
                     </label>
                     <ConfirmButton v-if="logo" :icon="Trash2" :label="t('admin.texts.logo.remove')" :message="t('admin.texts.logo.removeMessage')" @confirm="remove" />
                 </div>

@@ -86,7 +86,7 @@ function askToPublish() {
             <div class="publish__actions">
                 <a v-if="preview" class="publish__preview" :href="preview" target="_blank" rel="noopener" data-test="publish-preview"><Eye size="0.95rem" aria-hidden="true" />{{ t('admin.publish.preview') }}</a>
                 <BaseButton v-if="canShowNote(publication)" variant="ghost" aria-describedby="publish-bar-note" data-test="show-note" @click="confirming = 'note'">{{ t('admin.publish.showNote') }}</BaseButton>
-                <BaseButton :loading="publishing" :aria-disabled="!publishable || undefined" :aria-describedby="blockerCount > 0 ? 'publish-bar-blocked' : 'publish-bar-effect'" data-test="publish-action" @click="askToPublish">
+                <BaseButton :loading="publishing" :aria-disabled="!publishable || publishing || undefined" :aria-describedby="blockerCount > 0 ? 'publish-bar-blocked' : 'publish-bar-effect'" data-test="publish-action" @click="askToPublish">
                     <Send size="0.95rem" aria-hidden="true" />{{ t('admin.publish.publish') }}
                 </BaseButton>
             </div>

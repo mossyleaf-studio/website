@@ -70,6 +70,7 @@ const quantity = computed({
 }
 
 .cart-line__product {
+    overflow-wrap: anywhere;
     grid-area: product;
     display: grid;
     gap: var(--space-1);
@@ -153,7 +154,7 @@ const quantity = computed({
     stroke-width: 2.25;
 }
 
-@media (min-width: 40rem) {
+@container (min-width: 44rem) {
     .cart-line {
         grid-template-columns: 6rem minmax(0, 1fr) auto 6rem auto;
         grid-template-areas: 'photo product quantity total remove';

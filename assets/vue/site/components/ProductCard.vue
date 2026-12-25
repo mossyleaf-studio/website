@@ -28,7 +28,7 @@ const price = computed(() => priceLabel(t, props.product.price, locale.value, pr
             :fetchpriority="eager ? 'high' : undefined"
         />
         <span v-else class="product-card__photo" />
-        <span class="product-card__title" data-card-title>{{ product.title }}</span>
+        <span class="product-card__title" :title="product.title" data-card-title>{{ product.title }}</span>
         <span class="product-card__price" data-card-price>{{ price }}</span>
         <span v-if="product.soldOut || product.hidden" class="product-card__labels">
             <TapeLabel v-if="product.soldOut" tone="blossom">{{ $t('product.soldOut') }}</TapeLabel>

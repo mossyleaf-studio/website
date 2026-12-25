@@ -187,7 +187,7 @@ final class CatalogueFixtures extends Fixture
     private function setUpCollection(Collection $collection): void
     {
         [$en, $fr, $shown] = self::COLLECTIONS[$collection->name()];
-        if ('' !== $en || '' !== $fr) {
+        if ('' !== $en) {
             $this->labelCollection->__invoke(new LabelCollection($collection->id(), $en, $fr));
         }
         if ($shown) {

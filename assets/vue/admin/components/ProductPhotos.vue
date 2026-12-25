@@ -7,6 +7,7 @@ import ConfirmButton from '../../components/ui/ConfirmButton.vue';
 import EmptyState from '../../components/ui/EmptyState.vue';
 import IconButton from '../../components/ui/IconButton.vue';
 import { useToast } from '../../composables/useToast.js';
+import { ignoreUnavailable } from '../../composables/unavailableClick.js';
 import { useProducts } from '../useShop.js';
 
 const props = defineProps({
@@ -76,8 +77,9 @@ function remove(photo) {
                     name="image"
                     accept="image/jpeg,image/png,image/webp,image/avif"
                     multiple
-                    :disabled="sending > 0"
+                    :aria-disabled="sending > 0 || undefined"
                     data-test="photo-upload"
+                    @click="ignoreUnavailable($event, sending > 0)"
                     @change="send"
                 />
             </label>

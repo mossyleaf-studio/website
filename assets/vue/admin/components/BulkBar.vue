@@ -19,8 +19,8 @@ const bar = useTemplateRef('bar');
 async function settleFocus(page) {
     await nextTick();
     const target = props.selection.count.value > 0
-        ? bar.value?.root?.querySelector('button:not(:disabled)')
-        : page?.querySelector('[role="checkbox"]:not(:disabled)');
+        ? bar.value?.root?.querySelector('button:not([aria-disabled="true"])')
+        : page?.querySelector('[role="checkbox"]:not(:disabled)') ?? page?.querySelector('button:not([aria-disabled="true"])');
     target?.focus();
 }
 

@@ -51,5 +51,5 @@ const open = ref(false);
 </template>
 
 <style>
-.confirm-dialog__message { margin: 0; color: var(--color-muted); }
+.confirm-dialog__message { overflow-wrap: anywhere; margin: 0; color: var(--color-muted); }
 </style>

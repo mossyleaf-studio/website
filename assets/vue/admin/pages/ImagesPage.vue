@@ -7,6 +7,7 @@ import BaseCard from '../../components/ui/BaseCard.vue';
 import EmptyState from '../../components/ui/EmptyState.vue';
 import PageHeader from '../../components/ui/PageHeader.vue';
 import { useToast } from '../../composables/useToast.js';
+import { ignoreUnavailable } from '../../composables/unavailableClick.js';
 import ArtworkCard from '../components/ArtworkCard.vue';
 import BulkBar from '../components/BulkBar.vue';
 import SelectCheck from '../components/SelectCheck.vue';
@@ -77,7 +78,8 @@ function move(index, offset) {
                     name="image"
                     accept="image/jpeg,image/png,image/webp,image/avif"
                     multiple
-                    :disabled="sending > 0"
+                    :aria-disabled="sending > 0 || undefined"
+                    @click="ignoreUnavailable($event, sending > 0)"
                     @change="send"
                 />
             </label>

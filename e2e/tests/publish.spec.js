@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test.js';
 import { signIn, unique } from './support/session.js';
 
 async function publish(page, button) {

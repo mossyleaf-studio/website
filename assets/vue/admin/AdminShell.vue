@@ -2,7 +2,7 @@
 import { CalendarDays, ExternalLink, Image, Languages, Scale, Link2, LogOut, Package, ShoppingBag, Truck, Type } from '@lucide/vue';
 import { ConfigProvider, TooltipProvider } from 'reka-ui';
 import { nextTick, useTemplateRef, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import ToastHost from '../components/ui/ToastHost.vue';
 import PublishBar from './components/PublishBar.vue';
@@ -14,6 +14,7 @@ const session = useSession();
 const otherLanguage = LANGUAGES.find(({ value }) => value !== currentLanguage());
 
 const menu = useTemplateRef('menu');
+const main = useTemplateRef('main');
 const route = useRoute();
 
 function revealActiveLink() {
@@ -31,6 +32,12 @@ watch(
     },
     { immediate: true, flush: 'post' },
 );
+
+useRouter().afterEach(async (to, from) => {
+    if (!from.matched.length || to.path === from.path) return;
+    await nextTick();
+    if (!menu.value.contains(document.activeElement)) main.value.focus({ preventScroll: true });
+});
 
 const GROUPS = [
     {
@@ -94,7 +101,7 @@ const GROUPS = [
                         </form>
                     </div>
                 </aside>
-                <main id="main" class="admin__main">
+                <main id="main" ref="main" class="admin__main" tabindex="-1">
                     <PublishBar>
                         <div class="admin__page">
                             <RouterView />
@@ -196,6 +203,7 @@ const GROUPS = [
 .admin__account-link:hover { color: var(--color-ink); }
 
 .admin__main {
+    outline: none;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:

@@ -17,6 +17,7 @@ use App\Tests\Functional\Sales\SellsOrders;
 use App\Tests\Support\FakeSumUp;
 use App\Tests\Support\Json;
 use App\Tests\Support\JsonContract;
+use App\Tests\Support\Stamp;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -142,9 +143,9 @@ final class OrdersIntegrationTest extends WebTestCase
         $sold = $this->paidOrder([['PRI-OWL', 1]], 1850);
 
         self::assertSame([$sold->reference], self::exportedReferences());
-        self::assertNotNull(self::order($sold->token, fresh: true)->exportedAt());
+        self::assertNotNull(Stamp::of(self::order($sold->token, fresh: true), 'exportedAt'));
         foreach ($kept as $placed) {
-            self::assertNull(self::order($placed->token, fresh: true)->exportedAt());
+            self::assertNull(Stamp::of(self::order($placed->token, fresh: true), 'exportedAt'));
         }
     }
 
@@ -172,7 +173,7 @@ final class OrdersIntegrationTest extends WebTestCase
 
         $first = self::exportThroughTheRoute();
 
-        self::assertEquals(new \DateTimeImmutable('2026-11-20 11:00:00'), self::order($early->token, fresh: true)->exportedAt());
+        self::assertEquals(new \DateTimeImmutable('2026-11-20 11:00:00'), Stamp::of(self::order($early->token, fresh: true), 'exportedAt'));
         $clock->sleep(1800);
         $late = $this->paidOrder([['PRI-OWL', 1]], 1850);
         $clock->sleep(1800);
@@ -181,12 +182,12 @@ final class OrdersIntegrationTest extends WebTestCase
 
         self::assertSame([$early->reference, $late->reference], array_column(Json::array(Json::decode($second), 'orders'), 'id'));
         self::assertSame(Json::array(Json::decode($first), 'orders', 0), Json::array(Json::decode($second), 'orders', 0));
-        self::assertEquals(new \DateTimeImmutable('2026-11-20 11:00:00'), self::order($early->token, fresh: true)->exportedAt());
-        self::assertEquals(new \DateTimeImmutable('2026-11-20 12:00:00'), self::order($late->token)->exportedAt());
+        self::assertEquals(new \DateTimeImmutable('2026-11-20 11:00:00'), Stamp::of(self::order($early->token, fresh: true), 'exportedAt'));
+        self::assertEquals(new \DateTimeImmutable('2026-11-20 12:00:00'), Stamp::of(self::order($late->token), 'exportedAt'));
 
         $clock->sleep(3600);
         self::assertSame($second, self::exportThroughTheRoute());
-        self::assertEquals(new \DateTimeImmutable('2026-11-20 12:00:00'), self::order($late->token, fresh: true)->exportedAt());
+        self::assertEquals(new \DateTimeImmutable('2026-11-20 12:00:00'), Stamp::of(self::order($late->token, fresh: true), 'exportedAt'));
     }
 
     public function testAnOrderCancelledAfterItsExportComesBackCancelled(): void
@@ -201,7 +202,7 @@ final class OrdersIntegrationTest extends WebTestCase
         $answer = Json::decode(self::exportThroughTheRoute());
 
         self::assertSame('2026-11-21T10:00:00+00:00', Json::at($answer, 'orders', 0, 'cancelledAt'));
-        self::assertEquals(new \DateTimeImmutable('2026-11-20 10:00:00'), self::order($placed->token, fresh: true)->exportedAt());
+        self::assertEquals(new \DateTimeImmutable('2026-11-20 10:00:00'), Stamp::of(self::order($placed->token, fresh: true), 'exportedAt'));
     }
 
     public function testAnOrderWhosePaymentTheSiteMissedIsVerifiedBeforeTheSalesLeave(): void
@@ -215,7 +216,7 @@ final class OrdersIntegrationTest extends WebTestCase
         self::assertSame([$missed->reference], self::exportedReferences());
         $order = self::order($missed->token, fresh: true);
         self::assertSame(OrderStatus::Paid, $order->status());
-        self::assertEquals(new \DateTimeImmutable('2026-11-20 10:36:00'), $order->exportedAt());
+        self::assertEquals(new \DateTimeImmutable('2026-11-20 10:36:00'), Stamp::of($order, 'exportedAt'));
     }
 
     public function testTheSalesStillLeaveWhileSumUpIsDown(): void

@@ -1,5 +1,7 @@
 <script setup>
 import { TooltipArrow, TooltipContent, TooltipPortal, TooltipRoot, TooltipTrigger } from 'reka-ui';
+import { vKeepFocus } from '../../composables/holdFocus.js';
+import { ignoreUnavailable } from '../../composables/unavailableClick.js';
 
 defineOptions({ inheritAttrs: false });
 
@@ -7,6 +9,7 @@ defineProps({
     icon: { type: [Object, Function], required: true },
     label: { type: String, required: true },
     variant: { type: String, default: 'default' },
+    disabled: { type: Boolean, default: false },
     pressed: { type: Boolean, default: undefined },
 });
 </script>
@@ -14,7 +17,7 @@ defineProps({
 <template>
     <TooltipRoot>
         <TooltipTrigger as-child>
-            <button type="button" :class="['icon-button', `icon-button--${variant}`]" :aria-label="label" :aria-pressed="pressed" v-bind="$attrs">
+            <button v-keep-focus type="button" :class="['icon-button', `icon-button--${variant}`]" :aria-label="label" :aria-pressed="pressed" :aria-disabled="disabled || undefined" v-bind="$attrs" @click.capture="ignoreUnavailable($event, disabled)">
                 <component :is="icon" size="1.125rem" :stroke-width="2" aria-hidden="true" />
             </button>
         </TooltipTrigger>
@@ -42,10 +45,10 @@ defineProps({
     transition: color var(--transition), background var(--transition), border-color var(--transition);
 }
 
-.icon-button:hover { color: var(--color-ink); background: var(--color-bg); border-color: var(--color-border); }
+.icon-button:hover:not([aria-disabled="true"]) { color: var(--color-ink); background: var(--color-bg); border-color: var(--color-border); }
 .icon-button[aria-pressed="true"] { color: var(--color-accent); }
-.icon-button--danger:hover { color: var(--color-danger); background: var(--color-danger-soft); border-color: transparent; }
-.icon-button:disabled { opacity: 0.35; pointer-events: none; }
+.icon-button--danger:hover:not([aria-disabled="true"]) { color: var(--color-danger); background: var(--color-danger-soft); border-color: transparent; }
+.icon-button[aria-disabled="true"] { opacity: 0.35; cursor: not-allowed; }
 </style>
 
 <style>

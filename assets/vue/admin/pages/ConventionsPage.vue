@@ -121,8 +121,8 @@ function confirmRemove(convention) {
 .conventions-page__head { display: flex; align-items: center; padding: 0 var(--space-2) var(--space-2); }
 .conventions-page__item--past .conventions-page__name { color: var(--color-muted); }
 .conventions-page__text { display: flex; flex: 1; flex-direction: column; gap: 0.125rem; min-width: 0; }
-.conventions-page__name { color: var(--color-ink); font-weight: 600; }
-.conventions-page__meta { color: var(--color-muted); font-size: var(--font-size-md); }
+.conventions-page__name { overflow-wrap: anywhere; color: var(--color-ink); font-weight: 600; }
+.conventions-page__meta { overflow-wrap: anywhere; color: var(--color-muted); font-size: var(--font-size-md); }
 .conventions-page__actions { display: flex; flex-shrink: 0; align-items: center; gap: var(--space-1); }
 .conventions-page__badges { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 @media (max-width: 40rem) {

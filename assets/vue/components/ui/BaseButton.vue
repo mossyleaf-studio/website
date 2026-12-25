@@ -1,4 +1,7 @@
 <script setup>
+import { vKeepFocus } from '../../composables/holdFocus.js';
+import { ignoreUnavailable } from '../../composables/unavailableClick.js';
+
 defineProps({
     variant: { type: String, default: 'primary' },
     type: { type: String, default: 'button' },
@@ -10,7 +13,7 @@ defineProps({
 
 <template>
     <a v-if="href" :href="href" :class="['button', `button--${variant}`]"><slot /></a>
-    <button v-else :type="type" :class="['button', `button--${variant}`]" :disabled="disabled || loading" :aria-busy="loading || undefined">
+    <button v-else v-keep-focus :type="type" :class="['button', `button--${variant}`]" :aria-disabled="disabled || loading || undefined" :aria-busy="loading || undefined" @click.capture="ignoreUnavailable($event, disabled || loading)">
         <span v-if="loading" class="button__spinner" aria-hidden="true" />
         <slot />
     </button>
@@ -33,23 +36,22 @@ defineProps({
     transition: background var(--transition), border-color var(--transition), color var(--transition), opacity var(--transition);
 }
 
-.button:disabled,
 .button[aria-disabled='true'] { opacity: 0.5; cursor: not-allowed; }
 
 .button--primary { background: var(--color-accent); color: var(--color-on-accent); }
-.button--primary:hover:not(:disabled, [aria-disabled='true']) { background: var(--color-accent-strong); }
+.button--primary:hover:not([aria-disabled='true']) { background: var(--color-accent-strong); }
 
 .button--secondary { background: var(--color-surface); border-color: var(--color-border-strong); color: var(--color-ink); }
-.button--secondary:hover:not(:disabled, [aria-disabled='true']) { border-color: var(--color-ink); }
+.button--secondary:hover:not([aria-disabled='true']) { border-color: var(--color-ink); }
 
 .button--danger { background: var(--color-surface); border-color: var(--color-danger); color: var(--color-danger); }
-.button--danger:hover:not(:disabled, [aria-disabled='true']) { background: var(--color-danger-soft); }
+.button--danger:hover:not([aria-disabled='true']) { background: var(--color-danger-soft); }
 
 .button--ghost { min-height: auto; padding: var(--space-1) var(--space-2); background: none; color: var(--color-muted); font-weight: 500; }
-.button--ghost:hover:not(:disabled, [aria-disabled='true']) { color: var(--color-ink); text-decoration: underline; text-underline-offset: 0.1875rem; }
+.button--ghost:hover:not([aria-disabled='true']) { color: var(--color-ink); text-decoration: underline; text-underline-offset: 0.1875rem; }
 
 .button--inverse { min-height: auto; padding: var(--space-1) var(--space-2); background: none; color: color-mix(in oklch, var(--color-surface) 85%, var(--color-ink)); font-weight: 500; }
-.button--inverse:hover:not(:disabled, [aria-disabled='true']) { color: var(--color-surface); text-decoration: underline; text-underline-offset: 0.1875rem; }
+.button--inverse:hover:not([aria-disabled='true']) { color: var(--color-surface); text-decoration: underline; text-underline-offset: 0.1875rem; }
 
 .button__spinner { width: 0.85rem; height: 0.85rem; border: 0.125rem solid currentColor; border-right-color: transparent; border-radius: 50%; animation: button-spin 0.7s linear infinite; }
 

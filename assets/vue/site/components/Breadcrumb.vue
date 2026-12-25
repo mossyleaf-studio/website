@@ -9,7 +9,7 @@ defineProps({
         <ol class="breadcrumb__list">
             <li v-for="(item, index) in items" :key="index" class="breadcrumb__item">
                 <a v-if="item.url" class="breadcrumb__link" :href="item.url">{{ item.label }}</a>
-                <span v-else class="breadcrumb__current" aria-current="page">{{ item.label }}</span>
+                <span v-else class="breadcrumb__current" :title="item.label" aria-current="page">{{ item.label }}</span>
             </li>
         </ol>
     </nav>

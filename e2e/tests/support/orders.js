@@ -46,6 +46,6 @@ export async function placePaidOrder(page, lines, base = '/beta') {
     return { reference, url: page.url() };
 }
 
-export const addProducts = async (request, count) => expect((await request.post(`/_fake/products/${count}`)).status()).toBe(204);
+export const addProducts = async (request, count, name = '') => expect((await request.post(`/_fake/products/${count}`, { params: { name } })).status()).toBe(204);
 
 export const removeAddedProducts = async (request) => expect((await request.delete('/_fake/products')).status()).toBe(204);

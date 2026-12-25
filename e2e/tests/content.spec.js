@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test.js';
 import { editorOf } from './support/rich.js';
 import { PNG, signIn, unique } from './support/session.js';
 

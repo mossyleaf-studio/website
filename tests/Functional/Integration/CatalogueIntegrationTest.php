@@ -387,7 +387,7 @@ final class CatalogueIntegrationTest extends WebTestCase
         self::push($client, [
             self::fox(['collection' => ['id' => self::FOLK, 'name' => 'Forest folk'], 'variants' => [
                 ['name' => 'A4', 'sku' => 'PRT-FOX-A4', 'stock' => 12, 'format' => 'A4', 'option' => 'green'],
-                ['name' => 'A5', 'sku' => 'PRT-FOX-A5', 'stock' => 0],
+                ['name' => 'A5', 'sku' => 'PRT-FOX-A5', 'stock' => 0, 'format' => 'A5', 'option' => null],
             ]]),
             self::owl(['collection' => null, 'category' => ['id' => self::STICKERS, 'name' => 'Stickers']]),
         ], leftOut: ['NOT-AN-ORDER', ''], events: [self::event()]);
@@ -405,7 +405,7 @@ final class CatalogueIntegrationTest extends WebTestCase
     public function testAVariantKeepsItsPriceUntilAPushLeavesItOut(): void
     {
         $client = self::createClient();
-        self::push($client, [self::fox(['collection' => null, 'variants' => [['name' => 'A4', 'sku' => 'PRT-FOX-A4', 'stock' => 1], ['name' => 'A5', 'sku' => 'PRT-FOX-A5', 'stock' => 1, 'price' => 300]]])]);
+        self::push($client, [self::fox(['collection' => null, 'variants' => [['name' => 'A4', 'sku' => 'PRT-FOX-A4', 'stock' => 1, 'format' => 'A4', 'option' => null], ['name' => 'A5', 'sku' => 'PRT-FOX-A5', 'stock' => 1, 'format' => 'A5', 'option' => null, 'price' => 300]]])]);
         JsonContract::assertValid('catalogue', (string) $client->getRequest()->getContent());
         $prices = static fn (): array => array_map(static fn (ProductVariant $variant): int => $variant->price(), self::product(self::FOX)->variants());
         self::assertSame([1500, 300], $prices());
@@ -436,9 +436,9 @@ final class CatalogueIntegrationTest extends WebTestCase
         self::assertSame([['15x15', 'green']], $parts());
 
         self::entityManager()->clear();
-        self::push($client, [self::fox()]);
+        self::push($client, [self::fox(['variants' => [['name' => '15x15 · green', 'sku' => 'PRT-FOX-A4', 'stock' => 1]]])]);
 
-        self::assertSame([[null, null], [null, null]], $parts());
+        self::assertSame([[null, null]], $parts());
     }
 
     public function testAPushNeverTouchesADescriptionEvenWhenItStillCarriesOne(): void
@@ -856,8 +856,8 @@ final class CatalogueIntegrationTest extends WebTestCase
     private static function fox(array $changes = []): array
     {
         return $changes + ['id' => self::FOX, 'reference' => 'PRT-FOX', 'name' => 'Fox', 'category' => 'Prints', 'displayName' => 'Prints Fox', 'price' => 1500, 'variants' => [
-            ['name' => 'A4', 'sku' => 'PRT-FOX-A4', 'stock' => 12],
-            ['name' => 'A5', 'sku' => 'PRT-FOX-A5', 'stock' => 0],
+            ['name' => 'A4', 'sku' => 'PRT-FOX-A4', 'stock' => 12, 'format' => 'A4', 'option' => null],
+            ['name' => 'A5', 'sku' => 'PRT-FOX-A5', 'stock' => 0, 'format' => 'A5', 'option' => null],
         ]];
     }
 
@@ -869,7 +869,7 @@ final class CatalogueIntegrationTest extends WebTestCase
     private static function owl(array $changes = []): array
     {
         return $changes + ['id' => self::OWL, 'reference' => 'STK-OWL', 'name' => 'Owl', 'category' => 'Stickers', 'displayName' => 'Stickers Owl', 'price' => 300, 'variants' => [
-            ['name' => null, 'sku' => 'STK-OWL', 'stock' => 4],
+            ['name' => null, 'sku' => 'STK-OWL', 'stock' => 4, 'format' => null, 'option' => null],
         ]];
     }
 
@@ -881,7 +881,7 @@ final class CatalogueIntegrationTest extends WebTestCase
     private static function fern(array $changes = []): array
     {
         return $changes + ['id' => self::FERN, 'reference' => 'PIN-FERN', 'name' => 'Fern', 'category' => 'Pins', 'displayName' => 'Pins Fern', 'price' => 600, 'variants' => [
-            ['name' => null, 'sku' => 'PIN-FERN', 'stock' => 30],
+            ['name' => null, 'sku' => 'PIN-FERN', 'stock' => 30, 'format' => null, 'option' => null],
         ]];
     }
 
