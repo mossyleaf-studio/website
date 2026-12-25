@@ -6,6 +6,7 @@ namespace App\Tests\Functional\Api;
 
 use App\Tests\Support\Json;
 use App\Tests\Support\SignsInClient;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -48,6 +49,17 @@ final class LinksApiTest extends WebTestCase
         $client->jsonRequest('PUT', '/api/admin/links/'.Json::string($link, 'id'), ['title' => 'Ko-fi page', 'description' => 'Buy a coffee', 'url' => 'https://ko-fi.com/mossyleaf', 'tape' => 'leaf', 'titleFr' => '', 'descriptionFr' => str_repeat('é', 121)]);
         self::assertResponseStatusCodeSame(422);
         self::assertSame(['descriptionFr'], array_column(Json::array(Json::decode((string) $client->getResponse()->getContent()), 'violations'), 'propertyPath'));
+    }
+
+    public function testATextPastedWithANulCharacterIsKeptWhole(): void
+    {
+        $client = self::signedInClient();
+
+        $client->jsonRequest('POST', '/api/admin/links', ['title' => "Ko-fi\0 page", 'description' => 'Type \u0000 here', 'url' => 'https://ko-fi.com/mossyleaf']);
+
+        self::assertResponseStatusCodeSame(201);
+        self::getContainer()->get(EntityManagerInterface::class)->clear();
+        self::assertSame(['Ko-fi page', 'Type \u0000 here'], [Json::string(self::links($client), 2, 'title'), Json::string(self::links($client), 2, 'description')]);
     }
 
     public function testLinksAreReordered(): void

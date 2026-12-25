@@ -7,8 +7,9 @@ namespace App\Application\Catalogue\UploadProductPhoto;
 use App\Application\Catalogue\ProductView;
 use App\Application\Content\ArtworkStorage;
 use App\Application\Content\ImageResizer;
-use App\Application\Transaction;
+use App\Application\Content\MediaSweeper;
 use App\Domain\Catalogue\PhotoFile;
+use App\Domain\Catalogue\ProductPhoto;
 use App\Domain\Catalogue\ProductRepository;
 use Symfony\Component\Uid\Ulid;
 
@@ -20,7 +21,7 @@ final readonly class UploadProductPhotoHandler
         private ProductRepository $products,
         private ImageResizer $resizer,
         private ArtworkStorage $storage,
-        private Transaction $transaction,
+        private MediaSweeper $media,
     ) {
     }
 
@@ -31,12 +32,11 @@ final readonly class UploadProductPhotoHandler
         $thumb = $this->resizer->resize($command->path, self::THUMB_SIDE);
         $id = new Ulid();
 
-        $product->addPhoto(
+        $this->media->whileStoring(fn (): ProductPhoto => $product->addPhoto(
             $id,
             new PhotoFile($this->storage->store($id, $full), $full->width, $full->height),
             new PhotoFile($this->storage->store(new Ulid(), $thumb), $thumb->width, $thumb->height),
-        );
-        $this->transaction->commit();
+        ));
 
         return ProductView::of($product);
     }

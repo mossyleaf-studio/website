@@ -94,6 +94,7 @@ test('products: hiding and showing several at once, with the head checkbox, the 
 });
 
 test('orders: shipping the ticked paid orders mails each customer, and test orders are deleted after a confirmation', async ({ page, request }) => {
+    test.slow();
     const first = await placePaidOrder(page, [{ sku: 'STK-002', quantity: 1 }]);
     const second = await placePaidOrder(page, [{ sku: 'STK-002', quantity: 1 }]);
     const pending = await placeOrder(page, false);

@@ -50,7 +50,7 @@ Contexts: `Identity` (accounts), `Sales` (shipping zones, cart pricing, orders),
 
 - Every admin edit of the site changes the draft; only « Publish » (`PublishSite`) changes what the public sees. Products, photos, conventions, shipping zones and stock are live at once.
 - The shop is open only through `ContentQueries::shopIsOpen()`: no other flag or setting.
-- Never delete media files directly: `MediaSweeper` does it.
+- Never delete media files directly: `MediaSweeper` does it, and a file is stored and recorded inside `MediaSweeper::whileStoring()`, or a sweep at the same moment deletes it.
 - `ShopUrls` is the only place that builds shop and preview URLs; the front never writes one by hand.
 - `CartPricer` is the only code that prices a cart, `ShopVariantView::of` the only place that computes available stock, `ConfirmPayment` the only way to paid.
 - The catalogue push never overwrites what the studio wrote on the website.

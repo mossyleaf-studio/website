@@ -7,7 +7,7 @@ namespace App\Application\Content\UploadArtwork;
 use App\Application\Content\ArtworkStorage;
 use App\Application\Content\DraftArtworkView;
 use App\Application\Content\ImageResizer;
-use App\Application\Transaction;
+use App\Application\Content\MediaSweeper;
 use App\Domain\Content\Artwork;
 use App\Domain\Content\ArtworkRepository;
 use Psr\Clock\ClockInterface;
@@ -20,7 +20,7 @@ final readonly class UploadArtworkHandler
         private ImageResizer $resizer,
         private ArtworkStorage $storage,
         private ClockInterface $clock,
-        private Transaction $transaction,
+        private MediaSweeper $media,
     ) {
     }
 
@@ -28,12 +28,12 @@ final readonly class UploadArtworkHandler
     {
         $image = $this->resizer->resize($command->path);
         $id = new Ulid();
-        $file = $this->storage->store($id, $image);
 
-        $artwork = Artwork::upload($id, $file, $image->width, $image->height, $command->alt, $this->artworks->nextPosition(), $this->clock->now());
-        $this->artworks->add($artwork);
-        $this->transaction->commit();
+        return $this->media->whileStoring(function () use ($command, $id, $image): DraftArtworkView {
+            $artwork = Artwork::upload($id, $this->storage->store($id, $image), $image->width, $image->height, $command->alt, $this->artworks->nextPosition(), $this->clock->now());
+            $this->artworks->add($artwork);
 
-        return DraftArtworkView::of($artwork);
+            return DraftArtworkView::of($artwork);
+        });
     }
 }
