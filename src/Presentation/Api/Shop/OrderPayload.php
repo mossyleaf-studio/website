@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Presentation\Api\Shop;
 
 use App\Application\Sales\CartLine;
+use App\Application\Sales\CartPricer;
 use App\Domain\Sales\Country;
 use App\Domain\Sales\Delivery;
 use App\Domain\Sales\Exception\UnknownCountry;
@@ -21,6 +22,7 @@ final readonly class OrderPayload
 
     /** @param list<QuoteLinePayload> $lines */
     public function __construct(
+        #[Assert\Count(max: CartPricer::MAX_LINES)]
         #[Assert\Valid]
         public array $lines = [],
         #[Assert\NotBlank(message: 'country.required')]

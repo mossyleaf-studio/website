@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\Content;
 
+use App\Application\AtomicChange;
 use App\Domain\Catalogue\ProductRepository;
 use App\Domain\Content\Artwork;
 use App\Domain\Content\ArtworkRepository;
@@ -20,6 +21,7 @@ final readonly class MediaSweeper
         private ArtworkStorage $storage,
         private FontStorage $fonts,
         private ProductRepository $products,
+        private AtomicChange $atomicChange,
     ) {
     }
 
@@ -35,7 +37,28 @@ final readonly class MediaSweeper
         ], static fn (?string $file): bool => null !== $file));
     }
 
+    /**
+     * @template T
+     *
+     * @param callable(): T $store
+     *
+     * @return T
+     */
+    public function whileStoring(callable $store): mixed
+    {
+        return $this->atomicChange->apply(function () use ($store): mixed {
+            $this->products->lock();
+
+            return $store();
+        });
+    }
+
     public function sweep(): void
+    {
+        $this->whileStoring($this->deleteUnused(...));
+    }
+
+    private function deleteUnused(): void
     {
         $kept = [...$this->draftFiles(), ...($this->published->current()?->files() ?? []), ...$this->products->photoFiles()];
 
