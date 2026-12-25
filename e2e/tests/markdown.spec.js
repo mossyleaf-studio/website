@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test.js';
 import { signIn } from './support/session.js';
 
 const CELLS = Array.from({ length: 8 }, (_, index) => `column-${index + 1}-with-a-long-title`);

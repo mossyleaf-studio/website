@@ -76,6 +76,7 @@ const price = computed(() => (picked.value ? formatPrice(picked.value.price, loc
 <style scoped>
 .product {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-5);
 }
 
@@ -100,6 +101,7 @@ const price = computed(() => (picked.value ? formatPrice(picked.value.price, loc
 }
 
 .product__title {
+    overflow-wrap: anywhere;
     font-family: var(--font-display);
     font-weight: var(--font-display-weight);
     font-size: clamp(2rem, 1.5rem + 2vw, var(--font-size-3xl));

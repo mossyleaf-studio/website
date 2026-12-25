@@ -134,7 +134,7 @@ async function submit() {
     color: var(--shop-ink);
 }
 
-.font-section__sample-heading { font-size: 2.2rem; line-height: 1.1; }
+.font-section__sample-heading { overflow-wrap: anywhere; font-size: 2.2rem; line-height: 1.1; }
 .font-section__sample-body { font-size: 1.1875rem; line-height: 1.6; }
 .font-section__actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
 </style>

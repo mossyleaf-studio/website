@@ -221,6 +221,7 @@ async function remove(sku) {
 }
 
 .cart__lines {
+    container-type: inline-size;
     border-top: 0.0625rem solid var(--color-edge);
 }
 

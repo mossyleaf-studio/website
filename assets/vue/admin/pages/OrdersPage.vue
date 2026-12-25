@@ -109,7 +109,7 @@ const actions = [
                                 <StatusBadge v-if="order.test" tone="warning" data-test="order-test">{{ t('admin.orders.test') }}</StatusBadge>
                             </span>
                             <span class="orders-page__date">{{ day.format(new Date(order.placedAt)) }}</span>
-                            <span class="orders-page__customer">{{ order.name }}</span>
+                            <span class="orders-page__customer" :title="order.name">{{ order.name }}</span>
                             <span class="orders-page__country">{{ countryName(order.country, locale) }}</span>
                             <span class="orders-page__items">{{ t('admin.orders.items', { count: order.units }, order.units) }}</span>
                             <span class="orders-page__total tabular">{{ formatPrice(order.total, locale) }}</span>

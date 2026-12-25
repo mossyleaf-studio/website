@@ -58,7 +58,7 @@ async function move(index, offset) {
     await nextTick();
     const [up, down] = form.value.querySelectorAll(`[data-collection="${collection.id}"] .collection-names__moves button`);
     const [pressed, other] = offset < 0 ? [up, down] : [down, up];
-    (pressed.disabled ? other : pressed).focus();
+    (pressed.ariaDisabled === 'true' ? other : pressed).focus();
 }
 
 async function submit() {

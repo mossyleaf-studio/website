@@ -70,11 +70,6 @@ class User
         return $this->id;
     }
 
-    public function accountId(): string
-    {
-        return $this->accountId;
-    }
-
     public function email(): string
     {
         return $this->email;
@@ -83,11 +78,6 @@ class User
     public function displayName(): string
     {
         return $this->displayName;
-    }
-
-    public function joinedAt(): \DateTimeImmutable
-    {
-        return $this->createdAt;
     }
 
     private static function displayNameFor(string $displayName, string $email): string

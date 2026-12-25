@@ -290,11 +290,6 @@ class Product implements Orderable
         return null !== $this->retiredAt;
     }
 
-    public function retiredAt(): ?\DateTimeImmutable
-    {
-        return $this->retiredAt;
-    }
-
     public function slug(): string
     {
         return $this->slug;

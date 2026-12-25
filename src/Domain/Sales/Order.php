@@ -352,11 +352,6 @@ class Order
         return $this->cancelledAt;
     }
 
-    public function exportedAt(): ?\DateTimeImmutable
-    {
-        return $this->exportedAt;
-    }
-
     /** @return list<OrderLine> */
     public function lines(): array
     {

@@ -71,10 +71,12 @@ const { locale } = useI18n();
 }
 
 .summary-lines__title {
+    overflow-wrap: anywhere;
     font-weight: 600;
 }
 
 .summary-lines__variant {
+    overflow-wrap: anywhere;
     font-size: var(--font-size-xs);
     color: var(--color-muted);
 }

@@ -50,7 +50,7 @@ final readonly class LegalPageController
             'kind' => $kind->value,
             'title' => $title,
             'text' => $this->markdown->parse($text),
-            'updatedAt' => $page?->updatedAt,
+            'updatedAt' => $page->updatedAt,
         ], $title);
     }
 }

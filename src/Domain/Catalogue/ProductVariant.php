@@ -96,11 +96,6 @@ class ProductVariant
         $this->stock += $quantity;
     }
 
-    public function id(): Ulid
-    {
-        return $this->id;
-    }
-
     public function sku(): string
     {
         return $this->sku;

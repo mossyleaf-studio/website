@@ -82,6 +82,7 @@ const year = new Date().getFullYear();
 }
 
 .site-footer__link {
+    overflow-wrap: anywhere;
     display: inline-flex;
     align-items: center;
     min-height: var(--tap);
@@ -114,7 +115,7 @@ const year = new Date().getFullYear();
 
 @media (min-width: 56rem) {
     .site-footer__inner {
-        grid-template-columns: minmax(0, 1fr) auto auto;
+        grid-template-columns: minmax(16rem, 1fr) auto auto;
         align-items: center;
         column-gap: var(--space-6);
     }

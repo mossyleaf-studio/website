@@ -41,6 +41,8 @@ One rule, one test, at the lowest layer that can see it (unit, then functional, 
 - Assert business values (prices, stock, states, URLs, error `code`s), never exact sentences, CSS classes or key order. The JSON mossytrunk reads is a contract and stays exact.
 - Playwright is for journeys and what needs a browser: Turbo, focus, keyboard, the payment round trip, real mail, prerender against Vue. `e2e/tests/editor.setup.js` signs in once and `signIn()` reuses that session; only `auth.spec.js` signs in through the accounts server. A spec leaves the shared fixtures as it found them, so no spec needs another one to run first.
 - The look is checked on screenshots (`make shots`, then a human look), not with pixel or computed-style assertions, except the layouts the studio asked for (the five-wide grid, the home carousels, the note), at one width.
+- Specs import `test` and `expect` from `e2e/tests/support/test.js`, never from `@playwright/test`: its `context` fixture fails a test that leaves the keyboard focus on nothing. `layout.spec.js` looks for cut, spilling or overlapping text at every width, also with the longest names (`support/worstCase.js`): a new page or dialog is added to its lists.
+- PHPStan also fails on a `src` method nothing calls (shipmonk/dead-code-detector); a call from a test does not count, a test reads a private stamp through `Tests\Support\Stamp`.
 
 ## Backend (Onion) — `src/`
 

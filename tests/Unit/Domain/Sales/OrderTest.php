@@ -17,6 +17,7 @@ use App\Domain\Sales\Zone;
 use App\Domain\Shared\Exception\EmptyText;
 use App\Domain\Shared\Exception\TextTooLong;
 use App\Domain\Shared\Locale;
+use App\Tests\Support\Stamp;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Ulid;
@@ -309,12 +310,12 @@ final class OrderTest extends TestCase
     public function testTheFirstExportStampsTheOrderAndALaterOneKeepsThatStamp(): void
     {
         $order = self::order(new \DateTimeImmutable('2026-11-20 10:00:00'));
-        self::assertNull($order->exportedAt());
+        self::assertNull(Stamp::of($order, 'exportedAt'));
 
         $order->export(new \DateTimeImmutable('2026-11-20 11:00:00'));
         $order->export(new \DateTimeImmutable('2026-11-20 12:00:00'));
 
-        self::assertEquals(new \DateTimeImmutable('2026-11-20 11:00:00'), $order->exportedAt());
+        self::assertEquals(new \DateTimeImmutable('2026-11-20 11:00:00'), Stamp::of($order, 'exportedAt'));
     }
 
     private static function paid(): Order

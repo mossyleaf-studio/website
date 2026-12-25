@@ -1,6 +1,8 @@
-import { test } from '@playwright/test';
-import { signIn } from './support/session.js';
-import { expectCleanLayout } from './support/layout.js';
+import { expect, test } from './support/test.js';
+import { EDITOR_STATE, signIn } from './support/session.js';
+import { expectCleanLayout, expectCleanWidths } from './support/layout.js';
+import { fillCart } from './support/orders.js';
+import { addWorstCase, LONG_NAME, removeWorstCase } from './support/worstCase.js';
 
 const PAGES = ['/', '/beta/note/', '/beta/fr/', '/beta/en/about', '/beta/fr/contact', '/beta/fr/category/prints', '/beta/fr/shop/moss-print', '/beta/fr/conventions', '/beta/fr/legal/terms', '/beta/fr/cart', '/admin/orders', '/admin/products', '/admin/texts', '/admin/links', '/admin/images', '/admin/conventions', '/admin/legal', '/admin/settings'];
 
@@ -10,3 +12,52 @@ for (const path of PAGES) {
         await expectCleanLayout(page, path);
     });
 }
+
+test.describe('with the longest names', () => {
+    const PLACES = { home: '/beta/en/', note: '/beta/note/', category: '/beta/en/category/prints', conventions: '/beta/en/conventions', cart: '/beta/en/cart', checkout: '/beta/en/checkout', orders: '/admin/orders', products: '/admin/products', links: '/admin/links', 'admin conventions': '/admin/conventions', texts: '/admin/texts' };
+    let worst;
+
+    test.beforeAll(async ({ browser }) => {
+        const editor = await browser.newContext({ storageState: EDITOR_STATE });
+        worst = await addWorstCase(editor.request);
+        await editor.close();
+    });
+
+    test.afterAll(async ({ browser }) => {
+        const editor = await browser.newContext({ storageState: EDITOR_STATE });
+        await removeWorstCase(editor.request, worst.created);
+        await editor.close();
+    });
+
+    test.beforeEach(({ page }) => signIn(page));
+
+    const pathOf = (name) => worst.paths[name] ?? PLACES[name];
+
+    for (const name of ['home', 'note', 'category', 'product', 'conventions', 'cart', 'checkout', 'customer order', 'orders', 'order', 'products', 'admin product', 'links', 'admin conventions']) {
+        test(`nothing is cut off on the ${name} page`, async ({ page }) => {
+            await fillCart(page, [{ sku: worst.sku, quantity: 1 }]);
+            await expectCleanLayout(page, pathOf(name));
+        });
+    }
+
+    const DIALOGS = {
+        'category names': ['products', (page) => page.getByTestId('category-names-open')],
+        collections: ['products', (page) => page.getByTestId('collections-open')],
+        link: ['links', (page) => page.getByTestId('link-row').filter({ hasText: LONG_NAME }).getByRole('button', { name: 'Edit' })],
+        'link deletion': ['links', (page) => page.getByTestId('link-row').filter({ hasText: LONG_NAME }).getByRole('button', { name: 'Delete' })],
+        convention: ['admin conventions', (page) => page.getByRole('button', { name: `Edit ${LONG_NAME}` })],
+        'convention deletion': ['admin conventions', (page) => page.getByRole('button', { name: `Delete ${LONG_NAME}` })],
+        shipment: ['order', (page) => page.getByTestId('order-ship')],
+        'order cancellation': ['order', (page) => page.getByTestId('order-cancel').getByRole('button')],
+        publication: ['texts', (page) => page.getByTestId('show-note').or(page.getByTestId('publish-action')).last()],
+    };
+
+    for (const [name, [place, opener]] of Object.entries(DIALOGS)) {
+        test(`nothing is cut off in the ${name} dialog`, async ({ page }) => {
+            await page.goto(pathOf(place));
+            await opener(page).click();
+            await expect(page.getByRole('dialog').or(page.getByRole('alertdialog'))).toBeVisible();
+            await expectCleanWidths(page, pathOf(place));
+        });
+    }
+});

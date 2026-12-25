@@ -228,10 +228,10 @@ function togglePick(picked) {
 .product-page__facts dt { color: var(--color-muted); font-size: var(--font-size-sm); }
 .product-page__facts dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 
-.product-page__variants { width: 100%; border-collapse: collapse; font-size: var(--font-size-md); }
+.product-page__variants { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: var(--font-size-md); }
 .product-page__variants :is(th, td) { padding: 0.4375rem var(--space-2); border-bottom: 0.0625rem solid var(--color-border); text-align: left; overflow-wrap: anywhere; }
 .product-page__variants th { color: var(--color-muted); font-size: var(--font-size-sm); font-weight: 500; border-bottom-color: var(--color-border-strong); }
-.product-page__variants .product-page__number { text-align: right; }
+.product-page__variants .product-page__number { width: 4.5rem; text-align: right; }
 
 .product-page__visibility { display: flex; align-items: center; gap: var(--space-3); }
 

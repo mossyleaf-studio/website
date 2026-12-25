@@ -39,7 +39,7 @@ final readonly class CartPricer
         $shipping = null === $zone ? null : ShippingQuote::of($zone, $goods, $units);
         $deliverable = null !== $zone && $zone->isEnabled();
 
-        return new Quote($kept, $issues, $goods, $shipping, $deliverable, $goods + ($deliverable && null !== $shipping ? $shipping->price : 0), $units);
+        return new Quote($kept, $issues, $goods, $shipping, $deliverable, $goods + ($deliverable ? $shipping->price : 0), $units);
     }
 
     /**
@@ -55,7 +55,7 @@ final readonly class CartPricer
         foreach ($wanted as $sku => $quantity) {
             $sku = (string) $sku;
             [$product, $variant] = $offers[$sku] ?? [null, null];
-            if (null === $product || null === $variant || 0 === $variant->available) {
+            if (null === $product || 0 === $variant->available) {
                 $issues[] = QuoteIssue::removed($sku, $product?->title->in($locale));
                 continue;
             }

@@ -128,6 +128,7 @@ const stub = computed(() => stubOf(props.convention.startsOn, props.convention.e
 }
 
 .ticket__name {
+    overflow-wrap: anywhere;
     font-family: var(--font-display);
     font-weight: var(--font-display-weight);
     font-size: var(--font-size-xl);
@@ -136,6 +137,7 @@ const stub = computed(() => stubOf(props.convention.startsOn, props.convention.e
 }
 
 .ticket__place {
+    overflow-wrap: anywhere;
     font-family: var(--font-ui);
     font-weight: 600;
 }

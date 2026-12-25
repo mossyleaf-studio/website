@@ -1,0 +1,35 @@
+import { nextTick } from 'vue';
+
+const POP_IN = '[role="dialog"], [role="alertdialog"]';
+const CONTROLS = ':is(a[href], button, input:not([type="hidden"]), select, textarea, [tabindex]):not([tabindex="-1"])';
+
+const usable = (control) => !control.matches(':disabled') && !control.closest('[hidden], [inert], [aria-hidden="true"]') && control.checkVisibility();
+
+const controlsIn = (block) => [...block.querySelectorAll(CONTROLS)];
+
+export function holdFocus(element) {
+    const places = [];
+    for (let block = element.parentElement; block; block = block.parentElement) {
+        places.push({ block, position: controlsIn(block).indexOf(element) });
+        if (block.matches(POP_IN)) break;
+    }
+
+    return () => {
+        if (document.activeElement && document.activeElement !== document.body) return;
+        for (const { block, position } of places) {
+            if (!block.isConnected) continue;
+            const controls = controlsIn(block);
+            const next = controls.slice(position).find(usable) ?? controls.slice(0, position).findLast(usable);
+            if (next) {
+                next.focus();
+                return;
+            }
+        }
+    };
+}
+
+export const vKeepFocus = {
+    beforeUnmount(element) {
+        if (document.activeElement === element) nextTick(holdFocus(element));
+    },
+};

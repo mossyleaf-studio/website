@@ -89,7 +89,7 @@ async function move(index, offset) {
     await nextTick();
     const [up, down] = root.value.querySelectorAll(`[data-reference="${CSS.escape(product.reference)}"] .products-page__actions button`);
     const [pressed, other] = offset < 0 ? [up, down] : [down, up];
-    (pressed.disabled ? other : pressed).focus();
+    (pressed.ariaDisabled === 'true' ? other : pressed).focus();
 }
 
 const selection = useSelection(pageRows);
@@ -158,7 +158,7 @@ function toggle(product, visible) {
                                 <ImageOff v-else size="1.25rem" aria-hidden="true" />
                             </div>
                             <div class="products-page__text">
-                                <RouterLink class="products-page__name" :to="{ name: 'product', params: { id: product.id }, query: pageQuery }">{{ heading(product) }}</RouterLink>
+                                <RouterLink class="products-page__name" :title="heading(product)" :to="{ name: 'product', params: { id: product.id }, query: pageQuery }">{{ heading(product) }}</RouterLink>
                                 <p class="products-page__meta">{{ product.reference }} · {{ product.category.name }}<template v-if="product.collection"> · {{ collectionLabel(product.collection, currentLanguage()) }}</template></p>
                                 <div class="products-page__chips">
                                     <StatusBadge v-if="product.picked" data-test="product-picked"><Star size="0.75rem" aria-hidden="true" />{{ t('admin.products.picked') }}</StatusBadge>

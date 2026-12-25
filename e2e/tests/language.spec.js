@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test.js';
 import { signIn } from './support/session.js';
 
 test('the current menu entry is marked and Home leads to the shop home', async ({ page }) => {

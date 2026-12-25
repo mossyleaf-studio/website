@@ -46,6 +46,7 @@ const chosen = defineModel({ type: String, required: true });
 }
 
 .variant-picker__option {
+    overflow-wrap: anywhere;
     position: relative;
     display: inline-flex;
     align-items: center;
