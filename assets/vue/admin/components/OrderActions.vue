@@ -111,6 +111,6 @@ async function deleteOrder() {
 
 @media (max-width: 40rem) {
     .order-actions { width: 100%; }
-    .order-actions :deep(.button) { flex: 1 1 100%; margin-right: 0; }
+    .order-actions :deep(.button) { flex: 1 1 100%; }
 }
 </style>

@@ -55,6 +55,10 @@ defineProps({
 .page-header--wrapping > .page-header__actions { flex: 0 1 auto; justify-content: flex-start; }
 .page-header--wrapping > .page-header__actions :deep(.button--delete) { margin-right: var(--space-2); }
 
+@media (max-width: 40rem) {
+    .page-header--wrapping > .page-header__actions :deep(.button--delete) { margin-right: 0; }
+}
+
 @media (max-width: 53.75rem) {
     .page-header {
         grid-template-columns: minmax(0, 1fr);

@@ -199,13 +199,15 @@ function togglePick(picked) {
                         <div><dt>{{ t('admin.product.mossytrunk.collection') }}</dt><dd data-test="product-collection">{{ product.collection?.name ?? t('admin.product.mossytrunk.noCollection') }}</dd></div>
                         <div><dt>{{ t('admin.product.mossytrunk.price') }}</dt><dd class="tabular" data-test="product-price">{{ formatPrice(product.price, intlLocale()) }}</dd></div>
                     </FactList>
-                    <h3 class="subheading product-page__variants">{{ t('admin.product.mossytrunk.variants') }}</h3>
-                    <FactList>
-                        <div v-for="variant in product.variants" :key="variant.sku" data-test="product-variant">
-                            <dt>{{ variant.name ?? t('admin.product.mossytrunk.noVariant') }} · {{ variant.sku }}</dt>
-                            <dd class="tabular">{{ t('admin.product.mossytrunk.stock', { count: variant.stock }) }}</dd>
-                        </div>
-                    </FactList>
+                    <template v-if="product.variants.length">
+                        <h3 class="subheading product-page__variants">{{ t('admin.product.mossytrunk.variants') }}</h3>
+                        <FactList>
+                            <div v-for="variant in product.variants" :key="variant.sku" data-test="product-variant">
+                                <dt>{{ variant.name ?? t('admin.product.mossytrunk.noVariant') }} · {{ variant.sku }}</dt>
+                                <dd class="tabular">{{ t('admin.product.mossytrunk.stock', { count: variant.stock }) }}</dd>
+                            </div>
+                        </FactList>
+                    </template>
                 </BaseCard>
             </aside>
         </div>
