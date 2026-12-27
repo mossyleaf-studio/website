@@ -79,7 +79,7 @@ const tools = computed(() => {
         { key: 'bulletList', icon: List, active: e.isActive('bulletList'), run: () => chain().toggleBulletList().run() },
         { key: 'orderedList', icon: ListOrdered, active: e.isActive('orderedList'), run: () => chain().toggleOrderedList().run() },
         { key: 'quote', icon: Quote, active: e.isActive('blockquote'), run: () => chain().toggleBlockquote().run() },
-        { key: 'link', icon: Link, active: e.isActive('link'), run: () => { linkOpen.value = true; } },
+        { key: 'link', icon: Link, active: e.isActive('link'), run: () => { e.view.focus(); linkOpen.value = true; } },
         { key: 'table', icon: Table, active: e.isActive('table'), run: () => chain().insertTable({ rows: 2, cols: 2, withHeaderRow: true }).run() },
         { key: 'rule', icon: Minus, run: () => chain().setHorizontalRule().run() },
         { key: 'undo', icon: Undo2, disabled: !e.can().undo(), run: () => chain().undo().run() },
