@@ -37,3 +37,40 @@ test('a save button keeps its width while it loads and shows it saved, and two m
     await expect(messages).toHaveCount(1);
     await expect(save).toHaveAccessibleName('Save');
 });
+
+test('a closed or swiped message is still seen moving as it leaves', async ({ page }) => {
+    await signIn(page);
+    await page.goto('/admin/texts');
+    const identity = page.getByTestId('section-identity');
+    const message = page.getByTestId('toast');
+    const leaving = () => page.evaluate(() => new Promise((resolve) => {
+        const seen = new MutationObserver(() => {
+            const animation = document.querySelector('.toast[data-state="closed"]')?.getAnimations()[0];
+            if (!animation) return;
+            seen.disconnect();
+            resolve(animation.animationName);
+        });
+        seen.observe(document.body, { subtree: true, attributes: true });
+    }));
+    const raise = async () => {
+        await identity.getByLabel('Introduction (English)').fill(unique('Moss'));
+        await identity.locator('button[type="submit"]').click();
+        await expect(message).toHaveCount(1);
+    };
+
+    await raise();
+    const closed = leaving();
+    await message.getByRole('button', { name: 'Close' }).click();
+    expect(await closed).toMatch(/^toast-out/);
+    await expect(message).toHaveCount(0);
+
+    await raise();
+    const swiped = leaving();
+    const box = await message.boundingBox();
+    await page.mouse.move(box.x + 40, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 160, box.y + box.height / 2, { steps: 6 });
+    await page.mouse.up();
+    expect(await swiped).toMatch(/^toast-swipe-out/);
+    await expect(message).toHaveCount(0);
+});

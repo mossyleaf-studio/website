@@ -10,6 +10,7 @@ const { t } = useI18n();
 
 const ICONS = { success: CircleCheck, error: CircleAlert, info: Info };
 const { toasts, dismiss } = useToast();
+const LEAVE_MS = 200;
 
 let giveBack = null;
 
@@ -22,7 +23,7 @@ function onOpenChange(id, open) {
     if (open) return;
     const host = document.querySelector('.toast-host');
     const held = host?.contains(document.activeElement);
-    dismiss(id);
+    setTimeout(() => dismiss(id), LEAVE_MS);
     if (held) nextTick(() => giveBack?.(host));
 }
 </script>

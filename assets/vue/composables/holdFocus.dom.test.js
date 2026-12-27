@@ -43,6 +43,19 @@ describe('holdFocus', () => {
         expect(document.activeElement.id).toBe('add');
     });
 
+    it('goes back to the control used, even one the keyboard only reaches by script or after one appeared before it', () => {
+        expect(lose('<main id="main" tabindex="-1"><button>Add</button></main>', 'main', () => {})).toBe('main');
+        expect(lose('<p><button id="used">Edit</button></p>', 'used', () => byId('used').insertAdjacentHTML('beforebegin', '<button>New</button>'))).toBe('used');
+    });
+
+    it('never goes to a control of what is leaving', () => {
+        document.body.innerHTML = '<p><button id="gone">Remove</button><ol><li><button>Close</button></li></ol><button id="next">Add</button></p>';
+        const giveBack = holdFocus(byId('gone'));
+        byId('gone').remove();
+        giveBack(document.querySelector('ol'));
+        expect(document.activeElement.id).toBe('next');
+    });
+
     it('never leaves the pop-in of the control', () => {
         expect(lose(`${ROWS}<div role="dialog"><button id="confirm">Delete</button></div>`, 'confirm', () => document.querySelector('[role="dialog"]').remove())).toBe('');
     });

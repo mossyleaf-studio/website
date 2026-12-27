@@ -97,7 +97,7 @@ describe('ToastHost', () => {
         close.focus();
         close.click();
         await vi.waitFor(() => expect(document.activeElement).toBe(before));
-        expect(useToast().toasts).toHaveLength(1);
+        await vi.waitFor(() => expect(useToast().toasts).toHaveLength(1));
     });
 
     it('closes over an open dialog, which stays open', async () => {
