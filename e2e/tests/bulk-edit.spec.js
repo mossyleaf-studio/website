@@ -235,6 +235,11 @@ for (const path of ['orders', 'products', 'links', 'images', 'conventions']) {
             expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
             await expect(page.locator('[role="checkbox"]:focus')).toHaveCount(1);
         }
+        if (path === 'images') {
+            for (const artwork of await (await page.request.get('/api/admin/artworks')).json()) {
+                expect((await page.request.delete(`/api/admin/artworks/${artwork.id}`)).ok()).toBe(true);
+            }
+        }
     });
 }
 
