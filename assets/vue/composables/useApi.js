@@ -9,6 +9,7 @@ const REFRESHED_HEADER = 'X-Refreshed';
 
 const cache = new Map();
 const targets = new Map();
+const holds = new Map();
 const fetching = new Map();
 const pending = ref(0);
 let generation = 0;
@@ -27,6 +28,7 @@ function takePreloaded(url) {
 }
 
 function publish(url, data) {
+    if (holds.get(url)?.()) return;
     cache.set(url, data);
     targets.get(url)?.forEach(({ target }) => { target.value = data; });
 }
@@ -121,6 +123,8 @@ export function useApi() {
         refresh: fresh,
         refreshAll,
         pending,
+        publish,
+        hold: (url, held) => holds.set(url, held),
         get: (url) => send('GET', url),
         post: (url, body = {}) => change('POST', url, body),
         put: (url, body = {}) => change('PUT', url, body),

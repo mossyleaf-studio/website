@@ -72,3 +72,51 @@ test('cancelling a paid order puts its units back and the public page says cance
     await page.goto(url);
     await expect(page.getByTestId('order-status')).toHaveAttribute('data-state', 'cancelled');
 });
+
+test('orders are paged above 20, a tab or a search goes back to page 1 and the pager waits for a bulk action', async ({ page }) => {
+    const orders = Array.from({ length: 27 }, (entry, index) => ({
+        id: `paged-${index}`,
+        reference: `ML-PAGE-${String(index).padStart(4, '0')}`,
+        placedAt: '2026-05-01T10:00:00+00:00',
+        name: 'Camille Martin',
+        email: 'camille@example.test',
+        country: 'FR',
+        units: 1,
+        total: 500,
+        status: index < 25 ? 'paid' : 'shipped',
+        test: false,
+    }));
+    await page.route('**/api/admin/orders', (route) => route.fulfill({ json: orders }));
+    let release;
+    const held = new Promise((done) => { release = done; });
+    await page.route('**/api/admin/orders/**', async (route) => {
+        await held;
+        await route.abort();
+    });
+    await page.goto('/admin/links');
+    await page.getByRole('link', { name: 'Orders', exact: true }).click();
+
+    const rows = page.getByTestId('order-row');
+    const pager = page.getByTestId('orders-pagination');
+    const second = pager.getByRole('button', { name: 'Page 2', exact: true });
+    await expect(rows).toHaveCount(20);
+    await expect(page.getByTestId('order-count-toShip')).toHaveText('25');
+    await expect(page.getByTestId('order-count-shipped')).toHaveText('2');
+    await second.click();
+    await expect(rows).toHaveCount(5);
+
+    await page.getByTestId('order-tab-shipped').click();
+    await expect(rows).toHaveCount(2);
+    await page.getByTestId('order-tab-toShip').click();
+    await expect(rows).toHaveCount(20);
+
+    await second.click();
+    await page.getByTestId('order-search').fill('camille');
+    await expect(rows).toHaveCount(20);
+
+    await page.getByTestId('select-all').click();
+    await page.getByTestId('bulk-ship').getByRole('button').click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Ship 20 orders' }).click();
+    await expect(second).toBeDisabled();
+    release();
+});

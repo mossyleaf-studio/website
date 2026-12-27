@@ -57,6 +57,11 @@ test.describe('with the longest names', () => {
                 expect(measured.sideways).toBeLessThanOrEqual(0);
                 expect(measured.heights).toHaveLength(1);
                 expect(measured.heights[0]).toBeLessThanOrEqual(height);
+                const overlaps = await page.locator('.list-toolbar').evaluate((toolbar) => {
+                    const boxes = [...toolbar.querySelectorAll('input, button, [data-test="list-count"]')].map((element) => element.getBoundingClientRect());
+                    return boxes.flatMap((box, index) => boxes.slice(index + 1).filter((other) => box.left < other.right - 1 && other.left < box.right - 1 && box.top < other.bottom - 1 && other.top < box.bottom - 1)).length;
+                });
+                expect(overlaps).toBe(0);
             }
         });
     }

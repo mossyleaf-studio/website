@@ -153,7 +153,7 @@ test('orders: shipping the ticked paid orders mails each customer, and test orde
     await expect(orderRow(page, failedOne.reference)).toHaveCount(0);
     await expect(orderRow(page, failedTwo.reference)).toHaveCount(0);
     await expect(orderRow(page, pending.reference)).toBeVisible();
-    expect(await page.evaluate(() => [...window.motion])).toContain('fade');
+    expect(await page.evaluate(() => [...window.motion])).toEqual(expect.arrayContaining(['fade', 'slide']));
     await expect(checkbox(orderRow(page, pending.reference))).toHaveAttribute('aria-checked', 'false');
     await expect(bar(page)).toHaveCount(0);
 });

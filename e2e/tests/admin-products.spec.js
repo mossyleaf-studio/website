@@ -112,7 +112,12 @@ test('the handle moves a product with the arrow keys, keeps the focus and slides
     const handle = row(page, before[0]).getByRole('button', { name: /^Move / });
     await page.evaluate(() => {
         window.slides = 0;
-        document.addEventListener('transitionrun', (event) => { if (event.propertyName === 'translate' && event.target.matches('tr')) window.slides += 1; });
+        window.ended = 0;
+        window.cut = 0;
+        const count = (name, key) => document.addEventListener(name, (event) => { if (event.propertyName === 'translate' && event.target.matches('tr')) window[key] += 1; });
+        count('transitionrun', 'slides');
+        count('transitionend', 'ended');
+        count('transitioncancel', 'cut');
     });
     await handle.focus();
     let answer = saved();
@@ -122,6 +127,8 @@ test('the handle moves a product with the arrow keys, keeps the focus and slides
     await expect(handle).toBeFocused();
     await expect.poll(() => page.evaluate(() => window.slides)).toBe(2);
     await answer;
+    await expect.poll(() => page.evaluate(() => window.ended + window.cut)).toBe(2);
+    expect(await page.evaluate(() => window.cut)).toBe(0);
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await resetSlides();

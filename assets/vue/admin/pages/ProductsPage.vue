@@ -14,9 +14,8 @@ import ListToolbar from '../../components/ui/ListToolbar.vue';
 import PageHeader from '../../components/ui/PageHeader.vue';
 import RowActions from '../../components/ui/RowActions.vue';
 import StatusBadge from '../../components/ui/StatusBadge.vue';
-import { reducedMotion, slideThrough } from '../../composables/slide.js';
+import { reducedMotion, slideThrough, stillSliding } from '../../composables/slide.js';
 import { PAGE_SIZES, usePagination } from '../../composables/usePagination.js';
-import { useRowMotion } from '../../composables/useRowMotion.js';
 import { useToast } from '../../composables/useToast.js';
 import { currentLanguage, intlLocale } from '../../i18n/locale.js';
 import BulkBar from '../components/BulkBar.vue';
@@ -130,12 +129,7 @@ function freeWidths({ item }) {
 
 const selection = useSelection(pageRows);
 const locked = computed(() => filtering.value || selection.locked.value);
-const shown = useRowMotion({
-    rows: () => pageRows.value,
-    view: () => [query.value, category.value, collection.value, page.value, pageSize.value].join('\n'),
-    bulk: () => selection.locked.value,
-    root: () => root.value,
-});
+watch([query, category, collection, page, pageSize], () => stillSliding(root.value?.querySelectorAll('tbody tr') ?? []));
 
 function showSkip(product) {
     if (product.retired) return 'retired';
@@ -206,7 +200,7 @@ function toggle(product, visible) {
                                 <th class="products-page__tight"><span class="visually-hidden">{{ t('admin.products.columns.actions') }}</span></th>
                             </tr>
                         </template>
-                        <tr v-for="({ item: product, leaving }, index) in shown" :key="product.id" :class="['products-page__item', { 'data-table__row--selected': selection.has(product.id), 'data-table__row--leaving': leaving }]" :inert="leaving || undefined" data-test="product-row" :data-reference="product.reference">
+                        <tr v-for="(product, index) in pageRows" :key="product.id" :class="['products-page__item', { 'data-table__row--selected': selection.has(product.id) }]" data-test="product-row" :data-reference="product.reference">
                             <td><SelectCheck :model-value="selection.has(product.id)" :label="t('admin.products.bulk.select', { title: heading(product) })" :disabled="selection.locked.value" data-test="select-row" @update:model-value="(checked) => selection.set(product.id, checked)" /></td>
                             <td>
                                 <span
@@ -265,7 +259,7 @@ function toggle(product, visible) {
 <style scoped>
 .products-page { display: flex; flex-direction: column; gap: var(--space-5); }
 .products-page__card { display: flex; flex-direction: column; gap: var(--space-4); }
-.products-page__category { display: grid; flex: 0 1 11rem; min-width: 9rem; }
+.products-page__category { display: grid; grid-template-columns: minmax(0, 1fr); flex: 0 1 13.5rem; min-width: 9rem; }
 .products-page__note { color: var(--color-muted); font-size: var(--font-size-md); }
 .products-page__list { min-width: 0; }
 .products-page__tight { width: 1%; }

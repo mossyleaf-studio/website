@@ -13,14 +13,21 @@ const api = useApi();
 const products = ref([]);
 const categories = ref([]);
 
-let turns = 0;
+let unsaved = 0;
 let saving = Promise.resolve();
+api.hold(PRODUCTS, () => unsaved > 0);
 
 function saveProductOrder(ids) {
-    const turn = ++turns;
-    saving = saving.catch(() => {}).then(async () => {
-        const saved = await api.put(`${PRODUCTS}/order`, { ids });
-        if (turn === turns) products.value = saved;
+    unsaved += 1;
+    const save = saving.catch(() => {}).then(() => api.put(`${PRODUCTS}/order`, { ids }));
+    saving = save.then((saved) => {
+        unsaved -= 1;
+        if (unsaved > 0) return;
+        api.publish(PRODUCTS, saved);
+        products.value = saved;
+    }, (error) => {
+        unsaved -= 1;
+        throw error;
     });
     return saving;
 }
