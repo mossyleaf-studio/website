@@ -44,7 +44,7 @@ export default async ({ expect, page, signIn, visitor, shot, mails, clearMails, 
         }
         await expect(page.getByText('editor@mossyleaf.test')).toBeVisible();
         await expect(page.getByRole('link', { name: 'Public site' })).toBeVisible();
-        await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Account mossyleaf.studio' })).toBeVisible();
     });
     await step('admin-publish-bar', async () => {
         await expect(t(bar, 'publish-state')).toHaveAttribute('data-open', 'false');
@@ -348,7 +348,8 @@ export default async ({ expect, page, signIn, visitor, shot, mails, clearMails, 
         await page.goto('/admin/texts');
         await publish('Show the growing note');
         await expect(t(bar, 'publish-state')).toHaveAttribute('data-open', 'false');
-        await page.getByRole('button', { name: 'Sign out' }).click();
+        await page.getByRole('button', { name: 'Account mossyleaf.studio' }).click();
+        await page.getByRole('menuitem', { name: 'Sign out' }).click();
         await page.waitForURL(/endsession|\/$/);
     });
 

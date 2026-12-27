@@ -1,17 +1,15 @@
 <script setup>
-import { CalendarDays, ExternalLink, Image, Languages, Scale, Link2, LogOut, Package, ShoppingBag, Truck, Type } from '@lucide/vue';
+import { CalendarDays, ExternalLink, Image, Scale, Link2, Package, ShoppingBag, Truck, Type } from '@lucide/vue';
 import { ConfigProvider, TooltipProvider } from 'reka-ui';
 import { nextTick, useTemplateRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import ToastHost from '../components/ui/ToastHost.vue';
+import AccountMenu from './components/AccountMenu.vue';
 import PublishBar from './components/PublishBar.vue';
-import { useSession } from '../composables/useSession.js';
-import { LANGUAGES, chooseLanguage, currentLanguage, intlLocale } from '../i18n/locale.js';
+import { intlLocale } from '../i18n/locale.js';
 
 const { t } = useI18n();
-const session = useSession();
-const otherLanguage = LANGUAGES.find(({ value }) => value !== currentLanguage());
 
 const menu = useTemplateRef('menu');
 const main = useTemplateRef('main');
@@ -82,23 +80,12 @@ const GROUPS = [
                             </ul>
                         </div>
                     </nav>
-                    <div class="admin__account">
-                        <p v-if="session?.email" class="admin__email" :title="session.email">{{ session.email }}</p>
-                        <button class="admin__account-link" type="button" :lang="otherLanguage.value" data-test="switch-language" @click="chooseLanguage(otherLanguage.value)">
-                            <Languages size="1rem" :stroke-width="1.75" aria-hidden="true" />
-                            <span class="admin__account-label">{{ otherLanguage.label }}</span>
-                        </button>
-                        <a class="admin__account-link" href="/" target="_blank" rel="noopener">
-                            <ExternalLink size="1rem" :stroke-width="1.75" aria-hidden="true" />
-                            <span class="admin__account-label">{{ t('admin.nav.site') }}</span>
+                    <div class="admin__foot">
+                        <a class="admin__link admin__site" href="/" target="_blank" rel="noopener">
+                            <ExternalLink class="admin__icon" size="1.125rem" :stroke-width="1.75" aria-hidden="true" />
+                            <span class="admin__site-label">{{ t('admin.nav.site') }}</span>
                         </a>
-                        <form method="post" action="/logout">
-                            <input type="hidden" name="_csrf_token" :value="session?.logoutToken" />
-                            <button class="admin__account-link" type="submit">
-                                <LogOut size="1rem" :stroke-width="1.75" aria-hidden="true" />
-                                <span class="admin__account-label">{{ t('admin.nav.signOut') }}</span>
-                            </button>
-                        </form>
+                        <AccountMenu />
                     </div>
                 </aside>
                 <main id="main" ref="main" class="admin__main" tabindex="-1">
@@ -137,7 +124,7 @@ const GROUPS = [
 .admin__brand {
     padding: 0 var(--space-3);
     font-family: var(--font-display);
-    font-size: 1.4rem;
+    font-size: var(--font-size-2xl);
     line-height: 1;
     color: var(--color-ink);
     text-decoration: none;
@@ -146,20 +133,21 @@ const GROUPS = [
 
 .admin__menu { display: flex; flex: 1; flex-direction: column; gap: var(--space-4); min-height: 0; overflow-y: auto; }
 .admin__group { display: flex; flex-direction: column; gap: var(--space-1); }
-.admin__group-label { padding: 0 var(--space-3); color: var(--color-subtle); font-size: var(--font-size-xs); font-weight: 600; }
+.admin__group-label { padding: 0 var(--space-3); color: var(--color-subtle); font-size: var(--font-size-xs); font-weight: 600; letter-spacing: var(--tracking-caps); text-transform: uppercase; }
 .admin__links { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 
 .admin__link {
     display: flex;
     align-items: center;
     gap: var(--space-3);
-    padding: var(--space-2) var(--space-3);
-    border-left: 0.125rem solid transparent;
+    min-height: 2rem;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius);
     font-weight: 500;
     color: var(--color-muted);
     text-decoration: none;
     white-space: nowrap;
-    transition: color var(--transition), background var(--transition), border-color var(--transition);
+    transition: color var(--transition), background var(--transition);
 }
 
 .admin__link:hover { color: var(--color-ink); background: var(--color-bg); }
@@ -167,40 +155,13 @@ const GROUPS = [
 .admin__link.router-link-active {
     color: var(--color-ink);
     background: var(--color-accent-soft);
-    border-left-color: var(--color-accent);
 }
 
 .admin__icon { flex-shrink: 0; color: var(--color-subtle); transition: color var(--transition); }
 .admin__link:hover .admin__icon { color: var(--color-ink); }
 .admin__link.router-link-active .admin__icon { color: var(--color-accent); }
 
-.admin__account {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-2);
-    padding: var(--space-4) var(--space-3) 0;
-    border-top: 0.0625rem solid var(--color-border);
-    font-size: var(--font-size-sm);
-}
-
-.admin__email { max-width: 100%; overflow: hidden; color: var(--color-subtle); text-overflow: ellipsis; white-space: nowrap; }
-
-.admin__account-link {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding: 0;
-    border: none;
-    background: none;
-    color: var(--color-muted);
-    font-size: var(--font-size-sm);
-    text-decoration: none;
-    cursor: pointer;
-    transition: color var(--transition);
-}
-
-.admin__account-link:hover { color: var(--color-ink); }
+.admin__foot { display: flex; flex-direction: column; gap: var(--space-2); }
 
 .admin__main {
     outline: none;
@@ -247,15 +208,13 @@ const GROUPS = [
     .admin__group,
     .admin__links { flex-direction: row; }
     .admin__group-label { display: none; }
-    .admin__link { border-left: none; border-bottom: 0.125rem solid transparent; padding: var(--space-2); }
-    .admin__link.router-link-active { border-bottom-color: var(--color-accent); }
-    .admin__account { grid-column: 2; grid-row: 1; flex-direction: row; align-items: center; gap: var(--space-3); padding: 0; border-top: none; }
-    .admin__email { display: none; }
+    .admin__link { padding: var(--space-1) var(--space-2); }
+    .admin__foot { grid-column: 2; grid-row: 1; flex-direction: row; align-items: center; }
     .admin__main { padding: var(--space-4); }
 }
 
 @media (max-width: 30rem) {
-    .admin__account-label {
+    .admin__site-label {
         position: absolute;
         width: 0.0625rem;
         height: 0.0625rem;

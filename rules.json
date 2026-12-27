@@ -46,7 +46,6 @@
         "assets/vue/admin/pages/ProductPage.vue": 1
     },
     "fontSizeScale": {
-        "assets/vue/admin/AdminShell.vue": 1,
         "assets/vue/admin/components/FontSection.vue": 2,
         "assets/vue/components/ui/RichTextField.vue": 3
     },
@@ -55,7 +54,6 @@
         "assets/vue/components/ui/BaseSelect.vue": "forwards the placeholder prop, or its own translated « Choose »"
     },
     "accentBorder": {
-        "assets/vue/admin/AdminShell.vue": "until #60: the edge of the current entry goes away",
         "assets/vue/admin/components/ArtworkCard.vue": "the featured picture, a chosen state",
         "assets/vue/admin/components/ProductPhotos.vue": "the cover, a chosen state"
     },
@@ -73,7 +71,7 @@
         "assets/vue/admin/pages/ShippingPage.vue": "editable lines"
     },
     "formDirty": {
-        "assets/vue/admin/AdminShell.vue": "the sign-out form holds no input",
+        "assets/vue/admin/components/AccountMenu.vue": "the sign-out form holds no input",
         "assets/vue/admin/components/ArtworkCard.vue": "until #62",
         "assets/vue/admin/components/CategoryNames.vue": "until #62",
         "assets/vue/admin/components/CollectionSettings.vue": "until #62",

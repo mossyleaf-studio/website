@@ -6,20 +6,20 @@ The shell around every admin page.
 
 - `adm-signin` sign-in through mossyleaf accounts (the mock here); an account outside the `mossyleaf-studio` group is turned away.
 - `adm-signin-error` sign-in error page: message, "Sign in with mossyleaf", "Back to the site".
-- `adm-sidebar` brand "mossyleaf.studio" (links to Orders), groups Shop (Orders, Products, Conventions, Shipping) and Site (Texts, Links, Images, Legal pages); the current entry is highlighted; on small screens a scrolling strip.
-- `adm-user` signed-in email, "Public site" (opens `/` in a new tab), "Sign out".
-- `adm-language` button named after the other language ("Français" or "English"): reloads the page in it and remembers it a year in the `locale` cookie of this browser. Without the cookie the browser language decides.
+- `adm-sidebar` brand "mossyleaf.studio" (links to Orders), groups Shop (Orders, Products, Conventions, Shipping) and Site (Texts, Links, Images, Legal pages), names in capitals by CSS; the current entry is rounded on soft green with a green icon; at 53.75rem or less a top bar with a sideways strip that shows the current section.
+- `adm-user` "Public site" (opens `/` in a new tab) and one account button (initials MS, mossyleaf.studio, signed-in email; initials only on narrow screens), named "Account mossyleaf.studio", opening a menu: identity, Language (English, Français), "Sign out".
+- `adm-language` in the account menu: choosing the other language reloads the page in it and remembers it a year in the `locale` cookie of this browser; choosing the current one only closes the menu. Without the cookie the browser language decides.
 - `adm-toast` toasts at the bottom ("Saved.", deleted, errors), each with the icon of its kind, stacked, closed by the cross, Escape or a swipe to the right.
 - `adm-saved` a save button shows a tick and "Saved" / "Enregistré" for 1.5 s (product texts, Texts sections, fonts, legal page, shipping zone).
 - `adm-selection` bottom bar when rows are selected: "{count} selected", "Deselect", page actions; Esc clears the selection.
 - `adm-confirm` delete buttons that ask twice ("Delete", "This cannot be undone.") and alert dialogs.
-- `adm-menus` select lists and the rich text link form open and close with a short scale and fade; a closing one takes no click or key, and the focus is back on what opened it. None of it under reduced motion.
+- `adm-menus` the account menu, select lists and the rich text link form open and close with a short scale and fade; a closing one takes no click or key, and the focus is back on what opened it. None of it under reduced motion.
 - `adm-localized` English and French fields side by side; "Empty: French pages show the English text."
 - `adm-not-found` "This page wandered off", "The link may be out of date.", "Back to the orders".
 
 ## How to get to it (user POV)
 
-- `/admin/` redirects to the sign-in (mock form in this stack) then to Orders. `/login` starts it; `/logout` is the Sign out button.
+- `/admin/` redirects to the sign-in (mock form in this stack) then to Orders. `/login` starts it; `/logout` is the Sign out menu item.
 - Direct addresses: `/admin/orders`, `/admin/products`, `/admin/conventions`, `/admin/settings` (Shipping), `/admin/texts`, `/admin/links`, `/admin/images`, `/admin/legal`.
 - Any other `/admin/...` shows the not-found page. Admin UI is English and French.
 
@@ -27,9 +27,9 @@ The shell around every admin page.
 
 Preconditions: baseline. `await signIn()` fills the mock form with the editor account and ends on `/admin/orders`.
 
-- **Sidebar.** role links named Orders, Products, Conventions, Shipping, Texts, Links, Images, Legal pages; text `editor@mossyleaf.test`; link `Public site`; button `Sign out`.
-- **Language.** button `Français`: `html[lang]` is `fr` and the link `Commandes` shows, also after a reload; button `English` goes back.
-- **Sign out.** click `Sign out`, URL matches `endsession` or `/`.
+- **Sidebar.** role links named Orders, Products, Conventions, Shipping, Texts, Links, Images, Legal pages; link `Public site`; button `Account mossyleaf.studio`, which shows `editor@mossyleaf.test`.
+- **Language.** account button, menuitemradio `Français`: `html[lang]` is `fr` and the link `Commandes` shows, also after a reload; button `Compte mossyleaf.studio` then `English` goes back.
+- **Sign out.** account button, menuitem `Sign out`, URL matches `endsession` or `/`.
 - **Turned away.** sign in with groups `['mossydew']` (see the e2e `auth.spec.js`): role alert contains `does not have access`, link `Back to the site`.
 - **Selection.** tick `select-row` or `select-all`: `selection-bar` visible; `Escape` removes it.
 - **Not found.** `/admin/nowhere`: text `This page wandered off`.

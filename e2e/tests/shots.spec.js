@@ -223,6 +223,14 @@ async function shootTheCarousels(page, size) {
     await latest.screenshot({ path: `shots/shop-home-latest-end-${size}.png`, animations: 'disabled' });
 }
 
+async function shootTheAccountMenu(page, size) {
+    await page.goto('/admin/orders');
+    await page.getByRole('button', { name: 'Account mossyleaf.studio' }).click();
+    await expect(page.getByRole('menu')).toBeVisible();
+    await page.screenshot({ path: `shots/admin-account-menu-${size}.png`, animations: 'disabled' });
+    await page.keyboard.press('Escape');
+}
+
 async function shootTheCategoryDialog(page, size) {
     await page.goto('/admin/products');
     await page.getByTestId('category-names-open').click();
@@ -483,6 +491,7 @@ test('screenshots of the site and the admin', async ({ page }) => {
         await page.setViewportSize(viewport);
         await shootTheLoadingBar(page, size);
         await shootTheHeader(page, size);
+        await shootTheAccountMenu(page, size);
         await shootTheCategoryDialog(page, size);
         await shootTheCollections(page, size);
         await shootTheContactForm(page, size);
