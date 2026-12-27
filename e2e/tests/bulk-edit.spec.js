@@ -1,8 +1,7 @@
 import { expect, test } from './support/test.js';
 import { fillForm, MAILPIT, messages, openCheckout, pay, placePaidOrder } from './support/orders.js';
-import { signIn, unique } from './support/session.js';
+import { PNG, signIn, unique } from './support/session.js';
 
-const PNG = new URL('./fixtures/fern.png', import.meta.url).pathname;
 const rowOf = (page, testId, attribute, value) => page.locator(`[data-test="${testId}"][${attribute}="${value}"]`);
 const productRow = (page, reference) => rowOf(page, 'product-row', 'data-reference', reference);
 const orderRow = (page, reference) => rowOf(page, 'order-row', 'data-reference', reference);
@@ -236,9 +235,12 @@ for (const path of ['orders', 'products', 'links', 'images', 'conventions']) {
             await expect(page.locator('[role="checkbox"]:focus')).toHaveCount(1);
         }
         if (path === 'images') {
-            for (const artwork of await (await page.request.get('/api/admin/artworks')).json()) {
-                expect((await page.request.delete(`/api/admin/artworks/${artwork.id}`)).ok()).toBe(true);
-            }
+            await page.getByTestId('select-all').click();
+            await page.getByTestId('bulk-delete').getByRole('button').click();
+            await page.getByRole('alertdialog').getByRole('button', { name: /^Delete/ }).click();
+            await expect(page.getByTestId('select-row')).toHaveCount(0);
+            await expect(bar(page)).toHaveCount(0);
+            await expect(page.locator('button:focus')).toHaveCount(1);
         }
     });
 }
@@ -270,4 +272,50 @@ test('products: a refused action leaves the message above the bar, Tab never lan
     await page.keyboard.press('Escape');
     await expect(bar(page)).toHaveCount(0);
     await expect(second).toBeFocused();
+});
+
+test('products: the leaving bar is inert and keeps its count, a row ticked meanwhile takes it back', async ({ page }) => {
+    await page.goto('/admin/products');
+    await page.addStyleTag({ content: ':root { --transition: 1500ms ease !important; }' });
+    const rows = page.getByTestId('product-row');
+    await tick(rows.nth(0));
+    await tick(rows.nth(1));
+    await page.getByTestId('bulk-hide').getByRole('button').focus();
+    await page.keyboard.press('Escape');
+    await expect(bar(page)).toHaveAttribute('inert', '');
+    await expect(page.getByTestId('selection-count')).toHaveText('2 products selected');
+    await expect(head(page)).toBeFocused();
+    await tick(rows.nth(0));
+    await expect(bar(page)).toHaveCount(1);
+    await expect(bar(page)).not.toHaveAttribute('inert');
+    await expect(page.getByTestId('selection-count')).toHaveText('1 product selected');
+});
+
+test('products: a run that ends leaves the focus in the search field', async ({ page }) => {
+    let release;
+    const held = new Promise((done) => { release = done; });
+    await page.route('**/api/admin/products/*/visibility', async (route) => {
+        await held;
+        await route.fallback();
+    });
+    await page.goto('/admin/products');
+    await tick(page.getByTestId('product-row').first());
+    await page.locator('[data-test^="bulk-"] button:not([aria-disabled="true"])').first().click();
+    await expect(page.getByTestId('selection-count')).toHaveText('Working… 0 of 1');
+    await page.getByTestId('product-search').focus();
+    release();
+    await expect(bar(page)).toHaveCount(0);
+    await expect(page.getByTestId('product-search')).toBeFocused();
+});
+
+test('products: a message is raised above the bar and comes back down once it has left', async ({ page }) => {
+    await page.route('**/api/admin/products/*/visibility', (route) => route.abort());
+    await page.goto('/admin/products');
+    await tick(page.getByTestId('product-row').first());
+    await page.locator('[data-test^="bulk-"] button:not([aria-disabled="true"])').first().click();
+    const message = page.getByTestId('toast').first();
+    await expect.poll(async () => (await message.boundingBox()).y + (await message.boundingBox()).height - (await bar(page).boundingBox()).y).toBeLessThanOrEqual(0);
+    await page.getByTestId('selection-clear').click();
+    await expect(bar(page)).toHaveCount(0);
+    await expect(page.locator('.toast-host')).toHaveCSS('translate', 'none');
 });
