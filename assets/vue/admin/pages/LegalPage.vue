@@ -8,6 +8,7 @@ import LocalizedField from '../../components/ui/LocalizedField.vue';
 import PageHeader from '../../components/ui/PageHeader.vue';
 import StatusBadge from '../../components/ui/StatusBadge.vue';
 import { ApiError } from '../../composables/useApi.js';
+import { useFormDirty } from '../../composables/useFormDirty.js';
 import { useSavedTick } from '../../composables/useSavedTick.js';
 import { useToast } from '../../composables/useToast.js';
 import { dateFormat } from '../../i18n/locale.js';
@@ -34,6 +35,8 @@ function select(kind) {
     const chosen = legalPages.value.find((candidate) => candidate.kind === kind);
     drafts[kind] ??= { en: chosen?.text ?? '', fr: chosen?.textFr ?? '' };
 }
+
+useFormDirty(() => legalPages.value.some(({ kind, text, textFr }) => Boolean(drafts[kind]) && (drafts[kind].en !== text || drafts[kind].fr !== textFr)));
 
 load().then(() => select(legalPages.value[0]?.kind ?? null));
 

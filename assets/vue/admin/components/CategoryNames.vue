@@ -5,9 +5,11 @@ import { useI18n } from 'vue-i18n';
 import BaseButton from '../../components/ui/BaseButton.vue';
 import BaseModal from '../../components/ui/BaseModal.vue';
 import EmptyState from '../../components/ui/EmptyState.vue';
+import FormActions from '../../components/ui/FormActions.vue';
 import IconButton from '../../components/ui/IconButton.vue';
 import LocalizedField from '../../components/ui/LocalizedField.vue';
 import { ApiError } from '../../composables/useApi.js';
+import { useFormDirty } from '../../composables/useFormDirty.js';
 import { useToast } from '../../composables/useToast.js';
 import { LIMITS } from '../limits.js';
 import { bulkProgress } from '../useSelection.js';
@@ -36,6 +38,7 @@ watch(categories, (list) => {
 }, { immediate: true });
 
 const changed = (category) => labels[category.id].en !== category.label || labels[category.id].fr !== category.labelFr;
+const { dirty } = useFormDirty(() => open.value && categories.value.some(changed));
 
 async function move(index, offset) {
     const before = categories.value;
@@ -73,7 +76,7 @@ async function submit() {
 </script>
 
 <template>
-    <BaseModal v-model:open="open" :title="t('admin.categories.title')">
+    <BaseModal v-model:open="open" variant="large" :dirty="dirty" :title="t('admin.categories.title')">
         <form ref="form" class="category-names" data-test="category-names" @submit.prevent="submit">
             <EmptyState v-if="!categories.length" :icon="Tags" :title="t('admin.categories.empty')" :hint="t('admin.categories.emptyDetail')" />
             <template v-else>
@@ -94,10 +97,10 @@ async function submit() {
                         <IconButton :icon="ArrowDown" :label="t('admin.categories.moveDown', { name: category.name })" :disabled="moving || bulkProgress !== null || index === categories.length - 1" data-test="category-move-down" @click="move(index, 1)" />
                     </div>
                 </div>
-                <div class="actions-row">
+                <FormActions>
                     <BaseButton variant="ghost" @click="open = false">{{ t('common.cancel') }}</BaseButton>
                     <BaseButton type="submit" :loading="saving" data-test="category-names-save">{{ t('admin.categories.save') }}</BaseButton>
-                </div>
+                </FormActions>
             </template>
         </form>
     </BaseModal>

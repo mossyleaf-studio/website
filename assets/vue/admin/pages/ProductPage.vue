@@ -2,7 +2,7 @@
 import { ArrowLeft, CircleAlert, ExternalLink, PackageX } from '@lucide/vue';
 import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { onBeforeRouteLeave, useRoute } from 'vue-router';
+import { useRoute } from 'vue-router';
 import BaseButton from '../../components/ui/BaseButton.vue';
 import BaseCard from '../../components/ui/BaseCard.vue';
 import BaseSwitch from '../../components/ui/BaseSwitch.vue';
@@ -13,6 +13,7 @@ import PageHeader from '../../components/ui/PageHeader.vue';
 import StatusBadge from '../../components/ui/StatusBadge.vue';
 import { ApiError } from '../../composables/useApi.js';
 import { useSavedTick } from '../../composables/useSavedTick.js';
+import { useFormDirty } from '../../composables/useFormDirty.js';
 import { useToast } from '../../composables/useToast.js';
 import { intlLocale } from '../../i18n/locale.js';
 import ProductPhotos from '../components/ProductPhotos.vue';
@@ -68,7 +69,7 @@ watch(
 
 const changed = computed(() => product.value !== null && differs(product.value));
 
-onBeforeRouteLeave(() => !changed.value || window.confirm(t('admin.product.leave')));
+useFormDirty(() => changed.value);
 
 const heading = computed(() => product.value.title || product.value.displayName);
 

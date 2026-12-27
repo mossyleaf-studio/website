@@ -1,4 +1,5 @@
 {
+    "leave": "Leave without saving? Your changes will be lost.",
     "nav": {
         "label": "Admin sections",
         "texts": "Texts",
@@ -401,8 +402,7 @@
             "on": "Visitors can see this product.",
             "off": "Hidden from the shop."
         },
-        "loadFailed": "The product could not be loaded",
-        "leave": "Leave without saving? Your changes to the shop texts will be lost."
+        "loadFailed": "The product could not be loaded"
     },
     "categories": {
         "title": "Category names and order",
@@ -599,7 +599,9 @@
         },
         "customerPage": "Page the customer sees",
         "actions": {
-            "title": "Actions"
+            "title": "Actions",
+            "cancelOrder": "Cancel the order",
+            "deleteOrder": "Delete this test order"
         },
         "ship": {
             "label": "Mark as shipped",
@@ -610,7 +612,6 @@
             "done": "Order {reference} marked as shipped."
         },
         "cancel": {
-            "label": "Cancel the order",
             "message": "The items go back on sale and no email is sent to the customer. The site does not refund anything: refund the payment in SumUp first.",
             "confirm": "Cancel the order",
             "keep": "Keep the order",
@@ -622,7 +623,6 @@
             "done": "Payment checked: order {reference} is now “{status}”."
         },
         "delete": {
-            "label": "Delete this test order",
             "message": "The order is removed for good. If it was paid, its items go back on sale.",
             "confirm": "Delete",
             "done": "Test order {reference} deleted."

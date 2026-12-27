@@ -89,7 +89,7 @@ function confirmRemove(convention) {
                         <div class="conventions-page__actions">
                             <BaseSwitch :model-value="convention.shown" :label="t('admin.conventions.show', { name: convention.name })" :disabled="selection.locked.value" data-test="convention-shown" @update:model-value="(shown) => toggle(convention, shown)" />
                             <IconButton :icon="Pencil" :label="t('admin.conventions.edit', { name: convention.name })" :disabled="selection.locked.value" @click="openEditor(convention)" />
-                            <ConfirmButton :icon="Trash2" :label="t('admin.conventions.delete', { name: convention.name })" :disabled="selection.locked.value" :message="t('admin.conventions.deleteMessage', { name: convention.name })" @confirm="confirmRemove(convention)" />
+                            <ConfirmButton destructive :icon="Trash2" :label="t('admin.conventions.delete', { name: convention.name })" :disabled="selection.locked.value" :message="t('admin.conventions.deleteMessage', { name: convention.name })" @confirm="confirmRemove(convention)" />
                         </div>
                     </li>
                 </ul>

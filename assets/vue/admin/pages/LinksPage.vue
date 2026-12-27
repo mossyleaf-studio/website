@@ -92,7 +92,7 @@ function confirmRemove(link) {
                         <IconButton :icon="ArrowUp" :label="t('admin.moveUp')" :disabled="selection.locked.value || index === 0" @click="move(index, -1)" />
                         <IconButton :icon="ArrowDown" :label="t('admin.moveDown')" :disabled="selection.locked.value || index === links.length - 1" @click="move(index, 1)" />
                         <IconButton :icon="Pencil" :label="t('admin.links.edit')" :disabled="selection.locked.value" @click="openEditor(link)" />
-                        <ConfirmButton :icon="Trash2" :label="t('admin.links.delete')" :disabled="selection.locked.value" :message="t('admin.links.deleteMessage', { title: link.title })" @confirm="confirmRemove(link)" />
+                        <ConfirmButton destructive :icon="Trash2" :label="t('admin.links.delete')" :disabled="selection.locked.value" :message="t('admin.links.deleteMessage', { title: link.title })" @confirm="confirmRemove(link)" />
                     </div>
                 </li>
             </VueDraggable>

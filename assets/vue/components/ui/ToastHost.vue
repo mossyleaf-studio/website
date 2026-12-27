@@ -1,5 +1,5 @@
 <script setup>
-import { nextTick } from 'vue';
+import { nextTick, onBeforeUnmount, onMounted } from 'vue';
 import { CircleAlert, CircleCheck, Info, X } from '@lucide/vue';
 import { ToastClose, ToastDescription, ToastProvider, ToastRoot, ToastViewport } from 'reka-ui';
 import { useI18n } from 'vue-i18n';
@@ -13,6 +13,7 @@ const { toasts, dismiss } = useToast();
 const LEAVE_MS = 200;
 
 let giveBack = null;
+const leaving = new Set();
 
 function rememberOrigin(event) {
     const origin = event.relatedTarget;
@@ -23,9 +24,25 @@ function onOpenChange(id, open) {
     if (open) return;
     const host = document.querySelector('.toast-host');
     const held = host?.contains(document.activeElement);
+    leaving.add(id);
     setTimeout(() => dismiss(id), LEAVE_MS);
     if (held) nextTick(() => giveBack?.(host));
 }
+
+function takeEscapeOverDialog(event) {
+    if (event.key !== 'Escape' || !document.querySelector('.modal')) return;
+    const latest = toasts.findLast((toast) => !leaving.has(toast.id));
+    if (!latest) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const host = document.querySelector('.toast-host');
+    const held = host?.contains(document.activeElement);
+    dismiss(latest.id);
+    if (held) nextTick(() => giveBack?.(host));
+}
+
+onMounted(() => window.addEventListener('keydown', takeEscapeOverDialog, true));
+onBeforeUnmount(() => window.removeEventListener('keydown', takeEscapeOverDialog, true));
 </script>
 
 <template>

@@ -6,9 +6,11 @@ import BaseButton from '../../components/ui/BaseButton.vue';
 import BaseModal from '../../components/ui/BaseModal.vue';
 import BaseSwitch from '../../components/ui/BaseSwitch.vue';
 import EmptyState from '../../components/ui/EmptyState.vue';
+import FormActions from '../../components/ui/FormActions.vue';
 import IconButton from '../../components/ui/IconButton.vue';
 import LocalizedField from '../../components/ui/LocalizedField.vue';
 import { ApiError } from '../../composables/useApi.js';
+import { useFormDirty } from '../../composables/useFormDirty.js';
 import { useToast } from '../../composables/useToast.js';
 import { LIMITS } from '../limits.js';
 import { bulkProgress } from '../useSelection.js';
@@ -44,6 +46,7 @@ watch(collections, (list) => {
 }, { immediate: true });
 
 const changed = (collection) => labels[collection.id].en !== collection.label || labels[collection.id].fr !== collection.labelFr;
+const { dirty } = useFormDirty(() => open.value && collections.value.some(changed));
 
 async function move(index, offset) {
     const before = collections.value;
@@ -81,7 +84,7 @@ async function submit() {
 </script>
 
 <template>
-    <BaseModal v-model:open="open" :title="t('admin.collections.title')">
+    <BaseModal v-model:open="open" variant="large" :dirty="dirty" :title="t('admin.collections.title')">
         <form ref="form" class="collection-names" data-test="collection-settings" @submit.prevent="submit">
             <EmptyState v-if="!collections.length" :icon="Layers" :title="t('admin.collections.empty')" :hint="t('admin.collections.emptyDetail')" />
             <template v-else>
@@ -107,10 +110,10 @@ async function submit() {
                         <IconButton :icon="ArrowDown" :label="t('admin.collections.moveDown', { name: collection.name })" :disabled="moving || toggling > 0 || bulkProgress !== null || index === collections.length - 1" data-test="collection-move-down" @click="move(index, 1)" />
                     </div>
                 </div>
-                <div class="actions-row">
+                <FormActions>
                     <BaseButton variant="ghost" @click="open = false">{{ t('common.cancel') }}</BaseButton>
                     <BaseButton type="submit" :loading="saving" data-test="collections-save">{{ t('admin.collections.save') }}</BaseButton>
-                </div>
+                </FormActions>
             </template>
         </form>
     </BaseModal>

@@ -7,6 +7,7 @@ import '@fontsource-variable/quicksand/wght.css';
 import BaseButton from '../../components/ui/BaseButton.vue';
 import FormField from '../../components/ui/FormField.vue';
 import { useSavedTick } from '../../composables/useSavedTick.js';
+import { useFormDirty } from '../../composables/useFormDirty.js';
 import { useToast } from '../../composables/useToast.js';
 import { usePreview, useTexts } from '../useContent.js';
 
@@ -41,6 +42,7 @@ Object.keys(ROLES).forEach((role) => {
 });
 
 const changedRoles = computed(() => Object.keys(ROLES).filter((role) => form[role].trim() !== saved(role)));
+useFormDirty(() => changedRoles.value.length > 0);
 
 function googleStylesheet(family) {
     return `https://fonts.googleapis.com/css2?family=${encodeURIComponent(family).replace(/%20/g, '+')}:wght@300;400;700&display=swap`;

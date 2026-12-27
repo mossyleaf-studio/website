@@ -1,4 +1,5 @@
 {
+    "leave": "Quitter sans enregistrer ? Vos modifications seront perdues.",
     "nav": {
         "label": "Sections de l’admin",
         "texts": "Textes",
@@ -401,8 +402,7 @@
             "on": "Les visiteurs voient ce produit.",
             "off": "Masqué dans la boutique."
         },
-        "loadFailed": "Le produit n’a pas pu être chargé",
-        "leave": "Quitter sans enregistrer ? Vos modifications des textes de la boutique seront perdues."
+        "loadFailed": "Le produit n’a pas pu être chargé"
     },
     "categories": {
         "title": "Noms et ordre des catégories",
@@ -599,7 +599,9 @@
         },
         "customerPage": "Page vue par le client",
         "actions": {
-            "title": "Actions"
+            "title": "Actions",
+            "cancelOrder": "Annuler la commande",
+            "deleteOrder": "Supprimer cette commande de test"
         },
         "ship": {
             "label": "Marquer comme expédiée",
@@ -610,7 +612,6 @@
             "done": "Commande {reference} marquée comme expédiée."
         },
         "cancel": {
-            "label": "Annuler la commande",
             "message": "Les articles sont remis en vente et aucun email n’est envoyé au client. Le site ne rembourse rien : remboursez d’abord le paiement dans SumUp.",
             "confirm": "Annuler la commande",
             "keep": "Garder la commande",
@@ -622,7 +623,6 @@
             "done": "Paiement vérifié : la commande {reference} est maintenant « {status} »."
         },
         "delete": {
-            "label": "Supprimer cette commande de test",
             "message": "La commande est supprimée définitivement. Si elle était payée, ses articles sont remis en vente.",
             "confirm": "Supprimer",
             "done": "Commande de test {reference} supprimée."

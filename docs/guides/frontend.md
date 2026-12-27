@@ -19,7 +19,9 @@ Read it before touching `assets/` or `templates/`. The house rules are in [`CLAU
 
 - **Buttons** (`BaseButton`): variants `primary`, `secondary`, `ghost`, `inverse`, `danger` and `delete` (red text and trash icon, no border: a deletion outside a dialog or the selection bar). A pressed button shrinks lightly (not `ghost`); the spinner lies over the hidden label, so the size holds. `:saved` draws a tick and « Saved » for 1.5 s after a form that stays on screen has saved (`composables/useSavedTick.js`); the message « Saved. » still shows.
 - **Badges** (`StatusBadge`): four tones, soft fill, no border, one decorative icon each: `neutral` circle, `warning` clock, `danger` triangle, `success` tick. `icon` replaces it (studio pick star, no photo, French missing, hidden crossed eye, test order flask).
-- **Messages** (`ToastHost`): an icon per kind, stacked, sliding, swiped away to the right; closing a focused one gives the focus back. A click on one does not close the dialog under it.
+- **Dialogs** (ported from mossytrunk): `BaseModal` has a fixed header, a scrolling body and, through `FormActions`, a sticky action row; `variant="large"` for heavy forms (90 % of the window, a bottom sheet at 40rem or less). Motion is in `base.css` (none with reduced motion). The parent passes `:dirty`: Escape, the cross and a click outside then open the « Discard what you typed? » question; the form's Cancel closes at once. Every confirmation is `ConfirmDialog` (`ConfirmButton` triggers it; `destructive` for deletions and cancellations); it freezes its texts when asked, so nothing changes while it leaves.
+- **Unsaved input**: every form calls `useFormDirty(getter)`, which compares with the value at the last `settle()`; `router.js` asks before another page and `beforeunload` before leaving the site, query changes excepted.
+- **Messages** (`ToastHost`): an icon per kind, stacked, sliding, swiped away to the right; closing a focused one gives the focus back. A click on one does not close the dialog under it, and Escape over a dialog closes the latest message only.
 - **Notice** (`components/ui/Notice.vue`, not the shop's `site/components/Notice.vue`): a banner with tone `warning`, `danger` or `success`, its icon, soft fill and an optional `action` slot on the right.
 
 ## Shared tokens and motion (admin and sign-in)
@@ -39,7 +41,7 @@ The style shared with mossytrunk is held by `bin/rules_local.py` (run by `make r
 | `accent-border` | a border in the accent colour means a state (selected, current, hover, focus…), never decoration |
 | `page-header` | one primary action in a `PageHeader`, no icon-only button |
 | `data-table`, `plain-list` | a table or a list of data goes through `components/ui/DataTable.vue` (it comes with #63) |
-| `form-dirty` | a form reports its unsaved input with `useFormDirty` (it comes with #62) |
+| `form-dirty` | a form reports its unsaved input with `useFormDirty` (`composables/useFormDirty.js`) |
 | `computed-default` | a placeholder that shows a computed value says where it comes from |
 | `dialog-wording` | a button names its action, never OK, Yes or Confirm; no « Are you sure » |
 | `restricted` | the patterns of `rules.json`: no side panel, pop-ins through `BaseModal`, the danger style for deletions only, four badge tones, empty cells left blank, row actions that name their row, fixed tracks in repeated rows |

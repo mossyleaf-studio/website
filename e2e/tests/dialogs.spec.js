@@ -1,0 +1,70 @@
+import { expect, test } from './support/test.js';
+import { signIn } from './support/session.js';
+
+test.beforeEach(({ page }) => signIn(page));
+
+const question = (page) => page.getByRole('alertdialog', { name: 'Discard what you typed?' });
+
+test('a dialog with typed text asks before closing, and closes at once without any', async ({ page }) => {
+    await page.goto('/admin/links');
+    const add = page.getByTestId('link-add');
+    const form = page.getByTestId('link-editor');
+    await add.click();
+    await page.keyboard.press('Escape');
+    await expect(form).toHaveCount(0);
+    await expect(add).toBeFocused();
+
+    await add.click();
+    const address = form.locator('input[name="url"]');
+    await address.fill('https://example.org');
+    await page.mouse.click(5, 5);
+    await expect(question(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(question(page)).toHaveCount(0);
+    await expect(address).toHaveValue('https://example.org');
+
+    await page.keyboard.press('Escape');
+    await question(page).getByRole('button', { name: 'Discard the input' }).click();
+    await expect(form).toHaveCount(0);
+    await expect(add).toBeFocused();
+});
+
+test('Escape over a message closes the message and keeps the dialog and its text', async ({ page }) => {
+    await page.route('**/api/admin/conventions', (route) => (route.request().method() === 'POST' ? route.fulfill({ status: 500, json: {} }) : route.continue()));
+    await page.goto('/admin/conventions');
+    await page.getByTestId('convention-add').click();
+    const form = page.getByTestId('convention-editor');
+    await form.locator('input[name="name"]').fill('Kept fair');
+    await form.locator('input[name="place"]').fill('Lyon');
+    await form.locator('input[name="startsOn"]').fill('2030-01-01');
+    await form.locator('input[name="endsOn"]').fill('2030-01-02');
+    await form.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByTestId('toast')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('toast')).toHaveCount(0);
+    await expect(question(page)).toHaveCount(0);
+    await expect(form.locator('input[name="name"]')).toHaveValue('Kept fair');
+});
+
+test('leaving a page form with unsaved text asks first', async ({ page }) => {
+    await page.goto('/admin/settings');
+    await page.getByTestId('zone-fr-price').or(page.locator('[data-test^="zone-"][data-test$="-price"]')).first().fill('123');
+    const asked = page.waitForEvent('dialog');
+    await page.getByRole('link', { name: 'Links', exact: true }).click();
+    await (await asked).dismiss();
+    await expect(page).toHaveURL(/\/admin\/settings$/);
+});
+
+for (const width of [390, 1440]) {
+    test(`the save button and the link form of the editor stay on screen at ${width} px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 700 });
+        await page.goto('/admin/conventions');
+        await page.getByTestId('convention-add').click();
+        const form = page.getByTestId('convention-editor');
+        await expect(form.getByRole('button', { name: 'Save' })).toBeInViewport({ ratio: 1 });
+        await form.locator('[data-name="noteFr"]').locator('xpath=ancestor::*[contains(@class,"rich-text")][1]').getByRole('button', { name: 'Link', exact: true }).click();
+        const box = await page.locator('.rich-text__link').boundingBox();
+        expect(box.x).toBeGreaterThanOrEqual(8);
+        expect(box.x + box.width).toBeLessThanOrEqual(width - 8);
+    });
+}

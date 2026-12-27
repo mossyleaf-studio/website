@@ -13,6 +13,8 @@ The shell around every admin page.
 - `adm-toast` toasts at the bottom ("Saved.", deleted, errors), each with the icon of its kind, stacked, closed by the cross, Escape or a swipe to the right.
 - `adm-saved` a save button shows a tick and "Saved" / "Enregistré" for 1.5 s (product texts, Texts sections, fonts, legal page, shipping zone).
 - `adm-selection` bottom bar when rows are selected: "{count} selected", "Deselect", page actions; Esc clears the selection.
+- `adm-unsaved` leaving an admin page with unsaved text asks « Leave without saving? » (browser confirm; browser prompt on reload, close, language, sign-out).
+- `adm-discard` a dialog with unsaved text asks « Discard what you typed? » (`alertdialog`: "Keep editing", "Discard the input") on Escape, cross or click outside; Cancel closes at once; Escape over a message closes the message first.
 - `adm-confirm` delete buttons that ask twice ("Delete", "This cannot be undone.") and alert dialogs.
 - `adm-menus` the account menu, select lists and the rich text link form open and close with a short scale and fade; a closing one takes no click or key, and the focus is back on what opened it. None of it under reduced motion.
 - `adm-localized` English and French fields side by side; "Empty: French pages show the English text."
