@@ -85,7 +85,7 @@ const actions = [
 
             <p v-else-if="!loaded && !orders.length" class="orders-page__note" role="status" data-test="orders-loading">{{ t('admin.orders.loading') }}</p>
 
-            <EmptyState v-else-if="!orders.length" :icon="ShoppingBag" :title="t('admin.orders.empty')" :hint="t('admin.orders.emptyHint')" data-test="orders-empty" />
+            <EmptyState v-else-if="!orders.length && !shown.length" :icon="ShoppingBag" :title="t('admin.orders.empty')" :hint="t('admin.orders.emptyHint')" data-test="orders-empty" />
 
             <template v-else>
                 <ListToolbar :count="t('admin.orders.count', { count: rows.length }, rows.length)">
