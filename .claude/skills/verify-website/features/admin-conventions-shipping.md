@@ -5,7 +5,7 @@ Conventions are the dates the studio sells at (live at once, no Publish). Shippi
 ## Sub-features
 
 - `conv-add` "Add a convention" opens the editor.
-- `conv-lists` cards "Upcoming" and "Past" with a select-all checkbox; a row: name, place and days, "Show {name}" switch, pencil, trash; badges "Hidden" and "From MossyTrunk" when they apply.
+- `conv-lists` cards "Upcoming" and "Past" with a select-all checkbox; a row: name, place and days, "Show {name}" switch, pencil, trash; badges "Hidden" (crossed-out eye) and "From MossyTrunk" (circle) when they apply.
 - `conv-shown` the switch is live, no Publish; a hidden convention is nowhere in the shop, preview included.
 - `conv-sourced` one that came from a MossyTrunk event (`PUT /integrations/catalogue`, `events`) arrives hidden; its editor shows a hint and Name, Place, First day and Last day are read-only; Website and Note stay editable.
 - `conv-editor` dialog "New convention" / "Edit the convention": Name, Place, First day, Last day, Website, Note (EN and FR, rich text editor saved as Markdown: `[data-name="note"]`, `[data-name="noteFr"]`; Escape in its link form closes only the form, a second Escape closes the dialog).

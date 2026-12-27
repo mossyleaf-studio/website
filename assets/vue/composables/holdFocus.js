@@ -14,8 +14,9 @@ export function holdFocus(element) {
         if (block.matches(POP_IN)) break;
     }
 
-    return () => {
-        if (document.activeElement && document.activeElement !== document.body) return;
+    return (leaving) => {
+        const active = document.activeElement;
+        if (active && active !== document.body && !leaving?.contains(active)) return;
         for (const { block, position } of places) {
             if (!block.isConnected) continue;
             const controls = controlsIn(block);

@@ -6,6 +6,7 @@ import '@fontsource/huninn/latin-400.css';
 import '@fontsource-variable/quicksand/wght.css';
 import BaseButton from '../../components/ui/BaseButton.vue';
 import FormField from '../../components/ui/FormField.vue';
+import { useSavedTick } from '../../composables/useSavedTick.js';
 import { useToast } from '../../composables/useToast.js';
 import { usePreview, useTexts } from '../useContent.js';
 
@@ -25,6 +26,7 @@ const ROLES = {
 
 const form = reactive({ heading: '', body: '' });
 const saving = ref(false);
+const { ticked, tick, untick } = useSavedTick();
 
 loadFontFamilies().catch(() => {});
 
@@ -66,12 +68,16 @@ const sampleStyle = (role) => ({ fontFamily: `'${samples.value[role].family}', c
 
 async function submit() {
     saving.value = true;
+    untick();
     let done = true;
     for (const [role, family] of changedRoles.value.map((changed) => [changed, form[changed].trim()])) {
         done = await toast.attempt(() => chooseFont(role, family));
         if (!done) break;
     }
-    if (done) toast.success(t('admin.saved'));
+    if (done) {
+        tick();
+        toast.success(t('admin.saved'));
+    }
     saving.value = false;
 }
 </script>
@@ -100,7 +106,7 @@ async function submit() {
         </div>
         <div class="font-section__actions">
             <BaseButton v-if="changedRoles.length" variant="ghost" @click="reset">{{ t('common.cancel') }}</BaseButton>
-            <BaseButton type="submit" :loading="saving" :disabled="!changedRoles.length">{{ t('common.save') }}</BaseButton>
+            <BaseButton type="submit" :loading="saving" :saved="Boolean(ticked)" :disabled="!changedRoles.length">{{ t('common.save') }}</BaseButton>
         </div>
     </form>
 </template>

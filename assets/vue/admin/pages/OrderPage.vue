@@ -1,5 +1,5 @@
 <script setup>
-import { ArrowLeft, CircleAlert, Copy, ExternalLink, PackageX } from '@lucide/vue';
+import { ArrowLeft, CircleAlert, Copy, ExternalLink, PackageX, FlaskConical } from '@lucide/vue';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../components/ui/BaseButton.vue';
@@ -55,7 +55,7 @@ async function copyAddress() {
         <PageHeader v-if="order" :title="order.reference">
             <template #back><RouterLink :to="{ name: 'orders' }"><ArrowLeft size="0.875rem" aria-hidden="true" />{{ t('admin.order.back') }}</RouterLink></template>
             <OrderStatusBadge :status="order.status" data-test="order-status" />
-            <StatusBadge v-if="order.test" tone="warning" data-test="order-test">{{ t('admin.orders.test') }}</StatusBadge>
+            <StatusBadge v-if="order.test" :icon="FlaskConical" data-test="order-test">{{ t('admin.orders.test') }}</StatusBadge>
         </PageHeader>
         <RouterLink v-else class="order-page__back" :to="{ name: 'orders' }"><ArrowLeft size="0.875rem" aria-hidden="true" />{{ t('admin.order.back') }}</RouterLink>
 

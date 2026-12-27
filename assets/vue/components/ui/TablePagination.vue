@@ -83,7 +83,7 @@ const current = computed({
 
         <div class="table-pagination__size">
             {{ t('ui.pagination.perPage') }}
-            <div class="table-pagination__select"><BaseSelect v-model="pageSize" :options="sizeOptions" :disabled="disabled" :aria-label="t('ui.pagination.perPage')" /></div>
+            <BaseSelect v-model="pageSize" :options="sizeOptions" :disabled="disabled" :aria-label="t('ui.pagination.perPage')" size="small" />
         </div>
     </nav>
 </template>
@@ -124,5 +124,4 @@ const current = computed({
 .table-pagination__gap { padding: 0 var(--space-1); }
 
 .table-pagination__size { display: flex; align-items: center; gap: var(--space-2); }
-.table-pagination__select { min-width: 5rem; }
 </style>

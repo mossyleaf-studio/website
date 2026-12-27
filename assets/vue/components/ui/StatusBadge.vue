@@ -1,11 +1,21 @@
 <script setup>
-defineProps({
+import { computed } from 'vue';
+import { Check, Circle, Clock, TriangleAlert } from '@lucide/vue';
+
+const props = defineProps({
     tone: { type: String, default: 'neutral' },
+    icon: { type: [Object, Function], default: null },
 });
+
+const DEFAULT_ICONS = { neutral: Circle, warning: Clock, danger: TriangleAlert, success: Check };
+const drawn = computed(() => props.icon ?? DEFAULT_ICONS[props.tone]);
 </script>
 
 <template>
-    <span :class="['status-badge', `status-badge--${tone}`]"><slot /></span>
+    <span :class="['status-badge', `status-badge--${tone}`]">
+        <component :is="drawn" size="0.75rem" :stroke-width="2" aria-hidden="true" />
+        <slot />
+    </span>
 </template>
 
 <style scoped>
@@ -13,17 +23,18 @@ defineProps({
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
-    padding: 0.125rem var(--space-2);
-    border: 0.0625rem solid var(--color-border-strong);
+    height: 1.25rem;
+    padding: 0 var(--space-2);
     border-radius: var(--radius-pill);
-    background: var(--color-surface);
+    background: var(--color-bg);
     color: var(--color-muted);
     font-size: var(--font-size-xs);
-    font-weight: 600;
+    font-weight: 500;
     white-space: nowrap;
 }
 
-.status-badge--warning { border-color: var(--color-warning); background: var(--color-warning-soft); color: var(--color-ink); }
-.status-badge--success { border-color: var(--color-success); background: var(--color-success-soft); color: var(--color-ink); }
-.status-badge--danger { border-color: var(--color-danger); background: var(--color-danger-soft); color: var(--color-ink); }
+.status-badge svg { flex-shrink: 0; }
+.status-badge--warning { background: var(--color-warning-soft); color: var(--color-warning); }
+.status-badge--danger { background: var(--color-danger-soft); color: var(--color-danger); }
+.status-badge--success { background: var(--color-success-soft); color: var(--color-success); }
 </style>

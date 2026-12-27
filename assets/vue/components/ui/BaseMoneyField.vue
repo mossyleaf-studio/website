@@ -33,5 +33,9 @@ function update(event) {
 </script>
 
 <template>
-    <input v-bind="$attrs" :value="text" type="text" inputmode="decimal" autocomplete="off" :aria-invalid="invalid ? 'true' : null" @input="update" />
+    <input class="money-field" v-bind="$attrs" :value="text" type="text" inputmode="decimal" autocomplete="off" :aria-invalid="invalid ? 'true' : null" @input="update" />
 </template>
+
+<style scoped>
+.money-field { font-variant-numeric: tabular-nums; }
+</style>

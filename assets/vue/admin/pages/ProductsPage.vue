@@ -1,5 +1,5 @@
 <script setup>
-import { ArrowDown, ArrowUp, CircleAlert, GripVertical, ImageOff, Layers, Package, Pencil, SearchX, Star, Tags } from '@lucide/vue';
+import { ArrowDown, ArrowUp, CircleAlert, GripVertical, ImageOff, Layers, Package, Pencil, SearchX, Star, Tags, Languages } from '@lucide/vue';
 import { computed, nextTick, ref, watch } from 'vue';
 import { VueDraggable } from 'vue-draggable-plus';
 import { useI18n } from 'vue-i18n';
@@ -25,6 +25,7 @@ import { canShift, collectionLabel, completeness, filterProducts, pageFromQuery,
 import { useSelection } from '../useSelection.js';
 import { useCategories, useCollections, useProducts } from '../useShop.js';
 
+const GAP_ICONS = { noPhoto: ImageOff, frenchMissing: Languages };
 const { t } = useI18n();
 const toast = useToast();
 const route = useRoute();
@@ -161,9 +162,9 @@ function toggle(product, visible) {
                                 <RouterLink class="products-page__name" :title="heading(product)" :to="{ name: 'product', params: { id: product.id }, query: pageQuery }">{{ heading(product) }}</RouterLink>
                                 <p class="products-page__meta">{{ product.reference }} · {{ product.category.name }}<template v-if="product.collection"> · {{ collectionLabel(product.collection, currentLanguage()) }}</template></p>
                                 <div class="products-page__chips">
-                                    <StatusBadge v-if="product.picked" data-test="product-picked"><Star size="0.75rem" aria-hidden="true" />{{ t('admin.products.picked') }}</StatusBadge>
+                                    <StatusBadge v-if="product.picked" :icon="Star" data-test="product-picked">{{ t('admin.products.picked') }}</StatusBadge>
                                     <StatusBadge v-if="product.retired" data-test="product-retired">{{ t('admin.products.retired') }}</StatusBadge>
-                                    <StatusBadge v-for="gap in completeness(product)" :key="gap" tone="warning" data-test="product-chip">{{ t(`admin.products.chips.${gap}`) }}</StatusBadge>
+                                    <StatusBadge v-for="gap in completeness(product)" :key="gap" tone="warning" :icon="GAP_ICONS[gap]" data-test="product-chip">{{ t(`admin.products.chips.${gap}`) }}</StatusBadge>
                                 </div>
                             </div>
                             <p class="products-page__price tabular">{{ formatPrice(product.price, intlLocale()) }}</p>

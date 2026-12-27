@@ -18,7 +18,7 @@ defineProps({
     <TooltipRoot>
         <TooltipTrigger as-child>
             <button v-keep-focus type="button" :class="['icon-button', `icon-button--${variant}`]" :aria-label="label" :aria-pressed="pressed" :aria-disabled="disabled || undefined" v-bind="$attrs" @click.capture="ignoreUnavailable($event, disabled)">
-                <component :is="icon" size="1.125rem" :stroke-width="2" aria-hidden="true" />
+                <component :is="icon" size="1.0625rem" :stroke-width="1.75" aria-hidden="true" />
             </button>
         </TooltipTrigger>
         <TooltipPortal>
@@ -42,7 +42,11 @@ defineProps({
     background: none;
     color: var(--color-muted);
     cursor: pointer;
-    transition: color var(--transition), background var(--transition), border-color var(--transition);
+    transition: color var(--transition), background var(--transition), border-color var(--transition), transform var(--duration-160) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .icon-button:active:not([aria-disabled="true"]) { transform: scale(0.97); }
 }
 
 .icon-button:hover:not([aria-disabled="true"]) { color: var(--color-ink); background: var(--color-bg); border-color: var(--color-border); }

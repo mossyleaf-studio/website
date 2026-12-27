@@ -80,7 +80,7 @@ async function deleteOrder() {
                 <ConfirmButton variant="danger" :disabled="busy" :label="t('admin.order.cancel.label')" :confirm-label="t('admin.order.cancel.confirm')" :cancel-label="t('admin.order.cancel.keep')" :message="t('admin.order.cancel.message')" @confirm="cancelOrder" />
             </span>
             <span v-if="actions.includes('delete')" class="order-actions__confirm" data-test="order-delete">
-                <ConfirmButton variant="danger" :disabled="busy" :label="t('admin.order.delete.label')" :confirm-label="t('admin.order.delete.confirm')" :message="t('admin.order.delete.message')" @confirm="deleteOrder" />
+                <ConfirmButton variant="delete" :disabled="busy" :label="t('admin.order.delete.label')" :confirm-label="t('admin.order.delete.confirm')" :message="t('admin.order.delete.message')" @confirm="deleteOrder" />
             </span>
         </div>
         <p v-if="actions.includes('checkPayment')" class="order-actions__hint">{{ t('admin.order.checkPayment.hint') }}</p>

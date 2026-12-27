@@ -1,5 +1,5 @@
 <script setup>
-import { CircleAlert, SearchX, ShoppingBag } from '@lucide/vue';
+import { CircleAlert, SearchX, ShoppingBag, FlaskConical } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../components/ui/BaseButton.vue';
@@ -106,7 +106,7 @@ const actions = [
                             <span class="orders-page__check"><SelectCheck :model-value="selection.has(order.id)" :label="t('admin.orders.bulk.select', { reference: order.reference })" :disabled="selection.locked.value" data-test="select-row" @update:model-value="(checked) => selection.set(order.id, checked)" /></span>
                             <span class="orders-page__ref">
                                 <RouterLink class="orders-page__link" :to="{ name: 'order', params: { id: order.id } }" :aria-label="t('admin.orders.open', { reference: order.reference })">{{ order.reference }}</RouterLink>
-                                <StatusBadge v-if="order.test" tone="warning" data-test="order-test">{{ t('admin.orders.test') }}</StatusBadge>
+                                <StatusBadge v-if="order.test" :icon="FlaskConical" data-test="order-test">{{ t('admin.orders.test') }}</StatusBadge>
                             </span>
                             <span class="orders-page__date">{{ day.format(new Date(order.placedAt)) }}</span>
                             <span class="orders-page__customer" :title="order.name">{{ order.name }}</span>

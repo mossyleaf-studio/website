@@ -13,7 +13,7 @@ Products come from mossytrunk (reference, name, category, price, stock, variants
 - `prods-states` "No product yet", "No product matches", "The products could not be loaded".
 - `cats-dialog` "Category names and order": French and English name per category, move arrows, "Save the names".
 - `colls-dialog` "Collections": names, switch "Shown on the site" / "Hidden from the site", "{count} products on sale", move arrows, "Save the names".
-- `prod-back` "All products", title, reference, "Retired" badge.
+- `prod-back` "All products", title, reference, "Retired" badge (soft, with a circle).
 - `prod-preview` "Preview in the shop" (`/beta/en/shop/<slug>`).
 - `prod-texts` "Shop texts": Title and Description (rich text editor saved as Markdown) in EN and FR, Address (slug), Save.
 - `prod-photos` "Photos": "Add photos", grid with "Cover" badge, move arrows, delete.

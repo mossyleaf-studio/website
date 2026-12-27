@@ -1,5 +1,5 @@
 <script setup>
-import { CalendarDays, Pencil, Plus, Trash2 } from '@lucide/vue';
+import { CalendarDays, Pencil, Plus, Trash2, EyeOff } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../components/ui/BaseButton.vue';
@@ -82,7 +82,7 @@ function confirmRemove(convention) {
                             <p class="conventions-page__name">{{ convention.name }}</p>
                             <p class="conventions-page__meta">{{ convention.place }} · {{ days(convention) }}</p>
                             <p v-if="convention.sourced || !convention.shown" class="conventions-page__badges">
-                                <StatusBadge v-if="!convention.shown" tone="warning" data-test="convention-hidden">{{ t('admin.conventions.hidden') }}</StatusBadge>
+                                <StatusBadge v-if="!convention.shown" tone="warning" :icon="EyeOff" data-test="convention-hidden">{{ t('admin.conventions.hidden') }}</StatusBadge>
                                 <StatusBadge v-if="convention.sourced" data-test="convention-sourced">{{ t('admin.conventions.sourced') }}</StatusBadge>
                             </p>
                         </div>

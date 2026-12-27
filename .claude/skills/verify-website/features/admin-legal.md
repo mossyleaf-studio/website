@@ -5,7 +5,7 @@ Three texts per language: Terms of sale, Legal notice, Privacy policy. They wait
 ## Sub-features
 
 - `legal-tabs` tabs Terms of sale, Legal notice, Privacy policy.
-- `legal-hidden` badge "Empty: not shown in the shop".
+- `legal-hidden` badge "Empty: not shown in the shop" with a crossed-out eye.
 - `legal-changed` "Last changed {when}" / "Never written", "Preview in the shop".
 - `legal-form` rich text editor in English and French (toolbar: heading, subheading, bold, italic, strikethrough, lists, quote, link, table, rule, undo, redo; the text is saved as Markdown) with its counter; Save.
 

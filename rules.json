@@ -43,8 +43,7 @@
     ],
     "spacingScale": {
         "assets/vue/admin/pages/OrdersPage.vue": 1,
-        "assets/vue/admin/pages/ProductPage.vue": 1,
-        "assets/vue/components/ui/ToastHost.vue": 2
+        "assets/vue/admin/pages/ProductPage.vue": 1
     },
     "fontSizeScale": {
         "assets/vue/admin/AdminShell.vue": 1,
@@ -58,8 +57,7 @@
     "accentBorder": {
         "assets/vue/admin/AdminShell.vue": "until #60: the edge of the current entry goes away",
         "assets/vue/admin/components/ArtworkCard.vue": "the featured picture, a chosen state",
-        "assets/vue/admin/components/ProductPhotos.vue": "the cover, a chosen state",
-        "assets/vue/components/ui/ToastHost.vue": "until #59: the edge of a message becomes an icon"
+        "assets/vue/admin/components/ProductPhotos.vue": "the cover, a chosen state"
     },
     "dataTable": {
         "assets/vue/admin/pages/ProductPage.vue": "until #65"

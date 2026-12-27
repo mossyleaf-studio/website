@@ -16,6 +16,10 @@ function dismiss(id) {
     }
 }
 
+export function resetToastsForTests() {
+    state.toasts.splice(0);
+}
+
 async function attempt(action, successMessage = null) {
     try {
         await action();

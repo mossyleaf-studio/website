@@ -7,6 +7,7 @@ import BaseSwitch from '../../components/ui/BaseSwitch.vue';
 import FormField from '../../components/ui/FormField.vue';
 import PageHeader from '../../components/ui/PageHeader.vue';
 import { ApiError } from '../../composables/useApi.js';
+import { useSavedTick } from '../../composables/useSavedTick.js';
 import { useToast } from '../../composables/useToast.js';
 import { LIMITS } from '../limits.js';
 import { useShippingZones } from '../useShop.js';
@@ -28,14 +29,18 @@ load().then(() => {
     }
 });
 
+const { ticked, tick, untick } = useSavedTick();
+
 async function submit(code) {
     if (malformed[code].price || malformed[code].freeFrom) {
         return;
     }
     saving.value = code;
     errors[code] = {};
+    untick();
     try {
         await save(code, { ...drafts[code], price: drafts[code].price ?? 0 });
+        tick(code);
         toast.success(t('admin.saved'));
     } catch (error) {
         if (error instanceof ApiError && error.violations.length) {
@@ -78,7 +83,7 @@ const amountError = (code, field) => (malformed[code][field] ? t('admin.shipping
                         </FormField>
                     </div>
                     <div class="actions-row">
-                        <BaseButton type="submit" :loading="saving === zone.code" :data-test="`zone-${zone.code}-save`">{{ t('admin.shipping.save', { zone: t(`admin.shipping.zones.${zone.code}`) }) }}</BaseButton>
+                        <BaseButton type="submit" :loading="saving === zone.code" :saved="ticked === zone.code" :data-test="`zone-${zone.code}-save`">{{ t('admin.shipping.save', { zone: t(`admin.shipping.zones.${zone.code}`) }) }}</BaseButton>
                     </div>
                 </form>
             </li>
