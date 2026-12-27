@@ -1,5 +1,5 @@
 <script setup>
-import { ExternalLink } from '@lucide/vue';
+import { ExternalLink, EyeOff } from '@lucide/vue';
 import { computed, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../components/ui/BaseButton.vue';
@@ -8,6 +8,7 @@ import LocalizedField from '../../components/ui/LocalizedField.vue';
 import PageHeader from '../../components/ui/PageHeader.vue';
 import StatusBadge from '../../components/ui/StatusBadge.vue';
 import { ApiError } from '../../composables/useApi.js';
+import { useSavedTick } from '../../composables/useSavedTick.js';
 import { useToast } from '../../composables/useToast.js';
 import { dateFormat } from '../../i18n/locale.js';
 import { LIMITS } from '../limits.js';
@@ -21,6 +22,7 @@ const current = ref(null);
 const drafts = reactive({});
 const errors = ref({});
 const saving = ref(false);
+const { ticked, tick, untick } = useSavedTick();
 
 const page = computed(() => legalPages.value.find((candidate) => candidate.kind === current.value));
 const empty = computed(() => page.value.text.trim() === '' && page.value.textFr.trim() === '');
@@ -40,10 +42,13 @@ function changedOn(value) {
 }
 
 async function submit() {
+    const kind = current.value;
     saving.value = true;
     errors.value = {};
+    untick();
     try {
-        await save(current.value, { text: drafts[current.value].en, textFr: drafts[current.value].fr });
+        await save(kind, { text: drafts[kind].en, textFr: drafts[kind].fr });
+        tick(kind);
         toast.success(t('admin.saved'));
     } catch (error) {
         if (error instanceof ApiError && error.violations.length) {
@@ -76,7 +81,7 @@ async function submit() {
 
             <form v-if="page && drafts[current]" class="legal-page__form" data-test="legal-form" @submit.prevent="submit">
                 <div class="legal-page__status">
-                    <StatusBadge v-if="empty" tone="warning" data-test="legal-hidden">{{ t('admin.legal.hidden') }}</StatusBadge>
+                    <StatusBadge v-if="empty" tone="warning" :icon="EyeOff" data-test="legal-hidden">{{ t('admin.legal.hidden') }}</StatusBadge>
                     <p class="legal-page__changed">{{ page.updatedAt ? t('admin.legal.changed', { when: changedOn(page.updatedAt) }) : t('admin.legal.neverChanged') }}</p>
                     <a class="legal-page__preview" :href="page.preview[previewLocale]" target="_blank" rel="noopener" data-test="legal-preview">
                         <ExternalLink size="0.9rem" aria-hidden="true" />{{ t('admin.legal.preview') }}
@@ -92,7 +97,7 @@ async function submit() {
                     :errors="{ en: errors.text, fr: errors.textFr }"
                 />
                 <div class="actions-row">
-                    <BaseButton type="submit" :loading="saving">{{ t('common.save') }}</BaseButton>
+                    <BaseButton type="submit" :loading="saving" :saved="ticked === current">{{ t('common.save') }}</BaseButton>
                 </div>
             </form>
         </BaseCard>

@@ -18,29 +18,31 @@ const model = defineModel({ type: Boolean, required: true });
 <style scoped>
 .base-switch {
     position: relative;
+    display: inline-flex;
     flex-shrink: 0;
-    width: 2.5rem;
-    height: 1.5rem;
-    padding: 0;
-    border: 0.0625rem solid var(--color-border-strong);
+    align-items: center;
+    width: 2.25rem;
+    height: 1.25rem;
+    padding: 0.125rem;
+    border: none;
     border-radius: var(--radius-pill);
-    background: var(--color-bg);
+    background: var(--color-border-strong);
     cursor: pointer;
-    transition: background var(--transition), border-color var(--transition);
+    transition: background var(--transition);
 }
 
-.base-switch[data-state="checked"] { border-color: var(--color-accent); background: var(--color-accent); }
+.base-switch[data-state="checked"] { background: var(--color-accent); }
 .base-switch:disabled { opacity: 0.4; cursor: not-allowed; }
 
 .base-switch__thumb {
     display: block;
-    width: 1.125rem;
-    height: 1.125rem;
+    width: 1rem;
+    height: 1rem;
     border-radius: 50%;
-    background: var(--color-muted);
-    transform: translateX(0.1875rem);
-    transition: transform var(--transition), background var(--transition);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-knob);
+    transition: transform var(--transition);
 }
 
-.base-switch__thumb[data-state="checked"] { background: var(--color-on-accent); transform: translateX(1.1875rem); }
+.base-switch__thumb[data-state="checked"] { transform: translateX(1rem); }
 </style>

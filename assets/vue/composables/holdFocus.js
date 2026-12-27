@@ -14,12 +14,18 @@ export function holdFocus(element) {
         if (block.matches(POP_IN)) break;
     }
 
-    return () => {
-        if (document.activeElement && document.activeElement !== document.body) return;
+    return (leaving) => {
+        const active = document.activeElement;
+        if (active && active !== document.body && !leaving?.contains(active)) return;
+        if (element.isConnected && usable(element)) {
+            element.focus();
+            return;
+        }
+        const stays = (control) => usable(control) && !leaving?.contains(control);
         for (const { block, position } of places) {
             if (!block.isConnected) continue;
             const controls = controlsIn(block);
-            const next = controls.slice(position).find(usable) ?? controls.slice(0, position).findLast(usable);
+            const next = controls.slice(position).find(stays) ?? controls.slice(0, position).findLast(stays);
             if (next) {
                 next.focus();
                 return;

@@ -6,7 +6,7 @@ The studio sees paid orders under "To ship", opens one, ships it with a tracking
 
 - `ord-tabs` one segmented control "To ship", "Shipped", "Other", each with a count; the chosen one has a grey background that slides to it.
 - `ord-search` search "Reference, name or email".
-- `ord-row` row: checkbox, reference link, "Test" badge, date, name, country, items, total, state badge.
+- `ord-row` row: checkbox, reference link, neutral "Test" badge with a flask, date, name, country, items, total, state badge.
 - `ord-select` select-all checkbox and bulk bar: "Ship {count} orders" (confirm; mails without tracking) and "Delete {count} test orders".
 - `ord-states` empty and error states: "No order yet", "Nothing to ship", "No order matches", "No match in this tab", loading, load error with "Try again".
 - `ord-page` one order: "All orders" back link, reference title, state and Test badges.
@@ -20,7 +20,7 @@ The studio sees paid orders under "To ship", opens one, ships it with a tracking
 ## How to get to it (user POV)
 
 - `/admin/` and the sign-in land on `/admin/orders`; sidebar Orders; a row link opens `/admin/orders/<id>`.
-- Test orders (placed under `/beta`) show a Test badge; delete is offered only for them.
+- Test orders (placed under `/beta`) show a Test badge; delete is offered only for them ("Delete this test order", red text with a trash icon, no border).
 
 ## Driving it with scripts/verify
 

@@ -9,7 +9,8 @@ The shell around every admin page.
 - `adm-sidebar` brand "mossyleaf.studio" (links to Orders), groups Shop (Orders, Products, Conventions, Shipping) and Site (Texts, Links, Images, Legal pages); the current entry is highlighted; on small screens a scrolling strip.
 - `adm-user` signed-in email, "Public site" (opens `/` in a new tab), "Sign out".
 - `adm-language` button named after the other language ("Français" or "English"): reloads the page in it and remembers it a year in the `locale` cookie of this browser. Without the cookie the browser language decides.
-- `adm-toast` toasts at the bottom ("Saved.", deleted, errors).
+- `adm-toast` toasts at the bottom ("Saved.", deleted, errors), each with the icon of its kind, stacked, closed by the cross, Escape or a swipe to the right.
+- `adm-saved` a save button shows a tick and "Saved" / "Enregistré" for 1.5 s (product texts, Texts sections, fonts, legal page, shipping zone).
 - `adm-selection` bottom bar when rows are selected: "{count} selected", "Deselect", page actions; Esc clears the selection.
 - `adm-confirm` delete buttons that ask twice ("Delete", "This cannot be undone.") and alert dialogs.
 - `adm-menus` select lists and the rich text link form open and close with a short scale and fade; a closing one takes no click or key, and the focus is back on what opened it. None of it under reduced motion.

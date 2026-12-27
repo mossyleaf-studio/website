@@ -17,6 +17,10 @@ watch(open, (opened) => {
     if (opened) giveBack = document.activeElement === document.body ? null : holdFocus(document.activeElement);
 }, { immediate: true, flush: 'sync' });
 
+function keepOnMessage(event) {
+    if (event.target.closest?.('.toast')) event.preventDefault();
+}
+
 function focusFirstField(event) {
     const field = event.target.querySelector('.modal__body :is(input, textarea, button, [role="combobox"])');
     if (field) {
@@ -30,7 +34,7 @@ function focusFirstField(event) {
     <DialogRoot v-model:open="open">
         <DialogPortal>
             <DialogOverlay class="modal">
-                <DialogContent class="modal__panel" :aria-describedby="undefined" @open-auto-focus="focusFirstField" @close-auto-focus="nextTick(giveBack)">
+                <DialogContent class="modal__panel" :aria-describedby="undefined" @interact-outside="keepOnMessage" @open-auto-focus="focusFirstField" @close-auto-focus="nextTick(giveBack)">
                     <header class="modal__header">
                         <DialogTitle class="modal__title">{{ title }}</DialogTitle>
                         <DialogClose class="modal__close" :aria-label="t('common.close')"><X size="1.125rem" aria-hidden="true" /></DialogClose>

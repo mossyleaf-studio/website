@@ -12,6 +12,7 @@ import LocalizedField from '../../components/ui/LocalizedField.vue';
 import PageHeader from '../../components/ui/PageHeader.vue';
 import StatusBadge from '../../components/ui/StatusBadge.vue';
 import { ApiError } from '../../composables/useApi.js';
+import { useSavedTick } from '../../composables/useSavedTick.js';
 import { useToast } from '../../composables/useToast.js';
 import { intlLocale } from '../../i18n/locale.js';
 import ProductPhotos from '../components/ProductPhotos.vue';
@@ -45,6 +46,7 @@ const product = computed(() => products.value.find((candidate) => candidate.id =
 const form = reactive({ title: { en: '', fr: '' }, description: { en: '', fr: '' }, slug: '' });
 const errors = ref({});
 const saving = ref(false);
+const { ticked, tick, untick } = useSavedTick();
 
 function snapshot(current) {
     return { title: { en: current.title, fr: current.titleFr }, description: { en: current.description, fr: current.descriptionFr }, slug: current.slug };
@@ -73,9 +75,11 @@ const heading = computed(() => product.value.title || product.value.displayName)
 async function submit() {
     saving.value = true;
     errors.value = {};
+    untick();
     try {
         await describe(props.id, { title: form.title.en, titleFr: form.title.fr, description: form.description.en, descriptionFr: form.description.fr, slug: form.slug });
         Object.assign(form, snapshot(product.value));
+        tick(props.id);
         toast.success(t('admin.saved'));
     } catch (error) {
         if (error instanceof ApiError && error.violations.length) errors.value = error.fieldErrors;
@@ -138,7 +142,7 @@ function togglePick(picked) {
                             <input v-model="form.slug" type="text" name="slug" :maxlength="LIMITS.productSlug" spellcheck="false" autocapitalize="none" data-test="product-slug" @input="errors.slug = undefined" />
                         </FormField>
                         <div class="actions-row">
-                            <BaseButton type="submit" :loading="saving" :disabled="!changed" data-test="product-save">{{ t('admin.product.texts.save') }}</BaseButton>
+                            <BaseButton type="submit" :loading="saving" :saved="ticked === id" :disabled="!changed" data-test="product-save">{{ t('admin.product.texts.save') }}</BaseButton>
                         </div>
                     </form>
                 </BaseCard>

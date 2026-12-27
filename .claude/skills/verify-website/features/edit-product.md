@@ -6,14 +6,14 @@ Products come from mossytrunk (reference, name, category, price, stock, variants
 
 - `prods-list` rows: checkbox, drag grip, thumbnail, name link, reference, category, collection, chips, price, stock ("{count} in stock" or "Sold out"), show switch, move arrows, pencil.
 - `prods-filter` search "Name, reference or SKU", filters "All categories", "All collections"; "Reordering is off while a search or filter is active."
-- `prods-chips` chips "Studio pick", "Retired", "No photo", "French missing".
+- `prods-chips` soft badges "Studio pick" (one star), "Retired" (neutral circle), "No photo" (crossed-out picture), "French missing" (languages sign).
 - `prods-show` switch "Show "{title}" in the shop".
 - `prods-bulk` selection bar: Show, Hide, "Pick {count} products for the home", Unpick.
 - `prods-page` pagination ("Per page", "First page"...).
 - `prods-states` "No product yet", "No product matches", "The products could not be loaded".
 - `cats-dialog` "Category names and order": French and English name per category, move arrows, "Save the names".
 - `colls-dialog` "Collections": names, switch "Shown on the site" / "Hidden from the site", "{count} products on sale", move arrows, "Save the names".
-- `prod-back` "All products", title, reference, "Retired" badge.
+- `prod-back` "All products", title, reference, "Retired" badge (soft, with a circle).
 - `prod-preview` "Preview in the shop" (`/beta/en/shop/<slug>`).
 - `prod-texts` "Shop texts": Title and Description (rich text editor saved as Markdown) in EN and FR, Address (slug), Save.
 - `prod-photos` "Photos": "Add photos", grid with "Cover" badge, move arrows, delete.

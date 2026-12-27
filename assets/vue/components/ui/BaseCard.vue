@@ -36,9 +36,11 @@ defineProps({
 }
 
 .card__title {
+    min-width: 0;
+    overflow-wrap: anywhere;
     margin: 0;
     color: var(--color-ink);
 }
 
-.card__actions { display: flex; gap: var(--space-2); align-items: center; }
+.card__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; max-width: 100%; }
 </style>

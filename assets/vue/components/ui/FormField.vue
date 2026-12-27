@@ -33,9 +33,9 @@ const hintId = `${id}-hint`;
 </template>
 
 <style scoped>
-.form-field { display: flex; flex-direction: column; gap: var(--space-1); }
+.form-field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .form-field__control { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
-.form-field__label { color: var(--color-muted); font-size: var(--font-size-xs); font-weight: 600; letter-spacing: var(--tracking-caps); text-transform: uppercase; }
-.form-field__hint { overflow-wrap: anywhere; color: var(--color-muted); font-size: var(--font-size-sm); }
+.form-field__label { overflow-wrap: anywhere; color: var(--color-text); font-size: var(--font-size-md); font-weight: 500; }
+.form-field__hint { overflow-wrap: anywhere; color: var(--color-muted); font-size: var(--font-size-sm); line-height: 1.4; }
 .form-field--invalid :deep(:is(.control, .form-field__control > input)) { border-color: var(--color-danger); }
 </style>

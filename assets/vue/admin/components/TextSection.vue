@@ -5,6 +5,7 @@ import BaseButton from '../../components/ui/BaseButton.vue';
 import FormField from '../../components/ui/FormField.vue';
 import LocalizedField from '../../components/ui/LocalizedField.vue';
 import { ApiError } from '../../composables/useApi.js';
+import { useSavedTick } from '../../composables/useSavedTick.js';
 import { useToast } from '../../composables/useToast.js';
 import { useTexts } from '../useContent.js';
 
@@ -25,6 +26,7 @@ const { save } = useTexts();
 const form = reactive({});
 const errors = ref({});
 const saving = ref(false);
+const { ticked, tick, untick } = useSavedTick();
 
 function stored(field) {
     const english = props.values[field.source] ?? '';
@@ -50,8 +52,10 @@ function payload() {
 async function submit() {
     saving.value = true;
     errors.value = {};
+    untick();
     try {
         await save(props.section, payload());
+        tick();
         toast.success(t('admin.saved'));
     } catch (error) {
         if (error instanceof ApiError && error.violations.length) {
@@ -109,7 +113,7 @@ async function submit() {
         </template>
         <div class="text-section__actions">
             <BaseButton v-if="changed" variant="ghost" @click="reset">{{ t('common.cancel') }}</BaseButton>
-            <BaseButton type="submit" :loading="saving" :disabled="!changed">{{ t('common.save') }}</BaseButton>
+            <BaseButton type="submit" :loading="saving" :saved="Boolean(ticked)" :disabled="!changed">{{ t('common.save') }}</BaseButton>
         </div>
     </form>
 </template>
