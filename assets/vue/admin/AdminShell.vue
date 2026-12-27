@@ -228,4 +228,5 @@ const GROUPS = [
 
 <style>
 html:has(.admin) { scroll-padding-top: calc(var(--publish-bar-height) + var(--space-2)); }
+html:has(.admin .selection-bar) { scroll-padding-bottom: calc(var(--selection-bar-size, var(--selection-bar-height)) + 2 * var(--space-4) + env(safe-area-inset-bottom)); }
 </style>

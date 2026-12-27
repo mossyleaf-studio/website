@@ -119,7 +119,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', takeEscapeOverDialog
 
 .toast[data-swipe="move"] { transform: translateX(var(--reka-toast-swipe-move-x)); }
 
+html:has(.selection-bar) .toast-host { translate: 0 calc(-1 * (var(--selection-bar-size, var(--selection-bar-height)) + var(--space-4))); }
+
 @media (prefers-reduced-motion: no-preference) {
+    .toast-host { transition: translate var(--duration-240) var(--ease-in-out); }
     .toast { transition: translate var(--duration-240) var(--ease-in-out); }
     .toast[data-state="open"] { animation: toast-in var(--transition); }
     .toast[data-state="closed"] { animation: toast-out var(--transition); }
@@ -136,6 +139,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', takeEscapeOverDialog
 
 @media (max-width: 48rem) {
     .toast-host { bottom: calc(var(--space-7) + var(--space-6) + var(--space-2) + env(safe-area-inset-bottom)); }
-    body:has(.selection-bar) .toast-host { bottom: calc(var(--space-7) + var(--space-6) + var(--space-2) + var(--selection-bar-height) + env(safe-area-inset-bottom)); }
+    html:has(.selection-bar) .toast-host { translate: 0 calc(-1 * max(0rem, var(--selection-bar-size, var(--selection-bar-height)) + 2 * var(--space-4) - var(--space-7) - var(--space-6) - var(--space-2))); }
 }
 </style>

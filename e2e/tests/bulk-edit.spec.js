@@ -2,6 +2,7 @@ import { expect, test } from './support/test.js';
 import { fillForm, MAILPIT, messages, openCheckout, pay, placePaidOrder } from './support/orders.js';
 import { signIn, unique } from './support/session.js';
 
+const PNG = new URL('./fixtures/fern.png', import.meta.url).pathname;
 const rowOf = (page, testId, attribute, value) => page.locator(`[data-test="${testId}"][${attribute}="${value}"]`);
 const productRow = (page, reference) => rowOf(page, 'product-row', 'data-reference', reference);
 const orderRow = (page, reference) => rowOf(page, 'order-row', 'data-reference', reference);
@@ -203,4 +204,65 @@ test('links: several are ticked and deleted after a confirmation, a cancelled on
     release();
     await expect(row(titles[2])).toHaveCount(0);
     await expect(bar(page)).toHaveCount(0);
+});
+
+for (const path of ['orders', 'products', 'links', 'images', 'conventions']) {
+    test(`${path}: selecting and clearing never moves the rows, and the last row stays above the bar`, async ({ page }) => {
+        for (const width of [390, 1280]) {
+            await page.setViewportSize({ width, height: 700 });
+            if (path === 'orders') await placePaidOrder(page, [{ sku: 'STK-002', quantity: 1 }]);
+            await page.goto(`/admin/${path}`);
+            await page.waitForLoadState('networkidle');
+            if (path === 'images' && width === 390) {
+                await page.locator('input[type="file"]').setInputFiles([PNG, PNG]);
+                await expect(page.getByTestId('select-row')).toHaveCount(2);
+                await page.reload();
+                await page.waitForLoadState('networkidle');
+            }
+            const boxes = page.getByTestId('select-row');
+            await expect(boxes.first()).toBeVisible();
+            const places = () => boxes.evaluateAll((rows) => rows.map((row) => Math.round(row.getBoundingClientRect().top + window.scrollY)));
+            const before = await places();
+            await boxes.first().click();
+            await expect(bar(page)).toHaveCSS('opacity', '1');
+            expect(await places()).toEqual(before);
+            await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+            await expect.poll(async () => (await boxes.last().boundingBox()).y + (await boxes.last().boundingBox()).height - (await bar(page).boundingBox()).y).toBeLessThanOrEqual(0);
+            const scrolled = await page.evaluate(() => window.scrollY);
+            await page.getByTestId('selection-clear').click();
+            await expect(bar(page)).toHaveCount(0);
+            expect(await places()).toEqual(before);
+            expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
+            await expect(page.locator('[role="checkbox"]:focus')).toHaveCount(1);
+        }
+    });
+}
+
+test('products: a refused action leaves the message above the bar, Tab never lands under it and Escape on a row keeps the focus', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 700 });
+    await page.route('**/api/admin/products/*/visibility', (route) => route.abort());
+    await page.goto('/admin/products');
+    await page.getByTestId('select-all').click();
+    await page.getByTestId('bulk-hide').getByRole('button').click();
+    const message = page.getByTestId('toast').first();
+    await expect(message).toBeVisible();
+    await expect(page.getByTestId('bulk-hide').getByRole('button')).toBeFocused();
+    await expect.poll(async () => (await message.boundingBox()).y + (await message.boundingBox()).height - (await bar(page).boundingBox()).y).toBeLessThanOrEqual(0);
+
+    await checkbox(page.getByTestId('product-row').first()).focus();
+    for (let step = 0; step < 30; step += 1) {
+        await page.keyboard.press('Tab');
+        expect(await page.evaluate(() => {
+            const selection = document.querySelector('.selection-bar');
+            const focused = document.activeElement;
+            if (selection.contains(focused) || focused.closest('.toast-host')) return false;
+            return focused.getBoundingClientRect().bottom > selection.getBoundingClientRect().top;
+        })).toBe(false);
+    }
+
+    const second = checkbox(page.getByTestId('product-row').nth(1));
+    await second.focus();
+    await page.keyboard.press('Escape');
+    await expect(bar(page)).toHaveCount(0);
+    await expect(second).toBeFocused();
 });
