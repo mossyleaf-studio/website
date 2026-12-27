@@ -28,7 +28,8 @@ test('the sidebar shows the two groups and marks the current section, also on a 
     await expect(menu.getByRole('link', { name: 'Orders' })).not.toHaveClass(/router-link-active/);
 
     await page.goto('/admin/products');
-    await page.getByTestId('product-edit').first().click();
+    await page.getByTestId('product-row').first().getByRole('button', { name: /^Actions/ }).click();
+    await page.getByTestId('product-edit').click();
     await expect(page.getByTestId('product-editor')).toBeVisible();
     await expect(menu.getByRole('link', { name: 'Products' })).toHaveClass(/router-link-active/);
     await expect(menu.getByRole('link', { name: 'Products' })).toHaveAttribute('aria-current', 'page');

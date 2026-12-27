@@ -41,6 +41,26 @@ test.describe('with the longest names', () => {
         });
     }
 
+    for (const [name, height] of [['orders', 49], ['products', 57]]) {
+        test(`each of the ${name} takes one line at 1024 px, in both languages`, async ({ page }) => {
+            await page.setViewportSize({ width: 1024, height: 800 });
+            for (const language of ['en', 'fr']) {
+                await page.goto(pathOf(name));
+                await page.context().addCookies([{ name: 'locale', value: language, url: page.url() }]);
+                await page.reload();
+                const scroller = page.locator('.data-table__scroll');
+                await expect(scroller.locator('tbody tr').first()).toBeVisible();
+                const measured = await scroller.evaluate((element) => ({
+                    sideways: element.scrollWidth - element.clientWidth,
+                    heights: [...new Set([...element.querySelectorAll('tbody tr')].map((line) => Math.round(line.getBoundingClientRect().height)))],
+                }));
+                expect(measured.sideways).toBeLessThanOrEqual(0);
+                expect(measured.heights).toHaveLength(1);
+                expect(measured.heights[0]).toBeLessThanOrEqual(height);
+            }
+        });
+    }
+
     const DIALOGS = {
         'category names': ['products', (page) => page.getByTestId('category-names-open')],
         collections: ['products', (page) => page.getByTestId('collections-open')],

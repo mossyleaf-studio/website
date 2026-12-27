@@ -6,7 +6,8 @@ export default async ({ expect, page, signIn, visitor, shot }) => {
     await t('product-search').fill('CRD-002');
     await expect(row).toBeVisible();
     await shot('01-list-filtered');
-    await row.getByTestId('product-edit').click();
+    await row.getByRole('button', { name: /^Actions/ }).click();
+    await t('product-edit').click();
     await expect(t('product-form')).toBeVisible();
 
     await page.locator('input[name="title"]').fill('Dew greeting card, shown');

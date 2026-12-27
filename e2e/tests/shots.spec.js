@@ -475,7 +475,8 @@ test('screenshots of the site and the admin', async ({ page }) => {
             await page.screenshot({ path: `shots/${name}-${size}.png`, fullPage: true });
         }
         await page.goto('/admin/products');
-        await page.getByTestId('product-edit').first().click();
+        await page.getByTestId('product-row').first().getByRole('button', { name: /^Actions/ }).click();
+        await page.getByTestId('product-edit').click();
         await expect(page.getByTestId('product-editor')).toBeVisible();
         await page.waitForLoadState('networkidle');
         await page.screenshot({ path: `shots/admin-product-editor-${size}.png`, fullPage: true, animations: 'disabled' });

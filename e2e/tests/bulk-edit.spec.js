@@ -142,12 +142,18 @@ test('orders: shipping the ticked paid orders mails each customer, and test orde
     await expect(orderRow(page, failedOne.reference)).toBeVisible();
 
     await expect(page.getByTestId('bulk-delete').getByRole('button')).toHaveText('Delete 2 test orders');
+    await page.evaluate(() => {
+        window.motion = new Set();
+        document.addEventListener('animationstart', (event) => { if (event.target.matches('tr')) window.motion.add('fade'); });
+        document.addEventListener('transitionrun', (event) => { if (event.propertyName === 'translate') window.motion.add('slide'); });
+    });
     await page.getByTestId('bulk-delete').getByRole('button').click();
     await dialog.getByRole('button', { name: 'Delete 2 test orders' }).click();
     await expect(toast(page, '2 test orders deleted. 1 skipped: still waiting for payment.')).toBeVisible();
     await expect(orderRow(page, failedOne.reference)).toHaveCount(0);
     await expect(orderRow(page, failedTwo.reference)).toHaveCount(0);
     await expect(orderRow(page, pending.reference)).toBeVisible();
+    expect(await page.evaluate(() => [...window.motion])).toContain('fade');
     await expect(checkbox(orderRow(page, pending.reference))).toHaveAttribute('aria-checked', 'false');
     await expect(bar(page)).toHaveCount(0);
 });

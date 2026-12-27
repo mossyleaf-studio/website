@@ -1,12 +1,16 @@
 <script setup>
 import { CircleAlert, SearchX, ShoppingBag, FlaskConical } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../components/ui/BaseButton.vue';
 import BaseCard from '../../components/ui/BaseCard.vue';
+import DataTable from '../../components/ui/DataTable.vue';
 import EmptyState from '../../components/ui/EmptyState.vue';
+import ListToolbar from '../../components/ui/ListToolbar.vue';
 import PageHeader from '../../components/ui/PageHeader.vue';
 import StatusBadge from '../../components/ui/StatusBadge.vue';
+import { usePagination } from '../../composables/usePagination.js';
+import { useRowMotion } from '../../composables/useRowMotion.js';
 import { dateFormat, intlLocale } from '../../i18n/locale.js';
 import BulkBar from '../components/BulkBar.vue';
 import OrderStatusBadge from '../components/OrderStatusBadge.vue';
@@ -30,7 +34,19 @@ const rows = computed(() => ordersOfTab(matches.value, tab.value));
 const locale = intlLocale();
 const day = dateFormat({ dateStyle: 'medium' });
 
-const selection = useSelection(rows);
+const pager = usePagination(rows);
+const pageRows = pager.pageItems;
+watch([tab, query], () => pager.goTo(1));
+
+const selection = useSelection(pageRows);
+
+const root = useTemplateRef('root');
+const shown = useRowMotion({
+    rows: () => pageRows.value,
+    view: () => [tab.value, query.value, pager.page.value, pager.pageSize.value].join('\n'),
+    bulk: () => selection.locked.value,
+    root: () => root.value,
+});
 
 function deleteSkip(order) {
     if (!order.test) return 'notTest';
@@ -59,7 +75,7 @@ const actions = [
 </script>
 
 <template>
-    <div class="orders-page">
+    <div ref="root" class="orders-page">
         <PageHeader :title="t('admin.orders.title')" :subtitle="t('admin.orders.subtitle')" />
 
         <BaseCard class="orders-page__card">
@@ -72,51 +88,48 @@ const actions = [
             <EmptyState v-else-if="!orders.length" :icon="ShoppingBag" :title="t('admin.orders.empty')" :hint="t('admin.orders.emptyHint')" data-test="orders-empty" />
 
             <template v-else>
-                <div class="orders-page__toolbar">
+                <ListToolbar :count="t('admin.orders.count', { count: rows.length }, rows.length)">
                     <div class="segmented orders-page__tabs" role="group" :aria-label="t('admin.orders.tabsLabel')">
                         <button v-for="name in TABS" :key="name" type="button" class="segmented__item orders-page__tab" :data-state="tab === name ? 'on' : 'off'" :aria-pressed="tab === name" :data-test="`order-tab-${name}`" @click="tab = name">
                             {{ t(`admin.orders.tabs.${name}`) }}<span class="orders-page__count tabular" :data-test="`order-count-${name}`">{{ counts[name] }}</span>
                         </button>
                     </div>
-                    <input v-model="query" class="control control--compact orders-page__search" type="search" name="search" :aria-label="t('admin.orders.search')" :placeholder="t('admin.orders.searchPlaceholder')" data-test="order-search" />
-                </div>
+                    <input v-model="query" class="control control--compact" type="search" name="search" :aria-label="t('admin.orders.search')" :placeholder="t('admin.orders.searchPlaceholder')" data-test="order-search" />
+                </ListToolbar>
 
-                <EmptyState v-if="!matches.length" :icon="SearchX" :title="t('admin.orders.noMatch')" :hint="t('admin.orders.noMatchHint')" data-test="orders-no-match" />
+                <EmptyState v-if="!matches.length && !shown.length" :icon="SearchX" :title="t('admin.orders.noMatch')" :hint="t('admin.orders.noMatchHint')" data-test="orders-no-match" />
 
-                <EmptyState v-else-if="!rows.length && query.trim()" :icon="SearchX" :title="t('admin.orders.noMatchInTab')" :hint="t('admin.orders.noMatchInTabHint')" data-test="orders-tab-no-match" />
+                <EmptyState v-else-if="!shown.length && query.trim()" :icon="SearchX" :title="t('admin.orders.noMatchInTab')" :hint="t('admin.orders.noMatchInTabHint')" data-test="orders-tab-no-match" />
 
-                <EmptyState v-else-if="!rows.length" :icon="ShoppingBag" :title="t(`admin.orders.emptyTab.${tab}`)" :hint="t('admin.orders.emptyTabHint')" data-test="orders-tab-empty" />
+                <EmptyState v-else-if="!shown.length" :icon="ShoppingBag" :title="t(`admin.orders.emptyTab.${tab}`)" :hint="t('admin.orders.emptyTabHint')" data-test="orders-tab-empty" />
 
-                <template v-else>
-                    <div class="orders-page__head">
-                        <SelectCheck :model-value="selection.head()" :label="t('admin.orders.bulk.all')" :disabled="selection.locked.value" data-test="select-all" @update:model-value="selection.setAll">{{ t('admin.selection.all') }}</SelectCheck>
-                    </div>
-                    <ul class="orders-page__list">
-                        <li class="orders-page__row orders-page__row--head" aria-hidden="true">
-                            <span class="orders-page__check" />
-                            <span class="orders-page__ref">{{ t('admin.orders.columns.reference') }}</span>
-                            <span class="orders-page__date">{{ t('admin.orders.columns.date') }}</span>
-                            <span class="orders-page__customer">{{ t('admin.orders.columns.customer') }}</span>
-                            <span class="orders-page__country">{{ t('admin.orders.columns.country') }}</span>
-                            <span class="orders-page__items">{{ t('admin.orders.columns.items') }}</span>
-                            <span class="orders-page__total">{{ t('admin.orders.columns.total') }}</span>
-                            <span class="orders-page__status">{{ t('admin.orders.columns.status') }}</span>
-                        </li>
-                        <li v-for="order in rows" :key="order.id" :class="['orders-page__row', { 'orders-page__row--selected': selection.has(order.id) }]" data-test="order-row" :data-reference="order.reference">
-                            <span class="orders-page__check"><SelectCheck :model-value="selection.has(order.id)" :label="t('admin.orders.bulk.select', { reference: order.reference })" :disabled="selection.locked.value" data-test="select-row" @update:model-value="(checked) => selection.set(order.id, checked)" /></span>
-                            <span class="orders-page__ref">
-                                <RouterLink class="orders-page__link" :to="{ name: 'order', params: { id: order.id } }" :aria-label="t('admin.orders.open', { reference: order.reference })">{{ order.reference }}</RouterLink>
-                                <StatusBadge v-if="order.test" :icon="FlaskConical" data-test="order-test">{{ t('admin.orders.test') }}</StatusBadge>
-                            </span>
-                            <span class="orders-page__date">{{ day.format(new Date(order.placedAt)) }}</span>
-                            <span class="orders-page__customer" :title="order.name">{{ order.name }}</span>
-                            <span class="orders-page__country">{{ countryName(order.country, locale) }}</span>
-                            <span class="orders-page__items">{{ t('admin.orders.items', { count: order.units }, order.units) }}</span>
-                            <span class="orders-page__total tabular">{{ formatPrice(order.total, locale) }}</span>
-                            <span class="orders-page__status"><OrderStatusBadge :status="order.status" /></span>
-                        </li>
-                    </ul>
-                </template>
+                <DataTable v-else :items="rows" :pager="pager" :error="failed && !orders.length" :disabled="selection.locked.value" pager-test="orders-pagination" @retry="reload">
+                    <template #head>
+                        <tr>
+                            <th class="orders-page__check"><SelectCheck :model-value="selection.head()" :label="t('admin.orders.bulk.all')" :disabled="selection.locked.value" data-test="select-all" @update:model-value="selection.setAll" /></th>
+                            <th class="data-table__cell--pin">{{ t('admin.orders.columns.reference') }}</th>
+                            <th>{{ t('admin.orders.columns.date') }}</th>
+                            <th class="orders-page__customer">{{ t('admin.orders.columns.customer') }}</th>
+                            <th class="orders-page__country">{{ t('admin.orders.columns.country') }}</th>
+                            <th class="data-table__cell--number">{{ t('admin.orders.columns.items') }}</th>
+                            <th class="data-table__cell--number">{{ t('admin.orders.columns.total') }}</th>
+                            <th>{{ t('admin.orders.columns.status') }}</th>
+                        </tr>
+                    </template>
+                    <tr v-for="{ item: order, leaving } in shown" :key="order.id" :class="{ 'data-table__row--selected': selection.has(order.id), 'data-table__row--leaving': leaving }" :inert="leaving || undefined" data-test="order-row" :data-reference="order.reference">
+                        <td class="orders-page__check"><SelectCheck :model-value="selection.has(order.id)" :label="t('admin.orders.bulk.select', { reference: order.reference })" :disabled="selection.locked.value" data-test="select-row" @update:model-value="(checked) => selection.set(order.id, checked)" /></td>
+                        <td class="data-table__cell--pin">
+                            <RouterLink class="orders-page__link" :to="{ name: 'order', params: { id: order.id } }" :aria-label="t('admin.orders.open', { reference: order.reference })">{{ order.reference }}</RouterLink>
+                            <span v-if="order.test" class="orders-page__test"><StatusBadge :icon="FlaskConical" data-test="order-test">{{ t('admin.orders.test') }}</StatusBadge></span>
+                        </td>
+                        <td class="orders-page__muted">{{ day.format(new Date(order.placedAt)) }}</td>
+                        <td class="data-table__cell--truncate orders-page__customer" :title="order.name">{{ order.name }}</td>
+                        <td class="data-table__cell--truncate orders-page__country orders-page__muted" :title="countryName(order.country, locale)">{{ countryName(order.country, locale) }}</td>
+                        <td class="data-table__cell--number orders-page__muted">{{ order.units }}</td>
+                        <td class="data-table__cell--number orders-page__total">{{ formatPrice(order.total, locale) }}</td>
+                        <td><OrderStatusBadge :status="order.status" /></td>
+                    </tr>
+                </DataTable>
             </template>
         </BaseCard>
 
@@ -126,64 +139,17 @@ const actions = [
 
 <style scoped>
 .orders-page { display: flex; flex-direction: column; gap: var(--space-5); }
-.orders-page__card { display: flex; flex-direction: column; gap: var(--space-4); container-type: inline-size; }
+.orders-page__card { display: flex; flex-direction: column; gap: var(--space-4); }
 .orders-page__note { color: var(--color-muted); }
-
-.orders-page__toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.orders-page__search { flex: 0 1 20rem; }
-.orders-page__tabs { max-width: 100%; }
+.orders-page__tabs { align-self: center; max-width: 100%; }
 .orders-page__tab { display: inline-flex; flex: auto; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: var(--space-2); }
 .orders-page__count { font-weight: 400; }
-
-.orders-page__list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-
-.orders-page__row {
-    position: relative;
-    display: grid;
-    grid-template-columns: auto repeat(3, minmax(0, 1fr));
-    grid-template-areas:
-        "check ref ref status"
-        "customer customer customer total"
-        "date date country items";
-    align-items: center;
-    gap: var(--space-1) var(--space-3);
-    padding: var(--space-3) var(--space-2);
-    border-bottom: 0.0625rem solid var(--color-border);
-    transition: background var(--transition);
-}
-
-.orders-page__row:not(.orders-page__row--head):hover { background: var(--color-hover); }
-.orders-page__row--selected,
-.orders-page__row--selected:not(.orders-page__row--head):hover { background: var(--color-accent-soft); }
-.orders-page__head { display: flex; align-items: center; padding: 0 var(--space-2); border-bottom: 0.0625rem solid var(--color-border); }
-.orders-page__check { grid-area: check; display: flex; }
-.orders-page__row--head { display: none; }
-
-.orders-page__ref { grid-area: ref; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; }
-.orders-page__date { grid-area: date; white-space: nowrap; }
-.orders-page__customer { grid-area: customer; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.orders-page__country { grid-area: country; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.orders-page__items { grid-area: items; }
-.orders-page__total { grid-area: total; font-weight: 600; text-align: right; }
-.orders-page__status { grid-area: status; justify-self: end; }
-.orders-page__date, .orders-page__country, .orders-page__items { color: var(--color-muted); font-size: var(--font-size-md); }
-
-.orders-page__link { color: var(--color-ink); font-weight: 600; text-decoration: none; white-space: nowrap; }
-.orders-page__link::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
-.orders-page__link:focus-visible { outline: none; }
-.orders-page__link:focus-visible::after { outline: 0.125rem solid var(--color-accent); outline-offset: 0.125rem; }
+.orders-page__check { width: 2.5rem; }
+.orders-page__customer { width: 30%; }
+.orders-page__country { width: 18%; }
+.orders-page__muted { color: var(--color-muted); font-size: var(--font-size-sm); }
+.orders-page__total { font-weight: 600; }
+.orders-page__link { color: var(--color-ink); font-weight: 600; text-decoration: none; }
 .orders-page__link:hover { text-decoration: underline; }
-
-@container (min-width: 48rem) {
-    .orders-page__row {
-        grid-template-columns: 2.5rem 8.75rem 6.5rem minmax(0, 1.5fr) minmax(0, 1fr) 4.5rem 5rem 7rem;
-        grid-template-areas: "check ref date customer country items total status";
-        gap: var(--space-2);
-        padding-block: 0.4375rem;
-    }
-
-    .orders-page__row--head { display: grid; padding-block: var(--space-2); border-bottom-color: var(--color-border-strong); }
-    .orders-page__row--head > span { color: var(--color-muted); font-size: var(--font-size-sm); font-weight: 500; white-space: nowrap; }
-    .orders-page__customer { font-weight: 400; }
-}
+.orders-page__test { display: block; line-height: 1; }
 </style>

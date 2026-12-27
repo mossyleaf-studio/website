@@ -13,6 +13,18 @@ const api = useApi();
 const products = ref([]);
 const categories = ref([]);
 
+let turns = 0;
+let saving = Promise.resolve();
+
+function saveProductOrder(ids) {
+    const turn = ++turns;
+    saving = saving.catch(() => {}).then(async () => {
+        const saved = await api.put(`${PRODUCTS}/order`, { ids });
+        if (turn === turns) products.value = saved;
+    });
+    return saving;
+}
+
 function replaceProduct(saved) {
     products.value = products.value.map((product) => (product.id === saved.id ? saved : product));
     return saved;
@@ -27,9 +39,7 @@ export function useProducts() {
         hide: async (id) => replaceProduct(await api.del(`${PRODUCTS}/${id}/visibility`)),
         pick: async (id) => replaceProduct(await api.put(`${PRODUCTS}/${id}/pick`)),
         unpick: async (id) => replaceProduct(await api.del(`${PRODUCTS}/${id}/pick`)),
-        reorder: async (ids) => {
-            products.value = await api.put(`${PRODUCTS}/order`, { ids });
-        },
+        reorder: saveProductOrder,
         uploadPhoto: async (id, file) => {
             const body = new FormData();
             body.append('image', file);

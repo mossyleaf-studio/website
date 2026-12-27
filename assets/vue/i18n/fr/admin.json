@@ -309,9 +309,8 @@
         "emptyHint": "Les produits apparaissent ici dès que mossytrunk envoie son catalogue.",
         "noMatch": "Aucun produit ne correspond",
         "noMatchHint": "Essayez un autre mot ou une autre catégorie.",
-        "stock": "{count} en stock",
         "soldOut": "Épuisé",
-        "edit": "Modifier « {title} »",
+        "edit": "Modifier",
         "move": "Déplacer « {title} »",
         "visible": "Afficher « {title} » dans la boutique",
         "retired": "Retiré",
@@ -320,8 +319,8 @@
             "noPhoto": "Pas de photo",
             "frenchMissing": "Français manquant"
         },
-        "moveUp": "Monter « {title} »",
-        "moveDown": "Descendre « {title} »",
+        "moveUp": "Monter",
+        "moveDown": "Descendre",
         "moved": "« {title} » est maintenant en position {position}.",
         "loadFailed": "Les produits n’ont pas pu être chargés",
         "picked": "Coup de cœur",
@@ -338,7 +337,18 @@
             "picked": "{count} produit mis en avant sur l’accueil. | {count} produits mis en avant sur l’accueil.",
             "unpicked": "{count} produit retiré des coups de cœur. | {count} produits retirés des coups de cœur."
         },
-        "summary": "Envoyés par mossytrunk : ajoutez photos et textes."
+        "summary": "Envoyés par mossytrunk : ajoutez photos et textes.",
+        "count": "{count} produit | {count} produits",
+        "columns": {
+            "move": "Déplacement",
+            "picture": "Photo",
+            "product": "Produit",
+            "badges": "Étiquettes",
+            "price": "Prix",
+            "stock": "Stock",
+            "shown": "Affiché",
+            "actions": "Actions"
+        }
     },
     "product": {
         "preview": "Voir dans la boutique",
@@ -541,7 +551,6 @@
             "total": "Total",
             "status": "État"
         },
-        "items": "{count} article | {count} articles",
         "open": "Ouvrir la commande {reference}",
         "test": "Test",
         "status": {
@@ -562,7 +571,8 @@
             "delete": "Supprimer {count} commande test | Supprimer {count} commandes test",
             "deleteMessage": "La commande test disparaît pour de bon. | Les {count} commandes test disparaissent pour de bon.",
             "deleted": "{count} commande test supprimée. | {count} commandes test supprimées."
-        }
+        },
+        "count": "{count} commande | {count} commandes"
     },
     "order": {
         "back": "Toutes les commandes",
@@ -632,8 +642,8 @@
     "selection": {
         "label": "Sélection",
         "clear": "Désélectionner",
-        "all": "Tout sélectionner",
-        "running": "En cours… {done} sur {total}"
+        "running": "En cours… {done} sur {total}",
+        "all": "Tout sélectionner"
     },
     "bulk": {
         "skipped": {

@@ -59,7 +59,7 @@ test('the arrows move across a page boundary and the page follows', async ({ pag
     const last = before[19];
     const lastRow = rows(page).nth(19);
     const saved = page.waitForResponse((response) => response.request().method() === 'PUT' && response.url().endsWith('/api/admin/products/order'));
-    await lastRow.getByRole('button', { name: /^Move .* down$/ }).click();
+    await lastRow.getByRole('button', { name: /^Move / }).press('ArrowDown');
     await expect(page).toHaveURL(/page=2/);
     await expect(rows(page).first()).toHaveAttribute('data-reference', last);
     expect((await saved).ok()).toBe(true);
@@ -75,12 +75,11 @@ test('the first product of page 2 goes up onto page 1 and keeps the focus', asyn
     await pageButton(page, 2).click();
     await expect(page).toHaveURL(/page=2/);
     const first = await rows(page).first().getAttribute('data-reference');
-    const up = rows(page).first().getByRole('button', { name: /^Move .* up$/ });
-    await expect(up).toBeEnabled();
-    await up.click();
+    await rows(page).first().getByRole('button', { name: /^Actions: / }).click();
+    await page.getByRole('menuitem', { name: 'Move up' }).click();
     await expect(page).not.toHaveURL(/page=/);
     await expect(rows(page).nth(19)).toHaveAttribute('data-reference', first);
-    await expect(rows(page).nth(19).getByRole('button', { name: /^Move .* up$/ })).toBeFocused();
+    await expect(rows(page).nth(19).getByRole('button', { name: /^Actions: / })).toBeFocused();
 });
 
 test('a drag on page 2 saves the whole order', async ({ page }) => {

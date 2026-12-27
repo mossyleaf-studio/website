@@ -5,9 +5,9 @@ Products come from mossytrunk (reference, name, category, price, stock, variants
 ## Sub-features
 
 - "How does it work?" in the Products header shows the full details text (`adm-header` in `admin-frame.md`).
-- `prods-list` rows: checkbox, drag grip, thumbnail, name link, reference, category, collection, chips, price, stock ("{count} in stock" or "Sold out"), show switch, move arrows, pencil.
+- `prods-list` table, one row per product: checkbox, move handle ("Move “{title}”", drag or Arrow up/down), thumbnail, Product (name link; reference · category · collection under it), badges, Price, Stock (number or "Sold out"), Shown switch, « … » menu ("Actions: {title}": Edit, Move up, Move down). Matching count ("{count} products") at the right of the filters.
 - `prods-filter` search "Name, reference or SKU", filters "All categories", "All collections"; "Reordering is off while a search or filter is active."
-- `prods-chips` soft badges "Studio pick" (one star), "Retired" (neutral circle), "No photo" (crossed-out picture), "French missing" (languages sign).
+- `prods-chips` soft badges "Studio pick" (one star), "Retired" (neutral circle), "No photo" (crossed-out picture), "French missing" (languages sign); several on one product show their icons only, the text in the tooltip.
 - `prods-show` switch "Show "{title}" in the shop".
 - `prods-bulk` selection bar: Show, Hide, "Pick {count} products for the home", Unpick.
 - `prods-page` pagination ("Per page", "First page"...).
@@ -26,7 +26,7 @@ Products come from mossytrunk (reference, name, category, price, stock, variants
 
 ## How to get to it (user POV)
 
-- Sidebar Products; the name link or pencil opens `/admin/products/<id>`; "Category names and order" and "Collections" buttons at the top; "Preview in the shop" and the Publish bar preview.
+- Sidebar Products; the name link or « … » > Edit opens `/admin/products/<id>`; "Category names and order" and "Collections" buttons at the top; "Preview in the shop" and the Publish bar preview.
 - Fixtures: 9 products (moss-print, fern-print, meadow-sticker-sheet, leaf-sticker-pack, washi-tape-set, clover-sticky-notes, postcard-set, hidden dew-greeting-card, retired wall-calendar-2026), 3 categories, 2 collections.
 
 ## Driving it with scripts/verify
@@ -35,10 +35,10 @@ Preconditions: baseline; `CRD-002` hidden with no photo.
 
 - **List.** `[data-test="product-row"][data-reference="CRD-002"]`; `product-search`, `product-category-filter`, `product-collection-filter`, `product-picked`, `product-retired`, `product-chip`, `product-visibility`, `products-no-match`, `products-pagination`; `select-row` then `selection-bar`.
 - **Dialogs.** `category-names-open` > `category-names`, `category-move-up` / `-down`, `category-names-save`; `collections-open` > `collection-settings`, `collection-shown`, `collections-save`.
-- **Edit.** `product-edit`; `product-form` fields `input[name="title"]`, `titleFr`, the description editors `[data-name="description"]` and `[data-name="descriptionFr"]` (`role=textbox`, see `admin-legal.md`); `product-slug`, `product-save`; `photo-upload` with `/app/e2e/tests/fixtures/fern.png` then `photo-card`, `photo-cover`; `product-visibility`, `product-pick`; `product-mossytrunk`, `product-variant`; `product-preview` href `/beta/en/shop/...`.
+- **Edit.** the row's `Actions: {title}` button, then `product-edit`; `product-form` fields `input[name="title"]`, `titleFr`, the description editors `[data-name="description"]` and `[data-name="descriptionFr"]` (`role=textbox`, see `admin-legal.md`); `product-slug`, `product-save`; `photo-upload` with `/app/e2e/tests/fixtures/fern.png` then `photo-card`, `photo-cover`; `product-visibility`, `product-pick`; `product-mossytrunk`, `product-variant`; `product-preview` href `/beta/en/shop/...`.
 - **Stored.** `scripts/verify sql "select reference, visible, picked from product where reference='CRD-002'"`.
 - **Public.** visitor `/en/shop/<slug>` is 200 once shown, 404 before.
-- **Proof.** `shot('02-title-saved')` and `shot('04-after-reload')` (journey `steps/edit-product.mjs`, entry point: Products list, pencil); `scripts/verify sql "select reference, visible, picked from product where reference='CRD-002'"` returns `CRD-002 | t | t` (it was `f | f`), and a visitor on `/en/shop/dew-greeting-card` is answered 302 while the shop is closed.
+- **Proof.** `shot('02-title-saved')` and `shot('04-after-reload')` (journey `steps/edit-product.mjs`, entry point: Products list, « … » > Edit); `scripts/verify sql "select reference, visible, picked from product where reference='CRD-002'"` returns `CRD-002 | t | t` (it was `f | f`), and a visitor on `/en/shop/dew-greeting-card` is answered 302 while the shop is closed.
 
 ## Gotchas
 
