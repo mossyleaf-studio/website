@@ -294,7 +294,9 @@ test('products: the leaving bar is inert and keeps its count, a row ticked meanw
 test('products: a run that ends leaves the focus in the search field', async ({ page }) => {
     let release;
     const held = new Promise((done) => { release = done; });
+    let sent;
     await page.route('**/api/admin/products/*/visibility', async (route) => {
+        sent = route.request();
         await held;
         await route.fallback();
     });
@@ -306,6 +308,7 @@ test('products: a run that ends leaves the focus in the search field', async ({ 
     release();
     await expect(bar(page)).toHaveCount(0);
     await expect(page.getByTestId('product-search')).toBeFocused();
+    expect((await page.request.fetch(sent.url(), { method: sent.method() === 'PUT' ? 'DELETE' : 'PUT' })).ok()).toBe(true);
 });
 
 test('products: a message is raised above the bar and comes back down once it has left', async ({ page }) => {
