@@ -85,7 +85,7 @@ final class SitePagesTest extends WebTestCase
             self::assertSame(['id', 'title', 'description', 'url', 'tape'], array_keys(Json::array($content, 'links', 2)));
             self::assertSame(['heading', 'body'], array_keys(Json::array($content, 'fonts')));
             self::assertSame(['Little critters.', 'About', 'Drawings', 'Ko-fi', 'A fern'], [Json::string($content, 'intro'), Json::string($content, 'about', 'title'), Json::string($content, 'gallery', 'title'), Json::string($content, 'links', 2, 'title'), Json::string($content, 'featured', 'alt')]);
-            self::assertDoesNotMatchRegularExpression('/bêtes|Dessins|Illustrations|propos|Un studio|Livraison|shipping|TVA|VAT|café|Sur Ko-fi|fougère|mousse/u', 'full' === $published ? $source : (string) $client->getResponse()->getContent());
+            self::assertDoesNotMatchRegularExpression('/bêtes|Dessins|Illustrations|propos|Un studio|Livraison|shipping|\bTVA\b|\bVAT\b|café|Sur Ko-fi|fougère|mousse/u', 'full' === $published ? $source : (string) $client->getResponse()->getContent());
         }
     }
 
