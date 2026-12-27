@@ -18,10 +18,10 @@ Products come from mossytrunk (reference, name, category, price, stock, variants
 - `prod-back` "All products", title, reference, "Retired" badge (soft, with a circle).
 - `prod-preview` "Preview in the shop" (`/beta/en/shop/<slug>`).
 - `prod-texts` "Shop texts": Title and Description (rich text editor saved as Markdown) in EN and FR, Address (slug), Save.
-- `prod-photos` "Photos": "Add photos", grid with "Cover" badge, move arrows, delete.
-- `prod-visible` "Visibility": "Show in the shop".
-- `prod-pick` "Studio pick": "Pick for the shop home".
-- `prod-source` "From mossytrunk" read-only: reference, name, category, collection, price, variants with SKU and stock.
+- `prod-photos` main column, under the texts: "Photos" with their number, "Add photos" on the title line, grid with "Cover" badge (bottom of the photo), move arrows, delete.
+- `prod-visible` first card of the side column, "Visibility" row: its state and the switch "Show in the shop".
+- `prod-pick` same card, "Studio pick" row: its state and the switch "Pick for the shop home".
+- `prod-source` side column, "From mossytrunk" read-only: reference, name, category, collection, price, then under "Variants" one line per variant (name, SKU, "12 in stock").
 - `prod-notfound` "Product not found", "The product could not be loaded"; leaving with unsaved texts asks first.
 
 ## How to get to it (user POV)

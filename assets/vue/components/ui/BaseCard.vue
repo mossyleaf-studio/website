@@ -5,13 +5,14 @@ const titleId = useId();
 
 defineProps({
     title: { type: String, default: null },
+    count: { type: Number, default: null },
 });
 </script>
 
 <template>
     <section class="card" :aria-labelledby="title ? titleId : null">
         <header v-if="title || $slots.actions" class="card__header">
-            <h2 v-if="title" :id="titleId" class="card__title">{{ title }}</h2>
+            <h2 v-if="title" :id="titleId" class="card__title">{{ title }}<span v-if="count !== null" class="card__count tabular">{{ count }}</span></h2>
             <div class="card__actions"><slot name="actions" /></div>
         </header>
         <slot />
@@ -41,6 +42,8 @@ defineProps({
     margin: 0;
     color: var(--color-ink);
 }
+
+.card__count { margin-left: var(--space-2); color: var(--color-subtle); font-family: var(--font-body); font-size: var(--font-size-md); }
 
 .card__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; max-width: 100%; }
 </style>

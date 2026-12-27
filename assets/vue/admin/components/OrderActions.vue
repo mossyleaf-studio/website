@@ -4,7 +4,6 @@ import { computed, ref, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import BaseButton from '../../components/ui/BaseButton.vue';
-import BaseCard from '../../components/ui/BaseCard.vue';
 import BaseModal from '../../components/ui/BaseModal.vue';
 import ConfirmButton from '../../components/ui/ConfirmButton.vue';
 import FormActions from '../../components/ui/FormActions.vue';
@@ -80,19 +79,16 @@ async function deleteOrder() {
 </script>
 
 <template>
-    <BaseCard v-if="actions.length" :title="t('admin.order.actions.title')" class="order-actions" data-test="order-actions">
-        <div class="order-actions__row">
-            <BaseButton v-if="actions.includes('ship')" :disabled="busy" data-test="order-ship" @click="openShip"><PackageCheck size="1rem" aria-hidden="true" />{{ t('admin.order.ship.label') }}</BaseButton>
-            <BaseButton v-if="actions.includes('checkPayment')" variant="secondary" :loading="busy" data-test="order-check-payment" @click="verify"><RefreshCw size="1rem" aria-hidden="true" />{{ t('admin.order.checkPayment.label') }}</BaseButton>
-            <span v-if="actions.includes('cancel')" class="order-actions__confirm" data-test="order-cancel">
-                <ConfirmButton variant="danger" destructive :disabled="busy" :label="t('admin.order.actions.cancelOrder')" :confirm-label="t('admin.order.cancel.confirm')" :cancel-label="t('admin.order.cancel.keep')" :message="t('admin.order.cancel.message')" @confirm="cancelOrder" />
-            </span>
-            <span v-if="actions.includes('delete')" class="order-actions__confirm" data-test="order-delete">
-                <ConfirmButton variant="delete" destructive :disabled="busy" :label="t('admin.order.actions.deleteOrder')" :confirm-label="t('admin.order.delete.confirm')" :message="t('admin.order.delete.message')" @confirm="deleteOrder" />
-            </span>
-        </div>
-        <p v-if="actions.includes('checkPayment')" class="order-actions__hint">{{ t('admin.order.checkPayment.hint') }}</p>
-    </BaseCard>
+    <div class="order-actions" data-test="order-actions">
+        <span v-if="actions.includes('delete')" class="order-actions__confirm" data-test="order-delete">
+            <ConfirmButton variant="delete" destructive :disabled="busy" :label="t('admin.order.actions.deleteOrder')" :confirm-label="t('admin.order.delete.confirm')" :message="t('admin.order.delete.message')" @confirm="deleteOrder" />
+        </span>
+        <span v-if="actions.includes('cancel')" class="order-actions__confirm" data-test="order-cancel">
+            <ConfirmButton variant="danger" destructive :disabled="busy" :label="t('admin.order.actions.cancelOrder')" :confirm-label="t('admin.order.cancel.confirm')" :cancel-label="t('admin.order.cancel.keep')" :message="t('admin.order.cancel.message')" @confirm="cancelOrder" />
+        </span>
+        <BaseButton v-if="actions.includes('checkPayment')" variant="secondary" :loading="busy" data-test="order-check-payment" @click="verify"><RefreshCw size="1rem" aria-hidden="true" />{{ t('admin.order.checkPayment.label') }}</BaseButton>
+        <BaseButton v-if="actions.includes('ship')" :disabled="busy" data-test="order-ship" @click="openShip"><PackageCheck size="1rem" aria-hidden="true" />{{ t('admin.order.ship.label') }}</BaseButton>
+    </div>
     <BaseModal v-model:open="shipOpen" :dirty="dirty" :title="t('admin.order.ship.label')">
         <form class="order-actions__form" data-test="order-ship-form" @submit.prevent="submitShip">
             <p :id="introId" class="order-actions__hint">{{ t('admin.order.ship.intro') }}</p>
@@ -108,13 +104,13 @@ async function deleteOrder() {
 </template>
 
 <style scoped>
-.order-actions__row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.order-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .order-actions__confirm { display: contents; }
 .order-actions__hint { color: var(--color-muted); font-size: var(--font-size-md); }
-.order-actions__row + .order-actions__hint { margin-top: var(--space-3); }
 .order-actions__form { display: flex; flex-direction: column; gap: var(--space-4); }
 
 @media (max-width: 40rem) {
-    .order-actions__row :deep(.button) { flex: 1 1 100%; }
+    .order-actions { width: 100%; }
+    .order-actions :deep(.button) { flex: 1 1 100%; }
 }
 </style>

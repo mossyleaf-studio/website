@@ -10,12 +10,12 @@ The studio sees paid orders under "To ship", opens one, ships it with a tracking
 - `ord-toolbar` tabs and search on one line with the matching count ("{count} orders") at the right; above 20 rows, paged like products (`orders-pagination`).
 - `ord-select` select-all checkbox in the heading row and bulk bar: "Ship {count} orders" (confirm; mails without tracking) and "Delete {count} test orders".
 - `ord-states` empty and error states: "No order yet", "Nothing to ship", "No order matches", "No match in this tab", loading, load error with "Try again".
-- `ord-page` one order: "All orders" back link, reference title, state and Test badges.
+- `ord-page` one order: "All orders" back link, reference title, state and Test badges, then the actions in the header (delete first and apart, cancel or check, ship last; they drop under the reference when they do not fit; the payment check is explained under them).
 - `ord-ship` "Mark as shipped" dialog with "Tracking number (optional)"; with a number typed, closing it asks « Discard what you typed? ».
 - `ord-check` "Check the payment" (pending orders).
 - `ord-cancel` "Cancel the order" (confirm, "Keep the order").
 - `ord-delete` "Delete this test order".
-- `ord-cards` Items (SKU, price each, totals), "Deliver to" with "Copy the address", Customer (email, phone, Ordered in), History (Placed, Paid, Shipped, SumUp transaction, Tracking number, "Page the customer sees").
+- `ord-cards` main column: Items with the number of units (table: name, variant and SKU, Qty, Unit price, Total; paged above 20 lines), then History (Placed, Paid, Shipped, SumUp transaction, Tracking number, "Page the customer sees"). Side column (under the main one below 1024 px): totals (Items, Shipping, Total), "Deliver to" with "Copy the address" under the address, Customer (email, phone, Ordered in).
 - `ord-notfound` "Order not found" and load error.
 
 ## How to get to it (user POV)

@@ -66,6 +66,33 @@ test.describe('with the longest names', () => {
         });
     }
 
+    for (const [name, block] of [['order', 'order-page'], ['admin product', 'product-page']]) {
+        test(`the ${name} page keeps its side column from 1024 px, in both languages`, async ({ page }) => {
+            const [main, side] = [page.locator(`.${block}__main`), page.locator(`.${block}__side`)];
+            const texts = side.locator('dt:not([data-test="product-variant"] dt), .product-page__name, .product-page__state');
+            const linesOf = (elements) => elements.map((element) => Math.round(element.getBoundingClientRect().height / parseFloat(getComputedStyle(element).lineHeight)));
+            await page.goto(pathOf(name));
+            for (const language of ['en', 'fr']) {
+                await page.context().addCookies([{ name: 'locale', value: language, url: page.url() }]);
+                await page.reload();
+                for (const width of [1023, 1024, 1280, 1440]) {
+                    await page.setViewportSize({ width, height: 900 });
+                    await expect(side).toBeVisible();
+                    const [left, right] = [await main.boundingBox(), await side.boundingBox()];
+                    if (width < 1024) {
+                        expect(right.y).toBeGreaterThanOrEqual(left.y + left.height);
+                        expect(right.width).toBeCloseTo(left.width, 0);
+                        continue;
+                    }
+                    expect(right.x).toBeGreaterThan(left.x + left.width);
+                    if (name === 'order') expect(await page.locator('h1').evaluateAll(linesOf)).toEqual([1]);
+                }
+                await expect(page.getByTestId('publish-readiness')).toBeVisible();
+                expect(await texts.evaluateAll((elements) => elements.filter((element) => element.getBoundingClientRect().height > 2.5 * parseFloat(getComputedStyle(element).lineHeight)).map((element) => element.textContent))).toEqual([]);
+            }
+        });
+    }
+
     const DIALOGS = {
         'category names': ['products', (page) => page.getByTestId('category-names-open')],
         collections: ['products', (page) => page.getByTestId('collections-open')],
