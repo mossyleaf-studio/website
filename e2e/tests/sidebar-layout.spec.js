@@ -109,11 +109,7 @@ test('a Publish refused by a new blocker shows the list', async ({ page }) => {
 test('when the publication cannot be loaded, the strip keeps its place and Try again reloads it all', async ({ page }) => {
     let down = true;
     await page.route('**/api/admin/{publication,shop/readiness}', (route) => (down ? route.fulfill({ status: 500, json: {} }) : route.continue()));
-    await page.route('**/admin/texts', async (route) => {
-        const response = await route.fetch();
-        const body = (await response.text()).replace(/(id="app-preload">).*?(<\/script>)/s, '$1{}$2');
-        await route.fulfill({ response, body });
-    });
+    await page.addInitScript(() => document.addEventListener('readystatechange', () => document.getElementById('app-preload')?.remove()));
     await page.goto('/admin/texts');
 
     const bar = page.getByTestId('publish-bar');
