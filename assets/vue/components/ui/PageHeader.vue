@@ -53,6 +53,7 @@ defineProps({
 .page-header--wrapping > * { flex: 0 0 100%; }
 .page-header--wrapping > .page-header__heading { flex: 1 1 auto; max-width: 100%; }
 .page-header--wrapping > .page-header__actions { flex: 0 1 auto; justify-content: flex-start; }
+.page-header--wrapping > .page-header__actions :deep(.button--delete) { margin-right: var(--space-2); }
 
 @media (max-width: 53.75rem) {
     .page-header {

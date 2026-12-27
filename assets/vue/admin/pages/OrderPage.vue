@@ -165,7 +165,7 @@ async function copyAddress() {
     .order-page__lines :deep(tbody) { display: block; }
 
     .order-page__lines :deep(tr) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-inline: var(--space-4); border-bottom: 0.0625rem solid var(--color-border); }
-    .order-page__lines.data-table :deep(tr > *) { height: auto; padding: var(--space-1); border-bottom: none; white-space: normal; }
+    .order-page__lines.data-table :deep(tr > *) { height: auto; padding: var(--space-1) var(--space-2); border-bottom: none; white-space: normal; }
     .order-page__lines.data-table :deep(tr > :first-child) { grid-column: 1 / -1; }
 }
 </style>
