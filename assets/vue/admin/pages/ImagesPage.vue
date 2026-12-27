@@ -67,7 +67,7 @@ function move(index, offset) {
 
 <template>
     <div class="images-page">
-        <PageHeader :title="t('admin.images.title')" :subtitle="t('admin.images.subtitle')">
+        <PageHeader :title="t('admin.images.title')" :subtitle="t('admin.images.summary')" :help="t('admin.images.subtitle')">
             <label :class="['images-page__upload', { 'images-page__upload--busy': sending }]">
                 <ImagePlus size="1rem" aria-hidden="true" />
                 {{ sending ? t('admin.images.uploading', { count: sending }, sending) : t('admin.images.upload') }}

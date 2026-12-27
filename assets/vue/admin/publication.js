@@ -55,3 +55,14 @@ export const shopHref = (publication, language) => (publication ? (publication.p
 export const aboutHref = (publication, language) => (publication ? (publication.preview.about[language] ?? publication.preview.about.en) : null);
 
 export const noteHref = (publication) => publication?.preview.note ?? null;
+
+export function lineOf(publication, blockers) {
+    if (publication.open) return publication.pendingChanges ? 'openPending' : 'openIdle';
+    if (blockers > 0) return 'closedBlocked';
+    return publication.pendingChanges ? 'closedPending' : 'closed';
+}
+
+export function shortOf(publication) {
+    if (!publication.open) return 'closed';
+    return publication.pendingChanges ? 'waiting' : 'open';
+}

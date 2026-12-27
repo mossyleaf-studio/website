@@ -30,12 +30,12 @@ test('drafts stay private until they are published, and the shop closes back on 
     try {
         await page.goto('/admin/texts');
         await editIntro(page, published);
-        await expect(bar).toContainText('not visible to visitors yet');
+        await expect(bar).toContainText('Your changes wait in the draft.');
 
         await publish(page, 'Publish');
         await expect(bar.getByTestId('publish-state')).toHaveAttribute('data-open', 'true');
-        await expect(bar).toContainText('The shop is open. Last published');
-        await expect(bar).toContainText('Visitors see the same content as the draft.');
+        await expect(bar).toContainText('The shop is open.');
+        await expect(bar).toContainText('Nothing is waiting.');
 
         await visitor.goto('/');
         await expect(visitor).toHaveURL(/\/en\/$/);
@@ -48,13 +48,13 @@ test('drafts stay private until they are published, and the shop closes back on 
         await page.getByRole('link', { name: 'Texts', exact: true }).click();
         await page.getByRole('link', { name: 'Links', exact: true }).click();
         await publish(page, 'Publish');
-        await expect(bar).toContainText('Visitors see the same content as the draft.');
+        await expect(bar).toContainText('Nothing is waiting.');
         await page.getByTestId('link-row').filter({ hasText: link }).getByRole('button', { name: 'Delete' }).click();
         await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
         linkId = undefined;
-        await expect(bar).toContainText('not visible to visitors yet');
+        await expect(bar).toContainText('Your changes wait in the draft.');
         await publish(page, 'Publish');
-        await expect(bar).toContainText('Visitors see the same content as the draft.');
+        await expect(bar).toContainText('Nothing is waiting.');
         await page.getByRole('link', { name: 'Texts', exact: true }).click();
 
         await editIntro(page, draft);

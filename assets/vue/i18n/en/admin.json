@@ -153,7 +153,23 @@
                 "problem": "{count} test order still holds stock. | {count} test orders still hold stock.",
                 "fix": "Cancel or delete them in Orders"
             }
-        }
+        },
+        "line": {
+            "closedBlocked": "The shop is closed. 1 item blocks opening. | The shop is closed. {count} items block opening.",
+            "closedPending": "The shop is closed. Your changes wait in the draft.",
+            "closed": "The shop is closed.",
+            "openPending": "The shop is open. Your changes wait in the draft.",
+            "openIdle": "The shop is open. Nothing is waiting."
+        },
+        "short": {
+            "closed": "Shop closed",
+            "waiting": "Changes waiting",
+            "open": "Shop open"
+        },
+        "details": "What waits?",
+        "menu": "More publication actions",
+        "loadFailed": "The publication could not be loaded.",
+        "retry": "Try again"
     },
     "moveUp": "Move up",
     "moveDown": "Move down",
@@ -272,7 +288,8 @@
             "delete": "Delete {count} image | Delete {count} images",
             "deleteMessage": "The image will disappear from the site. | The {count} images will disappear from the site.",
             "deleted": "{count} image deleted. | {count} images deleted."
-        }
+        },
+        "summary": "Drag the drawings to change their order."
     },
     "products": {
         "title": "Products",
@@ -319,7 +336,8 @@
             "unpick": "Unpick {count} product | Unpick {count} products",
             "picked": "{count} product picked for the home. | {count} products picked for the home.",
             "unpicked": "{count} product unpicked. | {count} products unpicked."
-        }
+        },
+        "summary": "Pushed by mossytrunk: add photos and texts, choose what shows."
     },
     "product": {
         "preview": "Preview in the shop",
@@ -448,7 +466,8 @@
             "delete": "Delete {count} convention | Delete {count} conventions",
             "deleteMessage": "The convention will disappear from the shop at once. | The {count} conventions will disappear from the shop at once.",
             "deleted": "{count} convention deleted. | {count} conventions deleted."
-        }
+        },
+        "summary": "Where the studio will be. Live at once."
     },
     "legal": {
         "title": "Legal pages",
@@ -462,7 +481,8 @@
         "hidden": "Empty: not shown in the shop",
         "changed": "Last changed {when}",
         "neverChanged": "Never written",
-        "preview": "Preview in the shop"
+        "preview": "Preview in the shop",
+        "summary": "Terms, notices and policies of the shop footer."
     },
     "shipping": {
         "title": "Shipping",

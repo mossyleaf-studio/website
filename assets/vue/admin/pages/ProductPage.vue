@@ -106,7 +106,7 @@ function togglePick(picked) {
             <a v-if="product.preview" class="product-page__preview" :href="product.preview[previewLocale]" target="_blank" rel="noopener" data-test="product-preview">
                 <ExternalLink size="0.9rem" aria-hidden="true" />{{ t('admin.product.preview') }}
             </a>
-            <StatusBadge v-if="product.retired">{{ t('admin.products.retired') }}</StatusBadge>
+            <template v-if="product.retired" #badges><StatusBadge>{{ t('admin.products.retired') }}</StatusBadge></template>
         </PageHeader>
         <RouterLink v-else class="product-page__back" :to="{ name: 'products', query: route.query }"><ArrowLeft size="0.875rem" aria-hidden="true" />{{ t('admin.product.back') }}</RouterLink>
 

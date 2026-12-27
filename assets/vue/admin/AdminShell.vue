@@ -63,38 +63,40 @@ const GROUPS = [
     <ConfigProvider :locale="intlLocale()">
         <TooltipProvider :delay-duration="300">
             <div class="admin">
-                <aside class="admin__sidebar">
-                    <RouterLink class="admin__brand" to="/">mossyleaf.studio</RouterLink>
-                    <nav ref="menu" class="admin__menu" :aria-label="t('admin.nav.label')">
-                        <div v-for="group in GROUPS" :key="group.name" class="admin__group">
-                            <p :id="`admin-group-${group.name}`" class="admin__group-label">{{ t(`admin.nav.groups.${group.name}`) }}</p>
-                            <ul class="admin__links" :aria-labelledby="`admin-group-${group.name}`">
-                                <li v-for="section in group.sections" :key="section.name">
-                                    <RouterLink v-slot="{ href, navigate, isActive }" :to="{ name: section.name }" custom>
-                                        <a :href="href" :class="['admin__link', { 'router-link-active': isActive }]" :aria-current="isActive ? 'page' : undefined" @click="navigate">
-                                            <component :is="section.icon" class="admin__icon" size="1.125rem" :stroke-width="1.75" aria-hidden="true" />
-                                            {{ t(`admin.nav.${section.name}`) }}
-                                        </a>
-                                    </RouterLink>
-                                </li>
-                            </ul>
+                <PublishBar />
+                <div class="admin__frame">
+                    <aside class="admin__sidebar">
+                        <RouterLink class="admin__brand" to="/">mossyleaf.studio</RouterLink>
+                        <nav ref="menu" class="admin__menu" :aria-label="t('admin.nav.label')">
+                            <div v-for="group in GROUPS" :key="group.name" class="admin__group">
+                                <p :id="`admin-group-${group.name}`" class="admin__group-label">{{ t(`admin.nav.groups.${group.name}`) }}</p>
+                                <ul class="admin__links" :aria-labelledby="`admin-group-${group.name}`">
+                                    <li v-for="section in group.sections" :key="section.name">
+                                        <RouterLink v-slot="{ href, navigate, isActive }" :to="{ name: section.name }" custom>
+                                            <a :href="href" :class="['admin__link', { 'router-link-active': isActive }]" :aria-current="isActive ? 'page' : undefined" @click="navigate">
+                                                <component :is="section.icon" class="admin__icon" size="1.125rem" :stroke-width="1.75" aria-hidden="true" />
+                                                {{ t(`admin.nav.${section.name}`) }}
+                                            </a>
+                                        </RouterLink>
+                                    </li>
+                                </ul>
+                            </div>
+                        </nav>
+                        <div class="admin__foot">
+                            <a class="admin__link admin__site" href="/" target="_blank" rel="noopener">
+                                <ExternalLink class="admin__icon" size="1.125rem" :stroke-width="1.75" aria-hidden="true" />
+                                <span class="admin__site-label">{{ t('admin.nav.site') }}</span>
+                            </a>
+                            <AccountMenu />
                         </div>
-                    </nav>
-                    <div class="admin__foot">
-                        <a class="admin__link admin__site" href="/" target="_blank" rel="noopener">
-                            <ExternalLink class="admin__icon" size="1.125rem" :stroke-width="1.75" aria-hidden="true" />
-                            <span class="admin__site-label">{{ t('admin.nav.site') }}</span>
-                        </a>
-                        <AccountMenu />
-                    </div>
-                </aside>
-                <main id="main" ref="main" class="admin__main" tabindex="-1">
-                    <PublishBar>
+                    </aside>
+                    <main id="main" ref="main" class="admin__main" tabindex="-1">
                         <div class="admin__page">
                             <RouterView />
                         </div>
-                    </PublishBar>
-                </main>
+                        <div id="opening-column" class="admin__aside" />
+                    </main>
+                </div>
             </div>
             <ToastHost />
         </TooltipProvider>
@@ -102,17 +104,18 @@ const GROUPS = [
 </template>
 
 <style scoped>
-.admin {
+.admin { display: flex; flex-direction: column; min-height: 100vh; }
+
+.admin__frame {
     display: grid;
+    flex: 1;
     grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
-    align-content: start;
-    min-height: 100vh;
 }
 
 .admin__sidebar {
     position: sticky;
-    top: 0;
-    height: 100vh;
+    top: var(--publish-bar-height);
+    height: calc(100vh - var(--publish-bar-height));
     display: flex;
     flex-direction: column;
     gap: var(--space-6);
@@ -152,6 +155,8 @@ const GROUPS = [
 
 .admin__link:hover { color: var(--color-ink); background: var(--color-bg); }
 
+.admin__link:focus-visible { outline-offset: -0.125rem; }
+
 .admin__link.router-link-active {
     color: var(--color-ink);
     background: var(--color-accent-soft);
@@ -167,30 +172,22 @@ const GROUPS = [
     outline: none;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-        "publish"
-        "list"
-        "page";
     align-content: start;
     min-width: 0;
     overflow-x: clip;
     padding: var(--space-6) var(--space-7);
 }
 
-.admin__page { grid-area: page; min-width: 0; }
+.admin__page { min-width: 0; }
 
 @media (min-width: 90rem) {
     .admin__main {
         grid-template-columns: minmax(0, 1fr) auto;
-        grid-template-areas:
-            "publish publish"
-            "page list";
-        align-items: start;
     }
 }
 
 @media (max-width: 53.75rem) {
-    .admin { grid-template-columns: minmax(0, 1fr); }
+    .admin__frame { grid-template-columns: minmax(0, 1fr); align-content: start; }
 
     .admin__sidebar {
         position: static;
@@ -223,4 +220,8 @@ const GROUPS = [
         white-space: nowrap;
     }
 }
+</style>
+
+<style>
+html:has(.admin) { scroll-padding-top: calc(var(--publish-bar-height) + var(--space-2)); }
 </style>

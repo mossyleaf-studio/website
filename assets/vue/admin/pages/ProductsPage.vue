@@ -114,7 +114,7 @@ function toggle(product, visible) {
 
 <template>
     <div ref="root" class="products-page">
-        <PageHeader :title="t('admin.products.title')" :subtitle="t('admin.products.subtitle')">
+        <PageHeader :title="t('admin.products.title')" :subtitle="t('admin.products.summary')" :help="t('admin.products.subtitle')">
             <BaseButton variant="secondary" data-test="category-names-open" @click="namesOpen = true"><Tags size="1rem" aria-hidden="true" />{{ t('admin.products.categoryNames') }}</BaseButton>
             <BaseButton variant="secondary" data-test="collections-open" @click="collectionsOpen = true"><Layers size="1rem" aria-hidden="true" />{{ t('admin.products.collectionSettings') }}</BaseButton>
         </PageHeader>

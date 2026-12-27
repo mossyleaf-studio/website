@@ -13,6 +13,8 @@ defineProps({
 const open = defineModel('open', { type: Boolean, required: true });
 let giveBack = null;
 
+defineExpose({ handFocusTo: (focus) => { giveBack = focus; } });
+
 watch(open, (opened) => {
     if (opened) giveBack = document.activeElement === document.body ? null : holdFocus(document.activeElement);
 }, { immediate: true, flush: 'sync' });
@@ -22,7 +24,7 @@ function keepOnMessage(event) {
 }
 
 function focusFirstField(event) {
-    const field = event.target.querySelector('.modal__body :is(input, textarea, button, [role="combobox"])');
+    const field = event.target.querySelector('.modal__body [data-autofocus]') ?? event.target.querySelector('.modal__body :is(input, textarea, button, [role="combobox"])');
     if (field) {
         event.preventDefault();
         field.focus();

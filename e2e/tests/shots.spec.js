@@ -385,9 +385,9 @@ async function shootThePublishBar(page) {
             await page.goto('/admin/texts');
             const bar = page.getByTestId('publish-bar');
             await expect(bar.getByTestId('publish-state')).toHaveAttribute('data-open', state === 'open' ? 'true' : 'false');
-            if (state !== 'open') await expect(bar.getByTestId('publish-ready-count')).toBeVisible();
-            if (state === 'blocked') await expect(bar.getByTestId('readiness-shipping')).toHaveAttribute('data-state', 'blocker');
-            if (state === 'ready') await expect(bar.getByTestId('readiness-shipping')).toHaveCount(0);
+            if (size === 'desktop' && state !== 'open') await expect(page.getByTestId('publish-ready-count')).toBeVisible();
+            if (size === 'desktop' && state === 'blocked') await expect(page.getByTestId('readiness-shipping')).toHaveAttribute('data-state', 'blocker');
+            if (state === 'ready') await expect(page.getByTestId('readiness-shipping')).toHaveCount(0);
             await page.screenshot({ path: `shots/admin-publish-${state}-${size}.png`, animations: 'disabled' });
         }
     }
@@ -561,13 +561,15 @@ test('screenshots of the admin layout', async ({ page }) => {
         await page.setViewportSize(viewport);
         for (const [name, path] of Object.entries(pages)) {
             await page.goto(path);
-            await expect(page.getByTestId('publish-readiness')).toBeVisible();
+            await expect(page.getByTestId('publish-action')).toBeVisible();
             await page.waitForLoadState('networkidle');
             await page.screenshot({ path: `shots/layout-${name}-${size}.png`, fullPage: true, animations: 'disabled' });
         }
         if (size !== 'desktop') {
             await page.goto('/admin/orders');
-            await page.getByTestId('publish-readiness').getByRole('button').click();
+            const menu = page.getByTestId('publish-menu');
+            if (await menu.isVisible()) await menu.click();
+            await page.getByTestId('publish-details-open').click();
             await expect(page.getByTestId('publish-readiness').getByRole('listitem').first()).toBeVisible();
             await page.screenshot({ path: `shots/layout-list-open-${size}.png`, fullPage: true, animations: 'disabled' });
         }

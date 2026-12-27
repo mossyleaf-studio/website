@@ -50,9 +50,8 @@ export default async ({ expect, page, signIn, visitor, shot, mails, clearMails, 
         await expect(t(bar, 'publish-state')).toHaveAttribute('data-open', 'false');
         await expect(bar).toContainText('The shop is closed');
         await expect(t(bar, 'publish-preview')).toBeVisible();
-        await expect(t(bar, 'publish-ready-count')).toBeVisible();
-        await t(bar, 'publish-ready-count').click();
-        await expect(t(bar, 'readiness-products').or(t(bar, 'publish-blocked')).or(bar.getByRole('list')).first()).toBeAttached();
+        await expect(t(page, 'publish-ready-count')).toBeVisible();
+        await expect(t(page, 'readiness-products').or(t(page, 'publish-blocked')).or(t(page, 'publish-readiness').getByRole('list')).first()).toBeAttached();
         await bar.getByRole('button', { name: 'Publish' }).click();
         await expect(page.getByRole('alertdialog')).toBeVisible();
         await page.waitForTimeout(500);

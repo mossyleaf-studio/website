@@ -34,21 +34,60 @@ test('the sidebar shows the two groups and marks the current section, also on a 
     await expect(menu.getByRole('link', { name: 'Products' })).toHaveAttribute('aria-current', 'page');
 });
 
-test('at a phone width the list is folded under the publication row and opens on demand', async ({ page }) => {
+test('on a phone the strip is the first line and its menu leads to the list, then to the page', async ({ page }) => {
     await page.setViewportSize(PHONE);
     await setZones(page.request, false);
     await page.goto('/admin/texts');
 
-    const list = page.getByTestId('publish-readiness');
-    const toggle = list.getByRole('button', { expanded: false });
-    await expect(toggle).toBeVisible();
-    await expect(list.getByTestId('publish-ready-count')).toBeVisible();
-    await expect(list.getByTestId('publish-blocking')).toBeVisible();
-    await expect(list.getByTestId('readiness-shipping')).toBeHidden();
+    const bar = page.getByTestId('publish-bar');
+    expect((await bar.boundingBox()).y).toBe(0);
+    await expect(bar.getByTestId('publish-action')).toBeInViewport();
+    await expect(page.getByTestId('publish-readiness')).toHaveCount(0);
+    await expect(bar.getByTestId('publish-state')).toContainText('The shop is closed. 1 item blocks opening.');
 
-    await toggle.click();
-    await expect(list.getByRole('button', { expanded: true })).toBeVisible();
-    await expect(list.getByTestId('readiness-shipping')).toBeVisible();
+    const menu = bar.getByRole('button', { name: 'More publication actions' });
+    await menu.focus();
+    await page.keyboard.press('Enter');
+    await page.getByRole('menuitem', { name: 'What waits?' }).press('Enter');
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByTestId('readiness-shipping')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(menu).toBeFocused();
+
+    await bar.getByTestId('publish-action').click({ force: true });
+    await expect(dialog.getByRole('heading', { name: 'Before the shop can open' })).toBeFocused();
+    await dialog.getByRole('link', { name: 'Turn a zone on' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page).toHaveURL(/\/admin\/settings$/);
+    await expect(page.getByRole('main')).toBeFocused();
+});
+
+test('the strip stays above the sidebar and the title, also once scrolled', async ({ page }) => {
+    const bar = page.getByTestId('publish-bar');
+    for (const path of ['/admin/products', '/admin/texts', '/admin/nowhere']) {
+        await page.goto(path);
+        await expect(bar.getByTestId('publish-state')).toBeVisible();
+        expect(await bar.boundingBox()).toEqual({ x: 0, y: 0, width: page.viewportSize().width, height: 48 });
+    }
+    await page.goto('/admin/texts');
+    await expect(page.getByTestId('section-identity')).toBeVisible();
+    await page.mouse.wheel(0, 2000);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    expect((await bar.boundingBox()).y).toBe(0);
+    await expect(page.getByRole('button', { name: 'Account mossyleaf.studio' })).toBeInViewport({ ratio: 1 });
+});
+
+test('the focus ring of a sidebar entry is drawn inside the entry', async ({ page }) => {
+    for (const viewport of [PHONE, { width: 1440, height: 900 }]) {
+        await page.setViewportSize(viewport);
+        await page.goto('/admin/orders');
+        await page.getByRole('navigation').getByRole('link', { name: 'Orders' }).focus();
+        await page.keyboard.press('Tab');
+        const products = page.getByRole('navigation').getByRole('link', { name: 'Products' });
+        await expect(products).toBeFocused();
+        await expect(products).toHaveCSS('outline-offset', '-2px');
+    }
 });
 
 test('the account menu works with the keyboard alone and gives the focus back', async ({ page }) => {

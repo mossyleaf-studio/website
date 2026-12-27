@@ -153,7 +153,23 @@
                 "problem": "{count} commande de test retient encore du stock. | {count} commandes de test retiennent encore du stock.",
                 "fix": "À annuler ou supprimer dans Commandes"
             }
-        }
+        },
+        "line": {
+            "closedBlocked": "La boutique est fermée. 1 point bloque l’ouverture. | La boutique est fermée. {count} points bloquent l’ouverture.",
+            "closedPending": "La boutique est fermée. Vos modifications attendent dans le brouillon.",
+            "closed": "La boutique est fermée.",
+            "openPending": "La boutique est ouverte. Vos modifications attendent dans le brouillon.",
+            "openIdle": "La boutique est ouverte. Rien n’est en attente."
+        },
+        "short": {
+            "closed": "Boutique fermée",
+            "waiting": "Modifications en attente",
+            "open": "Boutique ouverte"
+        },
+        "details": "Qu’est-ce qui attend ?",
+        "menu": "Autres actions de publication",
+        "loadFailed": "La publication n’a pas pu être chargée.",
+        "retry": "Réessayer"
     },
     "moveUp": "Monter",
     "moveDown": "Descendre",
@@ -272,7 +288,8 @@
             "delete": "Supprimer {count} image | Supprimer {count} images",
             "deleteMessage": "L’image disparaîtra du site. | Les {count} images disparaîtront du site.",
             "deleted": "{count} image supprimée. | {count} images supprimées."
-        }
+        },
+        "summary": "Faites glisser les dessins pour changer l’ordre."
     },
     "products": {
         "title": "Produits",
@@ -319,7 +336,8 @@
             "unpick": "Retirer {count} produit des coups de cœur | Retirer {count} produits des coups de cœur",
             "picked": "{count} produit mis en avant sur l’accueil. | {count} produits mis en avant sur l’accueil.",
             "unpicked": "{count} produit retiré des coups de cœur. | {count} produits retirés des coups de cœur."
-        }
+        },
+        "summary": "Envoyés par mossytrunk : ajoutez photos et textes."
     },
     "product": {
         "preview": "Voir dans la boutique",
@@ -448,7 +466,8 @@
             "delete": "Supprimer {count} convention | Supprimer {count} conventions",
             "deleteMessage": "La convention disparaîtra tout de suite de la boutique. | Les {count} conventions disparaîtront tout de suite de la boutique.",
             "deleted": "{count} convention supprimée. | {count} conventions supprimées."
-        }
+        },
+        "summary": "Où le studio sera présent. En ligne tout de suite."
     },
     "legal": {
         "title": "Pages légales",
@@ -462,7 +481,8 @@
         "hidden": "Vide : non affichée dans la boutique",
         "changed": "Dernière modification {when}",
         "neverChanged": "Jamais écrite",
-        "preview": "Voir dans la boutique"
+        "preview": "Voir dans la boutique",
+        "summary": "Conditions, mentions et politiques de la boutique."
     },
     "shipping": {
         "title": "Livraison",

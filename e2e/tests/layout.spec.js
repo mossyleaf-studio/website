@@ -49,6 +49,7 @@ test.describe('with the longest names', () => {
         'convention deletion': ['admin conventions', (page) => page.getByRole('button', { name: `Delete ${LONG_NAME}` })],
         shipment: ['order', (page) => page.getByTestId('order-ship')],
         'order cancellation': ['order', (page) => page.getByTestId('order-cancel').getByRole('button')],
+        'publication details': ['texts', (page) => ({ click: () => openPublicationDetails(page) })],
         publication: ['texts', (page) => page.getByTestId('show-note').or(page.getByTestId('publish-action')).last()],
     };
 
@@ -60,6 +61,23 @@ test.describe('with the longest names', () => {
             await expectCleanWidths(page, pathOf(place));
         });
     }
+});
+
+async function openPublicationDetails(page) {
+    const bar = page.getByTestId('publish-bar');
+    await expect(bar.getByTestId('publish-action')).toBeVisible();
+    const menu = bar.getByTestId('publish-menu');
+    if (await menu.isVisible()) await menu.click();
+    await page.getByTestId('publish-details-open').click();
+}
+
+test('nothing is cut off in the publication menu on a phone', async ({ page }) => {
+    await signIn(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/admin/orders');
+    await page.getByTestId('publish-menu').click();
+    await expect(page.getByRole('menu')).toBeVisible();
+    await expectCleanWidths(page, '/admin/orders');
 });
 
 test('nothing is cut off in the account menu', async ({ page }) => {
