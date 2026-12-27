@@ -7,7 +7,6 @@ import BaseSwitch from '../../components/ui/BaseSwitch.vue';
 import DataTable from '../../components/ui/DataTable.vue';
 import RowActions from '../../components/ui/RowActions.vue';
 import StatusBadge from '../../components/ui/StatusBadge.vue';
-import { useRowMotion } from '../../composables/useRowMotion.js';
 import { dateFormat } from '../../i18n/locale.js';
 import SelectCheck from './SelectCheck.vue';
 
@@ -16,23 +15,14 @@ const props = defineProps({
     items: { type: Array, required: true },
     pager: { type: Object, required: true },
     selection: { type: Object, required: true },
-    deleting: { type: Boolean, default: false },
+    shown: { type: Array, required: true },
     failed: { type: Boolean, default: false },
-    root: { type: Object, default: null },
 });
 const emit = defineEmits(['edit', 'toggle', 'remove', 'retry']);
 
 const { t } = useI18n();
 const day = (value) => new Date(`${value}T00:00:00`);
 const days = (convention) => dateFormat({ dateStyle: 'medium' }).formatRange(day(convention.startsOn), day(convention.endsOn));
-const shown = useRowMotion({
-    rows: () => props.pager.pageItems.value,
-    view: () => `${props.pager.page.value}/${props.pager.pageSize.value}`,
-    bulk: () => props.selection.locked.value || props.deleting,
-    root: () => props.root,
-    movers: `[data-test="conventions-${props.group}"] tbody tr`,
-});
-
 const menuOf = (convention) => [{
     label: t('admin.links.delete'),
     title: t('admin.conventions.delete', { name: convention.name }),
@@ -58,12 +48,14 @@ const menuOf = (convention) => [{
             <tr v-for="{ item: convention, leaving } in shown" :key="convention.id" role="row" :class="['convention-list__item', { 'convention-list__item--past': group === 'past', 'data-table__row--selected': selection.has(convention.id), 'data-table__row--leaving': leaving }]" :inert="leaving" data-test="convention-row">
                 <td role="cell"><SelectCheck :model-value="selection.has(convention.id)" :label="t('admin.conventions.bulk.select', { name: convention.name })" :disabled="selection.locked.value" data-test="select-row" @update:model-value="(checked) => selection.set(convention.id, checked)" /></td>
                 <td role="cell" class="data-table__cell--wrap convention-list__text">
-                    <p class="convention-list__name">{{ convention.name }}</p>
-                    <p class="convention-list__meta">{{ convention.place }} · {{ days(convention) }}</p>
-                    <p v-if="convention.sourced || !convention.shown" class="convention-list__badges">
-                        <StatusBadge v-if="!convention.shown" tone="warning" :icon="EyeOff" data-test="convention-hidden">{{ t('admin.conventions.hidden') }}</StatusBadge>
-                        <StatusBadge v-if="convention.sourced" data-test="convention-sourced">{{ t('admin.conventions.sourced') }}</StatusBadge>
-                    </p>
+                    <div class="convention-list__content">
+                        <p class="convention-list__name">{{ convention.name }}</p>
+                        <p class="convention-list__meta">{{ convention.place }} · {{ days(convention) }}</p>
+                        <p v-if="convention.sourced || !convention.shown" class="convention-list__badges">
+                            <StatusBadge v-if="!convention.shown" tone="warning" :icon="EyeOff" data-test="convention-hidden">{{ t('admin.conventions.hidden') }}</StatusBadge>
+                            <StatusBadge v-if="convention.sourced" data-test="convention-sourced">{{ t('admin.conventions.sourced') }}</StatusBadge>
+                        </p>
+                    </div>
                 </td>
                 <td role="cell"><BaseSwitch :model-value="convention.shown" :label="t('admin.conventions.show', { name: convention.name })" :disabled="selection.locked.value" data-test="convention-shown" @update:model-value="(value) => emit('toggle', convention, value)" /></td>
                 <td role="cell">
@@ -79,7 +71,7 @@ const menuOf = (convention) => [{
 
 <style scoped>
 .convention-list__tight { width: 1%; }
-.convention-list__text { padding-block: var(--space-2); }
+.convention-list__content { padding-block: var(--space-2); }
 .convention-list__item--past .convention-list__name { color: var(--color-muted); }
 .convention-list__name { color: var(--color-ink); font-weight: 600; }
 .convention-list__meta { color: var(--color-muted); }

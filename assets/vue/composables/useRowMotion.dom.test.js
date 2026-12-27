@@ -35,4 +35,31 @@ describe('useRowMotion', () => {
         await nextTick();
         expect(ids(otherView.shown)).toEqual(['c']);
     });
+
+    it('gives the focus to a control left when a second update lands during the fade', async () => {
+        window.matchMedia = vi.fn(() => ({ matches: false }));
+        const root = document.body.appendChild(document.createElement('div'));
+        root.innerHTML = '<button id="gone">a</button><button id="kept">b</button>';
+        const gone = root.querySelector('#gone');
+        const rows = ref(rowsOf('a', 'b'));
+        useRowMotion({ rows: () => rows.value, view: () => '1', bulk: () => true, root: () => root, movers: 'p' });
+        gone.focus();
+        rows.value = rowsOf('b');
+        await Promise.resolve();
+        gone.remove();
+        rows.value = rowsOf('b');
+        await new Promise((resolve) => setTimeout(resolve));
+        expect(document.activeElement.id).toBe('kept');
+        root.remove();
+    });
+
+    it('measures only the movers it is given', async () => {
+        window.matchMedia = vi.fn(() => ({ matches: false }));
+        const root = { querySelectorAll: vi.fn(() => []), contains: () => false, querySelector: () => null, getBoundingClientRect: () => ({}) };
+        const rows = ref(rowsOf('a', 'b'));
+        useRowMotion({ rows: () => rows.value, view: () => '1', bulk: () => true, root: () => root, movers: '.card' });
+        rows.value = rowsOf('b');
+        await new Promise((resolve) => setTimeout(resolve));
+        expect(root.querySelectorAll).toHaveBeenCalledWith('.card');
+    });
 });

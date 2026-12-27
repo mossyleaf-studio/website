@@ -9,6 +9,7 @@ import PageHeader from '../../components/ui/PageHeader.vue';
 import { useDeletion } from '../../composables/useDeletion.js';
 import { useLoad } from '../../composables/useLoad.js';
 import { usePagination } from '../../composables/usePagination.js';
+import { useRowMotion } from '../../composables/useRowMotion.js';
 import { useToast } from '../../composables/useToast.js';
 import BulkBar from '../components/BulkBar.vue';
 import ConventionEditor from '../components/ConventionEditor.vue';
@@ -27,7 +28,15 @@ const root = ref(null);
 const groups = computed(() => splitConventions(conventions.value));
 const lists = ['upcoming', 'past'].map((group) => {
     const items = computed(() => groups.value[group]);
-    return { group, items, pager: usePagination(items) };
+    const pager = usePagination(items);
+    const shown = useRowMotion({
+        rows: () => pager.pageItems.value,
+        view: () => `${pager.page.value}/${pager.pageSize.value}`,
+        bulk: () => selection.locked.value || deletion.running.value > 0,
+        root: () => root.value,
+        movers: `[data-test="conventions-${group}"] tbody tr`,
+    });
+    return { group, items, pager, shown };
 });
 const editing = ref(null);
 const editorOpen = ref(false);
@@ -53,10 +62,7 @@ function toggle(convention, shown) {
 }
 
 function confirmRemove(convention) {
-    deletion.run(async () => {
-        await remove(convention.id);
-        await load();
-    }, t('admin.conventions.deleted'));
+    deletion.run(() => remove(convention.id), t('admin.conventions.deleted'));
 }
 </script>
 
@@ -72,7 +78,7 @@ function confirmRemove(convention) {
             </EmptyState>
         </BaseCard>
 
-        <EmptyState v-else-if="loaded && !conventions.length" :icon="CalendarDays" :title="t('admin.conventions.empty')" :hint="t('admin.conventions.emptyHint')" />
+        <EmptyState v-else-if="loaded && lists.every((list) => !list.shown.value.length)" :icon="CalendarDays" :title="t('admin.conventions.empty')" :hint="t('admin.conventions.emptyHint')" />
 
         <ConventionList
             v-for="list in lists"
@@ -81,8 +87,7 @@ function confirmRemove(convention) {
             :items="list.items.value"
             :pager="list.pager"
             :selection="selection"
-            :deleting="deletion.running.value > 0"
-            :root="root"
+            :shown="list.shown.value"
             :failed="failed"
             @retry="fetch"
             @edit="openEditor"
