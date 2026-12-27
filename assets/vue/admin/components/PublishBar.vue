@@ -119,7 +119,7 @@ function askToPublish() {
                     <BaseButton v-if="canShowNote(publication)" variant="ghost" aria-describedby="publish-bar-note" data-test="show-note" @click="confirming = 'note'">{{ t('admin.publish.showNote') }}</BaseButton>
                 </template>
                 <BaseButton variant="secondary" :loading="publishing" :aria-disabled="!publishable || publishing || undefined" :aria-describedby="blockerCount > 0 ? 'publish-bar-blocked' : 'publish-bar-effect'" data-test="publish-action" @click="askToPublish">
-                    <Send size="0.95rem" aria-hidden="true" />{{ t('admin.publish.publish') }}
+                    <Send class="publish__send" size="0.95rem" aria-hidden="true" />{{ t('admin.publish.publish') }}
                 </BaseButton>
                 <DropdownMenuRoot v-if="compact">
                     <DropdownMenuTrigger as-child>
@@ -190,6 +190,15 @@ function askToPublish() {
 .publish__preview { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-muted); font-size: var(--font-size-md); white-space: nowrap; }
 .publish__more { display: inline-flex; padding: var(--space-2); border: none; border-radius: var(--radius); background: none; color: var(--color-ink); cursor: pointer; }
 .publish__message { margin: 0; color: var(--color-muted); }
+
+@media (max-width: 75rem) {
+    .publish__row { gap: var(--space-2); padding: 0 var(--space-3); }
+    .publish__state,
+    .publish__preview,
+    .publish__actions :deep(.button) { font-size: var(--font-size-sm); }
+    .publish__preview svg,
+    .publish__send { display: none; }
+}
 
 @media (min-width: 90rem) {
     .publish__list { margin-left: var(--space-5); }

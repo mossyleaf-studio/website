@@ -117,3 +117,26 @@ test('on a phone the current section is in view and the page does not scroll sid
     await expect(page.getByRole('link', { name: 'Public site' })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+test.describe('in French on a small desktop', () => {
+    test.use({ locale: 'fr-FR', viewport: { width: 1024, height: 800 } });
+
+    test('the longest line and every action of the strip fit on the strip', async ({ page }) => {
+        let linkId;
+        try {
+            await page.request.post('/api/admin/publication', { data: { page: 'full' } });
+            const created = await page.request.post('/api/admin/links', { data: { title: 'Waiting link', description: 'To publish', url: 'https://example.com/waiting', tape: 'leaf' } });
+            linkId = (await created.json()).id;
+            await page.goto('/admin/texts');
+
+            const bar = page.getByTestId('publish-bar');
+            await expect(bar.getByTestId('publish-state')).toHaveText('La boutique est ouverte. Vos modifications attendent dans le brouillon.');
+            await expect(bar.getByTestId('show-note')).toBeInViewport({ ratio: 1 });
+            await expect(bar.getByTestId('publish-action')).toBeInViewport({ ratio: 1 });
+            expect(await bar.locator('section').evaluate((row) => row.scrollWidth - row.clientWidth)).toBe(0);
+        } finally {
+            if (linkId) await page.request.delete(`/api/admin/links/${linkId}`);
+            await page.request.post('/api/admin/publication', { data: { page: 'note' } });
+        }
+    });
+});
