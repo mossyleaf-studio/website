@@ -50,7 +50,7 @@ Each feature file starts with an H1 and one paragraph on what the user sees. The
 - [buy-a-product.md](./buy-a-product.md): checkout form, terms checkbox, Pay, hosted payment page (Pay, Decline), order status page, tracking number, "Test order" tape, order mails, stock.
 - [public-info-pages.md](./public-info-pages.md): Conventions tickets, About text and gallery, legal pages (Terms of sale, Legal notice, Privacy policy).
 - [contact.md](./contact.md): Contact page, Write to the studio form, spam trap, Message sent, rate limit, link cards, studio mail.
-- [admin-frame.md](./admin-frame.md): sign-in through mossyleaf accounts, sign-in error page, sidebar (Shop and Site groups), Public site, Sign out, toasts, selection bar and Esc, delete confirmation, EN/FR fields, admin "This page wandered off".
+- [admin-frame.md](./admin-frame.md): sign-in through mossyleaf accounts, sign-in error page, sidebar (Shop and Site groups), Public site, account menu (language, Sign out), toasts, selection bar and Esc, delete confirmation, EN/FR fields, admin "This page wandered off".
 - [open-close-shop.md](./open-close-shop.md): Publish bar, state line, Preview the draft, Publish and confirm, Show the growing note, "Before the shop can open" checklist.
 - [fulfil-orders.md](./fulfil-orders.md): admin Orders list (tabs To ship, Shipped, Other, search, bulk ship and delete), one order (Mark as shipped with tracking, Check the payment, Cancel the order, Delete this test order, address, customer, history).
 - [edit-product.md](./edit-product.md): admin Products list (filters, chips, show switch, bulk Show, Hide, Pick, Unpick), Category names and order dialog, Collections dialog, one product (texts EN/FR, photos and cover, visibility, Studio pick, From mossytrunk).

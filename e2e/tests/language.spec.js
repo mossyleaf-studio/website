@@ -18,11 +18,14 @@ test('the admin switches language from the sidebar, remembers it and switches ba
     await signIn(page);
     await page.goto('/admin/legal');
     const language = page.getByTestId('switch-language');
+    const account = page.getByRole('button', { name: /^(Account|Compte) mossyleaf\.studio$/ });
+    await account.click();
     await expect(language).toHaveText('Français');
     await language.click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
     await page.goto('/admin/orders');
     await expect(page.getByRole('link', { name: 'Commandes', exact: true })).toBeVisible();
+    await account.click();
     await expect(language).toHaveText('English');
     await language.click();
     await expect(page.getByRole('link', { name: 'Orders', exact: true })).toBeVisible();

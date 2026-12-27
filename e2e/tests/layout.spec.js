@@ -61,3 +61,11 @@ test.describe('with the longest names', () => {
         });
     }
 });
+
+test('nothing is cut off in the account menu', async ({ page }) => {
+    await signIn(page);
+    await page.goto('/admin/orders');
+    await page.getByRole('button', { name: 'Account mossyleaf.studio' }).click();
+    await expect(page.getByRole('menu')).toBeVisible();
+    await expectCleanWidths(page, '/admin/orders');
+});

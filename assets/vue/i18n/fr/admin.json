@@ -6,6 +6,8 @@
         "images": "Images",
         "site": "Site public",
         "signOut": "Se déconnecter",
+        "account": "Compte {name}",
+        "language": "Langue",
         "groups": {
             "shop": "Boutique",
             "site": "Site"

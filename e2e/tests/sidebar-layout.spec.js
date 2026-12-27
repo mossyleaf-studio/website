@@ -50,3 +50,31 @@ test('at a phone width the list is folded under the publication row and opens on
     await expect(list.getByRole('button', { expanded: true })).toBeVisible();
     await expect(list.getByTestId('readiness-shipping')).toBeVisible();
 });
+
+test('the account menu works with the keyboard alone and gives the focus back', async ({ page }) => {
+    await signIn(page);
+    await page.goto('/admin/orders');
+    const account = page.getByRole('button', { name: 'Account mossyleaf.studio' });
+    for (const key of ['Enter', 'Space', 'ArrowDown', 'ArrowUp']) {
+        await account.focus();
+        await page.keyboard.press(key);
+        await expect(page.getByRole('menu')).toBeVisible();
+        await expect(page.getByRole('menuitemradio', { name: 'English' })).toBeChecked();
+        await page.keyboard.press('Escape');
+        await expect(page.getByRole('menu')).toHaveCount(0);
+        await expect(account).toBeFocused();
+    }
+    await page.keyboard.press('Enter');
+    await page.getByRole('menuitemradio', { name: 'English' }).press('Enter');
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await expect(account).toBeFocused();
+});
+
+test('on a phone the current section is in view and the page does not scroll sideways', async ({ page }) => {
+    await signIn(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/admin/legal');
+    await expect(page.getByRole('navigation').getByRole('link', { name: 'Legal pages' })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('link', { name: 'Public site' })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
