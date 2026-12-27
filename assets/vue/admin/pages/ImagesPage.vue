@@ -1,23 +1,33 @@
 <script setup>
-import { Image, ImagePlus } from '@lucide/vue';
-import { ref } from 'vue';
+import { CircleAlert, Image, ImagePlus } from '@lucide/vue';
+import { computed, ref } from 'vue';
 import { VueDraggable } from 'vue-draggable-plus';
 import { useI18n } from 'vue-i18n';
+import BaseButton from '../../components/ui/BaseButton.vue';
 import BaseCard from '../../components/ui/BaseCard.vue';
 import EmptyState from '../../components/ui/EmptyState.vue';
 import PageHeader from '../../components/ui/PageHeader.vue';
+import { reducedMotion } from '../../composables/slide.js';
+import { useDeletion } from '../../composables/useDeletion.js';
+import { useLoad } from '../../composables/useLoad.js';
+import { useRowMotion } from '../../composables/useRowMotion.js';
 import { useToast } from '../../composables/useToast.js';
 import { ignoreUnavailable } from '../../composables/unavailableClick.js';
 import ArtworkCard from '../components/ArtworkCard.vue';
 import BulkBar from '../components/BulkBar.vue';
 import SelectCheck from '../components/SelectCheck.vue';
 import { useArtworks } from '../useContent.js';
+import { useReorder } from '../useReorder.js';
 import { useSelection } from '../useSelection.js';
 
 const { t } = useI18n();
 const toast = useToast();
 const { artworks, load, upload, reorder, remove } = useArtworks();
-load();
+const { loaded, failed, fetch } = useLoad(load);
+const deletion = useDeletion(toast);
+const root = ref(null);
+const animation = reducedMotion() ? 0 : 160;
+const CARDS = '[data-test="artwork-card"]';
 
 const input = ref(null);
 const sending = ref(0);
@@ -52,21 +62,35 @@ const actions = [{
     done: 'admin.images.bulk.deleted',
 }];
 
-function saveOrder() {
-    toast.attempt(() => reorder(artworks.value.map((artwork) => artwork.id)));
+const { move, persist } = useReorder({
+    list: artworks,
+    root,
+    movers: CARDS,
+    locked: () => selection.locked.value,
+    save: (ids, moved) => toast.attempt(() => reorder(ids), moved ? t('admin.images.moved', { title: nameOf(moved.id), position: moved.position }) : null),
+});
+
+function nameOf(id) {
+    const at = artworks.value.findIndex((artwork) => artwork.id === id);
+    return artworks.value[at]?.alt || t('admin.images.position', { position: at + 1 });
 }
 
-function move(index, offset) {
-    const list = [...artworks.value];
-    const [artwork] = list.splice(index, 1);
-    list.splice(index + offset, 0, artwork);
-    artworks.value = list;
-    saveOrder();
+const shown = useRowMotion({
+    rows: () => artworks.value,
+    view: () => '',
+    bulk: () => selection.locked.value || deletion.running.value > 0,
+    root: () => root.value,
+    movers: CARDS,
+});
+const cards = computed(() => shown.value.length || sending.value);
+
+function removeArtwork(id) {
+    deletion.run(() => remove(id), t('admin.images.deleted'));
 }
 </script>
 
 <template>
-    <div class="images-page">
+    <div ref="root" class="images-page">
         <PageHeader :title="t('admin.images.title')" :subtitle="t('admin.images.summary')" :help="t('admin.images.subtitle')">
             <label :class="['images-page__upload', { 'images-page__upload--busy': sending }]">
                 <ImagePlus size="1rem" aria-hidden="true" />
@@ -87,31 +111,40 @@ function move(index, offset) {
         <BaseCard class="images-page__card">
             <p class="images-page__formats">{{ t('admin.images.formats') }}</p>
 
-            <EmptyState v-if="!artworks.length && !sending" :icon="Image" :title="t('admin.images.empty')" :hint="t('admin.images.emptyHint')" />
+            <EmptyState v-if="failed && !artworks.length" :icon="CircleAlert" :title="t('admin.images.loadFailed')" :hint="t('common.error')">
+                <BaseButton variant="secondary" @click="fetch">{{ t('admin.retry') }}</BaseButton>
+            </EmptyState>
+
+            <EmptyState v-else-if="loaded && !cards" :icon="Image" :title="t('admin.images.empty')" :hint="t('admin.images.emptyHint')" />
 
             <div v-if="artworks.length" class="images-page__head">
                 <SelectCheck :model-value="selection.head()" :label="t('admin.images.bulk.all')" :disabled="selection.locked.value" data-test="select-all" @update:model-value="selection.setAll">{{ t('admin.selection.all') }}</SelectCheck>
             </div>
 
             <VueDraggable
-                v-if="artworks.length || sending"
+                v-if="cards"
                 v-model="artworks"
                 class="images-page__grid"
                 handle=".artwork-card__grip"
                 :disabled="selection.locked.value"
-                :animation="160"
+                :animation="animation"
                 ghost-class="images-page__ghost"
-                @end="saveOrder"
+                @end="persist()"
             >
                 <ArtworkCard
-                    v-for="(artwork, index) in artworks"
+                    v-for="({ item: artwork, leaving }, index) in shown"
                     :key="artwork.id"
                     :artwork="artwork"
                     :first="index === 0"
-                    :last="index === artworks.length - 1"
+                    :last="index === shown.length - 1"
+                    :name="artwork.alt || t('admin.images.position', { position: index + 1 })"
+                    :class="{ 'artwork-card--leaving': leaving }"
+                    :inert="leaving"
+                    :data-id="artwork.id"
                     :selected="selection.has(artwork.id)"
                     :locked="selection.locked.value"
-                    @move="(offset) => move(index, offset)"
+                    @move="(offset, control) => move(artwork.id, offset, control)"
+                    @remove="removeArtwork(artwork.id)"
                 >
                     <template #select>
                         <SelectCheck :model-value="selection.has(artwork.id)" :label="artwork.alt ? t('admin.images.bulk.selectNamed', { alt: artwork.alt }) : t('admin.images.bulk.select', { position: index + 1 })" :disabled="selection.locked.value" data-test="select-row" @update:model-value="(checked) => selection.set(artwork.id, checked)" />

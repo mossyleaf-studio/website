@@ -6,6 +6,7 @@ Three texts per language: Terms of sale, Legal notice, Privacy policy. They wait
 
 - "How does it work?" in the Legal pages header shows the full details text (`adm-header` in `admin-frame.md`).
 - `legal-tabs` tabs Terms of sale, Legal notice, Privacy policy.
+- The form is a `FormSection`: the page name, badge, last change and preview link on the left when there is room.
 - `legal-hidden` badge "Empty: not shown in the shop" with a crossed-out eye.
 - `legal-changed` "Last changed {when}" / "Never written", "Preview in the shop".
 - `legal-form` rich text editor in English and French (toolbar: heading, subheading, bold, italic, strikethrough, lists, quote, link, table, rule, undo, redo; the text is saved as Markdown) with its counter; Save.

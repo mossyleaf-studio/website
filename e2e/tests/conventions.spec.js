@@ -36,7 +36,8 @@ test('a convention added in the admin shows on the preview and as the teaser of 
         await expect(page.locator('[data-next-convention]').getByRole('heading', { name })).toBeVisible();
 
         await page.goto('/admin/conventions');
-        await page.getByTestId('convention-row').filter({ hasText: name }).getByRole('button', { name: `Delete ${name}` }).click();
+        await page.getByTestId('convention-row').filter({ hasText: name }).getByRole('button', { name: `Actions: ${name}` }).click();
+        await page.getByRole('menuitem', { name: 'Delete' }).click();
         await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
         await expect(page.getByTestId('convention-row').filter({ hasText: name })).toHaveCount(0);
     } finally {

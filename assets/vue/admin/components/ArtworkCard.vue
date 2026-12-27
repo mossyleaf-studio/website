@@ -1,11 +1,10 @@
 <script setup>
-import { ArrowDown, ArrowUp, GripVertical, Star, Trash2 } from '@lucide/vue';
+import { ArrowDown, ArrowUp, GripVertical, Star, StarOff, Trash2 } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../components/ui/BaseButton.vue';
-import ConfirmButton from '../../components/ui/ConfirmButton.vue';
-import IconButton from '../../components/ui/IconButton.vue';
 import LocalizedField from '../../components/ui/LocalizedField.vue';
+import RowActions from '../../components/ui/RowActions.vue';
 import { useFormDirty } from '../../composables/useFormDirty.js';
 import { useToast } from '../../composables/useToast.js';
 import { LIMITS } from '../limits.js';
@@ -17,9 +16,10 @@ const props = defineProps({
     last: { type: Boolean, default: false },
     selected: { type: Boolean, default: false },
     locked: { type: Boolean, default: false },
+    name: { type: String, required: true },
 });
 
-const emit = defineEmits(['move']);
+const emit = defineEmits(['move', 'remove']);
 
 const { t } = useI18n();
 const toast = useToast();
@@ -45,9 +45,12 @@ function toggleFeatured() {
     toast.attempt(() => (props.artwork.featured ? artworks.unfeature(props.artwork.id) : artworks.feature(props.artwork.id)));
 }
 
-function remove() {
-    toast.attempt(() => artworks.remove(props.artwork.id), t('admin.images.deleted'));
-}
+const menu = computed(() => [
+    { label: props.artwork.featured ? t('admin.images.unfeature') : t('admin.images.feature'), icon: props.artwork.featured ? StarOff : Star, disabled: props.locked, run: toggleFeatured },
+    { label: t('admin.moveUp'), icon: ArrowUp, disabled: props.locked || props.first, run: () => emit('move', -1, '.row-actions__trigger') },
+    { label: t('admin.moveDown'), icon: ArrowDown, disabled: props.locked || props.last, run: () => emit('move', 1, '.row-actions__trigger') },
+    { label: t('admin.images.delete'), icon: Trash2, destructive: true, disabled: props.locked, message: t('admin.images.deleteMessage'), run: () => emit('remove') },
+]);
 </script>
 
 <template>
@@ -56,7 +59,16 @@ function remove() {
             <img class="artwork-card__image" :src="artwork.url" :alt="artwork.alt" :width="artwork.width" :height="artwork.height" loading="lazy" />
             <div class="artwork-card__tools">
                 <slot name="select" />
-                <span class="artwork-card__grip" :title="t('admin.images.move')"><GripVertical size="1.125rem" aria-hidden="true" /></span>
+                <span
+                    :class="['artwork-card__grip', { 'artwork-card__grip--off': locked }]"
+                    role="button"
+                    tabindex="0"
+                    :aria-label="t('admin.images.moveNamed', { name })"
+                    :aria-disabled="locked || undefined"
+                    :title="t('admin.images.moveNamed', { name })"
+                    @keydown.up.prevent="emit('move', -1, '.artwork-card__grip')"
+                    @keydown.down.prevent="emit('move', 1, '.artwork-card__grip')"
+                ><GripVertical size="1.125rem" aria-hidden="true" /></span>
             </div>
             <span v-if="artwork.featured" class="artwork-card__badge"><Star size="0.8rem" aria-hidden="true" />{{ t('admin.images.featured') }}</span>
         </div>
@@ -65,13 +77,7 @@ function remove() {
             <BaseButton v-if="altChanged" type="submit" variant="secondary" :loading="savingAlt">{{ t('admin.images.saveAlt') }}</BaseButton>
         </form>
         <footer class="artwork-card__actions">
-            <BaseButton variant="secondary" :aria-pressed="artwork.featured" :disabled="locked" @click="toggleFeatured">
-                <Star size="0.95rem" aria-hidden="true" />{{ artwork.featured ? t('admin.images.unfeature') : t('admin.images.feature') }}
-            </BaseButton>
-            <span class="artwork-card__spacer" />
-            <IconButton :icon="ArrowUp" :label="t('admin.moveUp')" :disabled="locked || first" @click="emit('move', -1)" />
-            <IconButton :icon="ArrowDown" :label="t('admin.moveDown')" :disabled="locked || last" @click="emit('move', 1)" />
-            <ConfirmButton destructive :icon="Trash2" :label="t('admin.images.delete')" :disabled="locked" :message="t('admin.images.deleteMessage')" @confirm="remove" />
+            <RowActions :name="name" :items="menu" />
         </footer>
     </article>
 </template>
@@ -129,5 +135,13 @@ function remove() {
 .artwork-card__body { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); padding: var(--space-3) var(--space-4) 0; }
 .artwork-card__body :deep(.form-field) { width: 100%; }
 .artwork-card__actions { display: flex; align-items: center; gap: var(--space-1); margin-top: auto; padding: var(--space-3) var(--space-4); }
-.artwork-card__spacer { flex: 1; }
+.artwork-card__actions { justify-content: flex-end; }
+.artwork-card__grip--off { cursor: not-allowed; opacity: 0.4; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .artwork-card[data-sliding] { transition: translate var(--duration-240) var(--ease-in-out); }
+    .artwork-card--leaving { animation: artwork-leave var(--duration-120) var(--ease-out) forwards; }
+}
+
+@keyframes artwork-leave { to { opacity: 0; } }
 </style>

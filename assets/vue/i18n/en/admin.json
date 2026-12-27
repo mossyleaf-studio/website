@@ -259,6 +259,14 @@
             "delete": "Delete {count} link | Delete {count} links",
             "deleteMessage": "The link will disappear from the site. | The {count} links will disappear from the site.",
             "deleted": "{count} link deleted. | {count} links deleted."
+        },
+        "editNamed": "Edit {title}",
+        "moved": "“{title}” moved to position {position}.",
+        "loadFailed": "The links could not be loaded",
+        "columns": {
+            "move": "Move",
+            "link": "Link",
+            "actions": "Actions"
         }
     },
     "images": {
@@ -290,7 +298,11 @@
             "deleteMessage": "The image will disappear from the site. | The {count} images will disappear from the site.",
             "deleted": "{count} image deleted. | {count} images deleted."
         },
-        "summary": "Drag the drawings to change their order."
+        "summary": "Drag the drawings to change their order.",
+        "position": "image {position}",
+        "moveNamed": "Move “{name}”",
+        "moved": "“{title}” moved to position {position}.",
+        "loadFailed": "The images could not be loaded"
     },
     "products": {
         "title": "Products",
@@ -475,7 +487,13 @@
             "deleteMessage": "The convention will disappear from the shop at once. | The {count} conventions will disappear from the shop at once.",
             "deleted": "{count} convention deleted. | {count} conventions deleted."
         },
-        "summary": "Where the studio will be. Live at once."
+        "summary": "Where the studio will be. Live at once.",
+        "loadFailed": "The conventions could not be loaded",
+        "columns": {
+            "convention": "Convention",
+            "shown": "Shown",
+            "actions": "Actions"
+        }
     },
     "legal": {
         "title": "Legal pages",

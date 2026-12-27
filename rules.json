@@ -58,8 +58,6 @@
     "plainList": {
         "assets/vue/admin/AdminShell.vue": "navigation",
         "assets/vue/admin/components/OpeningList.vue": "a few fixed entries",
-        "assets/vue/admin/pages/ConventionsPage.vue": "until #66",
-        "assets/vue/admin/pages/LinksPage.vue": "until #66",
         "assets/vue/admin/pages/ShippingPage.vue": "editable lines"
     },
     "formDirty": {
@@ -114,15 +112,11 @@
             "pattern": "<IconButton\\b[^>]*?:label=\"t\\('[\\w.-]+'\\)\"|<ConfirmButton\\b(?=[^>]*:icon=)[^>]*?:label=\"t\\('[\\w.-]+'\\)\"",
             "reason": "a row action names its row (« Edit Moss print »): pass the row's name to the label",
             "allow": [
-                "assets/vue/admin/components/ArtworkCard.vue",
                 "assets/vue/admin/components/LogoSection.vue",
-                "assets/vue/admin/pages/LinksPage.vue",
                 "assets/vue/components/ui/SelectionBar.vue"
             ],
             "allowReasons": {
-                "assets/vue/admin/components/ArtworkCard.vue": "until #66: its three buttons become one menu named after the picture",
                 "assets/vue/admin/components/LogoSection.vue": "the logo is the only one: there is no row to name",
-                "assets/vue/admin/pages/LinksPage.vue": "until #66: its buttons become « Edit » and one menu, both named after the link",
                 "assets/vue/components/ui/SelectionBar.vue": "the cross clears the whole selection: there is no row to name"
             }
         },

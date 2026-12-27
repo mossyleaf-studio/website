@@ -5,6 +5,8 @@ import '@fontsource/huninn/latin-ext-400.css';
 import '@fontsource/huninn/latin-400.css';
 import '@fontsource-variable/quicksand/wght.css';
 import BaseButton from '../../components/ui/BaseButton.vue';
+import BaseCard from '../../components/ui/BaseCard.vue';
+import FormSection from '../../components/ui/FormSection.vue';
 import FormField from '../../components/ui/FormField.vue';
 import { useSavedTick } from '../../composables/useSavedTick.js';
 import { useFormDirty } from '../../composables/useFormDirty.js';
@@ -85,15 +87,16 @@ async function submit() {
 </script>
 
 <template>
-    <form class="font-section" data-test="section-fonts" @submit.prevent="submit">
-        <header class="font-section__header">
-            <h2>{{ t('admin.texts.fonts.title') }}</h2>
-            <a v-if="href" class="font-section__preview" :href="href" target="_blank" rel="noopener">{{ t('admin.texts.seeShop') }}</a>
-        </header>
-        <p class="font-section__hint">
-            {{ t('admin.texts.fonts.hint') }}
-            <a href="https://fonts.google.com/" target="_blank" rel="noopener">{{ t('admin.texts.fonts.browse') }}</a>
-        </p>
+    <form data-test="section-fonts" @submit.prevent="submit">
+        <BaseCard>
+            <FormSection :title="t('admin.texts.fonts.title')" :level="2">
+                <template #aside>
+                    <p class="font-section__hint">
+                        {{ t('admin.texts.fonts.hint') }}
+                        <a href="https://fonts.google.com/" target="_blank" rel="noopener">{{ t('admin.texts.fonts.browse') }}</a>
+                    </p>
+                    <a v-if="href" class="font-section__preview" :href="href" target="_blank" rel="noopener">{{ t('admin.texts.seeShop') }}</a>
+                </template>
         <div class="font-section__fields">
             <FormField v-for="(settings, role) in ROLES" :key="role" :label="t(`admin.texts.fonts.${role}`)" :hint="t('admin.texts.fonts.empty', { font: settings.site })">
                 <input v-model="form[role]" type="text" :name="role" list="google-font-families" :placeholder="settings.site" autocomplete="off" spellcheck="false" />
@@ -110,21 +113,12 @@ async function submit() {
             <BaseButton v-if="changedRoles.length" variant="ghost" @click="reset">{{ t('common.cancel') }}</BaseButton>
             <BaseButton type="submit" :loading="saving" :saved="Boolean(ticked)" :disabled="!changedRoles.length">{{ t('common.save') }}</BaseButton>
         </div>
+            </FormSection>
+        </BaseCard>
     </form>
 </template>
 
 <style scoped>
-.font-section {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    padding: var(--space-5);
-    border: 0.0625rem solid var(--color-border);
-    border-radius: var(--radius);
-    background: var(--color-surface);
-}
-
-.font-section__header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
 .font-section__preview { color: var(--color-muted); font-size: var(--font-size-md); }
 .font-section__hint { max-width: 48rem; color: var(--color-muted); font-size: var(--font-size-md); }
 

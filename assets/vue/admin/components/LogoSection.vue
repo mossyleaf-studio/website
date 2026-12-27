@@ -3,6 +3,8 @@ import { ImagePlus, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ConfirmButton from '../../components/ui/ConfirmButton.vue';
+import BaseCard from '../../components/ui/BaseCard.vue';
+import FormSection from '../../components/ui/FormSection.vue';
 import { useToast } from '../../composables/useToast.js';
 import { ignoreUnavailable } from '../../composables/unavailableClick.js';
 import { usePreview, useTexts } from '../useContent.js';
@@ -34,18 +36,18 @@ function remove() {
 </script>
 
 <template>
-    <section class="logo-section" data-test="section-logo">
-        <header class="logo-section__header">
-            <h2>{{ t('admin.texts.logo.title') }}</h2>
-            <a v-if="href" class="logo-section__preview" :href="href" target="_blank" rel="noopener">{{ t('admin.texts.seeShop') }}</a>
-        </header>
+    <div data-test="section-logo">
+        <BaseCard>
+            <FormSection :title="t('admin.texts.logo.title')" :description="t('admin.texts.logo.hint')" :level="2">
+                <template #aside>
+                    <a v-if="href" class="logo-section__preview" :href="href" target="_blank" rel="noopener">{{ t('admin.texts.seeShop') }}</a>
+                </template>
         <div class="logo-section__body">
             <div class="logo-section__frame">
                 <img v-if="logo" class="logo-section__image" :src="logo.url" :width="logo.width" :height="logo.height" :alt="t('admin.texts.logo.current')" />
                 <span v-else class="logo-section__empty">{{ t('admin.texts.logo.none') }}</span>
             </div>
             <div class="logo-section__actions">
-                <p class="logo-section__hint">{{ t('admin.texts.logo.hint') }}</p>
                 <div class="logo-section__buttons">
                     <label :class="['logo-section__upload', { 'logo-section__upload--busy': sending }]">
                         <ImagePlus size="1rem" aria-hidden="true" />
@@ -56,21 +58,12 @@ function remove() {
                 </div>
             </div>
         </div>
-    </section>
+            </FormSection>
+        </BaseCard>
+    </div>
 </template>
 
 <style scoped>
-.logo-section {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    padding: var(--space-5);
-    border: 0.0625rem solid var(--color-border);
-    border-radius: var(--radius);
-    background: var(--color-surface);
-}
-
-.logo-section__header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
 .logo-section__preview { color: var(--color-muted); font-size: var(--font-size-md); }
 
 .logo-section__body { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-5); }
@@ -90,7 +83,6 @@ function remove() {
 .logo-section__empty { color: var(--color-subtle); font-size: var(--font-size-sm); text-align: center; }
 
 .logo-section__actions { display: flex; flex: 1; flex-direction: column; gap: var(--space-3); min-width: 14rem; }
-.logo-section__hint { color: var(--color-muted); font-size: var(--font-size-md); }
 .logo-section__buttons { display: flex; align-items: center; gap: var(--space-2); }
 
 .logo-section__upload {

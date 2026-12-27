@@ -3,20 +3,19 @@ import { reducedMotion, slideThrough, stillSliding } from './slide.js';
 
 const entriesOf = (items) => items.map((item) => ({ item, leaving: false }));
 
-export function useRowMotion({ rows, view, bulk, root }) {
+export function useRowMotion({ rows, view, bulk, root, movers = 'tbody tr' }) {
     const shown = shallowRef(entriesOf(rows()));
     let generation = 0;
     let seen = view();
 
-    const lines = () => root()?.querySelectorAll('tbody tr') ?? [];
-    const leavingLines = () => [...root()?.querySelectorAll('tbody tr[inert]') ?? []];
+    const lines = () => root()?.querySelectorAll(movers) ?? [];
+    const leavingLines = () => [...lines()].filter((line) => line.hasAttribute('inert'));
 
-    async function closeGap(next) {
+    async function closeGap(next, held) {
         const gap = leavingLines().reduce((height, line) => height + line.getBoundingClientRect().height, 0);
-        const held = root()?.contains(document.activeElement);
         await slideThrough(root(), () => { shown.value = next; }, lines, gap);
         if (!held || (document.activeElement && document.activeElement !== document.body)) return;
-        (root()?.querySelector('[role="checkbox"]:not(:disabled)') ?? root()?.querySelector('button:not([aria-disabled="true"])'))?.focus();
+        (root()?.querySelector('[role="checkbox"]:not(:disabled)') ?? root()?.querySelector('button:not([aria-disabled="true"]), input:not([type="hidden"])'))?.focus();
     }
 
     async function remove(next, token) {
@@ -26,10 +25,11 @@ export function useRowMotion({ rows, view, bulk, root }) {
             shown.value = next;
             return;
         }
+        const held = root()?.contains(document.activeElement);
         shown.value = shown.value.flatMap((entry) => (gone(entry) ? [{ item: entry.item, leaving: true }] : [kept.get(entry.item.id)]));
         await nextTick();
         await Promise.allSettled(leavingLines().flatMap((line) => line.getAnimations()).map((animation) => animation.finished));
-        if (token === generation) await closeGap(next);
+        if (token === generation) await closeGap(next, held);
     }
 
     watch(rows, (items) => {

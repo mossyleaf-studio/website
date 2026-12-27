@@ -259,6 +259,14 @@
             "delete": "Supprimer {count} lien | Supprimer {count} liens",
             "deleteMessage": "Le lien disparaîtra du site. | Les {count} liens disparaîtront du site.",
             "deleted": "{count} lien supprimé. | {count} liens supprimés."
+        },
+        "editNamed": "Modifier {title}",
+        "moved": "« {title} » déplacé en position {position}.",
+        "loadFailed": "Impossible de charger les liens",
+        "columns": {
+            "move": "Déplacer",
+            "link": "Lien",
+            "actions": "Actions"
         }
     },
     "images": {
@@ -290,7 +298,11 @@
             "deleteMessage": "L’image disparaîtra du site. | Les {count} images disparaîtront du site.",
             "deleted": "{count} image supprimée. | {count} images supprimées."
         },
-        "summary": "Faites glisser les dessins pour changer l’ordre."
+        "summary": "Faites glisser les dessins pour changer l’ordre.",
+        "position": "image {position}",
+        "moveNamed": "Déplacer « {name} »",
+        "moved": "« {title} » déplacée en position {position}.",
+        "loadFailed": "Impossible de charger les images"
     },
     "products": {
         "title": "Produits",
@@ -475,7 +487,13 @@
             "deleteMessage": "La convention disparaîtra tout de suite de la boutique. | Les {count} conventions disparaîtront tout de suite de la boutique.",
             "deleted": "{count} convention supprimée. | {count} conventions supprimées."
         },
-        "summary": "Où le studio sera présent. En ligne tout de suite."
+        "summary": "Où le studio sera présent. En ligne tout de suite.",
+        "loadFailed": "Impossible de charger les conventions",
+        "columns": {
+            "convention": "Convention",
+            "shown": "Affichée",
+            "actions": "Actions"
+        }
     },
     "legal": {
         "title": "Pages légales",

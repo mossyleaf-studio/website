@@ -7,6 +7,8 @@ test.beforeEach(async ({ page }) => {
     await page.goto('/admin/texts');
 });
 
+const openMenu = (page, item) => item.getByRole('button', { name: /^Actions: / }).click();
+
 async function saved(page, section, click) {
     await Promise.all([page.waitForResponse((response) => response.url().endsWith(`/api/admin/texts/${section}`) && response.ok()), click]);
 }
@@ -109,7 +111,7 @@ test('a link is added, moved to the top and shown on the contact page', async ({
     while ((await page.getByTestId('link-row').first().textContent()).includes(title) === false) {
         await Promise.all([
             page.waitForResponse((response) => response.url().endsWith('/api/admin/links/order') && response.ok()),
-            row.getByRole('button', { name: 'Move up' }).click(),
+            openMenu(page, row).then(() => page.getByRole('menuitem', { name: 'Move up' }).click()),
         ]);
     }
 
@@ -117,7 +119,8 @@ test('a link is added, moved to the top and shown on the contact page', async ({
     await expect(page.getByTestId('contact-links').getByRole('listitem').first()).toContainText(title);
 
     await page.goto('/admin/links');
-    await page.getByTestId('link-row').filter({ hasText: title }).getByRole('button', { name: 'Delete' }).click();
+    await openMenu(page, page.getByTestId('link-row').filter({ hasText: title }));
+    await page.getByRole('menuitem', { name: 'Delete' }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
     await expect(page.getByTestId('link-row').filter({ hasText: title })).toHaveCount(0);
 });
@@ -130,7 +133,8 @@ test('an image is uploaded, featured without losing the description being typed,
 
     await card.getByLabel(/Description.*English/).fill('A fern unrolling');
     await card.getByLabel(/Description.*Français/).fill('Une fougère qui se déroule');
-    await card.getByRole('button', { name: 'Feature' }).click();
+    await openMenu(page, card);
+    await page.getByRole('menuitem', { name: 'Feature' }).click();
     await expect(card.getByText('Featured', { exact: true })).toBeVisible();
     await expect(card.getByLabel(/Description.*English/)).toHaveValue('A fern unrolling');
     await expect(card.getByLabel(/Description.*Français/)).toHaveValue('Une fougère qui se déroule');
@@ -144,7 +148,8 @@ test('an image is uploaded, featured without losing the description being typed,
     await expect(page.getByRole('img', { name: 'A fern unrolling' })).toBeVisible();
 
     await page.goto('/admin/images');
-    await page.getByTestId('artwork-card').first().getByRole('button', { name: 'Delete' }).click();
+    await openMenu(page, page.getByTestId('artwork-card').first());
+    await page.getByRole('menuitem', { name: 'Delete' }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
     await expect(page.getByTestId('artwork-card')).toHaveCount(0);
 });

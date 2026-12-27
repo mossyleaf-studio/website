@@ -2,6 +2,8 @@
 import { computed, defineAsyncComponent, nextTick, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../components/ui/BaseButton.vue';
+import BaseCard from '../../components/ui/BaseCard.vue';
+import FormSection from '../../components/ui/FormSection.vue';
 import FormField from '../../components/ui/FormField.vue';
 import LocalizedField from '../../components/ui/LocalizedField.vue';
 import { ApiError } from '../../composables/useApi.js';
@@ -74,11 +76,12 @@ async function submit() {
 </script>
 
 <template>
-    <form class="text-section" :data-test="`section-${section}`" @submit.prevent="submit">
-        <header class="text-section__header">
-            <h2>{{ title }}</h2>
-            <a v-if="preview" class="text-section__preview" :href="preview.href" target="_blank" rel="noopener">{{ preview.label }}</a>
-        </header>
+    <form :data-test="`section-${section}`" @submit.prevent="submit">
+        <BaseCard>
+            <FormSection :title="title" :level="2">
+                <template #aside>
+                    <a v-if="preview" class="text-section__preview" :href="preview.href" target="_blank" rel="noopener">{{ preview.label }}</a>
+                </template>
         <template v-for="field in fields" :key="field.name">
             <LocalizedField
                 v-if="field.localized"
@@ -119,21 +122,12 @@ async function submit() {
             <BaseButton v-if="changed" variant="ghost" @click="reset">{{ t('common.cancel') }}</BaseButton>
             <BaseButton type="submit" :loading="saving" :saved="Boolean(ticked)" :disabled="!changed">{{ t('common.save') }}</BaseButton>
         </div>
+            </FormSection>
+        </BaseCard>
     </form>
 </template>
 
 <style scoped>
-.text-section {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    padding: var(--space-5);
-    border: 0.0625rem solid var(--color-border);
-    border-radius: var(--radius);
-    background: var(--color-surface);
-}
-
-.text-section__header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
 .text-section__preview { color: var(--color-muted); font-size: var(--font-size-md); }
 .text-section__single { max-width: 40rem; }
 .text-section__actions { display: flex; justify-content: flex-end; gap: var(--space-2); }

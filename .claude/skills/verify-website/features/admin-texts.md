@@ -13,6 +13,7 @@
 - `txt-shop-notes` "Shop notes": Announcement bar, Line under the prices.
 - `txt-preview` "Preview in the shop" / "Preview the growing note" links on a section.
 - `txt-save` Save and cancel under each section; English and French side by side.
+- Each section is a card with its title and help on the left when there is room, above the fields otherwise.
 
 ## How to get to it (user POV)
 
