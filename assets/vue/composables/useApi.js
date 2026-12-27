@@ -28,18 +28,18 @@ function takePreloaded(url) {
 
 function publish(url, data) {
     cache.set(url, data);
-    targets.get(url)?.forEach((target) => { target.value = data; });
+    targets.get(url)?.forEach(({ target }) => { target.value = data; });
 }
 
 function follow(url, target) {
+    if (!getCurrentScope()) return;
+    const follower = { target };
     if (!targets.has(url)) targets.set(url, new Set());
-    targets.get(url).add(target);
-    if (getCurrentScope()) {
-        onScopeDispose(() => {
-            targets.get(url)?.delete(target);
-            if (targets.get(url)?.size === 0) targets.delete(url);
-        });
-    }
+    targets.get(url).add(follower);
+    onScopeDispose(() => {
+        targets.get(url).delete(follower);
+        if (targets.get(url).size === 0) targets.delete(url);
+    });
 }
 
 async function send(method, url, body, refresh = []) {
