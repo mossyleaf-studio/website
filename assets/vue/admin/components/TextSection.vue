@@ -68,7 +68,7 @@ async function submit() {
 <template>
     <form class="text-section" :data-test="`section-${section}`" @submit.prevent="submit">
         <header class="text-section__header">
-            <h2 class="text-section__title">{{ title }}</h2>
+            <h2>{{ title }}</h2>
             <a v-if="preview" class="text-section__preview" :href="preview.href" target="_blank" rel="noopener">{{ preview.label }}</a>
         </header>
         <template v-for="field in fields" :key="field.name">
@@ -126,7 +126,6 @@ async function submit() {
 }
 
 .text-section__header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
-.text-section__title { font-family: var(--font-display); font-size: 1.25rem; font-weight: 400; }
 .text-section__preview { color: var(--color-muted); font-size: var(--font-size-md); }
 .text-section__single { max-width: 40rem; }
 .text-section__actions { display: flex; justify-content: flex-end; gap: var(--space-2); }

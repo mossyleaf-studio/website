@@ -79,7 +79,7 @@ async function submit() {
 <template>
     <form class="font-section" data-test="section-fonts" @submit.prevent="submit">
         <header class="font-section__header">
-            <h2 class="font-section__title">{{ t('admin.texts.fonts.title') }}</h2>
+            <h2>{{ t('admin.texts.fonts.title') }}</h2>
             <a v-if="href" class="font-section__preview" :href="href" target="_blank" rel="noopener">{{ t('admin.texts.seeShop') }}</a>
         </header>
         <p class="font-section__hint">
@@ -117,7 +117,6 @@ async function submit() {
 }
 
 .font-section__header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
-.font-section__title { font-family: var(--font-display); font-size: 1.25rem; font-weight: 400; }
 .font-section__preview { color: var(--color-muted); font-size: var(--font-size-md); }
 .font-section__hint { max-width: 48rem; color: var(--color-muted); font-size: var(--font-size-md); }
 

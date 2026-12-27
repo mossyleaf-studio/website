@@ -11,7 +11,7 @@
     --color-subtle: color-mix(in oklch, var(--color-text) 40%, var(--color-bg));
     --color-border: color-mix(in oklch, var(--color-text) 8%, var(--color-bg));
     --color-border-strong: color-mix(in oklch, var(--color-text) 16%, var(--color-bg));
-    --color-hover: color-mix(in oklch, var(--color-text) 4%, var(--color-surface));
+    --color-hover: color-mix(in oklch, var(--color-text) 3%, var(--color-surface));
 
     --color-accent: var(--theme-accent);
     --color-accent-strong: color-mix(in oklch, var(--theme-accent) 80%, var(--color-ink));
@@ -21,29 +21,11 @@
     --color-danger: color-mix(in oklch, oklch(from var(--theme-background) calc(0.74 - 0.26 * clamp(0, (l - 0.62) * 100, 1)) 0.15 28) 90%, var(--theme-accent));
     --color-success: color-mix(in oklch, oklch(from var(--theme-background) calc(0.76 - 0.25 * clamp(0, (l - 0.62) * 100, 1)) 0.13 145) 90%, var(--theme-accent));
     --color-warning: color-mix(in oklch, oklch(from var(--theme-background) calc(0.8 - 0.22 * clamp(0, (l - 0.62) * 100, 1)) 0.13 70) 90%, var(--theme-accent));
-    --color-info: color-mix(in oklch, oklch(from var(--theme-background) calc(0.72 - 0.22 * clamp(0, (l - 0.62) * 100, 1)) 0.11 240) 90%, var(--theme-accent));
     --color-surface-hueless: oklch(from var(--color-surface) l 0 none);
     --color-danger-soft: color-mix(in oklch, var(--color-danger) 10%, var(--color-surface-hueless));
     --color-success-soft: color-mix(in oklch, var(--color-success) 12%, var(--color-surface-hueless));
     --color-warning-soft: color-mix(in oklch, var(--color-warning) 12%, var(--color-surface-hueless));
     --color-backdrop: rgb(17 17 17 / 35%);
-
-    --color-dew: oklch(from var(--theme-background) calc(0.7 - 0.12 * clamp(0, (l - 0.62) * 100, 1)) 0.09 220);
-
-    --quadrant-do-first: var(--color-danger);
-    --quadrant-schedule: var(--color-accent);
-    --quadrant-delegate: var(--color-info);
-    --quadrant-eliminate: var(--color-warning);
-    --quadrant-unsorted: var(--color-border-strong);
-
-    --project-berry: oklch(0.6 0.15 12);
-    --project-honey: oklch(0.74 0.13 80);
-    --project-moss: oklch(0.6 0.12 135);
-    --project-fjord: oklch(0.6 0.1 235);
-    --project-heather: oklch(0.6 0.1 310);
-    --project-blossom: oklch(0.72 0.1 355);
-    --project-lichen: oklch(0.68 0.06 175);
-    --project-rust: oklch(0.62 0.14 45);
 
     --radius: 0.5rem;
     --radius-sm: 0.25rem;
@@ -64,18 +46,35 @@
     --font-size-md: 0.875rem;
     --font-size-sm: 0.8125rem;
     --font-size-xs: 0.75rem;
-    --font-size-2xs: 0.7rem;
-    --tracking-caps: 0.05em;
+    --font-size-lg: 1.125rem;
+    --font-size-xl: 1.25rem;
+    --font-size-2xl: 1.5rem;
+    --font-size-3xl: 2rem;
+    --font-size-4xl: 2.5rem;
+    --tracking-caps: 0.04rem;
 
-    --rail-width: 15.5rem;
+    --sidebar-width: 15.5rem;
+    --selection-bar-height: 3.5rem;
     --desk-width: 20rem;
     --shadow: 0 0.0625rem 0.125rem rgb(17 17 17 / 6%), 0 0.5rem 1.5rem rgb(17 17 17 / 8%);
+    --shadow-knob: 0 0.0625rem 0.125rem rgb(17 17 17 / 20%);
     --transition: 180ms ease;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --duration-100: 100ms;
+    --duration-120: 120ms;
+    --duration-140: 140ms;
+    --duration-160: 160ms;
+    --duration-180: 180ms;
+    --duration-200: 200ms;
+    --duration-240: 240ms;
+    --duration-280: 280ms;
     --focus-ring: 0 0 0 0.1875rem var(--color-accent-soft);
 
     --z-modal: 50;
     --z-menu: 60;
     --z-tooltip: 70;
+    --z-alert: 80;
     --z-toast: 100;
 
     --shop-paper: #fffdf4;

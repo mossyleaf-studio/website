@@ -36,7 +36,7 @@ function remove() {
 <template>
     <section class="logo-section" data-test="section-logo">
         <header class="logo-section__header">
-            <h2 class="logo-section__title">{{ t('admin.texts.logo.title') }}</h2>
+            <h2>{{ t('admin.texts.logo.title') }}</h2>
             <a v-if="href" class="logo-section__preview" :href="href" target="_blank" rel="noopener">{{ t('admin.texts.seeShop') }}</a>
         </header>
         <div class="logo-section__body">
@@ -71,7 +71,6 @@ function remove() {
 }
 
 .logo-section__header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
-.logo-section__title { font-family: var(--font-display); font-size: 1.25rem; font-weight: 400; }
 .logo-section__preview { color: var(--color-muted); font-size: var(--font-size-md); }
 
 .logo-section__body { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-5); }

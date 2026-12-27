@@ -12,6 +12,7 @@ The shell around every admin page.
 - `adm-toast` toasts at the bottom ("Saved.", deleted, errors).
 - `adm-selection` bottom bar when rows are selected: "{count} selected", "Deselect", page actions; Esc clears the selection.
 - `adm-confirm` delete buttons that ask twice ("Delete", "This cannot be undone.") and alert dialogs.
+- `adm-menus` select lists and the rich text link form open and close with a short scale and fade; a closing one takes no click or key, and the focus is back on what opened it. None of it under reduced motion.
 - `adm-localized` English and French fields side by side; "Empty: French pages show the English text."
 - `adm-not-found` "This page wandered off", "The link may be out of date.", "Back to the orders".
 

@@ -28,6 +28,7 @@ const linkOpen = ref(false);
 const address = ref('');
 const addressInvalid = ref(false);
 const addressField = ref(null);
+const field = ref(null);
 let known = model.value;
 
 const attributes = () => ({
@@ -78,7 +79,7 @@ const tools = computed(() => {
         { key: 'bulletList', icon: List, active: e.isActive('bulletList'), run: () => chain().toggleBulletList().run() },
         { key: 'orderedList', icon: ListOrdered, active: e.isActive('orderedList'), run: () => chain().toggleOrderedList().run() },
         { key: 'quote', icon: Quote, active: e.isActive('blockquote'), run: () => chain().toggleBlockquote().run() },
-        { key: 'link', icon: Link, active: e.isActive('link'), run: () => { linkOpen.value = true; } },
+        { key: 'link', icon: Link, active: e.isActive('link'), run: () => { e.view.focus(); linkOpen.value = true; } },
         { key: 'table', icon: Table, active: e.isActive('table'), run: () => chain().insertTable({ rows: 2, cols: 2, withHeaderRow: true }).run() },
         { key: 'rule', icon: Minus, run: () => chain().setHorizontalRule().run() },
         { key: 'undo', icon: Undo2, disabled: !e.can().undo(), run: () => chain().undo().run() },
@@ -106,6 +107,11 @@ watch(linkOpen, async (open) => {
     addressField.value?.focus();
 });
 
+function focusText() {
+    const focused = document.activeElement;
+    if (!focused || focused === document.body || field.value?.contains(focused)) editor.value?.commands.focus();
+}
+
 function applyLink() {
     const href = address.value.trim();
     if (!isSafeLink(href)) {
@@ -130,7 +136,7 @@ function removeLink() {
 </script>
 
 <template>
-    <div :class="['rich-text', { 'rich-text--invalid': invalid }]" :data-name="name" :style="{ '--rich-text-rows': rows }">
+    <div ref="field" :class="['rich-text', { 'rich-text--invalid': invalid }]" :data-name="name" :style="{ '--rich-text-rows': rows }">
         <PopoverRoot v-model:open="linkOpen">
             <PopoverAnchor as-child>
                 <div class="rich-text__toolbar" role="toolbar" :aria-label="t('admin.richText.toolbar')" @mousedown.prevent>
@@ -151,7 +157,7 @@ function removeLink() {
                 </div>
             </PopoverAnchor>
             <PopoverPortal>
-                <PopoverContent class="popover rich-text__link" side="bottom" align="start" :side-offset="4" @close-auto-focus.prevent="editor?.commands.focus()">
+                <PopoverContent class="popover rich-text__link" side="bottom" align="start" :side-offset="4" @close-auto-focus.prevent="focusText">
                     <div class="rich-text__link-form" data-test="rich-link-form">
                         <input
                             ref="addressField"
@@ -208,9 +214,8 @@ function removeLink() {
 .rich-text__divider { align-self: stretch; width: 0.0625rem; margin: 0 var(--space-1); background: var(--color-border-strong); }
 .rich-text__scroll { max-height: 32rem; overflow-y: auto; }
 
-.rich-text__link { display: block; width: min(22rem, 90vw); padding: var(--space-3); }
 .rich-text__link-form { display: flex; flex-direction: column; gap: var(--space-2); }
-.rich-text__link-form input { width: 100%; min-height: 2.5rem; padding: var(--space-2) var(--space-3); border: 0.0625rem solid var(--color-border-strong); border-radius: var(--radius); background: var(--color-surface); color: var(--color-text); }
+.rich-text__link-form input { width: 100%; min-height: 2.375rem; padding: var(--space-2) var(--space-3); border: 0.0625rem solid var(--color-border-strong); border-radius: var(--radius); background: var(--color-surface); color: var(--color-text); }
 .rich-text__link-form input[aria-invalid="true"] { border-color: var(--color-danger); }
 .rich-text__link-actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
 
@@ -242,4 +247,8 @@ function removeLink() {
 .rich-text :deep(.tiptap th) { background: var(--color-hover); font-weight: 600; text-align: left; }
 .rich-text :deep(.tiptap .selectedCell::after) { content: ''; position: absolute; inset: 0; background: var(--color-accent-soft); pointer-events: none; }
 .rich-text :deep(.tiptap p) { margin: 0; }
+</style>
+
+<style>
+.rich-text__link { display: block; width: min(22rem, 90vw); padding: var(--space-3); }
 </style>

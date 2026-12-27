@@ -18,6 +18,6 @@ defineProps({
 <style scoped>
 .page-section { display: flex; flex-direction: column; gap: var(--space-3); }
 .page-section__header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 2.25rem; }
-.page-section__title { display: flex; align-items: baseline; gap: var(--space-2); color: var(--color-muted); font-size: var(--font-size-xs); letter-spacing: var(--tracking-caps); text-transform: uppercase; }
+.page-section__title { display: flex; align-items: baseline; gap: var(--space-2); color: var(--color-muted); font-family: var(--font-body); font-size: var(--font-size-xs); font-weight: 600; letter-spacing: var(--tracking-caps); text-transform: uppercase; }
 .page-section__count { color: var(--color-subtle); font-weight: 400; }
 </style>

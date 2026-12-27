@@ -73,12 +73,12 @@ const actions = [
 
             <template v-else>
                 <div class="orders-page__toolbar">
-                    <div class="orders-page__tabs" role="group" :aria-label="t('admin.orders.tabsLabel')">
-                        <button v-for="name in TABS" :key="name" type="button" :class="['orders-page__tab', { 'orders-page__tab--active': tab === name }]" :aria-pressed="tab === name" :data-test="`order-tab-${name}`" @click="tab = name">
+                    <div class="segmented orders-page__tabs" role="group" :aria-label="t('admin.orders.tabsLabel')">
+                        <button v-for="name in TABS" :key="name" type="button" class="segmented__item orders-page__tab" :data-state="tab === name ? 'on' : 'off'" :aria-pressed="tab === name" :data-test="`order-tab-${name}`" @click="tab = name">
                             {{ t(`admin.orders.tabs.${name}`) }}<span class="orders-page__count tabular" :data-test="`order-count-${name}`">{{ counts[name] }}</span>
                         </button>
                     </div>
-                    <input v-model="query" class="control orders-page__search" type="search" name="search" :aria-label="t('admin.orders.search')" :placeholder="t('admin.orders.searchPlaceholder')" data-test="order-search" />
+                    <input v-model="query" class="control control--compact orders-page__search" type="search" name="search" :aria-label="t('admin.orders.search')" :placeholder="t('admin.orders.searchPlaceholder')" data-test="order-search" />
                 </div>
 
                 <EmptyState v-if="!matches.length" :icon="SearchX" :title="t('admin.orders.noMatch')" :hint="t('admin.orders.noMatchHint')" data-test="orders-no-match" />
@@ -131,25 +131,8 @@ const actions = [
 
 .orders-page__toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .orders-page__search { flex: 0 1 20rem; }
-.orders-page__tabs { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-
-.orders-page__tab {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-height: 2.5rem;
-    padding: var(--space-2) var(--space-4);
-    border: 0.0625rem solid var(--color-border-strong);
-    border-radius: var(--radius-pill);
-    background: var(--color-surface);
-    color: var(--color-muted);
-    font-weight: 600;
-    font-size: var(--font-size-md);
-    cursor: pointer;
-}
-
-.orders-page__tab:hover { color: var(--color-ink); border-color: var(--color-ink); }
-.orders-page__tab--active { border-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent-strong); }
+.orders-page__tabs { max-width: 100%; }
+.orders-page__tab { display: inline-flex; flex: auto; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: var(--space-2); }
 .orders-page__count { font-weight: 400; }
 
 .orders-page__list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }

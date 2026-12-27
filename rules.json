@@ -47,11 +47,8 @@
         "assets/vue/components/ui/ToastHost.vue": 2
     },
     "fontSizeScale": {
-        "assets/styles/base.css": 2,
         "assets/vue/admin/AdminShell.vue": 1,
-        "assets/vue/admin/components/FontSection.vue": 3,
-        "assets/vue/admin/components/LogoSection.vue": 1,
-        "assets/vue/admin/components/TextSection.vue": 1,
+        "assets/vue/admin/components/FontSection.vue": 2,
         "assets/vue/components/ui/RichTextField.vue": 3
     },
     "computedDefault": {
@@ -62,7 +59,6 @@
         "assets/vue/admin/AdminShell.vue": "until #60: the edge of the current entry goes away",
         "assets/vue/admin/components/ArtworkCard.vue": "the featured picture, a chosen state",
         "assets/vue/admin/components/ProductPhotos.vue": "the cover, a chosen state",
-        "assets/vue/admin/pages/OrdersPage.vue": "until #63: the current tab, a state",
         "assets/vue/components/ui/ToastHost.vue": "until #59: the edge of a message becomes an icon"
     },
     "dataTable": {

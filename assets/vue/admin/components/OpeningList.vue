@@ -36,7 +36,7 @@ defineExpose({ reveal });
 
 <template>
     <aside ref="root" :class="['opening-list', { 'opening-list--folded': !wide, 'opening-list--expanded': expanded }]" :aria-labelledby="`${bodyId}-title`" data-test="publish-readiness">
-        <h2 ref="heading" class="opening-list__heading" tabindex="-1">
+        <h2 ref="heading" class="opening-list__heading subheading" tabindex="-1">
             <button v-if="!wide" type="button" class="opening-list__toggle" :aria-expanded="expanded" :aria-controls="bodyId" @click="expanded = !expanded">
                 <span :id="`${bodyId}-title`" class="opening-list__title">{{ title }}</span>
                 <span class="opening-list__summary">
@@ -85,10 +85,9 @@ defineExpose({ reveal });
 .opening-list--folded { gap: 0; padding: 0; }
 .opening-list--folded.opening-list--expanded { gap: var(--space-3); padding-bottom: var(--space-4); }
 
-.opening-list__heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); font-size: var(--font-size); }
+.opening-list__heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); }
 .opening-list__heading:focus { outline: none; }
 .opening-list__heading:focus-visible { outline: 0.125rem solid var(--color-accent); outline-offset: 0.25rem; }
-.opening-list__title { color: var(--color-ink); font-weight: 600; }
 .opening-list__count { color: var(--color-muted); font-size: var(--font-size-sm); font-weight: 400; }
 
 .opening-list__toggle {

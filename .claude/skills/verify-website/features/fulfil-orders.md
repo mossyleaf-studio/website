@@ -4,7 +4,7 @@ The studio sees paid orders under "To ship", opens one, ships it with a tracking
 
 ## Sub-features
 
-- `ord-tabs` tabs "To ship", "Shipped", "Other", each with a count.
+- `ord-tabs` one segmented control "To ship", "Shipped", "Other", each with a count; the chosen one has a grey background that slides to it.
 - `ord-search` search "Reference, name or email".
 - `ord-row` row: checkbox, reference link, "Test" badge, date, name, country, items, total, state badge.
 - `ord-select` select-all checkbox and bulk bar: "Ship {count} orders" (confirm; mails without tracking) and "Delete {count} test orders".

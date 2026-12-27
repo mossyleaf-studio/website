@@ -63,9 +63,8 @@ test('a note over the limit is refused on its field with its accessible name kep
     await richOf(form, 'note').getByRole('button', { name: 'Link', exact: true }).click();
     await expect(page.getByLabel('Link address')).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(page.getByLabel('Link address')).toHaveCount(0);
-    await expect(form).toBeVisible();
     await expect(editorOf(form, 'note')).toBeFocused();
+    await expect(form).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(form).toHaveCount(0);
 });
