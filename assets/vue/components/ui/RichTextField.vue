@@ -28,6 +28,7 @@ const linkOpen = ref(false);
 const address = ref('');
 const addressInvalid = ref(false);
 const addressField = ref(null);
+const field = ref(null);
 let known = model.value;
 
 const attributes = () => ({
@@ -106,6 +107,11 @@ watch(linkOpen, async (open) => {
     addressField.value?.focus();
 });
 
+function focusText() {
+    const focused = document.activeElement;
+    if (!focused || focused === document.body || field.value?.contains(focused)) editor.value?.commands.focus();
+}
+
 function applyLink() {
     const href = address.value.trim();
     if (!isSafeLink(href)) {
@@ -130,7 +136,7 @@ function removeLink() {
 </script>
 
 <template>
-    <div :class="['rich-text', { 'rich-text--invalid': invalid }]" :data-name="name" :style="{ '--rich-text-rows': rows }">
+    <div ref="field" :class="['rich-text', { 'rich-text--invalid': invalid }]" :data-name="name" :style="{ '--rich-text-rows': rows }">
         <PopoverRoot v-model:open="linkOpen">
             <PopoverAnchor as-child>
                 <div class="rich-text__toolbar" role="toolbar" :aria-label="t('admin.richText.toolbar')" @mousedown.prevent>
@@ -151,7 +157,7 @@ function removeLink() {
                 </div>
             </PopoverAnchor>
             <PopoverPortal>
-                <PopoverContent class="popover rich-text__link" side="bottom" align="start" :side-offset="4" @close-auto-focus.prevent="editor?.commands.focus()">
+                <PopoverContent class="popover rich-text__link" side="bottom" align="start" :side-offset="4" @close-auto-focus.prevent="focusText">
                     <div class="rich-text__link-form" data-test="rich-link-form">
                         <input
                             ref="addressField"
@@ -210,7 +216,7 @@ function removeLink() {
 
 .rich-text__link { display: block; width: min(22rem, 90vw); padding: var(--space-3); }
 .rich-text__link-form { display: flex; flex-direction: column; gap: var(--space-2); }
-.rich-text__link-form input { width: 100%; min-height: 2.5rem; padding: var(--space-2) var(--space-3); border: 0.0625rem solid var(--color-border-strong); border-radius: var(--radius); background: var(--color-surface); color: var(--color-text); }
+.rich-text__link-form input { width: 100%; min-height: 2.375rem; padding: var(--space-2) var(--space-3); border: 0.0625rem solid var(--color-border-strong); border-radius: var(--radius); background: var(--color-surface); color: var(--color-text); }
 .rich-text__link-form input[aria-invalid="true"] { border-color: var(--color-danger); }
 .rich-text__link-actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
 

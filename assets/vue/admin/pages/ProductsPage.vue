@@ -127,9 +127,9 @@ function toggle(product, visible) {
 
             <template v-else-if="products.length">
                 <div class="products-page__filters">
-                    <input v-model="query" class="control products-page__search" type="search" name="search" :aria-label="t('admin.products.search')" :placeholder="t('admin.products.searchPlaceholder')" data-test="product-search" />
-                    <div class="products-page__category"><BaseSelect v-model="category" :options="categoryOptions" :aria-label="t('admin.products.categoryFilter')" data-test="product-category-filter" /></div>
-                    <div class="products-page__category"><BaseSelect v-model="collection" :options="collectionOptions" :aria-label="t('admin.products.collectionFilter')" data-test="product-collection-filter" /></div>
+                    <input v-model="query" class="control control--compact products-page__search" type="search" name="search" :aria-label="t('admin.products.search')" :placeholder="t('admin.products.searchPlaceholder')" data-test="product-search" />
+                    <div class="products-page__category"><BaseSelect v-model="category" class="control--compact" :options="categoryOptions" :aria-label="t('admin.products.categoryFilter')" data-test="product-category-filter" /></div>
+                    <div class="products-page__category"><BaseSelect v-model="collection" class="control--compact" :options="collectionOptions" :aria-label="t('admin.products.collectionFilter')" data-test="product-collection-filter" /></div>
                 </div>
                 <p v-if="filtering" class="products-page__note">{{ t('admin.products.filtering') }}</p>
 
@@ -211,7 +211,7 @@ function toggle(product, visible) {
 .products-page__card { display: flex; flex-direction: column; gap: var(--space-4); }
 .products-page__filters { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .products-page__search { flex: 0 1 20rem; }
-.products-page__category { flex: 0 1 16rem; min-width: 10rem; }
+.products-page__category { display: grid; flex: 0 1 16rem; min-width: 10rem; }
 .products-page__note { color: var(--color-muted); font-size: var(--font-size-md); }
 .products-page__list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-top: 0.0625rem solid var(--color-border); }
 

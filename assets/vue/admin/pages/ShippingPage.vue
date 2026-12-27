@@ -61,7 +61,7 @@ const amountError = (code, field) => (malformed[code][field] ? t('admin.shipping
                 <form v-if="drafts[zone.code]" class="shipping-zone" :data-test="`zone-${zone.code}`" @submit.prevent="submit(zone.code)">
                     <div class="shipping-zone__head">
                         <div class="shipping-zone__text">
-                            <h2 class="shipping-zone__name">{{ t(`admin.shipping.zones.${zone.code}`) }}</h2>
+                            <h2 class="shipping-zone__name subheading">{{ t(`admin.shipping.zones.${zone.code}`) }}</h2>
                             <p class="shipping-zone__covers">{{ t(`admin.shipping.covers.${zone.code}`) }}</p>
                         </div>
                         <div class="shipping-zone__switch">
@@ -106,7 +106,6 @@ const amountError = (code, field) => (malformed[code][field] ? t('admin.shipping
 
 .shipping-zone__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
 .shipping-zone__text { display: flex; flex-direction: column; gap: 0.125rem; min-width: 0; }
-.shipping-zone__name { margin: 0; color: var(--color-ink); font-size: var(--font-size); font-weight: 600; }
 .shipping-zone__covers { color: var(--color-muted); font-size: var(--font-size-md); }
 .shipping-zone__switch { display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0; }
 .shipping-zone__state { color: var(--color-muted); font-size: var(--font-size-sm); }

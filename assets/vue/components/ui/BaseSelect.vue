@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { Check, ChevronDown } from '@lucide/vue';
 import { SelectContent, SelectItem, SelectItemIndicator, SelectItemText, SelectPortal, SelectRoot, SelectTrigger, SelectValue, SelectViewport } from 'reka-ui';
 import { useI18n } from 'vue-i18n';
@@ -14,6 +14,8 @@ const props = defineProps({
 });
 const model = defineModel({ type: [String, Number, null], default: '' });
 
+const open = ref(false);
+
 const NONE = '__none__';
 const toItemValue = (value) => (value === '' || value === null ? NONE : String(value));
 
@@ -25,21 +27,28 @@ const selected = computed({
         model.value = items.value.find((option) => option.itemValue === itemValue)?.value ?? null;
     },
 });
+
+function focusPressed(event) {
+    event.currentTarget.focus();
+}
+
+function keepMovedFocus(event) {
+    if (document.activeElement && document.activeElement !== document.body) event.preventDefault();
+}
 </script>
 
 <template>
-    <SelectRoot v-model="selected">
-        <SelectTrigger class="control select" v-bind="$attrs">
+    <SelectRoot v-model="selected" v-model:open="open">
+        <SelectTrigger class="control select" v-bind="$attrs" @pointerdown="focusPressed">
             <SelectValue class="select__value" :placeholder="placeholder ?? t('common.choose')" />
             <ChevronDown class="select__chevron" size="1rem" aria-hidden="true" />
         </SelectTrigger>
         <SelectPortal>
-            <SelectContent class="popover select__content" position="popper" :side-offset="4">
-                <SelectViewport>
+            <SelectContent class="popover select__content" position="popper" :side-offset="4" :disable-outside-pointer-events="open" @close-auto-focus="keepMovedFocus">
+                <SelectViewport class="select__viewport">
                     <SelectItem v-for="item in items" :key="item.itemValue" :value="item.itemValue" class="popover__item">
-                        <span v-if="item.color" class="select__swatch" :style="{ background: `var(--project-${item.color})` }" aria-hidden="true" />
                         <SelectItemText>{{ item.label }}</SelectItemText>
-                        <SelectItemIndicator class="popover__hint"><Check size="0.875rem" aria-hidden="true" /></SelectItemIndicator>
+                        <SelectItemIndicator class="popover__indicator"><Check size="0.875rem" aria-hidden="true" /></SelectItemIndicator>
                     </SelectItem>
                 </SelectViewport>
             </SelectContent>
@@ -55,6 +64,6 @@ const selected = computed({
 </style>
 
 <style>
-.select__content { min-width: var(--reka-select-trigger-width); max-height: var(--reka-select-content-available-height); overflow: hidden; }
-.select__swatch { width: 0.625rem; height: 0.625rem; border-radius: 50%; flex-shrink: 0; }
+.select__content { min-width: var(--reka-select-trigger-width); max-width: min(24rem, 90vw); max-height: var(--reka-select-content-available-height); overflow: hidden; }
+.select__viewport { padding: var(--space-1); }
 </style>

@@ -65,7 +65,7 @@ function remove(photo) {
     <section class="product-photos" data-test="product-photos">
         <div class="product-photos__head">
             <div>
-                <h2 class="product-photos__title">{{ t('admin.product.photos.title') }}</h2>
+                <h2>{{ t('admin.product.photos.title') }}</h2>
                 <p class="product-photos__hint">{{ t('admin.product.photos.hint') }}</p>
             </div>
             <label :class="['product-photos__upload', { 'product-photos__upload--busy': sending }]">
@@ -117,7 +117,6 @@ function remove(photo) {
 <style scoped>
 .product-photos { display: flex; flex-direction: column; gap: var(--space-3); }
 .product-photos__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3); }
-.product-photos__title { font-size: var(--font-size); }
 .product-photos__hint, .product-photos__formats { color: var(--color-muted); font-size: var(--font-size-md); }
 
 .product-photos__upload {

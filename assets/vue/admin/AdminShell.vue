@@ -117,7 +117,7 @@ const GROUPS = [
 <style scoped>
 .admin {
     display: grid;
-    grid-template-columns: var(--rail-width) minmax(0, 1fr);
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
     align-content: start;
     min-height: 100vh;
 }
