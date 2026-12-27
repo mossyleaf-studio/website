@@ -75,7 +75,6 @@ test.describe('with the longest names', () => {
             for (const language of ['en', 'fr']) {
                 await page.context().addCookies([{ name: 'locale', value: language, url: page.url() }]);
                 await page.reload();
-                await page.waitForLoadState('networkidle');
                 for (const width of [1023, 1024, 1280, 1440]) {
                     await page.setViewportSize({ width, height: 900 });
                     await expect(side).toBeVisible();
@@ -85,7 +84,7 @@ test.describe('with the longest names', () => {
                         expect(right.width).toBeCloseTo(left.width, 0);
                         continue;
                     }
-                    expect(right.x).toBeGreaterThan(left.x + left.width);
+                    await expect(async () => expect((await side.boundingBox()).x).toBeGreaterThan((await main.boundingBox()).x + (await main.boundingBox()).width)).toPass();
                     if (name === 'order') expect(await page.locator('h1').evaluateAll(linesOf)).toEqual([1]);
                 }
                 await expect(page.getByTestId('publish-readiness')).toBeVisible();
