@@ -166,7 +166,7 @@
             "allowReasons": {
                 "assets/vue/components/ui/BaseModal.vue": "the pop-in itself",
                 "assets/vue/components/ui/ConfirmButton.vue": "the confirmation itself",
-                "assets/vue/admin/components/PublishBar.vue": "until #61 and #62: its confirmation goes through ConfirmDialog.vue"
+                "assets/vue/admin/components/PublishBar.vue": "until #62: its confirmation goes through ConfirmDialog.vue"
             }
         },
         {

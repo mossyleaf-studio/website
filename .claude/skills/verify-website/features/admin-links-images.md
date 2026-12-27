@@ -4,6 +4,7 @@ Links become cards on the Contact page and footer links; images are the drawings
 
 ## Sub-features
 
+- "How does it work?" in the Images header shows the full details text (`adm-header` in `admin-frame.md`).
 - `link-add` "Add a link" opens the editor.
 - `link-row` row: checkbox, grip, tape swatch, title, description, address, arrows, pencil, trash; drag order saved.
 - `link-editor` dialog: Title, Description (EN and FR), Address, Tape ("Green stripes", "Green dots").

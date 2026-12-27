@@ -44,16 +44,16 @@ test('with every shipping zone off, Publish is disabled and the list says why', 
     const bar = page.getByTestId('publish-bar');
     await expect(bar.getByTestId('publish-state')).toHaveAttribute('data-open', 'false');
     await expect(bar.getByTestId('publish-action')).toBeDisabled();
-    await expect(bar.getByTestId('readiness-shipping')).toHaveAttribute('data-state', 'blocker');
-    await expect(bar.getByTestId('publish-blocked')).toBeVisible();
-    await expect(bar.getByTestId('publish-ready-count')).toBeVisible();
-    await expect(bar.getByTestId('readiness-products')).toHaveCount(0);
+    await expect(page.getByTestId('readiness-shipping')).toHaveAttribute('data-state', 'blocker');
+    await expect(page.getByTestId('publish-blocked')).toBeVisible();
+    await expect(page.getByTestId('publish-ready-count')).toBeVisible();
+    await expect(page.getByTestId('readiness-products')).toHaveCount(0);
 
     await setZones(page.request, true);
     await page.reload();
-    await expect(bar.getByTestId('publish-ready-count')).toBeVisible();
-    await expect(bar.getByTestId('readiness-shipping')).toHaveCount(0);
-    await expect(bar.getByTestId('publish-blocked')).toHaveCount(0);
+    await expect(page.getByTestId('publish-ready-count')).toBeVisible();
+    await expect(page.getByTestId('readiness-shipping')).toHaveCount(0);
+    await expect(page.getByTestId('publish-blocked')).toHaveCount(0);
     await expect(bar.getByTestId('publish-action')).toBeEnabled();
 });
 
@@ -66,14 +66,21 @@ test('the studio opens the shop, a visitor buys a postcard set, then the studio 
     const bar = page.getByTestId('publish-bar');
     await test.step('the editor reads the list and publishes', async () => {
         await expect(bar.getByTestId('publish-state')).toHaveAttribute('data-open', 'false');
-        await expect(bar.getByTestId('publish-ready-count')).toBeVisible();
+        await expect(page.getByTestId('publish-ready-count')).toBeVisible();
         for (const key of ['identity', 'payment', 'mail', 'shipping', 'products', 'terms', 'legalNotice', 'privacy']) {
-            await expect(bar.getByTestId(`readiness-${key}`)).toHaveCount(0);
+            await expect(page.getByTestId(`readiness-${key}`)).toHaveCount(0);
         }
         await expect(bar.getByTestId('publish-action')).toBeEnabled();
         await publish(page, 'Publish');
         await expect(bar.getByTestId('publish-state')).toHaveAttribute('data-open', 'true');
-        await expect(bar).toContainText('The shop is open. Last published');
+        await expect(bar).toContainText('The shop is open.');
+        await bar.getByTestId('publish-details-open').click();
+        const details = page.getByTestId('publish-details');
+        await expect(details).toContainText('Last published');
+        await expect(details).toContainText('Visitors see the same content as the draft.');
+        await page.keyboard.press('Escape');
+        await expect(details).toHaveCount(0);
+        await expect(bar.getByTestId('publish-details-open')).toBeFocused();
     });
 
     const french = await browser.newContext({ locale: 'fr-FR' });

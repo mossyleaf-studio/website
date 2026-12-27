@@ -1,13 +1,13 @@
 # Publish bar: open and close the shop
 
-The bar at the top of every admin page. The studio edits a draft, previews it, and presses Publish; until then visitors see the growing note.
+A strip across the whole window on every admin page, above the sidebar and the page. The studio edits a draft, previews it, and presses Publish; until then visitors see the growing note.
 
 ## Sub-features
 
-- `pub-state` state line: "The shop is closed: visitors see the growing note" or "The shop is open. Last published {when} by {by}".
-- `pub-scope` "Your changes are in the draft and not visible to visitors yet..." or "Visitors see the same content as the draft."
+- `pub-state` one line: "The shop is closed. N items block opening.", "The shop is closed. Your changes wait in the draft.", "The shop is closed.", "The shop is open. Your changes wait in the draft." or "The shop is open. Nothing is waiting.". Below 64rem it shows "Shop closed", "Changes waiting" or "Shop open".
+- `pub-details` "What waits?" opens a dialog: last publication, what waits and what is live at once, what the buttons do, and below 90rem the opening list.
 - `pub-preview` "Preview the draft" (opens `/beta/...`).
-- `pub-publish` "Publish"; disabled while an item blocks opening.
+- `pub-publish` "Publish"; unavailable while an item blocks opening or nothing waits, and pressing it then leads to the list.
 - `pub-confirm` confirm dialog: "Open the shop?", "Publish the waiting changes?", "Close the shop and show the growing note?", "Update the growing note?".
 - `pub-note` "Show the growing note" (closes the shop, with confirm).
 - `pub-checklist` "Before the shop can open": "{ready} of {total} ready"; items Studio name, Payment, Order emails, Shipping, Products on sale, Terms of sale, Legal notice, Privacy policy, Product photos, Stock follows mossytrunk, Test orders; blockers with a link or, for server settings (SUMUP, mail, mossytrunk), the setting names.
@@ -15,15 +15,15 @@ The bar at the top of every admin page. The studio edits a draft, previews it, a
 
 ## How to get to it (user POV)
 
-- Always visible at the top of every admin page after sign-in. Texts, links, images and legal pages wait for Publish; products, conventions and shipping are live at once.
-- The checklist opens from "{ready} of {total} ready".
+- Always visible at the top of every admin page after sign-in; below 64rem, "What waits?", the preview and "Show the growing note" are in the menu "More publication actions" (`publish-menu`). Texts, links, images and legal pages wait for Publish; products, conventions and shipping are live at once.
+- The checklist is a side column from 90rem, and in the "What waits?" dialog below.
 
 ## Driving it with scripts/verify
 
 Preconditions: baseline, shop closed.
 
-- **State.** `publish-bar` > `publish-state` with `data-open` `false` / `true`; `publish-scope`; `publish-effect`.
-- **List.** `publish-ready-count`; each item `readiness-<key>` with `data-state` `blocker` or `warning`; `publish-blocked`, `publish-blocking`.
+- **State.** `publish-bar` > `publish-state` with `data-open` `false` / `true`; `publish-effect`; `publish-details-open` then `publish-scope` in the dialog.
+- **List.** `publish-readiness` (outside the bar): `publish-ready-count`; each item `readiness-<key>` with `data-state` `blocker` or `warning`; `publish-blocked`; `publish-blocking` is on the line of the bar.
 - **Publish.** button `Publish` in the bar, then `Publish` in `getByRole('alertdialog')`; `publish-state` turns `data-open="true"`. Cancel closes the dialog (`02-publish-dialog.png`).
 - **Close.** `show-note`/button `Show the growing note`, confirm; `/` shows the note again.
 - **Door.** visitor `/` ends on `/en/` when open.

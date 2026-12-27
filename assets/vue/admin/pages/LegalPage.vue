@@ -64,7 +64,7 @@ async function submit() {
 
 <template>
     <div class="legal-page">
-        <PageHeader :title="t('admin.legal.title')" :subtitle="t('admin.legal.subtitle')" />
+        <PageHeader :title="t('admin.legal.title')" :subtitle="t('admin.legal.summary')" :help="t('admin.legal.subtitle')" />
 
         <BaseCard class="legal-page__card">
             <div class="legal-page__tabs" role="group" :aria-label="t('admin.legal.pages')">

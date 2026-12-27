@@ -7,6 +7,7 @@ The shell around every admin page.
 - `adm-signin` sign-in through mossyleaf accounts (the mock here); an account outside the `mossyleaf-studio` group is turned away.
 - `adm-signin-error` sign-in error page: message, "Sign in with mossyleaf", "Back to the site".
 - `adm-sidebar` brand "mossyleaf.studio" (links to Orders), groups Shop (Orders, Products, Conventions, Shipping) and Site (Texts, Links, Images, Legal pages), names in capitals by CSS; the current entry is rounded on soft green with a green icon; at 53.75rem or less a top bar with a sideways strip that shows the current section.
+- `adm-header` page header: back link, title with its badges, actions on the same line, one muted line of details; on Products, Conventions, Images and Legal pages the line is short and "How does it work?" shows the full text under it.
 - `adm-user` "Public site" (opens `/` in a new tab) and one account button (initials MS, mossyleaf.studio, signed-in email; initials only on narrow screens), named "Account mossyleaf.studio", opening a menu: identity, Language (English, Français), "Sign out".
 - `adm-language` in the account menu: choosing the other language reloads the page in it and remembers it a year in the `locale` cookie of this browser; choosing the current one only closes the menu. Without the cookie the browser language decides.
 - `adm-toast` toasts at the bottom ("Saved.", deleted, errors), each with the icon of its kind, stacked, closed by the cross, Escape or a swipe to the right.

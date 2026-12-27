@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aboutHref, blockingCount, canPublish, canShowNote, fixOf, listShown, noteHref, noteMessage, publishingMessage, readyCount, shopHref, shownItems, stateOf } from './publication.js';
+import { aboutHref, blockingCount, canPublish, canShowNote, fixOf, lineOf, listShown, noteHref, noteMessage, publishingMessage, readyCount, shopHref, shortOf, shownItems, stateOf } from './publication.js';
 
 const item = (key, state = 'ok', count = null) => ({ key, state, count });
 const readiness = (...items) => ({ ready: !items.some((one) => one.state === 'blocker'), items });
@@ -169,5 +169,23 @@ describe('preview addresses', () => {
         expect(shopHref(null, 'en')).toBeNull();
         expect(noteHref(null)).toBeNull();
         expect(aboutHref(null, 'en')).toBeNull();
+    });
+});
+
+describe('lineOf', () => {
+    it('says the state of the shop and what waits, in one line', () => {
+        expect(lineOf(publication(), 2)).toBe('closedBlocked');
+        expect(lineOf(publication(), 0)).toBe('closedPending');
+        expect(lineOf(publication({ pendingChanges: false }), 0)).toBe('closed');
+        expect(lineOf(publication({ open: true }), 1)).toBe('openPending');
+        expect(lineOf(publication({ open: true, pendingChanges: false }), 0)).toBe('openIdle');
+    });
+});
+
+describe('shortOf', () => {
+    it('keeps a few words for a phone', () => {
+        expect(shortOf(publication())).toBe('closed');
+        expect(shortOf(publication({ open: true }))).toBe('waiting');
+        expect(shortOf(publication({ open: true, pendingChanges: false }))).toBe('open');
     });
 });

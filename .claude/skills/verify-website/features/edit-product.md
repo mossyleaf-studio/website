@@ -4,6 +4,7 @@ Products come from mossytrunk (reference, name, category, price, stock, variants
 
 ## Sub-features
 
+- "How does it work?" in the Products header shows the full details text (`adm-header` in `admin-frame.md`).
 - `prods-list` rows: checkbox, drag grip, thumbnail, name link, reference, category, collection, chips, price, stock ("{count} in stock" or "Sold out"), show switch, move arrows, pencil.
 - `prods-filter` search "Name, reference or SKU", filters "All categories", "All collections"; "Reordering is off while a search or filter is active."
 - `prods-chips` soft badges "Studio pick" (one star), "Retired" (neutral circle), "No photo" (crossed-out picture), "French missing" (languages sign).

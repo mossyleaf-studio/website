@@ -64,7 +64,7 @@ function confirmRemove(convention) {
 
 <template>
     <div class="conventions-page">
-        <PageHeader :title="t('admin.conventions.title')" :subtitle="t('admin.conventions.subtitle')">
+        <PageHeader :title="t('admin.conventions.title')" :subtitle="t('admin.conventions.summary')" :help="t('admin.conventions.subtitle')">
             <BaseButton data-test="convention-add" @click="openEditor()"><Plus size="1rem" aria-hidden="true" />{{ t('admin.conventions.add') }}</BaseButton>
         </PageHeader>
 

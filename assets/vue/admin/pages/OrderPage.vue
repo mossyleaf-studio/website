@@ -54,8 +54,10 @@ async function copyAddress() {
     <div class="order-page" data-test="order-page">
         <PageHeader v-if="order" :title="order.reference">
             <template #back><RouterLink :to="{ name: 'orders' }"><ArrowLeft size="0.875rem" aria-hidden="true" />{{ t('admin.order.back') }}</RouterLink></template>
-            <OrderStatusBadge :status="order.status" data-test="order-status" />
-            <StatusBadge v-if="order.test" :icon="FlaskConical" data-test="order-test">{{ t('admin.orders.test') }}</StatusBadge>
+            <template #badges>
+                <OrderStatusBadge :status="order.status" data-test="order-status" />
+                <StatusBadge v-if="order.test" :icon="FlaskConical" data-test="order-test">{{ t('admin.orders.test') }}</StatusBadge>
+            </template>
         </PageHeader>
         <RouterLink v-else class="order-page__back" :to="{ name: 'orders' }"><ArrowLeft size="0.875rem" aria-hidden="true" />{{ t('admin.order.back') }}</RouterLink>
 

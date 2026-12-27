@@ -111,5 +111,6 @@ export function useReadiness() {
     return {
         readiness,
         load: () => api.load(READINESS, readiness),
+        refresh: () => api.refresh(READINESS),
     };
 }

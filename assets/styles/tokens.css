@@ -54,6 +54,7 @@
     --tracking-caps: 0.04rem;
 
     --sidebar-width: 15.5rem;
+    --publish-bar-height: 3rem;
     --selection-bar-height: 3.5rem;
     --desk-width: 20rem;
     --shadow: 0 0.0625rem 0.125rem rgb(17 17 17 / 6%), 0 0.5rem 1.5rem rgb(17 17 17 / 8%);
@@ -71,6 +72,7 @@
     --duration-280: 280ms;
     --focus-ring: 0 0 0 0.1875rem var(--color-accent-soft);
 
+    --z-strip: 10;
     --z-modal: 50;
     --z-menu: 60;
     --z-tooltip: 70;

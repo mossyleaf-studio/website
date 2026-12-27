@@ -16,7 +16,7 @@
 
 ## How to get to it (user POV)
 
-- Sidebar Texts; the "Add photos" or readiness links in the Publish bar; the same page hosts the Publish bar.
+- Sidebar Texts; the readiness links of the opening list (side column from 90rem, "What waits?" dialog below).
 - Fonts need the Google Fonts service for names and faces: not reachable in this stack.
 
 ## Driving it with scripts/verify

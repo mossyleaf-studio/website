@@ -10,7 +10,7 @@ export default async ({ expect, page, signIn, visitor, shot }) => {
     await page.goto('/admin/texts');
     const bar = page.getByTestId('publish-bar');
     await expect(bar.getByTestId('publish-state')).toHaveAttribute('data-open', 'false');
-    await bar.getByTestId('publish-ready-count').click();
+    await expect(page.getByTestId('publish-ready-count')).toBeVisible();
     await shot('02-checklist');
 
     await bar.getByRole('button', { name: 'Publish' }).click();
