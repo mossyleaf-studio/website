@@ -111,7 +111,7 @@ function menuOf(link) {
                 @update:model-value="(list) => { links = placePage(links, pager.page.value, pager.pageSize.value, list); }"
                 @end="persist()"
             >
-                <DataTable :items="links" :pager="pager" :disabled="locked" fit>
+                <DataTable :items="links" :pager="pager" :error="failed && !links.length" :disabled="locked" fit @retry="fetch">
                     <template #head>
                         <tr role="row">
                             <th role="columnheader" class="links-page__tight"><SelectCheck :model-value="selection.head()" :label="t('admin.links.bulk.all')" :disabled="locked" data-test="select-all" @update:model-value="selection.setAll" /></th>
@@ -181,7 +181,7 @@ function menuOf(link) {
 @media (max-width: 40rem) {
     .links-page :deep(table), .links-page :deep(thead), .links-page :deep(tbody) { display: block; }
     .links-page :deep(.data-table tr) { display: flex; flex-wrap: wrap; align-items: center; border-bottom: 0.0625rem solid var(--color-border); }
-    .links-page :deep(.data-table th), .links-page :deep(.data-table td) { position: static; width: auto; border-bottom: 0; }
+    .links-page :deep(.data-table th), .links-page :deep(.data-table td) { position: static; width: auto; height: auto; border-bottom: 0; }
     .links-page :deep(.data-table thead th:not(:first-child)) { display: none; }
     .links-page__cell { flex: 1 1 60%; min-width: 0; }
     .links-page__item td:last-child { margin-left: auto; }

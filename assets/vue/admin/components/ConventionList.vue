@@ -17,9 +17,10 @@ const props = defineProps({
     pager: { type: Object, required: true },
     selection: { type: Object, required: true },
     deleting: { type: Boolean, default: false },
+    failed: { type: Boolean, default: false },
     root: { type: Object, default: null },
 });
-const emit = defineEmits(['edit', 'toggle', 'remove']);
+const emit = defineEmits(['edit', 'toggle', 'remove', 'retry']);
 
 const { t } = useI18n();
 const day = (value) => new Date(`${value}T00:00:00`);
@@ -45,7 +46,7 @@ const menuOf = (convention) => [{
 
 <template>
     <BaseCard v-if="shown.length" :title="t(`admin.conventions.${group}`)" :data-test="`conventions-${group}`">
-        <DataTable :items="items" :pager="pager" :disabled="selection.locked.value" fit>
+        <DataTable :items="items" :pager="pager" :error="failed && !items.length" :disabled="selection.locked.value" fit @retry="emit('retry')">
             <template #head>
                 <tr role="row">
                     <th role="columnheader" class="convention-list__tight"><SelectCheck :model-value="selection.head(pager.pageItems.value)" :label="t(`admin.conventions.bulk.all.${group}`)" :disabled="selection.locked.value" data-test="select-all" @update:model-value="(checked) => selection.setAll(checked, pager.pageItems.value)" /></th>
@@ -88,7 +89,7 @@ const menuOf = (convention) => [{
 @media (max-width: 40rem) {
     :deep(table), :deep(thead), :deep(tbody) { display: block; }
     :deep(.data-table tr) { display: flex; flex-wrap: wrap; align-items: center; border-bottom: 0.0625rem solid var(--color-border); }
-    :deep(.data-table th), :deep(.data-table td) { position: static; width: auto; border-bottom: 0; }
+    :deep(.data-table th), :deep(.data-table td) { position: static; width: auto; height: auto; border-bottom: 0; }
     :deep(.data-table thead th:not(:first-child)) { display: none; }
     .convention-list__text { flex: 1 1 60%; min-width: 0; }
     .convention-list__item td:last-child { margin-left: auto; }

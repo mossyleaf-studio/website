@@ -83,6 +83,8 @@ function confirmRemove(convention) {
             :selection="selection"
             :deleting="deletion.running.value > 0"
             :root="root"
+            :failed="failed"
+            @retry="fetch"
             @edit="openEditor"
             @toggle="toggle"
             @remove="confirmRemove"
