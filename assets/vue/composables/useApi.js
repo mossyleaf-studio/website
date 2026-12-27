@@ -118,6 +118,7 @@ async function refreshAll() {
 export function useApi() {
     return {
         load,
+        refresh: fresh,
         refreshAll,
         pending,
         get: (url) => send('GET', url),

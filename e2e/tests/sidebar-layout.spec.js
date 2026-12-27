@@ -78,16 +78,50 @@ test('the strip stays above the sidebar and the title, also once scrolled', asyn
     await expect(page.getByRole('button', { name: 'Account mossyleaf.studio' })).toBeInViewport({ ratio: 1 });
 });
 
-test('the focus ring of a sidebar entry is drawn inside the entry', async ({ page }) => {
+test('a sidebar entry reached with Tab is fully in view, with its focus ring inside it', async ({ page }) => {
     for (const viewport of [PHONE, { width: 1440, height: 900 }]) {
         await page.setViewportSize(viewport);
         await page.goto('/admin/orders');
-        await page.getByRole('navigation').getByRole('link', { name: 'Orders' }).focus();
-        await page.keyboard.press('Tab');
-        const products = page.getByRole('navigation').getByRole('link', { name: 'Products' });
-        await expect(products).toBeFocused();
-        await expect(products).toHaveCSS('outline-offset', '-2px');
+        const menu = page.getByRole('navigation', { name: 'Admin sections' });
+        const links = menu.getByRole('link');
+        await links.first().focus();
+        for (const link of (await links.all()).slice(1)) {
+            await page.keyboard.press('Tab');
+            await expect(link).toBeFocused();
+            await expect(link).toHaveCSS('outline-offset', '-2px');
+            const [outer, inner] = [await menu.boundingBox(), await link.boundingBox()];
+            expect(inner.x).toBeGreaterThanOrEqual(outer.x - 0.5);
+            expect(inner.x + inner.width).toBeLessThanOrEqual(outer.x + outer.width + 0.5);
+        }
     }
+});
+
+test('a Publish refused by a new blocker shows the list', async ({ page }) => {
+    await page.goto('/admin/texts');
+    const action = page.getByTestId('publish-bar').getByTestId('publish-action');
+    await expect(action).toBeEnabled();
+    await setZones(page.request, false);
+    await action.click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Publish' }).click();
+    await expect(page.getByRole('heading', { name: 'Before the shop can open' })).toBeFocused();
+});
+
+test('when the publication cannot be loaded, the strip keeps its place and Try again reloads it all', async ({ page }) => {
+    let down = true;
+    await page.route('**/api/admin/{publication,shop/readiness}', (route) => (down ? route.fulfill({ status: 500, json: {} }) : route.continue()));
+    await page.route('**/admin/texts', async (route) => {
+        const response = await route.fetch();
+        const body = (await response.text()).replace(/(id="app-preload">).*?(<\/script>)/s, '$1{}$2');
+        await route.fulfill({ response, body });
+    });
+    await page.goto('/admin/texts');
+
+    const bar = page.getByTestId('publish-bar');
+    await expect(bar.getByTestId('publish-retry')).toBeVisible();
+    expect((await bar.boundingBox()).height).toBe(48);
+    down = false;
+    await bar.getByTestId('publish-retry').click();
+    await expect(bar.getByTestId('publish-action')).toBeEnabled();
 });
 
 test('the account menu works with the keyboard alone and gives the focus back', async ({ page }) => {

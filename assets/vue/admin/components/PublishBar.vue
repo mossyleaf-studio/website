@@ -28,7 +28,7 @@ import { usePublication, useReadiness } from '../useContent.js';
 const { t } = useI18n();
 const toast = useToast();
 const { publication, load, publish } = usePublication();
-const { readiness, load: loadReadiness } = useReadiness();
+const { readiness, load: loadReadiness, refresh } = useReadiness();
 const confirming = ref(null);
 const publishing = ref(false);
 const readinessFailed = ref(false);
@@ -42,12 +42,16 @@ let fromMenu = null;
 const wide = useMediaQuery('(min-width: 90rem)');
 const compact = useMediaQuery('(max-width: 63.9375rem)');
 
-const refreshReadiness = () => loadReadiness().then(() => { readinessFailed.value = false; }, () => { readinessFailed.value = true; });
+const refreshReadiness = (read = loadReadiness) => read().then(() => { readinessFailed.value = false; }, () => { readinessFailed.value = true; });
 
 const loadPublication = () => load().then(() => { failed.value = false; }, () => { failed.value = true; });
 
-loadPublication();
-refreshReadiness();
+function loadAll() {
+    loadPublication();
+    refreshReadiness();
+}
+
+loadAll();
 
 const noteEffect = computed(() => noteMessage(publication.value));
 const blockerCount = computed(() => blockingCount(readiness.value));
@@ -91,8 +95,8 @@ async function confirm() {
     } finally {
         publishing.value = false;
     }
-    await refreshReadiness();
-    if (!published && blockerCount.value > 0) revealList();
+    await refreshReadiness(refresh);
+    if (!published && page === 'full' && blockerCount.value > 0) revealList();
 }
 
 function askToPublish() {
@@ -139,7 +143,7 @@ function askToPublish() {
         </section>
         <div v-else-if="failed" class="publish__row" role="alert">
             <p class="publish__state">{{ t('admin.publish.loadFailed') }}</p>
-            <div class="publish__actions"><BaseButton variant="secondary" data-test="publish-retry" @click="loadPublication">{{ t('admin.publish.retry') }}</BaseButton></div>
+            <div class="publish__actions"><BaseButton variant="secondary" data-test="publish-retry" @click="loadAll">{{ t('admin.publish.retry') }}</BaseButton></div>
         </div>
 
         <Teleport v-if="shownList && wide" to="#opening-column" defer>

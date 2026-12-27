@@ -4,6 +4,7 @@ Three texts per language: Terms of sale, Legal notice, Privacy policy. They wait
 
 ## Sub-features
 
+- "How does it work?" in the Legal pages header shows the full details text (`adm-header` in `admin-frame.md`).
 - `legal-tabs` tabs Terms of sale, Legal notice, Privacy policy.
 - `legal-hidden` badge "Empty: not shown in the shop" with a crossed-out eye.
 - `legal-changed` "Last changed {when}" / "Never written", "Preview in the shop".

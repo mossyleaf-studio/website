@@ -4,6 +4,7 @@ Conventions are the dates the studio sells at (live at once, no Publish). Shippi
 
 ## Sub-features
 
+- "How does it work?" in the Conventions header shows the full details text (`adm-header` in `admin-frame.md`).
 - `conv-add` "Add a convention" opens the editor.
 - `conv-lists` cards "Upcoming" and "Past" with a select-all checkbox; a row: name, place and days, "Show {name}" switch, pencil, trash; badges "Hidden" (crossed-out eye) and "From MossyTrunk" (circle) when they apply.
 - `conv-shown` the switch is live, no Publish; a hidden convention is nowhere in the shop, preview included.

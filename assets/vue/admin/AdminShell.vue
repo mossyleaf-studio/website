@@ -22,6 +22,10 @@ function revealActiveLink() {
     menu.value.scrollLeft += link.left - menu.value.getBoundingClientRect().left - (menu.value.clientWidth - link.width) / 2;
 }
 
+function revealFocusedLink({ target }) {
+    if (target.matches(':focus-visible')) target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+
 watch(
     () => route.name,
     async () => {
@@ -67,7 +71,7 @@ const GROUPS = [
                 <div class="admin__frame">
                     <aside class="admin__sidebar">
                         <RouterLink class="admin__brand" to="/">mossyleaf.studio</RouterLink>
-                        <nav ref="menu" class="admin__menu" :aria-label="t('admin.nav.label')">
+                        <nav ref="menu" class="admin__menu" :aria-label="t('admin.nav.label')" @focusin="revealFocusedLink">
                             <div v-for="group in GROUPS" :key="group.name" class="admin__group">
                                 <p :id="`admin-group-${group.name}`" class="admin__group-label">{{ t(`admin.nav.groups.${group.name}`) }}</p>
                                 <ul class="admin__links" :aria-labelledby="`admin-group-${group.name}`">

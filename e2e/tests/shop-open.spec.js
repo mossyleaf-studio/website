@@ -74,6 +74,13 @@ test('the studio opens the shop, a visitor buys a postcard set, then the studio 
         await publish(page, 'Publish');
         await expect(bar.getByTestId('publish-state')).toHaveAttribute('data-open', 'true');
         await expect(bar).toContainText('The shop is open.');
+        await bar.getByTestId('publish-details-open').click();
+        const details = page.getByTestId('publish-details');
+        await expect(details).toContainText('Last published');
+        await expect(details).toContainText('Visitors see the same content as the draft.');
+        await page.keyboard.press('Escape');
+        await expect(details).toHaveCount(0);
+        await expect(bar.getByTestId('publish-details-open')).toBeFocused();
     });
 
     const french = await browser.newContext({ locale: 'fr-FR' });
