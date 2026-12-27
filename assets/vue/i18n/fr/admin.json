@@ -365,9 +365,7 @@
             "category": "Catégorie",
             "price": "Prix",
             "variants": "Variantes",
-            "sku": "SKU",
-            "variant": "Variante",
-            "stock": "Stock",
+            "stock": "{count} en stock",
             "noVariant": "Variante unique"
         },
         "photos": {
@@ -402,9 +400,9 @@
         "pick": {
             "title": "Coup de cœur",
             "label": "Mettre en avant sur l’accueil de la boutique",
-            "on": "Apparaît dans la rangée « Coups de cœur » de l’accueil de la boutique.",
-            "off": "N’apparaît pas dans la rangée « Coups de cœur » de l’accueil de la boutique.",
-            "hidden": "Mis en avant, mais masqué : les visiteurs ne le verront pas tant qu’il n’est pas affiché dans la boutique."
+            "on": "Dans les « Coups de cœur » de l’accueil.",
+            "off": "Pas dans les « Coups de cœur » de l’accueil.",
+            "hidden": "Choisi, mais masqué dans la boutique."
         },
         "visibility": {
             "title": "Visibilité",
@@ -593,7 +591,8 @@
         },
         "lines": {
             "title": "Articles",
-            "each": "{price} l’unité",
+            "quantity": "Qté",
+            "unitPrice": "Prix unitaire",
             "goods": "Articles",
             "shipping": "Livraison",
             "total": "Total"
@@ -609,7 +608,6 @@
         },
         "customerPage": "Page vue par le client",
         "actions": {
-            "title": "Actions",
             "cancelOrder": "Annuler la commande",
             "deleteOrder": "Supprimer cette commande de test"
         },

@@ -9,6 +9,7 @@ const props = defineProps({
     items: { type: Array, required: true },
     pager: { type: Object, default: null },
     error: { type: Boolean, default: false },
+    fit: { type: Boolean, default: false },
     disabled: { type: Boolean, default: false },
     pagerTest: { type: String, default: undefined },
 });
@@ -44,15 +45,15 @@ function reveal({ target }) {
 </script>
 
 <template>
-    <div class="data-table">
+    <div :class="['data-table', { 'data-table--fit': fit }]">
         <div v-if="error" class="data-table__failure" role="alert">
             <p>{{ t('common.error') }}</p>
             <BaseButton variant="secondary" @click="emit('retry')">{{ t('admin.retry') }}</BaseButton>
         </div>
         <div v-else ref="scroller" :class="['data-table__scroll', { 'data-table__scroll--wide': wide }]" v-bind="unreachable ? { tabindex: 0, role: 'group', 'aria-label': t('ui.table.scrollable') } : {}" @focusin="reveal">
-            <table class="data-table__table">
-                <thead class="data-table__head"><slot name="head" /></thead>
-                <tbody class="data-table__body"><slot :rows="pagination.pageItems.value" /></tbody>
+            <table class="data-table__table" :role="fit ? 'table' : undefined">
+                <thead class="data-table__head" :role="fit ? 'rowgroup' : undefined"><slot name="head" /></thead>
+                <tbody class="data-table__body" :role="fit ? 'rowgroup' : undefined"><slot :rows="pagination.pageItems.value" /></tbody>
             </table>
         </div>
         <TablePagination
@@ -100,6 +101,11 @@ function reveal({ target }) {
     .data-table :deep(tr > :first-child) { padding-inline-start: var(--space-2); }
     .data-table :deep(tr > :last-child) { padding-inline-end: var(--space-2); }
 }
+
+.data-table--fit .data-table__table { min-width: 0; }
+.data-table--fit :deep(tr > :first-child) { padding-inline-start: var(--space-5); }
+.data-table--fit :deep(tr > :last-child) { padding-inline-end: var(--space-5); }
+.data-table :deep(.data-table__cell--wrap) { overflow-wrap: anywhere; white-space: normal; }
 
 @media (prefers-reduced-motion: no-preference) {
     .data-table :deep(tbody tr[data-sliding]) { transition: translate var(--duration-240) var(--ease-in-out), background var(--transition); }

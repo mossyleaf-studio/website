@@ -41,9 +41,7 @@
             "why": "too heavy or too new for old browsers: the shop must stay fast everywhere"
         }
     ],
-    "spacingScale": {
-        "assets/vue/admin/pages/ProductPage.vue": 1
-    },
+    "spacingScale": {},
     "fontSizeScale": {
         "assets/vue/admin/components/FontSection.vue": 2,
         "assets/vue/components/ui/RichTextField.vue": 3
@@ -56,15 +54,12 @@
         "assets/vue/admin/components/ArtworkCard.vue": "the featured picture, a chosen state",
         "assets/vue/admin/components/ProductPhotos.vue": "the cover, a chosen state"
     },
-    "dataTable": {
-        "assets/vue/admin/pages/ProductPage.vue": "until #65"
-    },
+    "dataTable": {},
     "plainList": {
         "assets/vue/admin/AdminShell.vue": "navigation",
         "assets/vue/admin/components/OpeningList.vue": "a few fixed entries",
         "assets/vue/admin/pages/ConventionsPage.vue": "until #66",
         "assets/vue/admin/pages/LinksPage.vue": "until #66",
-        "assets/vue/admin/pages/OrderPage.vue": "until #65",
         "assets/vue/admin/pages/ShippingPage.vue": "editable lines"
     },
     "formDirty": {
