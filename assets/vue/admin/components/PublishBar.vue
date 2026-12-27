@@ -55,7 +55,7 @@ async function confirm() {
     const done = page === 'note' ? 'noteDone' : publication.value.open ? 'updateDone' : 'fullDone';
     confirming.value = null;
     publishing.value = true;
-    let published = false;
+    let published;
     try {
         published = await toast.attempt(() => publish(page), t(`admin.publish.${done}`));
     } finally {

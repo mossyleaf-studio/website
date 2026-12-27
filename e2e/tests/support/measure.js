@@ -48,6 +48,11 @@ export function measureLayout() {
         return { scroller, layer };
     };
 
+    const lineBoxes = (element, rects) => {
+        const line = parseFloat(styleOf(element).lineHeight);
+        return rects.map((rect) => (rect.height > line ? new DOMRect(rect.left, rect.top + (rect.height - line) / 2, rect.width, line) : rect));
+    };
+
     const inspect = (element, text, rects) => {
         let visible = rects;
         let escaping = null;
@@ -126,7 +131,7 @@ export function measureLayout() {
             const lines = rects.reduce((tops, rect) => (tops.some((top) => Math.abs(top - rect.top) < rect.height / 2) ? tops : [...tops, rect.top]), []).length;
             if (lines >= 3 && text.length / lines < 5) report('collapsed', element, text, `${text.length} characters run down ${lines} lines`);
             const visible = inspect(element, text, rects);
-            if (visible.length) items.push({ element, text: tidy(text), rects: visible, ...placeOf(element) });
+            if (visible.length) items.push({ element, text: tidy(text), rects: lineBoxes(element, visible), ...placeOf(element) });
         }
         for (const element of start.querySelectorAll('input, select, textarea, button, [role=checkbox], [role=switch]')) {
             const box = element.getBoundingClientRect();

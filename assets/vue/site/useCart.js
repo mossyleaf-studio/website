@@ -1,6 +1,6 @@
 import { computed, onScopeDispose, readonly, shallowRef } from 'vue';
 import { postJson } from './api.js';
-import { CART_KEY, PLACED_KEY, PLACED_URL_KEY, RESERVATION_KEY, addLine, cartUnits, differsFrom, emptyCart, keepReserved, newCartId, quantityOf, readCart, readReservation, removeLine, reservationDue, setCountry, setQuantity, settle } from './cart.js';
+import { CART_KEY, PLACED_KEY, PLACED_URL_KEY, RESERVATION_KEY, addLine, cartUnits, differsFrom, keepReserved, newCartId, quantityOf, readCart, readReservation, removeLine, reservationDue, setCountry, setQuantity, settle } from './cart.js';
 
 const read = (key) => {
     try {

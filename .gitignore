@@ -45,7 +45,9 @@ phpstan.neon
 !/.claude/skills/
 /.claude/skills/*
 !/.claude/skills/verify-*/
+!/.claude/skills/code-mode/
 
 /.deploy.env
 
 .DS_Store
+__pycache__/

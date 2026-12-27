@@ -1,0 +1,88 @@
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).parents[1]
+sys.path.insert(0, str(ROOT / "bin"))
+import rules_local
+
+PAGE = "assets/vue/admin/pages/APage.vue"
+SITE = "assets/vue/site/pages/APage.vue"
+CONFIG = json.loads((ROOT / "rules.json").read_text(encoding="utf-8"))
+
+
+class DesignRulesTest(unittest.TestCase):
+    def hits(self, rule, text, path=PAGE, config=None):
+        return list(rules_local.PER_REPO[rule](str(ROOT), [(path, text)], config or {}))
+
+    def restricted(self, text, path=PAGE):
+        return self.hits("restricted", text, path, {"restricted": CONFIG["restricted"]})
+
+    def test_each_rule_refuses_its_offence_in_the_admin_and_leaves_the_public_site_alone(self):
+        offences = {
+            "spacing-scale": "<style>.a { padding: 0.9rem; }</style>",
+            "font-size-scale": "<style>.a { font-size: 1.1rem; }</style>",
+            "computed-default": '<input :placeholder="other.name">',
+            "accent-border": "<style>.a { border-left: 0.25rem solid var(--color-accent); }</style>",
+            "data-table": "<template><table /></template>",
+            "plain-list": '<li v-for="a in list" />',
+            "form-dirty": "<form />",
+        }
+        for rule, text in offences.items():
+            self.assertEqual(1, len(self.hits(rule, text)), rule)
+            self.assertEqual([], self.hits(rule, text, SITE), rule)
+        self.assertEqual([], self.restricted('<BaseModal variant="drawer" />', SITE))
+
+    def test_what_follows_the_rules_passes(self):
+        self.assertEqual([], self.hits("spacing-scale", "<style>.a { padding: 0 var(--space-4) 0.0625rem; }</style>"))
+        self.assertEqual([], self.hits("font-size-scale", "<style>.a { font-size: var(--font-size-sm); }</style>"))
+        self.assertEqual([], self.hits("computed-default", "<input :placeholder=\"t('admin.example')\">"))
+        self.assertEqual([], self.hits("accent-border", "<style>.a--selected { border-color: var(--color-accent); }</style>"))
+        self.assertEqual([], self.hits("form-dirty", "useFormDirty(() => name.value);<form />"))
+
+    def test_a_frozen_count_only_goes_down(self):
+        text = "<style>.a { gap: 0.9rem; }</style>"
+        self.assertEqual([], self.hits("spacing-scale", text, config={"spacingScale": {PAGE: 1}}))
+        self.assertEqual("rules.json", self.hits("spacing-scale", text, config={"spacingScale": {PAGE: 2}})[0][0])
+
+    def test_a_reason_nobody_needs_any_more_is_refused(self):
+        self.assertEqual("rules.json", self.hits("data-table", "<DataTable />", config={"dataTable": {PAGE: "until #1"}})[0][0])
+        entry = {"paths": ["assets/vue/admin/*"], "pattern": "bad", "reason": "x", "allow": [PAGE], "allowReasons": {PAGE: "x"}}
+        self.assertEqual(1, len(self.hits("restricted-exceptions", "good", config={"restricted": [entry]})))
+        self.assertEqual([], self.hits("restricted-exceptions", "bad", config={"restricted": [entry]}))
+
+    def test_a_page_header_has_one_primary_action_and_no_icon_only_button(self):
+        def scan(body):
+            return list(rules_local.PER_FILE["page-header"](PAGE, '<PageHeader :title="a > b">%s</PageHeader>' % body, {}))
+
+        self.assertEqual([], scan('<BaseButton variant="secondary">A</BaseButton><BaseButton>B</BaseButton>'))
+        self.assertEqual(1, len(scan("<BaseButton>A</BaseButton><BaseButton>B</BaseButton>")))
+        self.assertEqual(1, len(scan('<IconButton label="A" />')))
+
+    def test_the_shared_components_are_used_as_they_are_meant(self):
+        for text in (
+            '<BaseModal variant="drawer" />',
+            '<DataTable dense>',
+            '<DataTable :items="orders">',
+            "<td>—</td>",
+            "<IconButton :icon=\"Pencil\" :label=\"t('admin.edit')\" />",
+            '<StatusBadge tone="outline" />',
+            "import { DialogRoot } from 'reka-ui';",
+            '<input type="date">',
+            "<style>.a__row { grid-template-columns: auto 1fr; }</style>",
+            "<style>.a { grid-template-columns: 1fr; }</style>",
+            "{ value: '__new__' }",
+            "<ConfirmButton :label=\"t('admin.refund')\" destructive />",
+        ):
+            self.assertEqual(1, len(self.restricted(text)), text)
+        self.assertEqual([], self.restricted('<DataTable :items="orders" :error="error"><td></td></DataTable>'))
+        self.assertEqual([], self.restricted("<IconButton :label=\"t('admin.edit', { name })\" />"))
+
+    def test_every_exception_says_why(self):
+        for entry in CONFIG["restricted"]:
+            self.assertEqual(set(entry.get("allow", [])), set(entry.get("allowReasons", {})), entry["reason"])
+
+
+if __name__ == "__main__":
+    unittest.main()

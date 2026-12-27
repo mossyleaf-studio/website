@@ -23,7 +23,10 @@ make db              # create + migrate dev DB
 make fixtures        # reset the content to the starting texts and links
 make test / test-js / phpstan / deptrac / cs / cs-fix   # keep all at 0
 make e2e             # Playwright against php-e2e (APP_ENV=test), without shots.spec.js
-make qa              # the full local gate: the checks and e2e at the same time (php-e2e has its own cache dir, var/cache/e2e)
+make check           # while you code: style, types and tests of what the branch changed (BASE=<commit> after a fix)
+make gate            # before the pull request: what its CI runs for what the branch changed, mutants included; a step that passed on the same files is not run again
+make lint-js         # ESLint on assets/ and e2e/
+make qa              # every check and e2e, whatever changed: the checks and e2e at the same time (php-e2e has its own cache dir, var/cache/e2e)
 make shots           # screenshots of the site and the admin in e2e/shots/ (shots.spec.js, outside qa and CI)
 make ci             # full suite from a fresh checkout, as GitHub Actions runs it
 make deploy         # run the image CI published to Docker Hub for the release tag on HEAD on DEPLOY_HOST (.deploy.env; TAG=<tag> overrides)
@@ -33,7 +36,7 @@ Shared make targets (`common.mk`), CI and the deptrac/PHPUnit configs are synced
 
 ## Tests
 
-- Every `src` method keeps a CRAP score ≤ 10, checked by `make crap` (PHPUnit with pcov coverage, then `bin/crap` on the Crap4J report; part of `make qa` and the CI checks job): a method above complexity 10 is split, a lower one gets tests. Wall-clock budgets carry `#[Group('timing')]` and run outside coverage.
+- Every `src` method keeps a CRAP score ≤ 10, checked by `make crap` (PHPUnit in parallel with pcov coverage, then `bin/crap` on the Crap4J report; part of `make qa` and the CI checks job): a method above complexity 10 is split, a lower one gets tests. A changed line of `src` must also be covered by a test that fails when the line is wrong (`make mutation-changed`). Wall-clock budgets carry `#[Group('timing')]` and run outside coverage.
 One rule, one test, at the lowest layer that can see it (unit, then functional, then browser), and only for a bug that would matter: money, stock, payment, privacy, security, the shop door, SEO, data, or a behaviour only a browser shows.
 
 - A new `/api/admin`, `/beta` or `/admin` route needs no sign-in test: `AuthenticationTest` walks the router. A new public shop page joins `ShopDoorTest::PAGES` instead of testing the closed door itself.
@@ -67,6 +70,7 @@ Read the guide before touching its area (plain links, not imports: open one only
 | a shop page, the shop door, previews, SEO, readiness, cart, public API, rate limits, contact | [`docs/guides/shop.md`](docs/guides/shop.md) |
 | orders, stock, SumUp, order mails, `GET /integrations/orders` | [`docs/guides/orders.md`](docs/guides/orders.md) |
 | `assets/` or `templates/`: look, navigation, admin layout, bulk actions, rich text editor | [`docs/guides/frontend.md`](docs/guides/frontend.md) |
+| a check, the gate, mutation, ESLint, the profiler, the smoke test | [`docs/guides/testing.md`](docs/guides/testing.md) |
 | exception tracking | [`docs/guides/operations.md`](docs/guides/operations.md) |
 
 ## Accounts & security
@@ -84,6 +88,10 @@ Read the guide before touching its area (plain links, not imports: open one only
 - The Twig prerender and Vue must show the same content.
 - The shop never imports `composables/useApi.js`.
 - Never hardcode a user-visible admin string: `vue/i18n/<locale>/admin.json`.
+
+## Exploring in one call
+
+A question that takes several searches, SQL reads, console commands, PHPStan or PHPUnit runs goes through the `code-mode` skill ([SKILL.md](.claude/skills/code-mode/SKILL.md)): one Node script runs them in parallel and prints only the answer.
 
 ## Git
 

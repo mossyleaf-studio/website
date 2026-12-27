@@ -47,7 +47,8 @@
             "php-http/discovery": true,
             "symfony/flex": true,
             "symfony/runtime": true,
-            "phpstan/extension-installer": true
+            "phpstan/extension-installer": true,
+            "infection/extension-installer": false
         },
         "bump-after-update": true,
         "sort-packages": true
@@ -97,17 +98,19 @@
         }
     },
     "require-dev": {
+        "brianium/paratest": "^7.31",
         "dama/doctrine-test-bundle": "^8.6",
         "deptrac/deptrac": "^4.7",
         "doctrine/doctrine-fixtures-bundle": "^4.3",
         "friendsofphp/php-cs-fixer": "^3.95",
+        "infection/infection": "^0.35.12",
         "justinrainbow/json-schema": "^6",
         "phpstan/extension-installer": "^1.4",
         "phpstan/phpstan": "^2.3.6",
         "phpstan/phpstan-doctrine": "^2.0",
         "phpstan/phpstan-phpunit": "^2.1",
         "phpstan/phpstan-symfony": "^2.1",
-        "phpunit/phpunit": "^13.4.8",
+        "phpunit/phpunit": "^13.5.6",
         "shipmonk/dead-code-detector": "^1.6",
         "symfony/browser-kit": "8.1.*",
         "symfony/css-selector": "8.1.*",

@@ -6,9 +6,9 @@ namespace App\Tests\Functional\Api;
 
 use App\Tests\Functional\Sales\ShopsOnline;
 use App\Tests\Support\Json;
+use App\Tests\Support\SharedFiles;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 
 final class ShopReservationApiTest extends WebTestCase
@@ -21,7 +21,7 @@ final class ShopReservationApiTest extends WebTestCase
     protected function tearDown(): void
     {
         self::forgetCheckouts();
-        new Filesystem()->remove(\dirname(__DIR__, 3).'/var/share/test');
+        SharedFiles::clear();
         parent::tearDown();
     }
 

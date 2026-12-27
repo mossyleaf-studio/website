@@ -7,9 +7,9 @@ namespace App\Tests\Functional\Web;
 use App\Domain\Sales\OrderStatus;
 use App\Tests\Functional\Sales\ShopsOnline;
 use App\Tests\Support\FakeSumUp;
+use App\Tests\Support\SharedFiles;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use Symfony\Component\Filesystem\Filesystem;
 
 final class SettleAfterResponseTest extends WebTestCase
 {
@@ -19,7 +19,7 @@ final class SettleAfterResponseTest extends WebTestCase
     protected function tearDown(): void
     {
         self::forgetCheckouts();
-        new Filesystem()->remove(\dirname(__DIR__, 3).'/var/share/test');
+        SharedFiles::clear();
         parent::tearDown();
     }
 

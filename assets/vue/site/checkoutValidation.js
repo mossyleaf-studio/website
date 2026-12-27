@@ -4,7 +4,7 @@ export const CHECKOUT_LIMITS = { email: 254, name: 120, phone: 32, line1: 120, l
 export const CHECKOUT_FIELDS = ['email', 'name', 'phone', 'line1', 'line2', 'postalCode', 'city', 'country', 'region', 'terms'];
 
 const POSTAL_CODES = { FR: /^(?:0[1-9]|[1-9]\d) ?\d{3}$/, MC: /^980 ?\d{2}$/ };
-const PHONE = /^\+?(?:[\s().\/-]*\d){6,15}[\s().\/-]*$/;
+const PHONE = /^\+?(?:[\s()./-]*\d){6,15}[\s()./-]*$/;
 
 const REQUIRED = ['email', 'name', 'line1', 'postalCode', 'city'];
 const TEXTS = Object.keys(CHECKOUT_LIMITS);
