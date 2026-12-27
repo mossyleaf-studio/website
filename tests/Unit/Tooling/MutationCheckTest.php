@@ -1,0 +1,185 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Unit\Tooling;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Process\Process;
+
+final class MutationCheckTest extends TestCase
+{
+    private string $directory;
+
+    protected function setUp(): void
+    {
+        $this->directory = sys_get_temp_dir().'/mutation-check-'.bin2hex(random_bytes(6));
+        $this->write('infection.changed.json5', ['timeout' => 1]);
+    }
+
+    protected function tearDown(): void
+    {
+        (new Filesystem())->remove($this->directory);
+    }
+
+    public function testATimeoutFailsUnlessItsReasonIsGiven(): void
+    {
+        $this->report(['timeouted' => 1]);
+        $this->reasons();
+
+        [$code, $output] = $this->check();
+
+        self::assertSame(1, $code);
+        self::assertStringContainsString('src/Domain/Sales/Order.php:12: Plus timed out', $output);
+
+        $this->reasons(['src/Domain/Sales/Order.php' => ['Plus' => 'infinite loop']]);
+
+        self::assertSame(0, $this->check()[0]);
+    }
+
+    public function testATimedOutMutantThatFailsItsTestsOnASecondRunIsCaught(): void
+    {
+        $this->report(['timeouted' => 1]);
+        $this->reasons();
+        $this->secondRun('exit(1);');
+
+        self::assertSame(0, $this->check()[0]);
+    }
+
+    public function testOnceAMutantHungTwiceTheOthersOfItsFileFailWithoutASecondRun(): void
+    {
+        $this->report(['timeouted' => 3]);
+        $this->reasons();
+        $this->secondRun('file_put_contents("runs", ".", FILE_APPEND); sleep(5);');
+
+        [$code, $output] = $this->check();
+
+        self::assertSame(1, $code);
+        self::assertStringContainsString('0 caught, 0 escaped, 0 accepted with a reason, 0 on lines no test runs, 3 timed out', $output);
+        self::assertSame('.', file_get_contents($this->directory.'/runs'));
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function secondRunsThatCatchNothing(): iterable
+    {
+        yield 'the tests pass' => ['exit(0);', 'its tests passed when run again'];
+        yield 'the tests still run after the whole timeout' => ['sleep(5);', 'timed out twice'];
+    }
+
+    #[DataProvider('secondRunsThatCatchNothing')]
+    public function testATimedOutMutantThatNoTestFailsOnASecondRunFails(string $phpunit, string $expected): void
+    {
+        $this->report(['timeouted' => 1, 'killed' => 1]);
+        $this->reasons();
+        $this->secondRun($phpunit);
+
+        [$code, $output] = $this->check();
+
+        self::assertSame(1, $code);
+        self::assertStringContainsString($expected, $output);
+    }
+
+    /** @return iterable<string, array{array<string, int>, int}> */
+    public static function changes(): iterable
+    {
+        yield 'no mutant' => [[], 0];
+        yield 'all caught' => [['killed' => 40, 'killedByStaticAnalysis' => 2], 0];
+        yield 'one not caught among many' => [['escaped' => 1, 'killed' => 500], 1];
+        yield 'a line no test runs' => [['uncovered' => 1, 'killed' => 500], 1];
+    }
+
+    /** @param array<string, int> $counts */
+    #[DataProvider('changes')]
+    public function testChangedLinesAreJudgedTogether(array $counts, int $expected): void
+    {
+        $this->report($counts);
+        $this->reasons();
+
+        self::assertSame($expected, $this->check()[0]);
+    }
+
+    public function testAnEscapedMutantIsAcceptedOnlyWithTheReasonOfThatVeryChange(): void
+    {
+        $this->report(['escaped' => 1, 'killed' => 3]);
+
+        $this->reasons(escapes: ['src/Domain/Sales/Order.php' => ['Plus: return $a * $b;' => 'another change']]);
+        self::assertSame(1, $this->check()[0]);
+
+        $this->reasons(escapes: ['src/Domain/Sales/Order.php' => ['Plus: return $a - $b;' => ' ']]);
+        self::assertSame(1, $this->check()[0]);
+
+        $this->reasons(escapes: ['src/Domain/Sales/Order.php' => ['Plus: return $a - $b;' => 'b is always 0 here']]);
+        [$code, $output] = $this->check();
+
+        self::assertSame(0, $code);
+        self::assertStringContainsString('src/Domain/Sales/Order.php:12: Plus (accepted: b is always 0 here)', $output);
+    }
+
+    public function testEachMutantNotCaughtIsNamedWithItsDiff(): void
+    {
+        $this->report(['escaped' => 1, 'uncovered' => 1]);
+        $this->reasons();
+
+        $output = $this->check()[1];
+
+        self::assertStringContainsString("src/Domain/Sales/Order.php:12: Plus (its tests still pass)\n@@ @@\n-    return \$a + \$b;\n+    return \$a - \$b;", $output);
+        self::assertStringContainsString("src/Domain/Sales/Order.php:12: Plus (no test runs this line)\n@@ @@", $output);
+        self::assertStringContainsString('its key in mutationEscapes: "Plus: return $a - $b;"', $output);
+    }
+
+    public function testAMissingReportFails(): void
+    {
+        $this->reasons();
+
+        self::assertSame(2, $this->check()[0]);
+    }
+
+    /** @param array<string, int> $counts */
+    private function report(array $counts): void
+    {
+        $mutant = [
+            'id' => 'abc',
+            'diff' => "@@ @@\n-    return \$a + \$b;\n+    return \$a - \$b;",
+            'mutator' => ['mutatorName' => 'Plus', 'originalFilePath' => '/app/src/Domain/Sales/Order.php', 'originalStartLine' => 12],
+        ];
+        $total = array_sum($counts);
+        $missed = ($counts['escaped'] ?? 0) + ($counts['uncovered'] ?? 0);
+
+        $this->write('report.json', [
+            'stats' => ['msi' => 0 === $total ? 0 : ($total - $missed) / $total * 100],
+            ...array_map(static fn (int $count): array => array_fill(0, $count, $mutant), $counts),
+        ]);
+    }
+
+    /**
+     * @param array<string, array<string, string>> $timeouts
+     * @param array<string, array<string, string>> $escapes
+     */
+    private function reasons(array $timeouts = [], array $escapes = []): void
+    {
+        $this->write('rules.json', ['mutationTimeouts' => $timeouts, 'mutationEscapes' => $escapes]);
+    }
+
+    private function secondRun(string $phpunit): void
+    {
+        (new Filesystem())->dumpFile($this->directory.'/infection/phpunitConfiguration.abc.infection.xml', '');
+        (new Filesystem())->dumpFile($this->directory.'/vendor/bin/phpunit', '<?php '.$phpunit);
+    }
+
+    /** @param array<string, mixed> $content */
+    private function write(string $file, array $content): void
+    {
+        (new Filesystem())->dumpFile($this->directory.'/'.$file, json_encode($content, \JSON_THROW_ON_ERROR));
+    }
+
+    /** @return array{int, string} */
+    private function check(): array
+    {
+        $process = new Process([\PHP_BINARY, \dirname(__DIR__, 3).'/bin/mutation', 'report.json'], $this->directory, ['TMPDIR' => $this->directory]);
+        $process->run();
+
+        return [(int) $process->getExitCode(), $process->getOutput().$process->getErrorOutput()];
+    }
+}

@@ -9,10 +9,10 @@ use App\Tests\Functional\Content\OpensTheShop;
 use App\Tests\Functional\Sales\ShopsOnline;
 use App\Tests\Support\FakeSumUp;
 use App\Tests\Support\Json;
+use App\Tests\Support\SharedFiles;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Symfony\Component\Filesystem\Filesystem;
 
 final class ShopReadinessApiTest extends WebTestCase
 {
@@ -41,7 +41,7 @@ final class ShopReadinessApiTest extends WebTestCase
             }
         }
         self::forgetCheckouts();
-        new Filesystem()->remove(\dirname(__DIR__, 3).'/var/share/test');
+        SharedFiles::clear();
         parent::tearDown();
     }
 

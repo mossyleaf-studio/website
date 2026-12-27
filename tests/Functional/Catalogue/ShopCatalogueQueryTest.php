@@ -10,9 +10,9 @@ use App\Application\Catalogue\ReplaceCatalogue\PushedProduct;
 use App\Application\Catalogue\ShopCategoryView;
 use App\Application\Catalogue\ShopProductView;
 use App\Domain\Shared\Locale;
+use App\Tests\Support\SharedFiles;
 use App\Tests\Support\SignsInClient;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Symfony\Component\Filesystem\Filesystem;
 
 final class ShopCatalogueQueryTest extends WebTestCase
 {
@@ -21,7 +21,7 @@ final class ShopCatalogueQueryTest extends WebTestCase
 
     protected function tearDown(): void
     {
-        new Filesystem()->remove(\dirname(__DIR__, 3).'/var/share/test');
+        SharedFiles::clear();
         parent::tearDown();
     }
 

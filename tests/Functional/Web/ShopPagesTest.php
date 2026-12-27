@@ -8,11 +8,11 @@ use App\Application\Content\ContentQueries;
 use App\Application\Content\SiteSnapshots;
 use App\Tests\Functional\Catalogue\PushesCatalogue;
 use App\Tests\Support\Json;
+use App\Tests\Support\SharedFiles;
 use App\Tests\Support\SignsInClient;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
-use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 final class ShopPagesTest extends WebTestCase
@@ -22,7 +22,7 @@ final class ShopPagesTest extends WebTestCase
 
     protected function tearDown(): void
     {
-        new Filesystem()->remove(\dirname(__DIR__, 3).'/var/share/test');
+        SharedFiles::clear();
         parent::tearDown();
     }
 

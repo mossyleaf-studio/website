@@ -10,11 +10,11 @@ use App\Application\Catalogue\ReplaceCatalogue\PushedVariant;
 use App\Application\Catalogue\ReplaceCatalogue\ReplaceCatalogue;
 use App\Application\Catalogue\ReplaceCatalogue\ReplaceCatalogueHandler;
 use App\Tests\Support\Json;
+use App\Tests\Support\SharedFiles;
 use App\Tests\Support\SignsInClient;
 use Doctrine\Bundle\DoctrineBundle\DataCollector\DoctrineDataCollector;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpKernel\Profiler\Profile;
 use Symfony\Component\Uid\Ulid;
@@ -30,7 +30,7 @@ final class ProductsApiTest extends WebTestCase
 
     protected function tearDown(): void
     {
-        new Filesystem()->remove(\dirname(__DIR__, 3).'/var/share/test');
+        SharedFiles::clear();
         parent::tearDown();
     }
 

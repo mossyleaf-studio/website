@@ -8,11 +8,11 @@ use App\Application\Catalogue\CatalogueQueries;
 use App\Tests\Functional\Content\OpensTheShop;
 use App\Tests\Functional\Sales\ShopsOnline;
 use App\Tests\Support\Json;
+use App\Tests\Support\SharedFiles;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Symfony\Component\Filesystem\Filesystem;
 
 final class ShopDoorTest extends WebTestCase
 {
@@ -26,7 +26,7 @@ final class ShopDoorTest extends WebTestCase
     protected function tearDown(): void
     {
         self::forgetCheckouts();
-        new Filesystem()->remove(\dirname(__DIR__, 3).'/var/share/test');
+        SharedFiles::clear();
         parent::tearDown();
     }
 

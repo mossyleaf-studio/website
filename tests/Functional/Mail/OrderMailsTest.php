@@ -75,7 +75,7 @@ final class OrderMailsTest extends KernelTestCase
         self::assertSame([self::SHOP], self::addresses($email->getFrom()));
         self::assertSame(['"Lou Fern" <lou@example.test>'], array_map(static fn (Address $address): string => $address->toString(), $email->getReplyTo()));
         self::assertStringContainsString('ML-AB12-CD34', $email->getSubject() ?? '');
-        self::assertStringContainsString('40,00', $email->getSubject() ?? '');
+        self::assertStringContainsString('40,00', $email->getSubject());
         foreach (['ML-AB12-CD34', 'Lou Fern <lou@example.test>', '+33 6 12 34 56 78', "12 rue des Lilas\nBâtiment B\n69001 Lyon", '2 × Fox print (A4) [PRI-FOX-A4]', '30,00', '40,00'] as $shown) {
             self::assertEmailTextBodyContains($email, $shown);
         }
@@ -105,7 +105,7 @@ final class OrderMailsTest extends KernelTestCase
         self::assertInstanceOf(Email::class, $notice);
         foreach ([$confirmation, $notice] as $email) {
             self::assertStringStartsWith('[TEST] ', $email->getSubject() ?? '');
-            self::assertStringContainsString('ML-AB12-CD34', $email->getSubject() ?? '');
+            self::assertStringContainsString('ML-AB12-CD34', $email->getSubject());
         }
         self::assertEmailTextBodyContains($confirmation, 'https://shop.test/beta/fr/order/'.$order->token());
     }
@@ -184,7 +184,7 @@ final class OrderMailsTest extends KernelTestCase
 
         $email = self::sent();
         self::assertStringStartsWith('[TEST] ', $email->getSubject() ?? '');
-        self::assertStringContainsString('ML-AB12-CD34', $email->getSubject() ?? '');
+        self::assertStringContainsString('ML-AB12-CD34', $email->getSubject());
         self::assertEmailTextBodyContains($email, 'TEST');
         self::assertEmailTextBodyContains($email, 'https://shop.test/beta/fr/order/'.$order->token());
     }

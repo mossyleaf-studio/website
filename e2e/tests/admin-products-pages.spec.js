@@ -58,9 +58,11 @@ test('the arrows move across a page boundary and the page follows', async ({ pag
     const before = await references(page);
     const last = before[19];
     const lastRow = rows(page).nth(19);
+    const saved = page.waitForResponse((response) => response.request().method() === 'PUT' && response.url().endsWith('/api/admin/products/order'));
     await lastRow.getByRole('button', { name: /^Move .* down$/ }).click();
     await expect(page).toHaveURL(/page=2/);
     await expect(rows(page).first()).toHaveAttribute('data-reference', last);
+    expect((await saved).ok()).toBe(true);
 
     await page.reload();
     await expect(page).toHaveURL(/page=2/);
