@@ -64,9 +64,6 @@ defineProps({
 .button--ghost:hover:not([aria-disabled="true"]) { color: var(--color-ink); text-decoration: underline; text-underline-offset: 0.1875rem; }
 
 
-.button--inverse { min-height: auto; background: none; color: color-mix(in oklch, var(--color-surface) 85%, var(--color-ink)); padding: var(--space-1) var(--space-2); font-weight: 500; }
-.button--inverse:hover:not([aria-disabled="true"]) { color: var(--color-surface); text-decoration: underline; text-underline-offset: 0.1875rem; }
-
 @media (prefers-reduced-motion: no-preference) {
     .button:active:not([aria-disabled="true"], .button--ghost) { transform: scale(0.97); }
     .button__saved--shown :deep(path) { stroke-dasharray: 23; animation: tick-draw var(--duration-240) var(--ease-out); }

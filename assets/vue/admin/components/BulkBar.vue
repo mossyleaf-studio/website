@@ -16,24 +16,34 @@ const { t } = useI18n();
 const bulk = useBulk(props.selection);
 const bar = useTemplateRef('bar');
 
-async function settleFocus(page) {
-    await nextTick();
-    const target = props.selection.count.value > 0
-        ? bar.value?.root?.querySelector('button:not([aria-disabled="true"])')
-        : page?.querySelector('[role="checkbox"]:not(:disabled)') ?? page?.querySelector('button:not([aria-disabled="true"])');
-    target?.focus();
+const AVAILABLE = 'button:not([aria-disabled="true"], :disabled)';
+
+function focusList(leaving) {
+    const page = leaving.parentElement;
+    const top = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const usable = (selector) => [...page.querySelectorAll(selector)].filter((control) => !leaving.contains(control) && !control.closest('[inert]'));
+    const inView = (control) => {
+        const box = control.getBoundingClientRect();
+        return box.top >= top && box.bottom <= window.innerHeight;
+    };
+    const boxes = usable('[role="checkbox"]:not(:disabled)');
+    (boxes.find(inView) ?? boxes[0] ?? usable(AVAILABLE)[0])?.focus({ preventScroll: true });
 }
 
-function clear() {
-    const page = bar.value?.root?.parentElement;
-    props.selection.clear();
-    settleFocus(page);
+async function leave(leaving) {
+    if (leaving.contains(document.activeElement)) {
+        await nextTick();
+        focusList(leaving);
+    }
+    leaving.inert = true;
 }
 
 async function run(action) {
-    const page = bar.value?.root?.parentElement;
+    const root = bar.value?.root;
     await bulk.run(action);
-    settleFocus(page);
+    await nextTick();
+    const active = document.activeElement;
+    if (props.selection.count.value > 0 && (active === document.body || root?.contains(active))) root?.querySelector(AVAILABLE)?.focus();
 }
 
 const count = computed(() => props.selection.count.value);
@@ -48,11 +58,11 @@ const buttons = computed(() => props.actions.map((action) => {
 </script>
 
 <template>
-    <SelectionBar ref="bar" :count="count" :summary="summary" :busy="bulk.progress.value !== null" @clear="clear">
+    <SelectionBar ref="bar" :count="count" :summary="summary" :busy="bulk.progress.value !== null" @clear="selection.clear()" @leave="leave">
         <span v-for="{ action, targets, label, disabled } in buttons" :key="action.key" class="bulk-bar__action" :data-test="`bulk-${action.key}`">
             <ConfirmButton
                 v-if="action.confirm"
-                :variant="action.tone ?? 'primary'"
+                :variant="action.tone ?? 'secondary'"
                 :destructive="action.tone === 'danger'"
                 :label="label"
                 :confirm-label="label"
@@ -60,7 +70,7 @@ const buttons = computed(() => props.actions.map((action) => {
                 :disabled="disabled"
                 @confirm="run(action)"
             />
-            <BaseButton v-else :variant="action.tone ?? 'primary'" :disabled="disabled" @click="run(action)">{{ label }}</BaseButton>
+            <BaseButton v-else :variant="action.tone ?? 'secondary'" :disabled="disabled" @click="run(action)">{{ label }}</BaseButton>
         </span>
     </SelectionBar>
 </template>

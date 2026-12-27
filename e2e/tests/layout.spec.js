@@ -104,6 +104,14 @@ async function openPublicationDetails(page) {
     await page.getByTestId('publish-details-open').click();
 }
 
+test('nothing is cut off on the products page with a selection', async ({ page }) => {
+    await signIn(page);
+    await page.goto('/admin/products');
+    await page.getByTestId('select-all').click();
+    await expect(page.getByTestId('selection-bar')).toHaveCSS('opacity', '1');
+    await expectCleanWidths(page, '/admin/products');
+});
+
 test('nothing is cut off in the publication menu on a phone', async ({ page }) => {
     await signIn(page);
     await page.setViewportSize({ width: 390, height: 844 });
