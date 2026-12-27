@@ -214,7 +214,6 @@ function removeLink() {
 .rich-text__divider { align-self: stretch; width: 0.0625rem; margin: 0 var(--space-1); background: var(--color-border-strong); }
 .rich-text__scroll { max-height: 32rem; overflow-y: auto; }
 
-.rich-text__link { display: block; width: min(22rem, 90vw); padding: var(--space-3); }
 .rich-text__link-form { display: flex; flex-direction: column; gap: var(--space-2); }
 .rich-text__link-form input { width: 100%; min-height: 2.375rem; padding: var(--space-2) var(--space-3); border: 0.0625rem solid var(--color-border-strong); border-radius: var(--radius); background: var(--color-surface); color: var(--color-text); }
 .rich-text__link-form input[aria-invalid="true"] { border-color: var(--color-danger); }
@@ -248,4 +247,8 @@ function removeLink() {
 .rich-text :deep(.tiptap th) { background: var(--color-hover); font-weight: 600; text-align: left; }
 .rich-text :deep(.tiptap .selectedCell::after) { content: ''; position: absolute; inset: 0; background: var(--color-accent-soft); pointer-events: none; }
 .rich-text :deep(.tiptap p) { margin: 0; }
+</style>
+
+<style>
+.rich-text__link { display: block; width: min(22rem, 90vw); padding: var(--space-3); }
 </style>

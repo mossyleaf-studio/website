@@ -90,3 +90,14 @@ test('a failed load says so and retries instead of claiming there is no product'
     await page.getByTestId('products-failed').getByRole('button', { name: 'Try again' }).click();
     await expect(page.getByTestId('product-row').first()).toBeVisible();
 });
+
+test('a filter closed by clicking elsewhere with reduced motion leaves the focus on it', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/admin/products');
+    const filter = page.getByRole('combobox').first();
+    await filter.click();
+    await expect(page.getByRole('listbox')).toBeVisible();
+    await page.mouse.click(5, 5);
+    await expect(page.getByRole('listbox')).toHaveCount(0);
+    await expect(filter).toBeFocused();
+});

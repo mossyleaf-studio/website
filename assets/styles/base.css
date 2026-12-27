@@ -51,9 +51,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .popover { z-index: var(--z-menu); border: 0.0625rem solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); box-shadow: var(--shadow); transform-origin: var(--reka-popper-transform-origin); }
 @media (prefers-reduced-motion: no-preference) {
     .popover { transition: transform var(--duration-180) var(--ease-out), opacity var(--duration-180) var(--ease-out); }
-    .popover[data-state="closed"] { transform: scale(0.95); opacity: 0; transition-duration: var(--duration-120); animation: popover-leave var(--duration-120); }
+    .popover[data-state="closed"] { transform: scale(0.95); opacity: 0; transition-duration: var(--duration-120); }
     @starting-style { .popover { transform: scale(0.95); opacity: 0; } }
 }
+.popover[data-state="closed"] { animation: popover-leave var(--duration-120); }
 body:has(.popover[inert]) { pointer-events: auto !important; }
 [data-reka-popper-content-wrapper]:has(> .popover[inert]) { pointer-events: none; }
 .popover__item { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius-inner); color: var(--color-text); cursor: pointer; user-select: none; outline: none; }
