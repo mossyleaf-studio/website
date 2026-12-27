@@ -9,7 +9,7 @@ import {
     AlertDialogRoot,
     AlertDialogTitle,
 } from 'reka-ui';
-import { watch } from 'vue';
+import { nextTick, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { holdFocus } from '../../composables/holdFocus.js';
 import BaseButton from './BaseButton.vue';
@@ -36,7 +36,8 @@ watch(open, (opened) => {
 function restoreOpener(event) {
     if (!giveBack) return;
     event.preventDefault();
-    giveBack(event.target);
+    const leaving = event.target;
+    nextTick(() => giveBack(leaving));
 }
 </script>
 

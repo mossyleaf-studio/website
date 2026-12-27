@@ -148,7 +148,11 @@ export default async ({ expect, page, signIn, visitor, shot, mails, clearMails, 
         await expect(t(page, 'link-editor')).toBeVisible();
         await page.waitForTimeout(500);
         await shot('11-link-editor');
+        await page.locator('input[name="url"]').fill('https://example.org');
         await page.keyboard.press('Escape');
+        await expect(page.getByRole('alertdialog')).toBeVisible();
+        await shot('11-link-discard');
+        await page.getByRole('alertdialog').getByRole('button').last().click();
     });
     await step('admin-images', async () => {
         await page.goto('/admin/images');

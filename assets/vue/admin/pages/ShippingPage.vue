@@ -34,7 +34,7 @@ const { ticked, tick, untick } = useSavedTick();
 
 useFormDirty(() => shippingZones.value.some(({ code, price, freeFrom, enabled }) => Boolean(drafts[code]) && (
     (drafts[code].price ?? 0) !== price || drafts[code].freeFrom !== freeFrom || drafts[code].enabled !== enabled
-    || malformed[code].price || malformed[code].freeFrom
+    || malformed[code]?.price || malformed[code]?.freeFrom
 )));
 
 async function submit(code) {

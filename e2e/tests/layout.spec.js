@@ -52,6 +52,7 @@ test.describe('with the longest names', () => {
         'order cancellation': ['order', (page) => page.getByTestId('order-cancel').getByRole('button')],
         'publication details': ['texts', (page) => ({ click: () => openPublicationDetails(page) })],
         publication: ['texts', (page) => page.getByTestId('show-note').or(page.getByTestId('publish-action')).last()],
+        'discard question': ['links', (page) => ({ click: () => openDiscardQuestion(page) })],
     };
 
     for (const [name, [place, opener]] of Object.entries(DIALOGS)) {
@@ -63,6 +64,12 @@ test.describe('with the longest names', () => {
         });
     }
 });
+
+async function openDiscardQuestion(page) {
+    await page.getByRole('button', { name: 'Add a link' }).click();
+    await page.getByTestId('link-editor').locator('input[name="url"]').fill('https://example.org');
+    await page.keyboard.press('Escape');
+}
 
 async function openPublicationDetails(page) {
     const bar = page.getByTestId('publish-bar');

@@ -78,7 +78,7 @@ test('the studio opens the shop, a visitor buys a postcard set, then the studio 
         const details = page.getByTestId('publish-details');
         await expect(details).toContainText('Last published');
         await expect(details).toContainText('Visitors see the same content as the draft.');
-        await page.keyboard.press('Escape');
+        await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
         await expect(details).toHaveCount(0);
         await expect(bar.getByTestId('publish-details-open')).toBeFocused();
     });

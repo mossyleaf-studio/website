@@ -1,4 +1,5 @@
 import { expect, test } from './support/test.js';
+import { richOf } from './support/rich.js';
 import { signIn } from './support/session.js';
 
 test.beforeEach(({ page }) => signIn(page));
@@ -7,7 +8,7 @@ const question = (page) => page.getByRole('alertdialog', { name: 'Discard what y
 
 test('a dialog with typed text asks before closing, and closes at once without any', async ({ page }) => {
     await page.goto('/admin/links');
-    const add = page.getByTestId('link-add');
+    const add = page.getByRole('button', { name: 'Add a link' });
     const form = page.getByTestId('link-editor');
     await add.click();
     await page.keyboard.press('Escape');
@@ -48,10 +49,11 @@ test('Escape over a message closes the message and keeps the dialog and its text
 
 test('leaving a page form with unsaved text asks first', async ({ page }) => {
     await page.goto('/admin/settings');
-    await page.getByTestId('zone-fr-price').or(page.locator('[data-test^="zone-"][data-test$="-price"]')).first().fill('123');
-    const asked = page.waitForEvent('dialog');
+    await page.locator('input[name="price"]').first().fill('123');
+    const asked = [];
+    page.once('dialog', (dialog) => { asked.push(dialog.message()); return dialog.dismiss(); });
     await page.getByRole('link', { name: 'Links', exact: true }).click();
-    await (await asked).dismiss();
+    await expect.poll(() => asked).toEqual(['Leave without saving? Your changes will be lost.']);
     await expect(page).toHaveURL(/\/admin\/settings$/);
 });
 
@@ -62,7 +64,7 @@ for (const width of [390, 1440]) {
         await page.getByTestId('convention-add').click();
         const form = page.getByTestId('convention-editor');
         await expect(form.getByRole('button', { name: 'Save' })).toBeInViewport({ ratio: 1 });
-        await form.locator('[data-name="noteFr"]').locator('xpath=ancestor::*[contains(@class,"rich-text")][1]').getByRole('button', { name: 'Link', exact: true }).click();
+        await richOf(form, 'noteFr').getByRole('button', { name: 'Link', exact: true }).click();
         const box = await page.locator('.rich-text__link').boundingBox();
         expect(box.x).toBeGreaterThanOrEqual(8);
         expect(box.x + box.width).toBeLessThanOrEqual(width - 8);

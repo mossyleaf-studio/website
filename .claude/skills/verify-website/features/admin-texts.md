@@ -16,6 +16,7 @@
 
 ## How to get to it (user POV)
 
+- Unsaved texts or fonts ask before leaving the page.
 - Sidebar Texts; the readiness links of the opening list (side column from 90rem, "What waits?" dialog below).
 - Fonts need the Google Fonts service for names and faces: not reachable in this stack.
 

@@ -8,7 +8,7 @@ A strip across the whole window on every admin page, above the sidebar and the p
 - `pub-details` "What waits?" opens a dialog: last publication, what waits and what is live at once, what the buttons do, and below 90rem the opening list.
 - `pub-preview` "Preview the draft" (opens `/beta/...`).
 - `pub-publish` "Publish"; unavailable while an item blocks opening or nothing waits, and pressing it then leads to the list.
-- `pub-confirm` confirm dialog: "Open the shop?", "Publish the waiting changes?", "Close the shop and show the growing note?", "Update the growing note?".
+- `pub-confirm` confirm dialog (`ConfirmDialog`, `publish-confirm` on its button): "Open the shop?", "Publish the waiting changes?", "Close the shop and show the growing note?", "Update the growing note?".
 - `pub-note` "Show the growing note" (closes the shop, with confirm).
 - `pub-checklist` "Before the shop can open": "{ready} of {total} ready"; items Studio name, Payment, Order emails, Shipping, Products on sale, Terms of sale, Legal notice, Privacy policy, Product photos, Stock follows mossytrunk, Test orders; blockers with a link or, for server settings (SUMUP, mail, mossytrunk), the setting names.
 - `pub-draft` edits after publishing stay private; `/beta/en/` shows them.

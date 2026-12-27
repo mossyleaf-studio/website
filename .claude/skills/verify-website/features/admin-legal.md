@@ -21,6 +21,7 @@ Preconditions: baseline (four texts present).
 
 - **Tabs.** `legal-tab-terms`, `legal-tab-legal-notice`, `legal-tab-privacy-policy`; `legal-form`; `legal-preview` link; `legal-hidden` when empty.
 - **Effect.** after Publish `[data-legal]` in the footer lists the pages that have text; `/beta/en/legal/<kind>` shows the draft.
+- **Unsaved.** an unsaved legal text (any tab) asks before leaving the page.
 - **Editor.** each side is `[data-name="text"]` (`textFr` for French) holding a `role=textbox` and toolbar buttons named `Heading`, `Subheading`, `Bold`, `Italic`, `Strikethrough`, `Bulleted list`, `Numbered list`, `Quote`, `Link`, `Insert a table`, `Horizontal rule`, `Undo`, `Redo`; `fill()` the textbox, click a button, then Save. `Link` opens a popover (`Link address`, `Apply`) that refuses anything but `https://` and `mailto:`; Escape closes only that popover. The editor loads lazily: wait for the textbox.
 - **Stored.** `scripts/verify sql "select kind, length(text_en) from legal_page"`.
 - **Proof.** `13-legal.png` from `steps/tour.mjs`; `scripts/verify sql "select kind, length(text_en) from legal_page"` returns four rows with a length above 0 for the baseline. Entry point: sidebar Legal pages; `steps/tour.mjs` opens it.

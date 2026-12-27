@@ -10,7 +10,7 @@ The studio sees paid orders under "To ship", opens one, ships it with a tracking
 - `ord-select` select-all checkbox and bulk bar: "Ship {count} orders" (confirm; mails without tracking) and "Delete {count} test orders".
 - `ord-states` empty and error states: "No order yet", "Nothing to ship", "No order matches", "No match in this tab", loading, load error with "Try again".
 - `ord-page` one order: "All orders" back link, reference title, state and Test badges.
-- `ord-ship` "Mark as shipped" dialog with "Tracking number (optional)".
+- `ord-ship` "Mark as shipped" dialog with "Tracking number (optional)"; with a number typed, closing it asks « Discard what you typed? ».
 - `ord-check` "Check the payment" (pending orders).
 - `ord-cancel` "Cancel the order" (confirm, "Keep the order").
 - `ord-delete` "Delete this test order".
