@@ -23,6 +23,8 @@ test('drafts stay private until they are published, and the shop closes back on 
     const draft = unique('Fern snails');
     const visitor = await (await browser.newContext()).newPage();
     const bar = page.getByTestId('publish-bar');
+    const link = unique('Lichen moths');
+    let linkId;
 
     await signIn(page);
     try {
@@ -38,6 +40,22 @@ test('drafts stay private until they are published, and the shop closes back on 
         await visitor.goto('/');
         await expect(visitor).toHaveURL(/\/en\/$/);
         await expect(visitor.getByText(published).first()).toBeVisible();
+
+        await page.getByRole('link', { name: 'Links', exact: true }).click();
+        const created = await page.request.post('/api/admin/links', { data: { title: link, description: 'To publish', url: 'https://example.com/publish', tape: 'leaf' } });
+        linkId = (await created.json()).id;
+        await page.reload();
+        await page.getByRole('link', { name: 'Texts', exact: true }).click();
+        await page.getByRole('link', { name: 'Links', exact: true }).click();
+        await publish(page, 'Publish');
+        await expect(bar).toContainText('Visitors see the same content as the draft.');
+        await page.getByTestId('link-row').filter({ hasText: link }).getByRole('button', { name: 'Delete' }).click();
+        await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
+        linkId = undefined;
+        await expect(bar).toContainText('not visible to visitors yet');
+        await publish(page, 'Publish');
+        await expect(bar).toContainText('Visitors see the same content as the draft.');
+        await page.getByRole('link', { name: 'Texts', exact: true }).click();
 
         await editIntro(page, draft);
         await visitor.reload();
@@ -56,6 +74,7 @@ test('drafts stay private until they are published, and the shop closes back on 
         await expect(visitor.getByRole('heading', { name: 'The website is still growing' })).toBeVisible();
         await expect(visitor.getByText(draft)).toBeVisible();
     } finally {
+        if (linkId) await page.request.delete(`/api/admin/links/${linkId}`);
         await page.request.post('/api/admin/publication', { data: { page: 'note' } });
         await visitor.context().close();
     }
