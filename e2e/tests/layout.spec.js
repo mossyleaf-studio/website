@@ -75,6 +75,7 @@ test.describe('with the longest names', () => {
             for (const language of ['en', 'fr']) {
                 await page.context().addCookies([{ name: 'locale', value: language, url: page.url() }]);
                 await page.reload();
+                await page.waitForLoadState('networkidle');
                 for (const width of [1023, 1024, 1280, 1440]) {
                     await page.setViewportSize({ width, height: 900 });
                     await expect(side).toBeVisible();
