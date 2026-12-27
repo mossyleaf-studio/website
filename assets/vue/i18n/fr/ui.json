@@ -20,5 +20,11 @@
         "message": "Ce qui a été saisi sera perdu.",
         "action": "Abandonner la saisie",
         "keep": "Continuer la saisie"
+    },
+    "table": {
+        "scrollable": "Tableau à faire défiler"
+    },
+    "rowActions": {
+        "label": "Actions : {name}"
     }
 }

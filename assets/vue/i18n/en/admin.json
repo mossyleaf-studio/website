@@ -309,9 +309,8 @@
         "emptyHint": "Products appear here once mossytrunk pushes its catalogue.",
         "noMatch": "No product matches",
         "noMatchHint": "Try another word or another category.",
-        "stock": "{count} in stock",
         "soldOut": "Sold out",
-        "edit": "Edit “{title}”",
+        "edit": "Edit",
         "move": "Move “{title}”",
         "visible": "Show “{title}” in the shop",
         "retired": "Retired",
@@ -320,8 +319,8 @@
             "noPhoto": "No photo",
             "frenchMissing": "French missing"
         },
-        "moveUp": "Move “{title}” up",
-        "moveDown": "Move “{title}” down",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
         "moved": "“{title}” is now at position {position}.",
         "loadFailed": "The products could not be loaded",
         "picked": "Studio pick",
@@ -338,7 +337,18 @@
             "picked": "{count} product picked for the home. | {count} products picked for the home.",
             "unpicked": "{count} product unpicked. | {count} products unpicked."
         },
-        "summary": "Pushed by mossytrunk: add photos and texts, choose what shows."
+        "summary": "Pushed by mossytrunk: add photos and texts, choose what shows.",
+        "count": "{count} product | {count} products",
+        "columns": {
+            "move": "Move",
+            "picture": "Picture",
+            "product": "Product",
+            "badges": "Badges",
+            "price": "Price",
+            "stock": "Stock",
+            "shown": "Shown",
+            "actions": "Actions"
+        }
     },
     "product": {
         "preview": "Preview in the shop",
@@ -541,7 +551,6 @@
             "total": "Total",
             "status": "State"
         },
-        "items": "{count} item | {count} items",
         "open": "Open order {reference}",
         "test": "Test",
         "status": {
@@ -562,7 +571,8 @@
             "delete": "Delete {count} test order | Delete {count} test orders",
             "deleteMessage": "The test order disappears for good. | The {count} test orders disappear for good.",
             "deleted": "{count} test order deleted. | {count} test orders deleted."
-        }
+        },
+        "count": "{count} order | {count} orders"
     },
     "order": {
         "back": "All orders",
@@ -632,8 +642,8 @@
     "selection": {
         "label": "Selection",
         "clear": "Deselect",
-        "all": "Select all",
-        "running": "Working… {done} of {total}"
+        "running": "Working… {done} of {total}",
+        "all": "Select all"
     },
     "bulk": {
         "skipped": {

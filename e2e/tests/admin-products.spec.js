@@ -15,7 +15,8 @@ test('a hidden product gets a photo and its texts, then goes live', async ({ pag
     const { id } = (await (await page.request.get('/api/admin/products')).json()).find((product) => product.reference === 'CRD-002');
     try {
         await expect(row(page, 'CRD-002').getByTestId('product-visibility')).not.toBeChecked();
-        await row(page, 'CRD-002').getByTestId('product-edit').click();
+        await row(page, 'CRD-002').getByRole('button', { name: /^Actions: / }).click();
+        await page.getByTestId('product-edit').click();
         await expect(page.getByTestId('product-editor')).toBeVisible();
         await expect(page.getByTestId('product-preview')).toHaveAttribute('href', /^\/beta\/en\/shop\/[a-z0-9-]+$/);
         const preview = await page.request.get(await page.getByTestId('product-preview').getAttribute('href'));
@@ -100,4 +101,40 @@ test('a filter closed by clicking elsewhere with reduced motion leaves the focus
     await page.mouse.click(5, 5);
     await expect(page.getByRole('listbox')).toHaveCount(0);
     await expect(filter).toBeFocused();
+});
+
+test('the handle moves a product with the arrow keys, keeps the focus and slides the rows, at once with reduced motion', async ({ page }) => {
+    const references = () => page.getByTestId('product-row').evaluateAll((items) => items.map((item) => item.dataset.reference));
+    const resetSlides = () => page.evaluate(() => { window.slides = 0; });
+    const saved = () => page.waitForResponse((response) => response.url().endsWith('/api/admin/products/order') && response.ok());
+    await expect(page.getByTestId('product-row').first()).toBeVisible();
+    const before = await references();
+    const handle = row(page, before[0]).getByRole('button', { name: /^Move / });
+    await page.evaluate(() => {
+        window.slides = 0;
+        window.ended = 0;
+        window.cut = 0;
+        const count = (name, key) => document.addEventListener(name, (event) => { if (event.propertyName === 'translate' && event.target.matches('tr')) window[key] += 1; });
+        count('transitionrun', 'slides');
+        count('transitionend', 'ended');
+        count('transitioncancel', 'cut');
+    });
+    await handle.focus();
+    let answer = saved();
+    await page.keyboard.press('ArrowDown');
+    await expect(row(page, before[0])).toBeVisible();
+    expect((await references()).slice(0, 2)).toEqual([before[1], before[0]]);
+    await expect(handle).toBeFocused();
+    await expect.poll(() => page.evaluate(() => window.slides)).toBe(2);
+    await answer;
+    await expect.poll(() => page.evaluate(() => window.ended + window.cut)).toBe(2);
+    expect(await page.evaluate(() => window.cut)).toBe(0);
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await resetSlides();
+    answer = saved();
+    await page.keyboard.press('ArrowUp');
+    await answer;
+    expect(await references()).toEqual(before);
+    expect(await page.evaluate(() => window.slides)).toBe(0);
 });

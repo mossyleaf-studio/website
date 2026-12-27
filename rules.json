@@ -42,7 +42,6 @@
         }
     ],
     "spacingScale": {
-        "assets/vue/admin/pages/OrdersPage.vue": 1,
         "assets/vue/admin/pages/ProductPage.vue": 1
     },
     "fontSizeScale": {
@@ -66,8 +65,6 @@
         "assets/vue/admin/pages/ConventionsPage.vue": "until #66",
         "assets/vue/admin/pages/LinksPage.vue": "until #66",
         "assets/vue/admin/pages/OrderPage.vue": "until #65",
-        "assets/vue/admin/pages/OrdersPage.vue": "until #63",
-        "assets/vue/admin/pages/ProductsPage.vue": "until #63",
         "assets/vue/admin/pages/ShippingPage.vue": "editable lines"
     },
     "formDirty": {
@@ -177,13 +174,7 @@
                 "assets/styles/base.css"
             ],
             "pattern": "\\.[\\w-]+__(?:line|row)\\b[^{}]*\\{[^}]*grid-template-columns:[^;}]*(?<![\\w-])(?:auto|min-content|max-content|fit-content)(?![\\w-])",
-            "reason": "a repeated row (__line, __row) lays its columns out on fixed tracks (rem, fr, minmax with a rem floor), never auto or content-sized ones, or the columns drift from one row to the next",
-            "allow": [
-                "assets/vue/admin/pages/OrdersPage.vue"
-            ],
-            "allowReasons": {
-                "assets/vue/admin/pages/OrdersPage.vue": "until #63: the rows become a DataTable"
-            }
+            "reason": "a repeated row (__line, __row) lays its columns out on fixed tracks (rem, fr, minmax with a rem floor), never auto or content-sized ones, or the columns drift from one row to the next"
         },
         {
             "paths": [

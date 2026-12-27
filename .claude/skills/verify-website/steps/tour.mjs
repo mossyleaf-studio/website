@@ -103,7 +103,8 @@ export default async ({ expect, page, signIn, visitor, shot, mails, clearMails, 
     });
     await step('admin-product-page', async () => {
         await page.goto('/admin/products');
-        await page.locator('[data-test="product-row"][data-reference="PRT-001"]').getByTestId('product-edit').click();
+        await page.locator('[data-test="product-row"][data-reference="PRT-001"]').getByRole('button', { name: /^Actions/ }).click();
+        await t(page, 'product-edit').click();
         for (const id of ['product-form', 'product-photos', 'product-visibility', 'product-pick', 'product-mossytrunk', 'product-preview']) await expect(t(page, id)).toBeVisible();
         await expect(t(page, 'product-variant').first()).toBeVisible();
         const photos = await t(page, 'photo-card').count();

@@ -20,5 +20,11 @@
         "message": "What you typed will be lost.",
         "action": "Discard the input",
         "keep": "Keep editing"
+    },
+    "table": {
+        "scrollable": "Scrollable table"
+    },
+    "rowActions": {
+        "label": "Actions: {name}"
     }
 }
