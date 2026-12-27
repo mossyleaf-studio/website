@@ -2,6 +2,7 @@ import { expect, test } from './support/test.js';
 import { EDITOR_STATE, signIn } from './support/session.js';
 import { expectCleanLayout, expectCleanWidths } from './support/layout.js';
 import { fillCart } from './support/orders.js';
+import { measureLayout } from './support/measure.js';
 import { addWorstCase, LONG_NAME, removeWorstCase } from './support/worstCase.js';
 
 const PAGES = ['/', '/beta/note/', '/beta/fr/', '/beta/en/about', '/beta/fr/contact', '/beta/fr/category/prints', '/beta/fr/shop/moss-print', '/beta/fr/conventions', '/beta/fr/legal/terms', '/beta/fr/cart', '/admin/orders', '/admin/products', '/admin/texts', '/admin/links', '/admin/images', '/admin/conventions', '/admin/legal', '/admin/settings'];
@@ -77,7 +78,7 @@ test('nothing is cut off in the publication menu on a phone', async ({ page }) =
     await page.goto('/admin/orders');
     await page.getByTestId('publish-menu').click();
     await expect(page.getByRole('menu')).toBeVisible();
-    await expectCleanWidths(page, '/admin/orders');
+    await expect.poll(() => page.evaluate(measureLayout)).toEqual([]);
 });
 
 test('nothing is cut off in the account menu', async ({ page }) => {
