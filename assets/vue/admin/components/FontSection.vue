@@ -97,22 +97,22 @@ async function submit() {
                     </p>
                     <a v-if="href" class="font-section__preview" :href="href" target="_blank" rel="noopener">{{ t('admin.texts.seeShop') }}</a>
                 </template>
-        <div class="font-section__fields">
-            <FormField v-for="(settings, role) in ROLES" :key="role" :label="t(`admin.texts.fonts.${role}`)" :hint="t('admin.texts.fonts.empty', { font: settings.site })">
-                <input v-model="form[role]" type="text" :name="role" list="google-font-families" :placeholder="settings.site" autocomplete="off" spellcheck="false" />
-            </FormField>
-        </div>
-        <datalist id="google-font-families">
-            <option v-for="family in fontFamilies" :key="family" :value="family" />
-        </datalist>
-        <div class="font-section__sample" role="figure" :aria-label="t('admin.texts.fonts.sample')">
-            <p class="font-section__sample-heading" :style="sampleStyle('heading')">{{ values.studioName }}</p>
-            <p class="font-section__sample-body" :style="sampleStyle('body')">{{ values.intro }}</p>
-        </div>
-        <div class="font-section__actions">
-            <BaseButton v-if="changedRoles.length" variant="ghost" @click="reset">{{ t('common.cancel') }}</BaseButton>
-            <BaseButton type="submit" :loading="saving" :saved="Boolean(ticked)" :disabled="!changedRoles.length">{{ t('common.save') }}</BaseButton>
-        </div>
+                <div class="font-section__fields">
+                    <FormField v-for="(settings, role) in ROLES" :key="role" :label="t(`admin.texts.fonts.${role}`)" :hint="t('admin.texts.fonts.empty', { font: settings.site })">
+                        <input v-model="form[role]" type="text" :name="role" list="google-font-families" :placeholder="settings.site" autocomplete="off" spellcheck="false" />
+                    </FormField>
+                </div>
+                <datalist id="google-font-families">
+                    <option v-for="family in fontFamilies" :key="family" :value="family" />
+                </datalist>
+                <div class="font-section__sample" role="figure" :aria-label="t('admin.texts.fonts.sample')">
+                    <p class="font-section__sample-heading" :style="sampleStyle('heading')">{{ values.studioName }}</p>
+                    <p class="font-section__sample-body" :style="sampleStyle('body')">{{ values.intro }}</p>
+                </div>
+                <div class="font-section__actions">
+                    <BaseButton v-if="changedRoles.length" variant="ghost" @click="reset">{{ t('common.cancel') }}</BaseButton>
+                    <BaseButton type="submit" :loading="saving" :saved="Boolean(ticked)" :disabled="!changedRoles.length">{{ t('common.save') }}</BaseButton>
+                </div>
             </FormSection>
         </BaseCard>
     </form>

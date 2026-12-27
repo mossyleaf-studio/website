@@ -87,9 +87,9 @@ const menuOf = (convention) => [{
 
 @media (max-width: 40rem) {
     :deep(table), :deep(thead), :deep(tbody) { display: block; }
-    :deep(tr) { display: flex; flex-wrap: wrap; align-items: center; border-bottom: 0.0625rem solid var(--color-border); }
-    :deep(th), :deep(td) { position: static; width: auto; border-bottom: 0; }
-    :deep(thead th:not(:first-child)) { display: none; }
+    :deep(.data-table tr) { display: flex; flex-wrap: wrap; align-items: center; border-bottom: 0.0625rem solid var(--color-border); }
+    :deep(.data-table th), :deep(.data-table td) { position: static; width: auto; border-bottom: 0; }
+    :deep(.data-table thead th:not(:first-child)) { display: none; }
     .convention-list__text { flex: 1 1 60%; min-width: 0; }
     .convention-list__item td:last-child { margin-left: auto; }
 }

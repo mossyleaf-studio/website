@@ -180,9 +180,9 @@ function menuOf(link) {
 
 @media (max-width: 40rem) {
     .links-page :deep(table), .links-page :deep(thead), .links-page :deep(tbody) { display: block; }
-    .links-page :deep(tr) { display: flex; flex-wrap: wrap; align-items: center; border-bottom: 0.0625rem solid var(--color-border); }
-    .links-page :deep(th), .links-page :deep(td) { position: static; width: auto; border-bottom: 0; }
-    .links-page :deep(thead th:not(:first-child)) { display: none; }
+    .links-page :deep(.data-table tr) { display: flex; flex-wrap: wrap; align-items: center; border-bottom: 0.0625rem solid var(--color-border); }
+    .links-page :deep(.data-table th), .links-page :deep(.data-table td) { position: static; width: auto; border-bottom: 0; }
+    .links-page :deep(.data-table thead th:not(:first-child)) { display: none; }
     .links-page__cell { flex: 1 1 60%; min-width: 0; }
     .links-page__item td:last-child { margin-left: auto; }
 }

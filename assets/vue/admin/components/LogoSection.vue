@@ -42,22 +42,22 @@ function remove() {
                 <template #aside>
                     <a v-if="href" class="logo-section__preview" :href="href" target="_blank" rel="noopener">{{ t('admin.texts.seeShop') }}</a>
                 </template>
-        <div class="logo-section__body">
-            <div class="logo-section__frame">
-                <img v-if="logo" class="logo-section__image" :src="logo.url" :width="logo.width" :height="logo.height" :alt="t('admin.texts.logo.current')" />
-                <span v-else class="logo-section__empty">{{ t('admin.texts.logo.none') }}</span>
-            </div>
-            <div class="logo-section__actions">
-                <div class="logo-section__buttons">
-                    <label :class="['logo-section__upload', { 'logo-section__upload--busy': sending }]">
-                        <ImagePlus size="1rem" aria-hidden="true" />
-                        {{ logo ? t('admin.texts.logo.replace') : t('admin.texts.logo.upload') }}
-                        <input class="visually-hidden" type="file" name="logo" accept="image/png,image/webp,image/jpeg,image/avif" :aria-disabled="sending || undefined" @click="ignoreUnavailable($event, sending)" @change="send" />
-                    </label>
-                    <ConfirmButton destructive v-if="logo" :icon="Trash2" :label="t('admin.texts.logo.remove')" :message="t('admin.texts.logo.removeMessage')" @confirm="remove" />
+                <div class="logo-section__body">
+                    <div class="logo-section__frame">
+                        <img v-if="logo" class="logo-section__image" :src="logo.url" :width="logo.width" :height="logo.height" :alt="t('admin.texts.logo.current')" />
+                        <span v-else class="logo-section__empty">{{ t('admin.texts.logo.none') }}</span>
+                    </div>
+                    <div class="logo-section__actions">
+                        <div class="logo-section__buttons">
+                            <label :class="['logo-section__upload', { 'logo-section__upload--busy': sending }]">
+                                <ImagePlus size="1rem" aria-hidden="true" />
+                                {{ logo ? t('admin.texts.logo.replace') : t('admin.texts.logo.upload') }}
+                                <input class="visually-hidden" type="file" name="logo" accept="image/png,image/webp,image/jpeg,image/avif" :aria-disabled="sending || undefined" @click="ignoreUnavailable($event, sending)" @change="send" />
+                            </label>
+                            <ConfirmButton destructive v-if="logo" :icon="Trash2" :label="t('admin.texts.logo.remove')" :message="t('admin.texts.logo.removeMessage')" @confirm="remove" />
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
             </FormSection>
         </BaseCard>
     </div>

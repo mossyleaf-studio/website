@@ -87,25 +87,25 @@ async function submit() {
 
             <form v-if="page && drafts[current]" data-test="legal-form" @submit.prevent="submit">
                 <FormSection :title="t(`admin.legal.kinds.${current}`)" :level="2">
-                <template #aside>
-                    <StatusBadge v-if="empty" tone="warning" :icon="EyeOff" data-test="legal-hidden">{{ t('admin.legal.hidden') }}</StatusBadge>
-                    <p class="legal-page__changed">{{ page.updatedAt ? t('admin.legal.changed', { when: changedOn(page.updatedAt) }) : t('admin.legal.neverChanged') }}</p>
-                    <a class="legal-page__preview" :href="page.preview[previewLocale]" target="_blank" rel="noopener" data-test="legal-preview">
-                        <ExternalLink size="0.9rem" aria-hidden="true" />{{ t('admin.legal.preview') }}
-                    </a>
-                </template>
-                <LocalizedField
-                    v-model="drafts[current]"
-                    :label="t(`admin.legal.kinds.${current}`)"
-                    name="text"
-                    :max="LIMITS.legalText"
-                    :rows="18"
-                    markdown
-                    :errors="{ en: errors.text, fr: errors.textFr }"
-                />
-                <div class="actions-row">
-                    <BaseButton type="submit" :loading="saving" :saved="ticked === current">{{ t('common.save') }}</BaseButton>
-                </div>
+                    <template #aside>
+                        <StatusBadge v-if="empty" tone="warning" :icon="EyeOff" data-test="legal-hidden">{{ t('admin.legal.hidden') }}</StatusBadge>
+                        <p class="legal-page__changed">{{ page.updatedAt ? t('admin.legal.changed', { when: changedOn(page.updatedAt) }) : t('admin.legal.neverChanged') }}</p>
+                        <a class="legal-page__preview" :href="page.preview[previewLocale]" target="_blank" rel="noopener" data-test="legal-preview">
+                            <ExternalLink size="0.9rem" aria-hidden="true" />{{ t('admin.legal.preview') }}
+                        </a>
+                    </template>
+                    <LocalizedField
+                        v-model="drafts[current]"
+                        :label="t(`admin.legal.kinds.${current}`)"
+                        name="text"
+                        :max="LIMITS.legalText"
+                        :rows="18"
+                        markdown
+                        :errors="{ en: errors.text, fr: errors.textFr }"
+                    />
+                    <div class="actions-row">
+                        <BaseButton type="submit" :loading="saving" :saved="ticked === current">{{ t('common.save') }}</BaseButton>
+                    </div>
                 </FormSection>
             </form>
         </BaseCard>

@@ -75,22 +75,22 @@ const amountError = (code, field) => (malformed[code][field] ? t('admin.shipping
                     <BaseCard>
                         <FormSection :title="t(`admin.shipping.zones.${zone.code}`)" :description="t(`admin.shipping.covers.${zone.code}`)" :level="2">
                             <template #aside>
-                    <div class="shipping-zone__switch">
-                            <p class="shipping-zone__state" aria-hidden="true">{{ drafts[zone.code].enabled ? t('admin.shipping.on') : t('admin.shipping.off') }}</p>
-                            <BaseSwitch v-model="drafts[zone.code].enabled" :label="t('admin.shipping.enabled', { zone: t(`admin.shipping.zones.${zone.code}`) })" :data-test="`zone-${zone.code}-enabled`" />
-                    </div>
+                                <div class="shipping-zone__switch">
+                                    <p class="shipping-zone__state" aria-hidden="true">{{ drafts[zone.code].enabled ? t('admin.shipping.on') : t('admin.shipping.off') }}</p>
+                                    <BaseSwitch v-model="drafts[zone.code].enabled" :label="t('admin.shipping.enabled', { zone: t(`admin.shipping.zones.${zone.code}`) })" :data-test="`zone-${zone.code}-enabled`" />
+                                </div>
                             </template>
-                    <div class="shipping-zone__fields">
-                        <FormField :label="t('admin.shipping.price')" :error="amountError(zone.code, 'price')">
-                            <BaseMoneyField v-model="drafts[zone.code].price" v-model:invalid="malformed[zone.code].price" :max="LIMITS.shippingAmount" name="price" :data-test="`zone-${zone.code}-price`" />
-                        </FormField>
-                        <FormField v-slot="{ describedBy }" :label="t('admin.shipping.freeFrom')" :hint="t('admin.shipping.freeFromHint')" :error="amountError(zone.code, 'freeFrom')">
-                            <BaseMoneyField v-model="drafts[zone.code].freeFrom" v-model:invalid="malformed[zone.code].freeFrom" :max="LIMITS.shippingAmount" :aria-describedby="describedBy" name="freeFrom" :data-test="`zone-${zone.code}-free-from`" />
-                        </FormField>
-                    </div>
-                    <div class="actions-row">
-                        <BaseButton type="submit" :loading="saving === zone.code" :saved="ticked === zone.code" :data-test="`zone-${zone.code}-save`">{{ t('admin.shipping.save', { zone: t(`admin.shipping.zones.${zone.code}`) }) }}</BaseButton>
-                    </div>
+                            <div class="shipping-zone__fields">
+                                <FormField :label="t('admin.shipping.price')" :error="amountError(zone.code, 'price')">
+                                    <BaseMoneyField v-model="drafts[zone.code].price" v-model:invalid="malformed[zone.code].price" :max="LIMITS.shippingAmount" name="price" :data-test="`zone-${zone.code}-price`" />
+                                </FormField>
+                                <FormField v-slot="{ describedBy }" :label="t('admin.shipping.freeFrom')" :hint="t('admin.shipping.freeFromHint')" :error="amountError(zone.code, 'freeFrom')">
+                                    <BaseMoneyField v-model="drafts[zone.code].freeFrom" v-model:invalid="malformed[zone.code].freeFrom" :max="LIMITS.shippingAmount" :aria-describedby="describedBy" name="freeFrom" :data-test="`zone-${zone.code}-free-from`" />
+                                </FormField>
+                            </div>
+                            <div class="actions-row">
+                                <BaseButton type="submit" :loading="saving === zone.code" :saved="ticked === zone.code" :data-test="`zone-${zone.code}-save`">{{ t('admin.shipping.save', { zone: t(`admin.shipping.zones.${zone.code}`) }) }}</BaseButton>
+                            </div>
                         </FormSection>
                     </BaseCard>
                 </form>

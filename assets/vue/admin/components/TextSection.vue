@@ -82,46 +82,46 @@ async function submit() {
                 <template #aside>
                     <a v-if="preview" class="text-section__preview" :href="preview.href" target="_blank" rel="noopener">{{ preview.label }}</a>
                 </template>
-        <template v-for="field in fields" :key="field.name">
-            <LocalizedField
-                v-if="field.localized"
-                v-model="form[field.name]"
-                :label="field.label"
-                :name="field.name"
-                :max="field.max"
-                :rows="field.rows"
-                :markdown="field.markdown"
-                :hint="field.hint"
-                :required="!field.optional"
-                :own-default="field.ownDefault"
-                :errors="{ en: errors[field.name], fr: errors[`${field.name}Fr`] }"
-            />
-            <FormField
-                v-else-if="field.markdown"
-                v-slot="{ describedBy }"
-                as="div"
-                class="text-section__single"
-                :label="field.label"
-                :error="errors[field.name]"
-                :hint="[field.hint, t('admin.count', { count: form[field.name].length, max: field.max }), form[field.name].length > field.max ? t('admin.richText.tooLong') : null].filter(Boolean).join(' · ')"
-            >
-                <RichTextField v-model="form[field.name]" :label="field.label" :name="field.name" :rows="field.rows" :invalid="Boolean(errors[field.name])" :described-by="describedBy" />
-            </FormField>
-            <FormField
-                v-else
-                class="text-section__single"
-                :label="field.label"
-                :error="errors[field.name]"
-                :hint="[field.hint, t('admin.count', { count: (form[field.name] ?? '').length, max: field.max })].filter(Boolean).join(' · ')"
-            >
-                <textarea v-if="field.rows" v-model="form[field.name]" :rows="field.rows" :maxlength="field.max" :name="field.name" />
-                <input v-else v-model="form[field.name]" type="text" :maxlength="field.max" :name="field.name" />
-            </FormField>
-        </template>
-        <div class="text-section__actions">
-            <BaseButton v-if="changed" variant="ghost" @click="reset">{{ t('common.cancel') }}</BaseButton>
-            <BaseButton type="submit" :loading="saving" :saved="Boolean(ticked)" :disabled="!changed">{{ t('common.save') }}</BaseButton>
-        </div>
+                <template v-for="field in fields" :key="field.name">
+                    <LocalizedField
+                        v-if="field.localized"
+                        v-model="form[field.name]"
+                        :label="field.label"
+                        :name="field.name"
+                        :max="field.max"
+                        :rows="field.rows"
+                        :markdown="field.markdown"
+                        :hint="field.hint"
+                        :required="!field.optional"
+                        :own-default="field.ownDefault"
+                        :errors="{ en: errors[field.name], fr: errors[`${field.name}Fr`] }"
+                    />
+                    <FormField
+                        v-else-if="field.markdown"
+                        v-slot="{ describedBy }"
+                        as="div"
+                        class="text-section__single"
+                        :label="field.label"
+                        :error="errors[field.name]"
+                        :hint="[field.hint, t('admin.count', { count: form[field.name].length, max: field.max }), form[field.name].length > field.max ? t('admin.richText.tooLong') : null].filter(Boolean).join(' · ')"
+                    >
+                        <RichTextField v-model="form[field.name]" :label="field.label" :name="field.name" :rows="field.rows" :invalid="Boolean(errors[field.name])" :described-by="describedBy" />
+                    </FormField>
+                    <FormField
+                        v-else
+                        class="text-section__single"
+                        :label="field.label"
+                        :error="errors[field.name]"
+                        :hint="[field.hint, t('admin.count', { count: (form[field.name] ?? '').length, max: field.max })].filter(Boolean).join(' · ')"
+                    >
+                        <textarea v-if="field.rows" v-model="form[field.name]" :rows="field.rows" :maxlength="field.max" :name="field.name" />
+                        <input v-else v-model="form[field.name]" type="text" :maxlength="field.max" :name="field.name" />
+                    </FormField>
+                </template>
+                <div class="text-section__actions">
+                    <BaseButton v-if="changed" variant="ghost" @click="reset">{{ t('common.cancel') }}</BaseButton>
+                    <BaseButton type="submit" :loading="saving" :saved="Boolean(ticked)" :disabled="!changed">{{ t('common.save') }}</BaseButton>
+                </div>
             </FormSection>
         </BaseCard>
     </form>
