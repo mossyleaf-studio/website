@@ -70,7 +70,8 @@ async function submit() {
     let failed = false;
     for (const collection of collections.value.filter(changed)) {
         try {
-            await label(collection.id, { label: labels[collection.id].en, labelFr: labels[collection.id].fr });
+            const stored = await label(collection.id, { label: labels[collection.id].en, labelFr: labels[collection.id].fr });
+            labels[collection.id] = { en: stored.label, fr: stored.labelFr };
         } catch (error) {
             failed = true;
             errors.value = { ...errors.value, [collection.id]: error instanceof ApiError && error.violations.length ? error.fieldErrors : { label: error.message } };

@@ -34,7 +34,10 @@ useFormDirty(() => altChanged.value);
 
 async function saveAlt() {
     savingAlt.value = true;
-    await toast.attempt(() => artworks.describe(props.artwork.id, { alt: alt.value.en, altFr: alt.value.fr }), t('admin.saved'));
+    await toast.attempt(async () => {
+        const saved = await artworks.describe(props.artwork.id, { alt: alt.value.en, altFr: alt.value.fr });
+        alt.value = { en: saved.alt, fr: saved.altFr };
+    }, t('admin.saved'));
     savingAlt.value = false;
 }
 

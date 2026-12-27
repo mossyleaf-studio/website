@@ -51,6 +51,8 @@ async function submit() {
     untick();
     try {
         await save(kind, { text: drafts[kind].en, textFr: drafts[kind].fr });
+        const stored = legalPages.value.find((candidate) => candidate.kind === kind);
+        drafts[kind] = { en: stored.text, fr: stored.textFr };
         tick(kind);
         toast.success(t('admin.saved'));
     } catch (error) {

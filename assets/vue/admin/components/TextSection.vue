@@ -1,5 +1,5 @@
 <script setup>
-import { computed, defineAsyncComponent, reactive, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, nextTick, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../components/ui/BaseButton.vue';
 import FormField from '../../components/ui/FormField.vue';
@@ -57,6 +57,8 @@ async function submit() {
     untick();
     try {
         await save(props.section, payload());
+        await nextTick();
+        reset();
         tick();
         toast.success(t('admin.saved'));
     } catch (error) {

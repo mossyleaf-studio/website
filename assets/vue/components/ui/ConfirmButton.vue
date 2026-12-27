@@ -21,6 +21,13 @@ const emit = defineEmits(['confirm']);
 
 const open = ref(false);
 const asked = ref(null);
+let confirmed = false;
+
+function closed() {
+    if (!confirmed) return;
+    confirmed = false;
+    emit('confirm');
+}
 
 function ask() {
     asked.value = {
@@ -37,5 +44,5 @@ function ask() {
 <template>
     <IconButton v-if="icon" :icon="icon" :label="label" variant="danger" :disabled="disabled" aria-haspopup="dialog" @click="ask" />
     <BaseButton v-else :variant="variant" :disabled="disabled" aria-haspopup="dialog" @click="ask">{{ label }}</BaseButton>
-    <ConfirmDialog v-if="asked" v-model:open="open" v-bind="asked" @confirm="emit('confirm')" />
+    <ConfirmDialog v-if="asked" v-model:open="open" v-bind="asked" @confirm="confirmed = true" @closed="closed" />
 </template>

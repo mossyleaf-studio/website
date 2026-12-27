@@ -1,4 +1,5 @@
 import { expect, test } from './support/test.js';
+import { placePaidOrder } from './support/orders.js';
 import { richOf } from './support/rich.js';
 import { signIn } from './support/session.js';
 
@@ -30,6 +31,42 @@ test('a dialog with typed text asks before closing, and closes at once without a
     await expect(add).toBeFocused();
 });
 
+const editors = {
+    collection: ['/admin/products', 'collections-open', (page) => page.getByTestId('collection-settings').locator('input').first()],
+    category: ['/admin/products', 'category-names-open', (page) => page.getByTestId('category-names').locator('input').first()],
+    shipment: ['/admin/orders', 'order-ship', (page) => page.getByTestId('order-ship-tracking')],
+};
+
+for (const [name, [path, opener, fieldOf]] of Object.entries(editors)) {
+    test(`the ${name} dialog asks before dropping typed text`, async ({ page }) => {
+        const order = name === 'shipment' ? await placePaidOrder(page, [{ sku: 'STK-002', quantity: 1 }]) : null;
+        await page.goto(path);
+        if (order) await page.locator(`[data-test="order-row"][data-reference="${order.reference}"]`).getByRole('link').first().click();
+        await page.getByTestId(opener).click();
+        const field = fieldOf(page);
+        const saved = await field.inputValue();
+        await field.fill('Typed');
+        await page.keyboard.press('Escape');
+        await question(page).getByRole('button', { name: 'Discard the input' }).click();
+        await expect(field).toHaveCount(0);
+        await page.getByTestId(opener).click();
+        await expect(field).toHaveValue(saved);
+    });
+}
+
+test('a saved text loses its trailing space and can be left at once', async ({ page }) => {
+    await page.goto('/admin/texts');
+    const identity = page.getByTestId('section-identity');
+    const introduction = identity.getByLabel('Introduction (English)');
+    const kept = await introduction.inputValue();
+    const save = () => Promise.all([page.waitForResponse((response) => response.url().endsWith('/api/admin/texts/identity') && response.ok()), identity.getByRole('button', { name: 'Save' }).click()]);
+    await introduction.fill(`${kept} `);
+    await save();
+    await expect(introduction).toHaveValue(kept);
+    await page.getByRole('link', { name: 'Links', exact: true }).click();
+    await expect(page).toHaveURL(/\/admin\/links$/);
+});
+
 test('Escape over a message closes the message and keeps the dialog and its text', async ({ page }) => {
     await page.route('**/api/admin/conventions', (route) => (route.request().method() === 'POST' ? route.fulfill({ status: 500, json: {} }) : route.continue()));
     await page.goto('/admin/conventions');
@@ -55,6 +92,10 @@ test('leaving a page form with unsaved text asks first', async ({ page }) => {
     await page.getByRole('link', { name: 'Links', exact: true }).click();
     await expect.poll(() => asked).toEqual(['Leave without saving? Your changes will be lost.']);
     await expect(page).toHaveURL(/\/admin\/settings$/);
+
+    const reloading = page.waitForEvent('dialog').then(async (dialog) => { await dialog.dismiss(); return dialog.type(); });
+    await page.evaluate(() => { setTimeout(() => window.location.reload()); });
+    expect(await reloading).toBe('beforeunload');
 });
 
 for (const width of [390, 1440]) {

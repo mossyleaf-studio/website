@@ -110,7 +110,7 @@ body:has(.popover[inert]) { pointer-events: auto !important; }
 @keyframes modal-rise-out { to { transform: translateY(0.5rem) scale(0.98); } }
 @keyframes modal-sheet-in { from { transform: translateY(100%); } }
 @keyframes modal-sheet-out { to { transform: translateY(100%); } }
-@keyframes rise-in { from { opacity: 0; transform: translateY(0.5rem) scale(0.98); } }
+@keyframes rise-in { from { transform: translateY(0.5rem) scale(0.98); } }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes popover-leave { to { visibility: visible; } }
 @keyframes segmented-slide { from { transform: translateX(var(--slide-x)) scaleX(var(--slide-scale)); } }

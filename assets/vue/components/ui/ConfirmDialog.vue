@@ -25,7 +25,7 @@ defineProps({
     confirmTest: { type: String, default: undefined },
 });
 const open = defineModel('open', { type: Boolean, required: true });
-const emit = defineEmits(['confirm']);
+const emit = defineEmits(['confirm', 'closed']);
 
 let giveBack = null;
 
@@ -34,10 +34,12 @@ watch(open, (opened) => {
 }, { immediate: true, flush: 'sync' });
 
 function restoreOpener(event) {
-    if (!giveBack) return;
-    event.preventDefault();
+    if (giveBack) event.preventDefault();
     const leaving = event.target;
-    nextTick(() => giveBack(leaving));
+    nextTick(() => {
+        giveBack?.(leaving);
+        emit('closed');
+    });
 }
 </script>
 
