@@ -77,14 +77,40 @@ body:has(.popover[inert]) { pointer-events: auto !important; }
 
 .actions-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); }
 
-.modal { position: fixed; inset: 0; z-index: var(--z-modal); display: grid; place-items: center; padding: var(--space-4); background: var(--color-backdrop); animation: fade-in var(--transition); }
-.modal__panel { display: flex; flex-direction: column; gap: var(--space-4); width: min(32rem, 100%); max-height: calc(100vh - 2rem); overflow: auto; padding: var(--space-6); border: 0.0625rem solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); box-shadow: var(--shadow); }
-.modal__header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.modal__title { overflow-wrap: anywhere; margin: 0; font-family: var(--font-display); font-size: var(--font-size-xl); font-weight: 400; }
-.modal__close { display: inline-flex; padding: var(--space-2); border: none; border-radius: var(--radius-pill); background: none; color: var(--color-muted); cursor: pointer; }
+.modal { position: fixed; inset: 0; z-index: var(--z-modal); display: flex; align-items: center; justify-content: center; padding: var(--space-4); background: var(--color-backdrop); }
+.modal__panel { display: flex; flex-direction: column; width: min(32rem, 100%); max-height: calc(100vh - 2rem); border: 0.0625rem solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); box-shadow: var(--shadow); }
+.modal__panel:focus { outline: none; }
+.modal__header { display: flex; flex: none; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 3.5rem; padding: 0 var(--space-2) 0 var(--space-5); border-bottom: 0.0625rem solid var(--color-border); }
+.modal__title { overflow-wrap: anywhere; min-width: 0; margin: 0; font-family: var(--font-display); font-size: var(--font-size-xl); font-weight: 400; }
+.modal__close { display: inline-flex; flex: none; padding: var(--space-2); border: none; border-radius: var(--radius-pill); background: none; color: var(--color-muted); cursor: pointer; }
 .modal__close:hover { color: var(--color-ink); background: var(--color-hover); }
-.modal__body { display: flex; flex-direction: column; gap: var(--space-4); }
+.modal__body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-4) var(--space-5); scroll-padding-block: var(--space-4) var(--form-actions-height); }
+.modal--large .modal__panel { width: min(90vw, 90rem); height: 90vh; }
+.modal--large .modal__body > form { min-height: 100%; }
+.modal--alert { z-index: var(--z-alert); }
+.modal--alert .modal__panel { gap: var(--space-4); width: min(28rem, 100%); padding: var(--space-5); }
 
+.modal[data-state="open"] { animation: fade-in var(--transition); }
+.modal[data-state="closed"] { animation: modal-fade-out var(--transition); }
+.modal__panel[data-state="open"] { animation: rise-in var(--transition); }
+.modal__panel[data-state="closed"] { animation: modal-rise-out var(--transition); }
+
+@media (max-width: 40rem) {
+    .modal--large { align-items: flex-end; padding: 0; }
+    .modal--large .modal__panel { width: 100%; height: 92vh; max-height: 92vh; border-radius: var(--radius) var(--radius) 0 0; border-bottom-width: 0; }
+    .modal--large .modal__panel[data-state="open"] { animation: modal-sheet-in var(--transition); }
+    .modal--large .modal__panel[data-state="closed"] { animation: modal-sheet-out var(--transition); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .modal__panel[data-state][data-state] { animation: none; }
+}
+
+@keyframes modal-fade-out { to { opacity: 0; } }
+@keyframes modal-rise-out { to { transform: translateY(0.5rem) scale(0.98); } }
+@keyframes modal-sheet-in { from { transform: translateY(100%); } }
+@keyframes modal-sheet-out { to { transform: translateY(100%); } }
+@keyframes rise-in { from { transform: translateY(0.5rem) scale(0.98); } }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes popover-leave { to { visibility: visible; } }
 @keyframes segmented-slide { from { transform: translateX(var(--slide-x)) scaleX(var(--slide-scale)); } }

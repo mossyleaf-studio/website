@@ -66,5 +66,6 @@ test('a note over the limit is refused on its field with its accessible name kep
     await expect(editorOf(form, 'note')).toBeFocused();
     await expect(form).toBeVisible();
     await page.keyboard.press('Escape');
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Discard the input' }).click();
     await expect(form).toHaveCount(0);
 });

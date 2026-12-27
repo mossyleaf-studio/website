@@ -107,7 +107,7 @@ function remove(photo) {
                     <IconButton :icon="ArrowUp" :label="t('admin.product.photos.moveUp', { position: index + 1 })" :disabled="index === 0" @click="move(index, -1)" />
                     <IconButton :icon="ArrowDown" :label="t('admin.product.photos.moveDown', { position: index + 1 })" :disabled="index === photos.length - 1" @click="move(index, 1)" />
                     <span class="product-photos__spacer" />
-                    <ConfirmButton :icon="Trash2" :label="t('admin.product.photos.delete', { position: index + 1 })" :message="t('admin.product.photos.deleteMessage')" :disabled="sending > 0" @confirm="remove(photo)" />
+                    <ConfirmButton destructive :icon="Trash2" :label="t('admin.product.photos.delete', { position: index + 1 })" :message="t('admin.product.photos.deleteMessage')" :disabled="sending > 0" @confirm="remove(photo)" />
                 </footer>
             </article>
         </VueDraggable>

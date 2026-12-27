@@ -71,18 +71,7 @@
         "assets/vue/admin/pages/ShippingPage.vue": "editable lines"
     },
     "formDirty": {
-        "assets/vue/admin/components/AccountMenu.vue": "the sign-out form holds no input",
-        "assets/vue/admin/components/ArtworkCard.vue": "until #62",
-        "assets/vue/admin/components/CategoryNames.vue": "until #62",
-        "assets/vue/admin/components/CollectionSettings.vue": "until #62",
-        "assets/vue/admin/components/ConventionEditor.vue": "until #62",
-        "assets/vue/admin/components/FontSection.vue": "until #62",
-        "assets/vue/admin/components/LinkEditor.vue": "until #62",
-        "assets/vue/admin/components/OrderActions.vue": "until #62",
-        "assets/vue/admin/components/TextSection.vue": "until #62",
-        "assets/vue/admin/pages/LegalPage.vue": "until #62",
-        "assets/vue/admin/pages/ProductPage.vue": "until #62",
-        "assets/vue/admin/pages/ShippingPage.vue": "until #62"
+        "assets/vue/admin/components/AccountMenu.vue": "the sign-out form holds no input"
     },
     "restricted": [
         {
@@ -160,13 +149,11 @@
             "reason": "a pop-in is components/ui/BaseModal.vue, a confirmation ConfirmDialog.vue: BaseModal asks before dropping what a form inside it holds, a second pop-in would not",
             "allow": [
                 "assets/vue/components/ui/BaseModal.vue",
-                "assets/vue/components/ui/ConfirmButton.vue",
-                "assets/vue/admin/components/PublishBar.vue"
+                "assets/vue/components/ui/ConfirmDialog.vue"
             ],
             "allowReasons": {
                 "assets/vue/components/ui/BaseModal.vue": "the pop-in itself",
-                "assets/vue/components/ui/ConfirmButton.vue": "the confirmation itself",
-                "assets/vue/admin/components/PublishBar.vue": "until #62: its confirmation goes through ConfirmDialog.vue"
+                "assets/vue/components/ui/ConfirmDialog.vue": "the confirmation itself"
             }
         },
         {
@@ -180,7 +167,7 @@
                 "assets/vue/admin/components/ConventionEditor.vue"
             ],
             "allowReasons": {
-                "assets/vue/admin/components/ConventionEditor.vue": "until #62: the first and last day of a convention, the only dates of the admin"
+                "assets/vue/admin/components/ConventionEditor.vue": "the first and last day of a convention are the only dates of the admin: the browser's field is enough"
             }
         },
         {

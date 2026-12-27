@@ -14,5 +14,11 @@
         "next": "Next page",
         "last": "Last page",
         "perPage": "Per page"
+    },
+    "discard": {
+        "title": "Discard what you typed?",
+        "message": "What you typed will be lost.",
+        "action": "Discard the input",
+        "keep": "Keep editing"
     }
 }

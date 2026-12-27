@@ -3,9 +3,11 @@ import { reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../components/ui/BaseButton.vue';
 import BaseModal from '../../components/ui/BaseModal.vue';
+import FormActions from '../../components/ui/FormActions.vue';
 import FormField from '../../components/ui/FormField.vue';
 import LocalizedField from '../../components/ui/LocalizedField.vue';
 import { ApiError } from '../../composables/useApi.js';
+import { useFormDirty } from '../../composables/useFormDirty.js';
 import { useToast } from '../../composables/useToast.js';
 import { conventionForm, conventionPayload } from '../conventions.js';
 import { LIMITS } from '../limits.js';
@@ -24,11 +26,16 @@ const conventions = useConventions();
 const form = reactive(conventionForm());
 const errors = ref({});
 const saving = ref(false);
+const { dirty, settle } = useFormDirty(() => form);
 
 watch(open, (isOpen) => {
-    if (!isOpen) return;
+    if (!isOpen) {
+        settle();
+        return;
+    }
     errors.value = {};
     Object.assign(form, conventionForm(props.convention));
+    settle();
 });
 
 async function submit() {
@@ -58,7 +65,7 @@ async function submit() {
 </script>
 
 <template>
-    <BaseModal v-model:open="open" :title="convention ? t('admin.conventions.editTitle') : t('admin.conventions.newTitle')">
+    <BaseModal v-model:open="open" variant="large" :dirty="dirty" :title="convention ? t('admin.conventions.editTitle') : t('admin.conventions.newTitle')">
         <form class="convention-editor" data-test="convention-editor" @submit.prevent="submit">
             <p v-if="convention?.sourced" class="convention-editor__sourced" data-test="convention-sourced-hint">{{ t('admin.conventions.sourcedHint') }}</p>
             <FormField :label="t('admin.conventions.fields.name')" :error="errors.name">
@@ -79,10 +86,10 @@ async function submit() {
                 <input v-model="form.url" :aria-describedby="describedBy" type="url" name="url" inputmode="url" :maxlength="LIMITS.conventionUrl" placeholder="https://" />
             </FormField>
             <LocalizedField v-model="form.note" :label="t('admin.conventions.fields.note')" name="note" :max="LIMITS.conventionNote" :rows="3" markdown :errors="{ en: errors.note, fr: errors.noteFr }" />
-            <div class="actions-row">
+            <FormActions>
                 <BaseButton variant="ghost" @click="open = false">{{ t('common.cancel') }}</BaseButton>
                 <BaseButton type="submit" :loading="saving">{{ t('common.save') }}</BaseButton>
-            </div>
+            </FormActions>
         </form>
     </BaseModal>
 </template>

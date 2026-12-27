@@ -7,6 +7,7 @@ import BaseSwitch from '../../components/ui/BaseSwitch.vue';
 import FormField from '../../components/ui/FormField.vue';
 import PageHeader from '../../components/ui/PageHeader.vue';
 import { ApiError } from '../../composables/useApi.js';
+import { useFormDirty } from '../../composables/useFormDirty.js';
 import { useSavedTick } from '../../composables/useSavedTick.js';
 import { useToast } from '../../composables/useToast.js';
 import { LIMITS } from '../limits.js';
@@ -30,6 +31,11 @@ load().then(() => {
 });
 
 const { ticked, tick, untick } = useSavedTick();
+
+useFormDirty(() => shippingZones.value.some(({ code, price, freeFrom, enabled }) => Boolean(drafts[code]) && (
+    (drafts[code].price ?? 0) !== price || drafts[code].freeFrom !== freeFrom || drafts[code].enabled !== enabled
+    || malformed[code]?.price || malformed[code]?.freeFrom
+)));
 
 async function submit(code) {
     if (malformed[code].price || malformed[code].freeFrom) {

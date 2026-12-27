@@ -157,7 +157,7 @@ function removeLink() {
                 </div>
             </PopoverAnchor>
             <PopoverPortal>
-                <PopoverContent class="popover rich-text__link" side="bottom" align="start" :side-offset="4" @close-auto-focus.prevent="focusText">
+                <PopoverContent class="popover rich-text__link" side="bottom" align="start" :side-offset="4" :collision-padding="8" @close-auto-focus.prevent="focusText">
                     <div class="rich-text__link-form" data-test="rich-link-form">
                         <input
                             ref="addressField"
@@ -250,5 +250,5 @@ function removeLink() {
 </style>
 
 <style>
-.rich-text__link { display: block; width: min(22rem, 90vw); padding: var(--space-3); }
+.rich-text__link { display: block; width: min(22rem, calc(100vw - 2 * var(--space-4))); padding: var(--space-3); }
 </style>

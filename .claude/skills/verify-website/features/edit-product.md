@@ -12,6 +12,7 @@ Products come from mossytrunk (reference, name, category, price, stock, variants
 - `prods-bulk` selection bar: Show, Hide, "Pick {count} products for the home", Unpick.
 - `prods-page` pagination ("Per page", "First page"...).
 - `prods-states` "No product yet", "No product matches", "The products could not be loaded".
+- `dialogs-unsaved` both dialogs below are large (bottom sheet on a phone) and ask « Discard what you typed? » when a typed name is not saved; unsaved product texts ask before leaving the page.
 - `cats-dialog` "Category names and order": French and English name per category, move arrows, "Save the names".
 - `colls-dialog` "Collections": names, switch "Shown on the site" / "Hidden from the site", "{count} products on sale", move arrows, "Save the names".
 - `prod-back` "All products", title, reference, "Retired" badge (soft, with a circle).

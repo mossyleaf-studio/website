@@ -1,4 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
+import { anyFormDirty } from '../composables/useFormDirty.js';
+import { t } from '../i18n/index.js';
 import ImagesPage from './pages/ImagesPage.vue';
 import LinksPage from './pages/LinksPage.vue';
 import NotFoundPage from './pages/NotFoundPage.vue';
@@ -30,4 +32,9 @@ export const router = createRouter({
         { path: '/settings', name: 'settings', component: () => import('./pages/ShippingPage.vue') },
         { path: '/:path(.*)*', name: 'not-found', component: NotFoundPage },
     ],
+});
+
+router.beforeEach((to, from) => to.path === from.path || !anyFormDirty() || window.confirm(t('admin.leave')));
+window.addEventListener('beforeunload', (event) => {
+    if (anyFormDirty()) event.preventDefault();
 });

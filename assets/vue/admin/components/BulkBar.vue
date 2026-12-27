@@ -53,7 +53,7 @@ const buttons = computed(() => props.actions.map((action) => {
             <ConfirmButton
                 v-if="action.confirm"
                 :variant="action.tone ?? 'primary'"
-                :confirm-variant="action.tone ?? 'primary'"
+                :destructive="action.tone === 'danger'"
                 :label="label"
                 :confirm-label="label"
                 :message="action.confirm(targets)"

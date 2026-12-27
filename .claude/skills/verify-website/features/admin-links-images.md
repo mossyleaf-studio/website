@@ -7,7 +7,7 @@ Links become cards on the Contact page and footer links; images are the drawings
 - "How does it work?" in the Images header shows the full details text (`adm-header` in `admin-frame.md`).
 - `link-add` "Add a link" opens the editor.
 - `link-row` row: checkbox, grip, tape swatch, title, description, address, arrows, pencil, trash; drag order saved.
-- `link-editor` dialog: Title, Description (EN and FR), Address, Tape ("Green stripes", "Green dots").
+- `link-editor` dialog (with typed text, Escape, cross or click outside ask « Discard what you typed? »): Title, Description (EN and FR), Address, Tape ("Green stripes", "Green dots").
 - `link-bulk` "Delete {count} links"; `link-empty` "No link yet".
 - `img-upload` "Add images" (several files); "JPEG, PNG, WebP or AVIF, up to 20 MB...".
 - `img-card` picture, "Featured" badge, description field, "Save the description", "Feature" / "Stop featuring", arrows, trash, drag grip.

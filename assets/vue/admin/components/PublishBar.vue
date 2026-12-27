@@ -1,13 +1,6 @@
 <script setup>
 import { CircleCheck, Ellipsis, Eye, Send, TriangleAlert } from '@lucide/vue';
 import {
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogOverlay,
-    AlertDialogPortal,
-    AlertDialogRoot,
-    AlertDialogTitle,
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuPortal,
@@ -17,6 +10,7 @@ import {
 import { computed, ref, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../components/ui/BaseButton.vue';
+import ConfirmDialog from '../../components/ui/ConfirmDialog.vue';
 import { useToast } from '../../composables/useToast.js';
 import { useMediaQuery } from '../../composables/useMediaQuery.js';
 import { currentLanguage } from '../../i18n/locale.js';
@@ -29,7 +23,8 @@ const { t } = useI18n();
 const toast = useToast();
 const { publication, load, publish } = usePublication();
 const { readiness, load: loadReadiness, refresh } = useReadiness();
-const confirming = ref(null);
+const confirming = ref(false);
+const asked = ref(null);
 const publishing = ref(false);
 const readinessFailed = ref(false);
 const failed = ref(false);
@@ -57,10 +52,6 @@ const noteEffect = computed(() => noteMessage(publication.value));
 const blockerCount = computed(() => blockingCount(readiness.value));
 const shownList = computed(() => listShown(publication.value, readiness.value, readinessFailed.value));
 const publishable = computed(() => canPublish(publication.value, readiness.value));
-const confirmation = computed(() => {
-    if (confirming.value === 'note') return publication.value.open ? 'confirmNote' : 'confirmNoteRefresh';
-    return publication.value.open ? 'confirmUpdate' : 'confirmFull';
-});
 const preview = computed(() => shopHref(publication.value, currentLanguage()));
 const pending = computed(() => !publication.value.open || publication.value.pendingChanges);
 const line = computed(() => t(`admin.publish.line.${lineOf(publication.value, blockerCount.value)}`, { count: blockerCount.value }, blockerCount.value));
@@ -84,10 +75,16 @@ function afterMenu(event) {
     fromMenu = null;
 }
 
+function ask(page) {
+    const open = publication.value.open;
+    const key = page === 'note' ? (open ? 'confirmNote' : 'confirmNoteRefresh') : (open ? 'confirmUpdate' : 'confirmFull');
+    asked.value = { page, title: t(`admin.publish.${key}Title`), message: t(`admin.publish.${key}`), confirmLabel: t(page === 'note' ? 'admin.publish.showNote' : 'admin.publish.publish') };
+    confirming.value = true;
+}
+
 async function confirm() {
-    const page = confirming.value;
+    const { page } = asked.value;
     const done = page === 'note' ? 'noteDone' : publication.value.open ? 'updateDone' : 'fullDone';
-    confirming.value = null;
     publishing.value = true;
     let published;
     try {
@@ -100,7 +97,7 @@ async function confirm() {
 }
 
 function askToPublish() {
-    if (publishable.value) confirming.value = 'full';
+    if (publishable.value) ask('full');
     else revealList();
 }
 </script>
@@ -120,7 +117,7 @@ function askToPublish() {
                 <template v-if="!compact">
                     <BaseButton variant="ghost" data-test="publish-details-open" @click="showDetails()">{{ t('admin.publish.details') }}</BaseButton>
                     <a v-if="preview" class="publish__preview" :href="preview" target="_blank" rel="noopener" data-test="publish-preview"><Eye size="0.95rem" aria-hidden="true" />{{ t('admin.publish.preview') }}</a>
-                    <BaseButton v-if="canShowNote(publication)" variant="ghost" aria-describedby="publish-bar-note" data-test="show-note" @click="confirming = 'note'">{{ t('admin.publish.showNote') }}</BaseButton>
+                    <BaseButton v-if="canShowNote(publication)" variant="ghost" aria-describedby="publish-bar-note" data-test="show-note" @click="ask('note')">{{ t('admin.publish.showNote') }}</BaseButton>
                 </template>
                 <BaseButton variant="secondary" :loading="publishing" :aria-disabled="!publishable || publishing || undefined" :aria-describedby="blockerCount > 0 ? 'publish-bar-blocked' : 'publish-bar-effect'" data-test="publish-action" @click="askToPublish">
                     <Send class="publish__send" size="0.95rem" aria-hidden="true" />{{ t('admin.publish.publish') }}
@@ -135,7 +132,7 @@ function askToPublish() {
                             <DropdownMenuItem v-if="preview" as-child class="popover__item">
                                 <a :href="preview" target="_blank" rel="noopener" data-test="publish-preview">{{ t('admin.publish.preview') }}</a>
                             </DropdownMenuItem>
-                            <DropdownMenuItem v-if="canShowNote(publication)" class="popover__item" data-test="show-note" @select="fromMenu = () => { confirming = 'note'; }">{{ t('admin.publish.showNote') }}</DropdownMenuItem>
+                            <DropdownMenuItem v-if="canShowNote(publication)" class="popover__item" data-test="show-note" @select="fromMenu = () => ask('note')">{{ t('admin.publish.showNote') }}</DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenuPortal>
                 </DropdownMenuRoot>
@@ -152,24 +149,7 @@ function askToPublish() {
 
         <PublishDetails v-if="publication" v-model:open="details" :publication="publication" :readiness="readiness" :failed="readinessFailed" :listed="shownList && !wide" :to-list="toList" />
 
-        <AlertDialogRoot v-if="publication" :open="confirming !== null" @update:open="(open) => !open && (confirming = null)">
-            <AlertDialogPortal>
-                <AlertDialogOverlay class="modal">
-                    <AlertDialogContent class="modal__panel">
-                        <AlertDialogTitle class="modal__title">
-                            {{ t(`admin.publish.${confirmation}Title`) }}
-                        </AlertDialogTitle>
-                        <AlertDialogDescription class="publish__message">
-                            {{ t(`admin.publish.${confirmation}`) }}
-                        </AlertDialogDescription>
-                        <div class="actions-row">
-                            <AlertDialogCancel as-child><BaseButton variant="ghost">{{ t('common.cancel') }}</BaseButton></AlertDialogCancel>
-                            <BaseButton data-test="publish-confirm" @click="confirm">{{ confirming === 'note' ? t('admin.publish.showNote') : t('admin.publish.publish') }}</BaseButton>
-                        </div>
-                    </AlertDialogContent>
-                </AlertDialogOverlay>
-            </AlertDialogPortal>
-        </AlertDialogRoot>
+        <ConfirmDialog v-if="asked" v-model:open="confirming" :title="asked.title" :message="asked.message" :confirm-label="asked.confirmLabel" confirm-test="publish-confirm" @confirm="confirm" />
     </div>
 </template>
 
@@ -193,7 +173,6 @@ function askToPublish() {
 .publish__actions { display: flex; flex: none; align-items: center; gap: var(--space-2); margin-left: auto; }
 .publish__preview { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-muted); font-size: var(--font-size-md); white-space: nowrap; }
 .publish__more { display: inline-flex; padding: var(--space-2); border: none; border-radius: var(--radius); background: none; color: var(--color-ink); cursor: pointer; }
-.publish__message { margin: 0; color: var(--color-muted); }
 
 @media (max-width: 75rem) {
     .publish__row { gap: var(--space-2); padding: 0 var(--space-3); }

@@ -52,7 +52,7 @@ function remove() {
                         {{ logo ? t('admin.texts.logo.replace') : t('admin.texts.logo.upload') }}
                         <input class="visually-hidden" type="file" name="logo" accept="image/png,image/webp,image/jpeg,image/avif" :aria-disabled="sending || undefined" @click="ignoreUnavailable($event, sending)" @change="send" />
                     </label>
-                    <ConfirmButton v-if="logo" :icon="Trash2" :label="t('admin.texts.logo.remove')" :message="t('admin.texts.logo.removeMessage')" @confirm="remove" />
+                    <ConfirmButton destructive v-if="logo" :icon="Trash2" :label="t('admin.texts.logo.remove')" :message="t('admin.texts.logo.removeMessage')" @confirm="remove" />
                 </div>
             </div>
         </div>

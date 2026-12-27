@@ -1,11 +1,12 @@
 <script setup>
-import { computed, defineAsyncComponent, reactive, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, nextTick, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../components/ui/BaseButton.vue';
 import FormField from '../../components/ui/FormField.vue';
 import LocalizedField from '../../components/ui/LocalizedField.vue';
 import { ApiError } from '../../composables/useApi.js';
 import { useSavedTick } from '../../composables/useSavedTick.js';
+import { useFormDirty } from '../../composables/useFormDirty.js';
 import { useToast } from '../../composables/useToast.js';
 import { useTexts } from '../useContent.js';
 
@@ -42,6 +43,7 @@ const saved = computed(() => JSON.stringify(props.fields.map(stored)));
 watch(saved, reset, { immediate: true });
 
 const changed = computed(() => JSON.stringify(props.fields.map((field) => form[field.name])) !== saved.value);
+useFormDirty(() => changed.value);
 
 function payload() {
     return Object.fromEntries(props.fields.flatMap((field) => (field.localized
@@ -55,6 +57,8 @@ async function submit() {
     untick();
     try {
         await save(props.section, payload());
+        await nextTick();
+        reset();
         tick();
         toast.success(t('admin.saved'));
     } catch (error) {

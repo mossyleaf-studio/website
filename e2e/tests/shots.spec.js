@@ -355,6 +355,7 @@ async function shootTheAdminOrders(page) {
         await page.getByTestId('order-ship-tracking').fill('LA123456789FR');
         await page.screenshot({ path: `shots/admin-order-ship-dialog-${size}.png`, animations: 'disabled' });
         await page.keyboard.press('Escape');
+        await page.getByRole('alertdialog').getByRole('button', { name: 'Discard the input' }).click();
     }
     await page.goto(`/admin/orders/${paid.id}`);
     await page.getByTestId('order-ship').click();

@@ -4,9 +4,11 @@ import { reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../components/ui/BaseButton.vue';
 import BaseModal from '../../components/ui/BaseModal.vue';
+import FormActions from '../../components/ui/FormActions.vue';
 import FormField from '../../components/ui/FormField.vue';
 import LocalizedField from '../../components/ui/LocalizedField.vue';
 import { ApiError } from '../../composables/useApi.js';
+import { useFormDirty } from '../../composables/useFormDirty.js';
 import { useToast } from '../../composables/useToast.js';
 import { LIMITS } from '../limits.js';
 import { useLinks } from '../useContent.js';
@@ -26,13 +28,18 @@ const links = useLinks();
 const form = reactive({ title: { en: '', fr: '' }, description: { en: '', fr: '' }, url: 'https://', tape: 'leaf' });
 const errors = ref({});
 const saving = ref(false);
+const { dirty, settle } = useFormDirty(() => form);
 
 watch(open, (isOpen) => {
-    if (!isOpen) return;
+    if (!isOpen) {
+        settle();
+        return;
+    }
     errors.value = {};
     Object.assign(form, props.link
         ? { title: { en: props.link.title, fr: props.link.titleFr }, description: { en: props.link.description, fr: props.link.descriptionFr }, url: props.link.url, tape: props.link.tape }
         : { title: { en: '', fr: '' }, description: { en: '', fr: '' }, url: 'https://', tape: 'leaf' });
+    settle();
 });
 
 function payload() {
@@ -63,7 +70,7 @@ async function submit() {
 </script>
 
 <template>
-    <BaseModal v-model:open="open" :title="link ? t('admin.links.editTitle') : t('admin.links.newTitle')">
+    <BaseModal v-model:open="open" :dirty="dirty" :title="link ? t('admin.links.editTitle') : t('admin.links.newTitle')">
         <form class="link-editor" data-test="link-editor" @submit.prevent="submit">
             <LocalizedField v-model="form.title" :label="t('admin.links.fields.title')" name="title" :max="LIMITS.linkTitle" required :errors="{ en: errors.title, fr: errors.titleFr }" />
             <LocalizedField v-model="form.description" :label="t('admin.links.fields.description')" name="description" :max="LIMITS.linkDescription" required :errors="{ en: errors.description, fr: errors.descriptionFr }" />
@@ -78,10 +85,10 @@ async function submit() {
                     </RadioGroupItem>
                 </RadioGroupRoot>
             </FormField>
-            <div class="actions-row">
+            <FormActions>
                 <BaseButton variant="ghost" @click="open = false">{{ t('common.cancel') }}</BaseButton>
                 <BaseButton type="submit" :loading="saving">{{ t('common.save') }}</BaseButton>
-            </div>
+            </FormActions>
         </form>
     </BaseModal>
 </template>

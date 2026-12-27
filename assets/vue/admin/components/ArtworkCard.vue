@@ -6,6 +6,7 @@ import BaseButton from '../../components/ui/BaseButton.vue';
 import ConfirmButton from '../../components/ui/ConfirmButton.vue';
 import IconButton from '../../components/ui/IconButton.vue';
 import LocalizedField from '../../components/ui/LocalizedField.vue';
+import { useFormDirty } from '../../composables/useFormDirty.js';
 import { useToast } from '../../composables/useToast.js';
 import { LIMITS } from '../limits.js';
 import { useArtworks } from '../useContent.js';
@@ -29,10 +30,14 @@ const savingAlt = ref(false);
 watch([() => props.artwork.alt, () => props.artwork.altFr], ([en, fr]) => { alt.value = { en, fr }; }, { immediate: true });
 
 const altChanged = computed(() => alt.value.en !== props.artwork.alt || alt.value.fr !== props.artwork.altFr);
+useFormDirty(() => altChanged.value);
 
 async function saveAlt() {
     savingAlt.value = true;
-    await toast.attempt(() => artworks.describe(props.artwork.id, { alt: alt.value.en, altFr: alt.value.fr }), t('admin.saved'));
+    await toast.attempt(async () => {
+        const saved = await artworks.describe(props.artwork.id, { alt: alt.value.en, altFr: alt.value.fr });
+        alt.value = { en: saved.alt, fr: saved.altFr };
+    }, t('admin.saved'));
     savingAlt.value = false;
 }
 
@@ -66,7 +71,7 @@ function remove() {
             <span class="artwork-card__spacer" />
             <IconButton :icon="ArrowUp" :label="t('admin.moveUp')" :disabled="locked || first" @click="emit('move', -1)" />
             <IconButton :icon="ArrowDown" :label="t('admin.moveDown')" :disabled="locked || last" @click="emit('move', 1)" />
-            <ConfirmButton :icon="Trash2" :label="t('admin.images.delete')" :disabled="locked" :message="t('admin.images.deleteMessage')" @confirm="remove" />
+            <ConfirmButton destructive :icon="Trash2" :label="t('admin.images.delete')" :disabled="locked" :message="t('admin.images.deleteMessage')" @confirm="remove" />
         </footer>
     </article>
 </template>
