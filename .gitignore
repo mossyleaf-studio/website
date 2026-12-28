@@ -15,7 +15,7 @@
 ###< pentatrion/vite-bundle ###
 
 ###> phpstan/phpstan ###
-phpstan.neon
+/phpstan.neon
 ###< phpstan/phpstan ###
 
 ###> deptrac/deptrac ###

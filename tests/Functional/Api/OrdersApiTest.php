@@ -14,10 +14,13 @@ use App\Domain\Shared\Locale;
 use App\Tests\Functional\Sales\ShopsOnline;
 use App\Tests\Support\FakeSumUp;
 use App\Tests\Support\Json;
+use Doctrine\Bundle\DoctrineBundle\DataCollector\DoctrineDataCollector;
+use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
+use Symfony\Component\HttpKernel\Profiler\Profile;
 
 final class OrdersApiTest extends WebTestCase
 {
@@ -52,6 +55,22 @@ final class OrdersApiTest extends WebTestCase
         self::assertSame([['STI-MOTH', 300, 2, 600]], array_map(static fn (mixed $line): array => [Json::string($line, 'sku'), Json::int($line, 'unitPrice'), Json::int($line, 'quantity'), Json::int($line, 'lineTotal')], Json::array($order, 'lines')));
         self::assertSame([(string) self::order($first['token'])->id(), self::date('2026-11-20 10:35:00'), self::date('2026-11-20 10:02:00'), '/beta/fr/order/'.$first['token']], [$order['id'], $order['expiresAt'], $order['paidAt'], $order['statusUrl']]);
         self::assertSame(['pending', '/beta/en/order/'.$second['token']], [Json::string($orders, 0, 'status'), Json::string($orders, 0, 'statusUrl')]);
+    }
+
+    public function testTheListRunsTheSameQueriesWhateverTheNumberOfOrders(): void
+    {
+        $client = self::stockedClient();
+        self::assertSame([], self::orders($client));
+        self::placeThroughTheShop($client, ['lines' => [['sku' => 'STI-MOTH', 'quantity' => 1]], 'expectedTotal' => 950]);
+        $one = self::queriesOfTheList($client);
+        self::placeThroughTheShop($client, ['lines' => [['sku' => 'STI-MOTH', 'quantity' => 1], ['sku' => 'PRI-FOX-A4', 'quantity' => 1]], 'expectedTotal' => 2450]);
+        self::placeThroughTheShop($client, ['lines' => [['sku' => 'STI-MOTH', 'quantity' => 1]], 'expectedTotal' => 950]);
+
+        self::assertSame($one, self::queriesOfTheList($client));
+        $orders = self::orders($client);
+        self::assertCount(3, $orders);
+        self::assertSame(['STI-MOTH', 'PRI-FOX-A4'], array_column(Json::array($orders, 1, 'lines'), 'sku'));
+        self::assertSame(2, Json::int($orders, 1, 'units'));
     }
 
     public function testARealOrderLinksToThePublicStatusPage(): void
@@ -231,6 +250,19 @@ final class OrdersApiTest extends WebTestCase
         self::assertResponseIsSuccessful();
 
         return array_values(array_map(static fn (mixed $order): array => \is_array($order) ? $order : [], self::answer($client)));
+    }
+
+    private static function queriesOfTheList(KernelBrowser $client): int
+    {
+        self::getContainer()->get(EntityManagerInterface::class)->clear();
+        $client->enableProfiler();
+        self::orders($client);
+        $profile = $client->getProfile();
+        self::assertInstanceOf(Profile::class, $profile);
+        $database = $profile->getCollector('db');
+        self::assertInstanceOf(DoctrineDataCollector::class, $database);
+
+        return $database->getQueryCount();
     }
 
     /** @param array{token: string, paymentId: string} $placed */
