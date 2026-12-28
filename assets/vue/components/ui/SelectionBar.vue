@@ -87,7 +87,7 @@ onBeforeUnmount(() => {
 .selection-bar-enter-active,
 .selection-bar-leave-active { transition: opacity var(--transition), transform var(--transition); }
 .selection-bar-enter-from,
-.selection-bar-leave-to { opacity: 0; transform: translateY(0.5rem); }
+.selection-bar-leave-to { opacity: 0; transform: translateY(0.5rem) scale(0.98); }
 .selection-bar-leave-active { pointer-events: none; }
 
 @media (prefers-reduced-motion: reduce) {

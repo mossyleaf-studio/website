@@ -98,6 +98,104 @@ test('leaving a page form with unsaved text asks first', async ({ page }) => {
     expect(await reloading).toBe('beforeunload');
 });
 
+async function addConventionThatFails(page) {
+    await page.route('**/api/admin/conventions', (route) => (route.request().method() === 'POST' ? route.fulfill({ status: 500, json: {} }) : route.continue()));
+    await page.goto('/admin/conventions');
+    await page.getByTestId('convention-add').click();
+    const form = page.getByTestId('convention-editor');
+    await form.locator('input[name="name"]').fill('Kept fair');
+    await form.locator('input[name="place"]').fill('Lyon');
+    await form.locator('input[name="startsOn"]').fill('2030-01-01');
+    await form.locator('input[name="endsOn"]').fill('2030-01-02');
+    await form.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByTestId('toast')).toBeVisible();
+    return form;
+}
+
+test('a click on a message over a dialog leaves it open with what was typed', async ({ page }) => {
+    const form = await addConventionThatFails(page);
+    const toast = page.getByTestId('toast');
+    await toast.click({ position: { x: 20, y: 10 } });
+    await expect(question(page)).toHaveCount(0);
+    await toast.locator('.toast__close').click();
+    await expect(toast).toHaveCount(0);
+    await expect(question(page)).toHaveCount(0);
+    await expect(form.locator('input[name="name"]')).toHaveValue('Kept fair');
+});
+
+test('the browser back button asks before dropping unsaved text', async ({ page }) => {
+    await page.goto('/admin/links');
+    await page.getByRole('link', { name: 'Shipping', exact: true }).click();
+    await expect(page).toHaveURL(/\/admin\/settings$/);
+    const price = page.locator('input[name="price"]').first();
+    await price.fill('123');
+
+    page.once('dialog', (dialog) => dialog.dismiss());
+    await page.evaluate(() => window.history.back());
+    await expect(page).toHaveURL(/\/admin\/settings$/);
+    await expect(price).toHaveValue('123');
+
+    page.once('dialog', (dialog) => dialog.accept());
+    await page.evaluate(() => window.history.back());
+    await expect(page).toHaveURL(/\/admin\/links$/);
+});
+
+const stillness = {
+    dialog: [1440, '/admin/links', (page) => page.getByRole('button', { name: 'Add a link' })],
+    'large dialog on a phone': [390, '/admin/products', (page) => page.getByTestId('collections-open')],
+    confirmation: [1440, '/admin/links', (page) => ({ click: async () => {
+        await page.getByTestId('link-row').first().getByRole('button', { name: /^Actions: / }).click();
+        await page.getByRole('menuitem', { name: 'Delete' }).click();
+    } })],
+};
+
+for (const [name, [width, path, opener]] of Object.entries(stillness)) {
+    test(`with reduced motion, a ${name} appears and goes without moving`, async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(path);
+        await page.evaluate(() => {
+            window.places = new Set();
+            const watch = () => {
+                const panel = document.querySelector('.modal__panel');
+                if (panel) window.places.add(JSON.stringify(panel.getBoundingClientRect()));
+                requestAnimationFrame(watch);
+            };
+            watch();
+        });
+        await opener(page).click();
+        await expect(page.locator('.modal__panel')).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(page.locator('.modal__panel')).toHaveCount(0);
+        expect(await page.evaluate(() => window.places.size)).toBe(1);
+    });
+}
+
+for (const [width, height] of [[390, 600], [1440, 500]]) {
+    test(`Tab and Shift+Tab never hide the focused field of a long dialog at ${width} px`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await page.goto('/admin/conventions');
+        await page.getByTestId('convention-add').click();
+        await expect(page.getByTestId('convention-editor')).toBeVisible();
+        const hidden = () => page.evaluate(() => {
+            const focused = document.activeElement;
+            const body = focused.closest('.modal__body');
+            if (!body || focused.closest('.form-actions')) return null;
+            const box = focused.getBoundingClientRect();
+            const top = document.querySelector('.modal__header').getBoundingClientRect().bottom;
+            const bottom = body.querySelector('.form-actions').getBoundingClientRect().top;
+            const shown = Math.min(box.bottom, bottom) - Math.max(box.top, top);
+            return shown >= Math.min(box.height, bottom - top) - 1 ? null : `${focused.getAttribute('name') ?? focused.textContent}`;
+        });
+        for (const key of ['Tab', 'Shift+Tab']) {
+            for (let step = 0; step < 25; step += 1) {
+                await page.keyboard.press(key);
+                await expect.poll(hidden, { message: key }).toBeNull();
+            }
+        }
+    });
+}
+
 for (const width of [390, 1440]) {
     test(`the save button and the link form of the editor stay on screen at ${width} px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 700 });

@@ -1,7 +1,7 @@
 import { expect, test } from './support/test.js';
-import { EDITOR_STATE, signIn } from './support/session.js';
+import { EDITOR_STATE, PNG, signIn } from './support/session.js';
 import { expectCleanLayout, expectCleanWidths } from './support/layout.js';
-import { fillCart } from './support/orders.js';
+import { fillCart, placePaidOrder } from './support/orders.js';
 import { measureLayout } from './support/measure.js';
 import { addWorstCase, LONG_NAME, removeWorstCase } from './support/worstCase.js';
 
@@ -93,6 +93,46 @@ test.describe('with the longest names', () => {
         });
     }
 
+    const STARTS = {
+        orders: ['[data-test="order-row"]', 2], products: ['[data-test="product-row"]', 2], links: ['[data-test="link-row"]', 2],
+        'admin conventions': ['[data-test="convention-row"]', 2], texts: ['main input:not([type="file"])', 1], images: ['[data-test="artwork-card"]', 2], legal: ['main textarea, main [contenteditable]', 1],
+        settings: ['main input', 1], order: ['[data-test="order-line"]', 1], 'admin product': ['[data-test="product-form"] input', 1],
+    };
+    const ADMIN = { images: '/admin/images', legal: '/admin/legal', settings: '/admin/settings' };
+
+    const PREPARED = {
+        orders: (page) => placePaidOrder(page, [{ sku: 'STK-002', quantity: 1 }]),
+        images: async (page) => {
+            await page.goto(ADMIN.images);
+            await page.locator('input[type="file"]').setInputFiles([PNG, PNG]);
+            await expect(page.getByTestId('artwork-card')).toHaveCount(2);
+        },
+        'admin product': async (page) => {
+            await page.goto(pathOf('admin product'));
+            await page.getByTestId('photo-upload').setInputFiles(PNG);
+            await expect(page.getByTestId('photo-card')).toHaveCount(1);
+        },
+    };
+
+    for (const [name, [start, count]] of Object.entries(STARTS)) {
+        test(`the ${name} page shows its title and first content without scrolling, in both languages`, async ({ page }) => {
+            await PREPARED[name]?.(page);
+            await page.goto(ADMIN[name] ?? pathOf(name));
+            for (const language of ['en', 'fr']) {
+                await page.context().addCookies([{ name: 'locale', value: language, url: page.url() }]);
+                await page.reload();
+                await expect(page.locator('h1')).toBeInViewport({ ratio: 1 });
+                const items = page.locator(start).filter({ visible: true });
+                for (let index = 0; index < count; index += 1) await expect(items.nth(index)).toBeInViewport();
+                const lines = await page.locator('.page-header__subtitle').evaluateAll((elements) => elements.map((element) => Math.round(element.getBoundingClientRect().height / parseFloat(getComputedStyle(element).lineHeight))));
+                expect(lines.filter((line) => line > 1)).toEqual([]);
+            }
+            if (name === 'images') {
+                for (const { id } of await (await page.request.get('/api/admin/artworks')).json()) await page.request.delete(`/api/admin/artworks/${id}`);
+            }
+        });
+    }
+
     const DIALOGS = {
         'category names': ['products', (page) => page.getByTestId('category-names-open')],
         collections: ['products', (page) => page.getByTestId('collections-open')],
@@ -135,6 +175,42 @@ async function openPublicationDetails(page) {
     if (await menu.isVisible()) await menu.click();
     await page.getByTestId('publish-details-open').click();
 }
+
+test('a long cancelled order with a huge amount and the longest address stays readable, after a load that failed', async ({ page }) => {
+    await signIn(page);
+    await placePaidOrder(page, [{ sku: 'STK-002', quantity: 1 }]);
+    const [order] = await (await page.request.get('/api/admin/orders')).json();
+    const email = `${'a'.repeat(64)}@${'b'.repeat(63)}.${'c'.repeat(63)}.${'d'.repeat(57)}.com`;
+    const long = 'Anticonstitutionnellement '.repeat(5).slice(0, 120);
+    const lines = Array.from({ length: 24 }, (_, index) => ({ ...order.lines[0], sku: `SKU-${index}`, name: long, quantity: 999, unitPrice: 1234567, lineTotal: 1233332433 }));
+    const worst = { ...order, status: 'cancelled', cancelledAt: order.placedAt, test: false, hasCheckout: false, email, name: long, line1: long, line2: long, city: long, lines, goods: 29599978392, total: 29599978392 };
+    let answers = false;
+    await page.route('**/api/admin/orders', (route) => (answers ? route.fulfill({ json: [worst] }) : route.fulfill({ status: 500, json: {} })));
+
+    await page.addInitScript(() => document.addEventListener('readystatechange', () => document.getElementById('app-preload')?.remove(), { once: true }));
+
+    await page.goto(`/admin/orders/${order.id}`);
+    await expect(page.getByTestId('order-failed')).toBeVisible();
+    answers = true;
+    await page.getByRole('button', { name: 'Try again' }).click();
+
+    await expect(page.getByTestId('order-line')).toHaveCount(20);
+    await page.getByRole('button', { name: 'Next page' }).click();
+    await expect(page.getByTestId('order-line')).toHaveCount(4);
+    await expect(page.locator('.page-header__actions')).toHaveCount(0);
+    for (const width of [390, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+        await expect.poll(() => page.evaluate(measureLayout)).toEqual([]);
+        const wrapped = await page.locator('[data-test="order-total"], [data-test="order-line"] .data-table__cell--number').evaluateAll((amounts) => amounts.filter((amount) => {
+            const range = document.createRange();
+            range.selectNodeContents(amount);
+            return new Set([...range.getClientRects()].map((box) => Math.round(box.top))).size > 1;
+        }).length);
+        expect(wrapped).toBe(0);
+        await page.screenshot({ path: `test-results/long-order-${width}.png`, fullPage: true });
+    }
+});
 
 test('nothing is cut off on the products page with a selection', async ({ page }) => {
     await signIn(page);

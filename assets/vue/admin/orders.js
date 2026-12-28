@@ -35,6 +35,11 @@ export function actionsFor(order) {
     ].filter(Boolean);
 }
 
+export function mailtoOf(email) {
+    const at = email.lastIndexOf('@');
+    return `mailto:${encodeURIComponent(email.slice(0, at))}@${encodeURIComponent(email.slice(at + 1))}`;
+}
+
 export function countryName(code, locale) {
     try {
         return new Intl.DisplayNames(locale, { type: 'region' }).of(code) ?? code;
