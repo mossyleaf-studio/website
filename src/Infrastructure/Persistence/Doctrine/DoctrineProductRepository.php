@@ -48,14 +48,20 @@ final readonly class DoctrineProductRepository implements ProductRepository
 
     public function forSale(bool $hiddenToo): array
     {
-        return $this->onSale($hiddenToo)->getResult();
+        /** @var list<Product> $products */
+        $products = $this->onSale($hiddenToo)->getResult();
+
+        return $products;
     }
 
     public function forSaleWithSkus(bool $hiddenToo, array $skus): array
     {
-        return $this->onSale($hiddenToo, ' AND EXISTS (SELECT wv.id FROM '.ProductVariant::class.' wv WHERE wv.product = p AND wv.sku IN (:skus))')
+        /** @var list<Product> $products */
+        $products = $this->onSale($hiddenToo, ' AND EXISTS (SELECT wv.id FROM '.ProductVariant::class.' wv WHERE wv.product = p AND wv.sku IN (:skus))')
             ->setParameter('skus', $skus)
             ->getResult();
+
+        return $products;
     }
 
     public function variantsWithSkus(array $skus): array
@@ -74,6 +80,7 @@ final readonly class DoctrineProductRepository implements ProductRepository
         return $variants;
     }
 
+    /** @return Query<mixed, mixed> */
     private function onSale(bool $hiddenToo, string $narrowed = ''): Query
     {
         return $this->entityManager
