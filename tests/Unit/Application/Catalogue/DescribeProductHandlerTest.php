@@ -88,6 +88,11 @@ final class DescribeProductHandlerTest extends TestCase
                 return $this->products;
             }
 
+            public function forSaleWithSkus(bool $hiddenToo, array $skus): array
+            {
+                return [];
+            }
+
             public function variantsWithSkus(array $skus): array
             {
                 return [];

@@ -25,6 +25,13 @@ interface ProductRepository
     /**
      * @param list<string> $skus
      *
+     * @return list<Product>
+     */
+    public function forSaleWithSkus(bool $hiddenToo, array $skus): array;
+
+    /**
+     * @param list<string> $skus
+     *
      * @return list<ProductVariant>
      */
     public function variantsWithSkus(array $skus): array;

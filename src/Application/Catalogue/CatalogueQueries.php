@@ -40,11 +40,19 @@ final readonly class CatalogueQueries
     }
 
     /** @return list<ShopProductView> */
-    public function shop(bool $preview, ?string $cart = null, bool $ownOrdersHold = false): array
+    public function shop(bool $preview): array
     {
-        $held = $this->held($cart, $ownOrdersHold);
+        return $this->shopViews($this->products->forSale($preview), $preview, $this->held(null, false));
+    }
 
-        return array_map(fn (Product $product): ShopProductView => $this->shopView($product, $preview, $held), $this->products->forSale($preview));
+    /**
+     * @param list<string> $skus
+     *
+     * @return list<ShopProductView>
+     */
+    public function cartProducts(array $skus, bool $preview, ?string $cart, bool $ownOrdersHold): array
+    {
+        return $this->shopViews($this->products->forSaleWithSkus($preview, $skus), $preview, $this->held($cart, $ownOrdersHold));
     }
 
     /** @return list<ShopCategoryView> */
@@ -78,6 +86,17 @@ final readonly class CatalogueQueries
     private static function shows(Product $product, bool $preview): bool
     {
         return !$product->isRetired() && $product->isOnSale() && ($preview || $product->isVisible());
+    }
+
+    /**
+     * @param list<Product>      $products
+     * @param array<string, int> $held
+     *
+     * @return list<ShopProductView>
+     */
+    private function shopViews(array $products, bool $preview, array $held): array
+    {
+        return array_map(fn (Product $product): ShopProductView => $this->shopView($product, $preview, $held), $products);
     }
 
     /**

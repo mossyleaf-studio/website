@@ -32,7 +32,7 @@ final readonly class CartPricer
             throw new CartTooLarge(self::MAX_LINES);
         }
         $zone = null === $country ? null : $this->zones->get(Zone::of(Country::of($country)));
-        [$kept, $issues] = self::keepAvailable($wanted, $this->offers($preview, $cart, $ownOrdersHold), $locale);
+        [$kept, $issues] = self::keepAvailable($wanted, $this->offers(array_map(strval(...), array_keys($wanted)), $preview, $cart, $ownOrdersHold), $locale);
 
         $goods = array_sum(array_map(static fn (QuoteLine $line): int => $line->lineTotal, $kept));
         $units = array_sum(array_map(static fn (QuoteLine $line): int => $line->quantity, $kept));
@@ -91,11 +91,15 @@ final readonly class CartPricer
         return max(1, min($quantity, self::MAX_QUANTITY + 1));
     }
 
-    /** @return array<string, array{ShopProductView, ShopVariantView}> */
-    private function offers(bool $preview, ?string $cart, bool $ownOrdersHold): array
+    /**
+     * @param list<string> $skus
+     *
+     * @return array<string, array{ShopProductView, ShopVariantView}>
+     */
+    private function offers(array $skus, bool $preview, ?string $cart, bool $ownOrdersHold): array
     {
         $offers = [];
-        foreach ($this->catalogue->shop($preview, $cart, $ownOrdersHold) as $product) {
+        foreach ($this->catalogue->cartProducts($skus, $preview, $cart, $ownOrdersHold) as $product) {
             foreach ($product->variants as $variant) {
                 $offers[$variant->sku] = [$product, $variant];
             }
