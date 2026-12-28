@@ -13,6 +13,7 @@ export function orderQueue(api, url, target) {
             target.value = saved;
         }, (error) => {
             unsaved -= 1;
+            if (unsaved === 0) api.refresh(url).catch(() => {});
             throw error;
         });
         return saving;

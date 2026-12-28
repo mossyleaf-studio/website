@@ -15,6 +15,14 @@ describe('orderQueue', () => {
         expect(target.value).toEqual(['b', 'a']);
     });
 
+    it('reloads the server list after a refused order', async () => {
+        const api = { hold: vi.fn(), publish: vi.fn(), refresh: vi.fn(async () => {}), put: vi.fn().mockRejectedValue(new Error('refused')) };
+        const save = orderQueue(api, '/links', { value: null });
+
+        await expect(save(['a', 'b'])).rejects.toThrow('refused');
+        expect(api.refresh).toHaveBeenCalledExactlyOnceWith('/links');
+    });
+
     it('saves the next order after a failed one', async () => {
         const api = { hold: vi.fn(), publish: vi.fn(), put: vi.fn(async (url, { ids }) => ids) };
         api.put.mockRejectedValueOnce(new Error('refused'));

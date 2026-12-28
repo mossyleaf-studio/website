@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addressLines, actionsFor, countryName, ordersOfTab, searchOrders, statusTone, tabCounts, tabOf } from './orders.js';
+import { addressLines, actionsFor, countryName, mailtoOf, ordersOfTab, searchOrders, statusTone, tabCounts, tabOf } from './orders.js';
 
 const order = (overrides = {}) => ({
     id: 'o1',
@@ -134,5 +134,23 @@ describe('addressLines', () => {
 
     it('adds the second line and the region when there are some', () => {
         expect(addressLines(order({ line2: 'Bât. B', region: 'Île-de-France' }), 'France')).toEqual(['Éloïse Martin', '12 rue des Lilas', 'Bât. B', '75011 Paris', 'Île-de-France', 'France']);
+    });
+});
+
+describe('mailtoOf', () => {
+    it('keeps an ordinary address as it is', () => {
+        expect(mailtoOf('eloise.martin@example.test')).toBe('mailto:eloise.martin@example.test');
+    });
+
+    it('cannot add a recipient, a subject or a body', () => {
+        const url = new URL(mailtoOf('a?bcc=b&subject=s%40x#y+z@example.com'));
+
+        expect(url.search).toBe('');
+        expect(url.hash).toBe('');
+        expect(decodeURIComponent(url.pathname)).toBe('a?bcc=b&subject=s%40x#y+z@example.com');
+    });
+
+    it('keeps only the last @ literal', () => {
+        expect(mailtoOf('"a@b,c"@example.com')).toBe('mailto:%22a%40b%2Cc%22@example.com');
     });
 });

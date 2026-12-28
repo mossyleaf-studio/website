@@ -1,6 +1,6 @@
 <script setup>
 import { ArrowLeft, CircleAlert, Copy, ExternalLink, PackageX, FlaskConical } from '@lucide/vue';
-import { computed } from 'vue';
+import { computed, nextTick, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../components/ui/BaseButton.vue';
 import BaseCard from '../../components/ui/BaseCard.vue';
@@ -14,7 +14,7 @@ import { dateFormat, intlLocale, LANGUAGES } from '../../i18n/locale.js';
 import OrderActions from '../components/OrderActions.vue';
 import OrderStatusBadge from '../components/OrderStatusBadge.vue';
 import { formatPrice } from '../../site/money.js';
-import { actionsFor, addressLines, countryName } from '../orders.js';
+import { actionsFor, addressLines, countryName, mailtoOf } from '../orders.js';
 import { useOrders } from '../useOrders.js';
 
 const props = defineProps({
@@ -26,6 +26,16 @@ const toast = useToast();
 const { orders, loaded, failed, reload } = useOrders();
 
 reload();
+
+const root = useTemplateRef('root');
+
+async function retry() {
+    await reload();
+    await nextTick();
+    const again = root.value?.querySelector('[data-test="order-failed"] button');
+    if (again) again.focus();
+    else if (document.activeElement === document.body) root.value?.querySelector('a')?.focus();
+}
 
 const order = computed(() => orders.value.find((candidate) => candidate.id === props.id) ?? null);
 
@@ -54,7 +64,7 @@ async function copyAddress() {
 </script>
 
 <template>
-    <div class="order-page" data-test="order-page">
+    <div ref="root" class="order-page" data-test="order-page">
         <PageHeader v-if="order" wrapping :title="order.reference" :subtitle="actions.includes('checkPayment') ? t('admin.order.checkPayment.hint') : null">
             <template #back><RouterLink :to="{ name: 'orders' }"><ArrowLeft size="0.875rem" aria-hidden="true" />{{ t('admin.order.back') }}</RouterLink></template>
             <template #badges>
@@ -66,7 +76,7 @@ async function copyAddress() {
         <RouterLink v-else class="order-page__back" :to="{ name: 'orders' }"><ArrowLeft size="0.875rem" aria-hidden="true" />{{ t('admin.order.back') }}</RouterLink>
 
         <EmptyState v-if="failed && !order" :icon="CircleAlert" :title="t('admin.order.loadFailed')" :hint="t('common.error')" data-test="order-failed">
-            <BaseButton variant="secondary" @click="reload">{{ t('admin.retry') }}</BaseButton>
+            <BaseButton variant="secondary" @click="retry">{{ t('admin.retry') }}</BaseButton>
         </EmptyState>
 
         <p v-else-if="!loaded && !order" class="order-page__hint" role="status">{{ t('admin.orders.loading') }}</p>
@@ -125,7 +135,7 @@ async function copyAddress() {
 
                 <BaseCard :title="t('admin.order.contact.title')" data-test="order-contact">
                     <FactList>
-                        <div><dt>{{ t('admin.order.contact.email') }}</dt><dd><a :href="`mailto:${order.email}`">{{ order.email }}</a></dd></div>
+                        <div><dt>{{ t('admin.order.contact.email') }}</dt><dd><a :href="mailtoOf(order.email)">{{ order.email }}</a></dd></div>
                         <div v-if="order.phone"><dt>{{ t('admin.order.contact.phone') }}</dt><dd><a :href="`tel:${order.phone.replace(/[^\d+]/g, '')}`">{{ order.phone }}</a></dd></div>
                         <div><dt>{{ t('admin.order.contact.language') }}</dt><dd>{{ language }}</dd></div>
                     </FactList>
@@ -164,7 +174,7 @@ async function copyAddress() {
     .order-page__lines :deep(thead),
     .order-page__lines :deep(tbody) { display: block; }
 
-    .order-page__lines :deep(tr) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-inline: var(--space-4); border-bottom: 0.0625rem solid var(--color-border); }
+    .order-page__lines :deep(tr) { display: grid; grid-template-columns: minmax(0, 0.6fr) minmax(0, 1fr) minmax(0, 1.4fr); padding-inline: var(--space-4); border-bottom: 0.0625rem solid var(--color-border); }
     .order-page__lines.data-table :deep(tr > *) { height: auto; padding: var(--space-1) var(--space-2); border-bottom: none; white-space: normal; }
     .order-page__lines.data-table :deep(tr > :first-child) { grid-column: 1 / -1; }
 }

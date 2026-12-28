@@ -182,7 +182,7 @@ function removeLink() {
                 </PopoverContent>
             </PopoverPortal>
         </PopoverRoot>
-        <div class="rich-text__scroll">
+        <div class="rich-text__scroll" @keyup.tab="field.scrollIntoView({ block: 'nearest' })">
             <EditorContent :editor="editor" />
         </div>
     </div>

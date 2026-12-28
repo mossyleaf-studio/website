@@ -84,14 +84,12 @@ onBeforeUnmount(() => {
     .selection-bar { width: auto; }
 }
 
-.selection-bar-enter-active,
-.selection-bar-leave-active { transition: opacity var(--transition), transform var(--transition); }
-.selection-bar-enter-from,
-.selection-bar-leave-to { opacity: 0; transform: translateY(0.5rem); }
-.selection-bar-leave-active { pointer-events: none; }
+.selection-bar-enter-active { animation: rise-in var(--transition); }
+.selection-bar-leave-active { transition: opacity var(--duration-140) var(--ease-out), transform var(--duration-140) var(--ease-out); pointer-events: none; }
+.selection-bar-leave-to { opacity: 0; transform: translateY(0.5rem) scale(0.98); }
 
 @media (prefers-reduced-motion: reduce) {
     .selection-bar-enter-active,
-    .selection-bar-leave-active { transition: none; }
+    .selection-bar-leave-active { animation: none; transition: none; }
 }
 </style>
