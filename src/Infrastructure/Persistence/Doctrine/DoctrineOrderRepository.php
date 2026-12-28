@@ -97,7 +97,12 @@ final readonly class DoctrineOrderRepository implements OrderRepository
 
     public function newestFirst(): array
     {
-        return $this->entityManager->getRepository(Order::class)->findBy([], ['createdAt' => 'DESC', 'id' => 'DESC']);
+        /** @var list<Order> $orders */
+        $orders = $this->entityManager
+            ->createQuery('SELECT o, l FROM '.Order::class.' o LEFT JOIN o.lines l ORDER BY o.createdAt DESC, o.id DESC, l.position ASC')
+            ->getResult();
+
+        return $orders;
     }
 
     public function staleHolds(\DateTimeImmutable $now): array
