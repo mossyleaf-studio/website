@@ -67,7 +67,7 @@ test('a saved text loses its trailing space and can be left at once', async ({ p
     await expect(page).toHaveURL(/\/admin\/links$/);
 });
 
-test('Escape over a message closes the message and keeps the dialog and its text', async ({ page }) => {
+async function addConventionThatFails(page) {
     await page.route('**/api/admin/conventions', (route) => (route.request().method() === 'POST' ? route.fulfill({ status: 500, json: {} }) : route.continue()));
     await page.goto('/admin/conventions');
     await page.getByTestId('convention-add').click();
@@ -78,6 +78,11 @@ test('Escape over a message closes the message and keeps the dialog and its text
     await form.locator('input[name="endsOn"]').fill('2030-01-02');
     await form.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByTestId('toast')).toBeVisible();
+    return form;
+}
+
+test('Escape over a message closes the message and keeps the dialog and its text', async ({ page }) => {
+    const form = await addConventionThatFails(page);
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('toast')).toHaveCount(0);
     await expect(question(page)).toHaveCount(0);
@@ -97,20 +102,6 @@ test('leaving a page form with unsaved text asks first', async ({ page }) => {
     await page.evaluate(() => { setTimeout(() => window.location.reload()); });
     expect(await reloading).toBe('beforeunload');
 });
-
-async function addConventionThatFails(page) {
-    await page.route('**/api/admin/conventions', (route) => (route.request().method() === 'POST' ? route.fulfill({ status: 500, json: {} }) : route.continue()));
-    await page.goto('/admin/conventions');
-    await page.getByTestId('convention-add').click();
-    const form = page.getByTestId('convention-editor');
-    await form.locator('input[name="name"]').fill('Kept fair');
-    await form.locator('input[name="place"]').fill('Lyon');
-    await form.locator('input[name="startsOn"]').fill('2030-01-01');
-    await form.locator('input[name="endsOn"]').fill('2030-01-02');
-    await form.getByRole('button', { name: 'Save' }).click();
-    await expect(page.getByTestId('toast')).toBeVisible();
-    return form;
-}
 
 test('a click on a message over a dialog leaves it open with what was typed', async ({ page }) => {
     const form = await addConventionThatFails(page);
@@ -188,7 +179,7 @@ for (const [width, height] of [[390, 600], [1440, 500]]) {
             return shown >= Math.min(box.height, bottom - top) - 1 ? null : `${focused.getAttribute('name') ?? focused.textContent}`;
         });
         for (const key of ['Tab', 'Shift+Tab']) {
-            for (let step = 0; step < 25; step += 1) {
+            for (let step = 0; step < 45; step += 1) {
                 await page.keyboard.press(key);
                 await expect.poll(hidden, { message: key }).toBeNull();
             }

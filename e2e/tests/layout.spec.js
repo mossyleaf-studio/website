@@ -191,8 +191,13 @@ test('a long cancelled order with a huge amount and the longest address stays re
 
     await page.goto(`/admin/orders/${order.id}`);
     await expect(page.getByTestId('order-failed')).toBeVisible();
+    const again = page.getByRole('button', { name: 'Try again' });
+    const failedAgain = page.waitForResponse((response) => response.url().endsWith('/api/admin/orders'));
+    await again.press('Enter');
+    await failedAgain;
+    await expect(again).toBeFocused();
     answers = true;
-    await page.getByRole('button', { name: 'Try again' }).click();
+    await again.press('Enter');
 
     await expect(page.getByTestId('order-line')).toHaveCount(20);
     await page.getByRole('button', { name: 'Next page' }).click();

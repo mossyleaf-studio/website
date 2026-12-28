@@ -41,9 +41,11 @@ test('a link moves by the arrow keys and the menu across the page edge, keeps th
         await expect.poll(() => focusOnBody(page)).toBe(false);
 
         await page.route('**/api/admin/links/order', (route) => route.fulfill({ status: 422, contentType: 'application/problem+json', body: '{"detail":"Refused order."}' }));
+        const held = await rows.evaluateAll((all) => all.map((one) => one.dataset.id));
         await rows.first().getByRole('button', { name: /^Move / }).focus();
         await page.keyboard.press('ArrowDown');
         await expect(page.getByText('Refused order.', { exact: true })).toBeVisible();
+        await expect.poll(() => rows.evaluateAll((all) => all.map((one) => one.dataset.id))).toEqual(held);
     } finally {
         for (const id of created) await page.request.delete(`/api/admin/links/${id}`);
     }
