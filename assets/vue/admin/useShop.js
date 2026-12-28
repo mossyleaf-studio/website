@@ -1,5 +1,6 @@
 import { ref } from 'vue';
 import { useApi } from '../composables/useApi.js';
+import { orderQueue } from './orderQueue.js';
 
 const PRODUCTS = '/api/admin/products';
 const CATEGORIES = '/api/admin/categories';
@@ -13,24 +14,7 @@ const api = useApi();
 const products = ref([]);
 const categories = ref([]);
 
-let unsaved = 0;
-let saving = Promise.resolve();
-api.hold(PRODUCTS, () => unsaved > 0);
-
-function saveProductOrder(ids) {
-    unsaved += 1;
-    const save = saving.catch(() => {}).then(() => api.put(`${PRODUCTS}/order`, { ids }));
-    saving = save.then((saved) => {
-        unsaved -= 1;
-        if (unsaved > 0) return;
-        api.publish(PRODUCTS, saved);
-        products.value = saved;
-    }, (error) => {
-        unsaved -= 1;
-        throw error;
-    });
-    return saving;
-}
+const saveProductOrder = orderQueue(api, PRODUCTS, products);
 
 function replaceProduct(saved) {
     products.value = products.value.map((product) => (product.id === saved.id ? saved : product));

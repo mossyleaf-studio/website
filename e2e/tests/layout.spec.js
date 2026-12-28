@@ -84,7 +84,7 @@ test.describe('with the longest names', () => {
                         expect(right.width).toBeCloseTo(left.width, 0);
                         continue;
                     }
-                    expect(right.x).toBeGreaterThan(left.x + left.width);
+                    await expect(async () => expect((await side.boundingBox()).x).toBeGreaterThan((await main.boundingBox()).x + (await main.boundingBox()).width)).toPass();
                     if (name === 'order') expect(await page.locator('h1').evaluateAll(linesOf)).toEqual([1]);
                 }
                 await expect(page.getByTestId('publish-readiness')).toBeVisible();
@@ -97,9 +97,9 @@ test.describe('with the longest names', () => {
         'category names': ['products', (page) => page.getByTestId('category-names-open')],
         collections: ['products', (page) => page.getByTestId('collections-open')],
         link: ['links', (page) => page.getByTestId('link-row').filter({ hasText: LONG_NAME }).getByRole('button', { name: 'Edit' })],
-        'link deletion': ['links', (page) => page.getByTestId('link-row').filter({ hasText: LONG_NAME }).getByRole('button', { name: 'Delete' })],
+        'link deletion': ['links', (page) => ({ click: () => openDeletion(page, page.getByTestId('link-row').filter({ hasText: LONG_NAME })) })],
         convention: ['admin conventions', (page) => page.getByRole('button', { name: `Edit ${LONG_NAME}` })],
-        'convention deletion': ['admin conventions', (page) => page.getByRole('button', { name: `Delete ${LONG_NAME}` })],
+        'convention deletion': ['admin conventions', (page) => ({ click: () => openDeletion(page, page.getByTestId('convention-row').filter({ hasText: LONG_NAME })) })],
         shipment: ['order', (page) => page.getByTestId('order-ship')],
         'order cancellation': ['order', (page) => page.getByTestId('order-cancel').getByRole('button')],
         'publication details': ['texts', (page) => ({ click: () => openPublicationDetails(page) })],
@@ -116,6 +116,11 @@ test.describe('with the longest names', () => {
         });
     }
 });
+
+async function openDeletion(page, row) {
+    await row.getByRole('button', { name: /^Actions: / }).click();
+    await page.getByRole('menuitem', { name: 'Delete' }).click();
+}
 
 async function openDiscardQuestion(page) {
     await page.getByRole('button', { name: 'Add a link' }).click();

@@ -462,7 +462,8 @@ test('screenshots of the site and the admin', async ({ page }) => {
     await page.goto('/admin/images');
     await page.locator('input[type="file"]').setInputFiles([PNG, PNG, PNG]);
     await expect(page.getByTestId('artwork-card')).toHaveCount(3);
-    await page.getByTestId('artwork-card').first().getByRole('button', { name: 'Feature' }).click();
+    await page.getByTestId('artwork-card').first().getByRole('button', { name: /^Actions/ }).click();
+    await page.getByRole('menuitem', { name: 'Feature' }).click();
     await expect(page.getByTestId('artwork-card').first().getByText('Featured', { exact: true })).toBeVisible();
     await writeTheFrenchTexts(page.request);
     await writeTheConventionsAndLegalPages(page.request);
@@ -546,7 +547,8 @@ test('screenshots of the site and the admin', async ({ page }) => {
 
     await page.goto('/admin/images');
     for (let count = 3; count > 0; count -= 1) {
-        await page.getByTestId('artwork-card').first().getByRole('button', { name: 'Delete' }).click();
+        await page.getByTestId('artwork-card').first().getByRole('button', { name: /^Actions/ }).click();
+        await page.getByRole('menuitem', { name: 'Delete' }).click();
         await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
         await expect(page.getByTestId('artwork-card')).toHaveCount(count - 1);
     }

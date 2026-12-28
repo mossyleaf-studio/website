@@ -2,6 +2,8 @@
 import { reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../components/ui/BaseButton.vue';
+import BaseCard from '../../components/ui/BaseCard.vue';
+import FormSection from '../../components/ui/FormSection.vue';
 import BaseMoneyField from '../../components/ui/BaseMoneyField.vue';
 import BaseSwitch from '../../components/ui/BaseSwitch.vue';
 import FormField from '../../components/ui/FormField.vue';
@@ -69,28 +71,28 @@ const amountError = (code, field) => (malformed[code][field] ? t('admin.shipping
 
         <ul class="shipping-page__zones">
             <li v-for="zone in shippingZones" :key="zone.code">
-                <form v-if="drafts[zone.code]" class="shipping-zone" :data-test="`zone-${zone.code}`" @submit.prevent="submit(zone.code)">
-                    <div class="shipping-zone__head">
-                        <div class="shipping-zone__text">
-                            <h2 class="shipping-zone__name subheading">{{ t(`admin.shipping.zones.${zone.code}`) }}</h2>
-                            <p class="shipping-zone__covers">{{ t(`admin.shipping.covers.${zone.code}`) }}</p>
-                        </div>
-                        <div class="shipping-zone__switch">
-                            <p class="shipping-zone__state" aria-hidden="true">{{ drafts[zone.code].enabled ? t('admin.shipping.on') : t('admin.shipping.off') }}</p>
-                            <BaseSwitch v-model="drafts[zone.code].enabled" :label="t('admin.shipping.enabled', { zone: t(`admin.shipping.zones.${zone.code}`) })" :data-test="`zone-${zone.code}-enabled`" />
-                        </div>
-                    </div>
-                    <div class="shipping-zone__fields">
-                        <FormField :label="t('admin.shipping.price')" :error="amountError(zone.code, 'price')">
-                            <BaseMoneyField v-model="drafts[zone.code].price" v-model:invalid="malformed[zone.code].price" :max="LIMITS.shippingAmount" name="price" :data-test="`zone-${zone.code}-price`" />
-                        </FormField>
-                        <FormField v-slot="{ describedBy }" :label="t('admin.shipping.freeFrom')" :hint="t('admin.shipping.freeFromHint')" :error="amountError(zone.code, 'freeFrom')">
-                            <BaseMoneyField v-model="drafts[zone.code].freeFrom" v-model:invalid="malformed[zone.code].freeFrom" :max="LIMITS.shippingAmount" :aria-describedby="describedBy" name="freeFrom" :data-test="`zone-${zone.code}-free-from`" />
-                        </FormField>
-                    </div>
-                    <div class="actions-row">
-                        <BaseButton type="submit" :loading="saving === zone.code" :saved="ticked === zone.code" :data-test="`zone-${zone.code}-save`">{{ t('admin.shipping.save', { zone: t(`admin.shipping.zones.${zone.code}`) }) }}</BaseButton>
-                    </div>
+                <form v-if="drafts[zone.code]" :data-test="`zone-${zone.code}`" @submit.prevent="submit(zone.code)">
+                    <BaseCard>
+                        <FormSection :title="t(`admin.shipping.zones.${zone.code}`)" :description="t(`admin.shipping.covers.${zone.code}`)" :level="2">
+                            <template #aside>
+                                <div class="shipping-zone__switch">
+                                    <p class="shipping-zone__state" aria-hidden="true">{{ drafts[zone.code].enabled ? t('admin.shipping.on') : t('admin.shipping.off') }}</p>
+                                    <BaseSwitch v-model="drafts[zone.code].enabled" :label="t('admin.shipping.enabled', { zone: t(`admin.shipping.zones.${zone.code}`) })" :data-test="`zone-${zone.code}-enabled`" />
+                                </div>
+                            </template>
+                            <div class="shipping-zone__fields">
+                                <FormField :label="t('admin.shipping.price')" :error="amountError(zone.code, 'price')">
+                                    <BaseMoneyField v-model="drafts[zone.code].price" v-model:invalid="malformed[zone.code].price" :max="LIMITS.shippingAmount" name="price" :data-test="`zone-${zone.code}-price`" />
+                                </FormField>
+                                <FormField v-slot="{ describedBy }" :label="t('admin.shipping.freeFrom')" :hint="t('admin.shipping.freeFromHint')" :error="amountError(zone.code, 'freeFrom')">
+                                    <BaseMoneyField v-model="drafts[zone.code].freeFrom" v-model:invalid="malformed[zone.code].freeFrom" :max="LIMITS.shippingAmount" :aria-describedby="describedBy" name="freeFrom" :data-test="`zone-${zone.code}-free-from`" />
+                                </FormField>
+                            </div>
+                            <div class="actions-row">
+                                <BaseButton type="submit" :loading="saving === zone.code" :saved="ticked === zone.code" :data-test="`zone-${zone.code}-save`">{{ t('admin.shipping.save', { zone: t(`admin.shipping.zones.${zone.code}`) }) }}</BaseButton>
+                            </div>
+                        </FormSection>
+                    </BaseCard>
                 </form>
             </li>
         </ul>
@@ -101,26 +103,9 @@ const amountError = (code, field) => (malformed[code][field] ? t('admin.shipping
 .shipping-page { display: flex; flex-direction: column; gap: var(--space-5); }
 .shipping-page__hint { color: var(--color-muted); }
 .shipping-page__hint { max-width: 48rem; }
-.shipping-page__zones { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
-.shipping-page__zones > li { display: flex; }
-
-.shipping-zone {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    gap: var(--space-4);
-    padding: var(--space-5);
-    border: 0.0625rem solid var(--color-border);
-    border-radius: var(--radius);
-    background: var(--color-surface);
-}
-
-.shipping-zone__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
-.shipping-zone__text { display: flex; flex-direction: column; gap: 0.125rem; min-width: 0; }
-.shipping-zone__covers { color: var(--color-muted); font-size: var(--font-size-md); }
+.shipping-page__zones { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
 .shipping-zone__switch { display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0; }
 .shipping-zone__state { color: var(--color-muted); font-size: var(--font-size-sm); }
-.shipping-zone__fields { display: flex; flex-direction: column; gap: var(--space-4); }
-.shipping-zone__fields > * { max-width: 14rem; }
-.shipping-zone .actions-row { margin-top: auto; }
+.shipping-zone__fields { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-4); }
+.shipping-zone__fields > * { flex: 0 1 14rem; }
 </style>

@@ -2,6 +2,8 @@
 import { computed, defineAsyncComponent, nextTick, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../components/ui/BaseButton.vue';
+import BaseCard from '../../components/ui/BaseCard.vue';
+import FormSection from '../../components/ui/FormSection.vue';
 import FormField from '../../components/ui/FormField.vue';
 import LocalizedField from '../../components/ui/LocalizedField.vue';
 import { ApiError } from '../../composables/useApi.js';
@@ -74,66 +76,58 @@ async function submit() {
 </script>
 
 <template>
-    <form class="text-section" :data-test="`section-${section}`" @submit.prevent="submit">
-        <header class="text-section__header">
-            <h2>{{ title }}</h2>
-            <a v-if="preview" class="text-section__preview" :href="preview.href" target="_blank" rel="noopener">{{ preview.label }}</a>
-        </header>
-        <template v-for="field in fields" :key="field.name">
-            <LocalizedField
-                v-if="field.localized"
-                v-model="form[field.name]"
-                :label="field.label"
-                :name="field.name"
-                :max="field.max"
-                :rows="field.rows"
-                :markdown="field.markdown"
-                :hint="field.hint"
-                :required="!field.optional"
-                :own-default="field.ownDefault"
-                :errors="{ en: errors[field.name], fr: errors[`${field.name}Fr`] }"
-            />
-            <FormField
-                v-else-if="field.markdown"
-                v-slot="{ describedBy }"
-                as="div"
-                class="text-section__single"
-                :label="field.label"
-                :error="errors[field.name]"
-                :hint="[field.hint, t('admin.count', { count: form[field.name].length, max: field.max }), form[field.name].length > field.max ? t('admin.richText.tooLong') : null].filter(Boolean).join(' · ')"
-            >
-                <RichTextField v-model="form[field.name]" :label="field.label" :name="field.name" :rows="field.rows" :invalid="Boolean(errors[field.name])" :described-by="describedBy" />
-            </FormField>
-            <FormField
-                v-else
-                class="text-section__single"
-                :label="field.label"
-                :error="errors[field.name]"
-                :hint="[field.hint, t('admin.count', { count: (form[field.name] ?? '').length, max: field.max })].filter(Boolean).join(' · ')"
-            >
-                <textarea v-if="field.rows" v-model="form[field.name]" :rows="field.rows" :maxlength="field.max" :name="field.name" />
-                <input v-else v-model="form[field.name]" type="text" :maxlength="field.max" :name="field.name" />
-            </FormField>
-        </template>
-        <div class="text-section__actions">
-            <BaseButton v-if="changed" variant="ghost" @click="reset">{{ t('common.cancel') }}</BaseButton>
-            <BaseButton type="submit" :loading="saving" :saved="Boolean(ticked)" :disabled="!changed">{{ t('common.save') }}</BaseButton>
-        </div>
+    <form :data-test="`section-${section}`" @submit.prevent="submit">
+        <BaseCard>
+            <FormSection :title="title" :level="2">
+                <template #aside>
+                    <a v-if="preview" class="text-section__preview" :href="preview.href" target="_blank" rel="noopener">{{ preview.label }}</a>
+                </template>
+                <template v-for="field in fields" :key="field.name">
+                    <LocalizedField
+                        v-if="field.localized"
+                        v-model="form[field.name]"
+                        :label="field.label"
+                        :name="field.name"
+                        :max="field.max"
+                        :rows="field.rows"
+                        :markdown="field.markdown"
+                        :hint="field.hint"
+                        :required="!field.optional"
+                        :own-default="field.ownDefault"
+                        :errors="{ en: errors[field.name], fr: errors[`${field.name}Fr`] }"
+                    />
+                    <FormField
+                        v-else-if="field.markdown"
+                        v-slot="{ describedBy }"
+                        as="div"
+                        class="text-section__single"
+                        :label="field.label"
+                        :error="errors[field.name]"
+                        :hint="[field.hint, t('admin.count', { count: form[field.name].length, max: field.max }), form[field.name].length > field.max ? t('admin.richText.tooLong') : null].filter(Boolean).join(' · ')"
+                    >
+                        <RichTextField v-model="form[field.name]" :label="field.label" :name="field.name" :rows="field.rows" :invalid="Boolean(errors[field.name])" :described-by="describedBy" />
+                    </FormField>
+                    <FormField
+                        v-else
+                        class="text-section__single"
+                        :label="field.label"
+                        :error="errors[field.name]"
+                        :hint="[field.hint, t('admin.count', { count: (form[field.name] ?? '').length, max: field.max })].filter(Boolean).join(' · ')"
+                    >
+                        <textarea v-if="field.rows" v-model="form[field.name]" :rows="field.rows" :maxlength="field.max" :name="field.name" />
+                        <input v-else v-model="form[field.name]" type="text" :maxlength="field.max" :name="field.name" />
+                    </FormField>
+                </template>
+                <div class="text-section__actions">
+                    <BaseButton v-if="changed" variant="ghost" @click="reset">{{ t('common.cancel') }}</BaseButton>
+                    <BaseButton type="submit" :loading="saving" :saved="Boolean(ticked)" :disabled="!changed">{{ t('common.save') }}</BaseButton>
+                </div>
+            </FormSection>
+        </BaseCard>
     </form>
 </template>
 
 <style scoped>
-.text-section {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    padding: var(--space-5);
-    border: 0.0625rem solid var(--color-border);
-    border-radius: var(--radius);
-    background: var(--color-surface);
-}
-
-.text-section__header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
 .text-section__preview { color: var(--color-muted); font-size: var(--font-size-md); }
 .text-section__single { max-width: 40rem; }
 .text-section__actions { display: flex; justify-content: flex-end; gap: var(--space-2); }

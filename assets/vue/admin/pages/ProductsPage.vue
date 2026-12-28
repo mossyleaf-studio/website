@@ -1,6 +1,6 @@
 <script setup>
 import { Archive, ArrowDown, ArrowUp, CircleAlert, GripVertical, ImageOff, Layers, Package, Pencil, SearchX, Star, Tags, Languages } from '@lucide/vue';
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { VueDraggable } from 'vue-draggable-plus';
 import { useI18n } from 'vue-i18n';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
@@ -14,7 +14,8 @@ import ListToolbar from '../../components/ui/ListToolbar.vue';
 import PageHeader from '../../components/ui/PageHeader.vue';
 import RowActions from '../../components/ui/RowActions.vue';
 import StatusBadge from '../../components/ui/StatusBadge.vue';
-import { reducedMotion, slideThrough, stillSliding } from '../../composables/slide.js';
+import { stillSliding } from '../../composables/slide.js';
+import { useLoad } from '../../composables/useLoad.js';
 import { PAGE_SIZES, usePagination } from '../../composables/usePagination.js';
 import { useToast } from '../../composables/useToast.js';
 import { currentLanguage, intlLocale } from '../../i18n/locale.js';
@@ -23,7 +24,8 @@ import CategoryNames from '../components/CategoryNames.vue';
 import CollectionSettings from '../components/CollectionSettings.vue';
 import SelectCheck from '../components/SelectCheck.vue';
 import { formatPrice } from '../../site/money.js';
-import { canShift, collectionLabel, completeness, filterProducts, pageFromQuery, pageOf, pickSkip, placePage, shift, totalStock, unpickSkip } from '../products.js';
+import { canShift, collectionLabel, completeness, filterProducts, pageFromQuery, pickSkip, placePage, totalStock, unpickSkip } from '../products.js';
+import { useReorder } from '../useReorder.js';
 import { useSelection } from '../useSelection.js';
 import { useCategories, useCollections, useProducts } from '../useShop.js';
 
@@ -36,15 +38,7 @@ const root = ref(null);
 const { products, load, show, hide, pick, unpick, reorder } = useProducts();
 const { categories, load: loadCategories } = useCategories();
 const { collections, load: loadCollections } = useCollections();
-const loaded = ref(false);
-const failed = ref(false);
-
-function fetchProducts() {
-    failed.value = false;
-    load().then(() => { loaded.value = true; }, () => { failed.value = true; });
-}
-
-fetchProducts();
+const { loaded, failed, fetch: fetchProducts } = useLoad(load);
 loadCategories();
 loadCollections();
 
@@ -81,33 +75,13 @@ onBeforeRouteUpdate((to) => pager.goTo(pageFromQuery(to.query.page)));
 const heading = (product) => product.title || product.displayName;
 const metaOf = (product) => [product.reference, product.category.name, product.collection && collectionLabel(product.collection, currentLanguage())].filter(Boolean).join(' · ');
 
-function saveOrder(message = null) {
-    toast.attempt(() => reorder(products.value.map((product) => product.id)), message);
-}
-
-async function move(product, offset, control) {
-    const at = products.value.findIndex((candidate) => candidate.id === product.id);
-    if (locked.value || !canShift(at, offset, products.value.length)) return;
-    const target = pageOf(at + offset, pageSize.value);
-    const reorderRows = () => {
-        products.value = shift(products.value, at, offset);
-        pager.goTo(target);
-    };
-    const slides = target === page.value && !reducedMotion();
-    if (slides) slideThrough(root.value, reorderRows, () => root.value.querySelectorAll('tbody tr'));
-    else reorderRows();
-    saveOrder(t('admin.products.moved', { title: heading(product), position: at + offset + 1 }));
-    await nextTick();
-    root.value.querySelector(`[data-reference="${CSS.escape(product.reference)}"] ${control}`)?.focus();
-}
-
 function menuOf(product, index) {
     const at = start.value + index;
     const stays = (offset) => locked.value || !canShift(at, offset, products.value.length);
     return [
         { label: t('admin.products.edit'), icon: Pencil, test: 'product-edit', run: () => edit(product) },
-        { label: t('admin.products.moveUp'), icon: ArrowUp, disabled: stays(-1), run: () => move(product, -1, '.row-actions__trigger') },
-        { label: t('admin.products.moveDown'), icon: ArrowDown, disabled: stays(1), run: () => move(product, 1, '.row-actions__trigger') },
+        { label: t('admin.products.moveUp'), icon: ArrowUp, disabled: stays(-1), run: () => move(product.id, -1, '.row-actions__trigger') },
+        { label: t('admin.products.moveDown'), icon: ArrowDown, disabled: stays(1), run: () => move(product.id, 1, '.row-actions__trigger') },
     ];
 }
 
@@ -130,6 +104,15 @@ function freeWidths({ item }) {
 const selection = useSelection(pageRows);
 const locked = computed(() => filtering.value || selection.locked.value);
 watch([query, category, collection, page, pageSize], () => stillSliding(root.value?.querySelectorAll('tbody tr') ?? []));
+
+const { move, persist } = useReorder({
+    list: products,
+    pager,
+    root,
+    movers: 'tbody tr',
+    locked: () => locked.value,
+    save: (ids, moved) => toast.attempt(() => reorder(ids), moved ? t('admin.products.moved', { title: heading(products.value.find((product) => product.id === moved.id)), position: moved.position }) : null),
+});
 
 function showSkip(product) {
     if (product.retired) return 'retired';
@@ -184,7 +167,7 @@ function toggle(product, visible) {
                     @choose="freezeWidths"
                     @unchoose="freeWidths"
                     @update:model-value="(list) => { products = placePage(products, page, pageSize, list); }"
-                    @end="saveOrder()"
+                    @end="persist()"
                 >
                     <DataTable :items="rows" :pager="pager" :error="failed && !products.length" :disabled="selection.locked.value" pager-test="products-pagination" @retry="fetchProducts">
                         <template #head>
@@ -200,7 +183,7 @@ function toggle(product, visible) {
                                 <th class="products-page__tight"><span class="visually-hidden">{{ t('admin.products.columns.actions') }}</span></th>
                             </tr>
                         </template>
-                        <tr v-for="(product, index) in pageRows" :key="product.id" :class="['products-page__item', { 'data-table__row--selected': selection.has(product.id) }]" data-test="product-row" :data-reference="product.reference">
+                        <tr v-for="(product, index) in pageRows" :key="product.id" :class="['products-page__item', { 'data-table__row--selected': selection.has(product.id) }]" data-test="product-row" :data-id="product.id" :data-reference="product.reference">
                             <td><SelectCheck :model-value="selection.has(product.id)" :label="t('admin.products.bulk.select', { title: heading(product) })" :disabled="selection.locked.value" data-test="select-row" @update:model-value="(checked) => selection.set(product.id, checked)" /></td>
                             <td>
                                 <span
@@ -210,8 +193,8 @@ function toggle(product, visible) {
                                     :aria-label="t('admin.products.move', { title: heading(product) })"
                                     :aria-disabled="locked || undefined"
                                     :title="t('admin.products.move', { title: heading(product) })"
-                                    @keydown.up.prevent="move(product, -1, '.products-page__grip')"
-                                    @keydown.down.prevent="move(product, 1, '.products-page__grip')"
+                                    @keydown.up.prevent="move(product.id, -1, '.products-page__grip')"
+                                    @keydown.down.prevent="move(product.id, 1, '.products-page__grip')"
                                 ><GripVertical size="1.125rem" aria-hidden="true" /></span>
                             </td>
                             <td>

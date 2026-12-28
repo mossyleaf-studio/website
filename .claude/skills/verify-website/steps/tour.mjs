@@ -159,7 +159,7 @@ export default async ({ expect, page, signIn, visitor, shot, mails, clearMails, 
         await page.goto('/admin/images');
         await page.locator('input[type="file"]').setInputFiles(fern);
         await expect(t(page, 'artwork-card')).toHaveCount(1);
-        await expect(t(page, 'artwork-card').getByRole('button', { name: 'Feature' })).toBeVisible();
+        await expect(t(page, 'artwork-card').getByRole('button', { name: /^Actions/ })).toBeVisible();
         await shot('12-images');
     });
     await step('admin-legal', async () => {

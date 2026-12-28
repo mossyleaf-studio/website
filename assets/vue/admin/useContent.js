@@ -1,6 +1,7 @@
 import { computed, ref } from 'vue';
 import { useApi } from '../composables/useApi.js';
 import { currentLanguage } from '../i18n/locale.js';
+import { orderQueue } from './orderQueue.js';
 import { aboutHref, noteHref, shopHref } from './publication.js';
 
 const TEXTS = '/api/admin/texts';
@@ -17,6 +18,8 @@ const texts = ref(null);
 const fontFamilies = ref([]);
 const links = ref([]);
 const artworks = ref([]);
+const saveLinkOrder = orderQueue(api, LINKS, links);
+const saveArtworkOrder = orderQueue(api, ARTWORKS, artworks);
 
 function replaceArtwork(saved) {
     artworks.value = artworks.value.map((artwork) => (artwork.id === saved.id ? saved : artwork));
@@ -56,9 +59,7 @@ export function useLinks() {
         create: (body) => api.post(LINKS, body),
         edit: (id, body) => api.put(`${LINKS}/${id}`, body),
         remove: (id) => api.del(`${LINKS}/${id}`),
-        reorder: async (ids) => {
-            links.value = await api.put(`${LINKS}/order`, { ids });
-        },
+        reorder: saveLinkOrder,
     };
 }
 
@@ -77,9 +78,7 @@ export function useArtworks() {
         },
         unfeature: async (id) => replaceArtwork(await api.del(`${ARTWORKS}/${id}/featured`)),
         remove: (id) => api.del(`${ARTWORKS}/${id}`),
-        reorder: async (ids) => {
-            artworks.value = await api.put(`${ARTWORKS}/order`, { ids });
-        },
+        reorder: saveArtworkOrder,
     };
 }
 

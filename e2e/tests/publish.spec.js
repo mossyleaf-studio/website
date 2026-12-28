@@ -49,7 +49,8 @@ test('drafts stay private until they are published, and the shop closes back on 
         await page.getByRole('link', { name: 'Links', exact: true }).click();
         await publish(page, 'Publish');
         await expect(bar).toContainText('Nothing is waiting.');
-        await page.getByTestId('link-row').filter({ hasText: link }).getByRole('button', { name: 'Delete' }).click();
+        await page.getByTestId('link-row').filter({ hasText: link }).getByRole('button', { name: `Actions: ${link}` }).click();
+        await page.getByRole('menuitem', { name: 'Delete' }).click();
         await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
         linkId = undefined;
         await expect(bar).toContainText('Your changes wait in the draft.');

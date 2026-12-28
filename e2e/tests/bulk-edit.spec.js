@@ -198,7 +198,9 @@ test('links: several are ticked and deleted after a confirmation, a cancelled on
     await dialog.getByRole('button', { name: 'Delete 1 link' }).click();
     await expect(page.getByTestId('selection-count')).toHaveText('Working… 0 of 1');
     await expect(row(titles[2]).getByRole('button', { name: 'Edit' })).toBeDisabled();
-    await expect(row(titles[2]).getByRole('button', { name: 'Move up' })).toBeDisabled();
+    await row(titles[2]).getByRole('button', { name: `Actions: ${titles[2]}` }).click();
+    await expect(page.getByRole('menuitem', { name: 'Move up' })).toHaveAttribute('data-disabled', '');
+    await page.keyboard.press('Escape');
     await expect(page.getByTestId('selection-clear')).toBeDisabled();
     release();
     await expect(row(titles[2])).toHaveCount(0);

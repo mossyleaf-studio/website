@@ -1,7 +1,7 @@
 import { nextTick } from 'vue';
 
 export async function slideThrough(scope, change, movers, arriving = 0) {
-    const tops = new Map([...movers()].map((element) => [element, element.getBoundingClientRect().top]));
+    const places = new Map([...movers()].map((element) => [element, element.getBoundingClientRect()]));
     change();
     await nextTick();
     const moved = [...movers()];
@@ -11,14 +11,17 @@ export async function slideThrough(scope, change, movers, arriving = 0) {
         element.style.translate = '';
     }
     const shifts = moved.map((element) => {
-        const was = tops.get(element);
-        return was === undefined ? arriving : was - element.getBoundingClientRect().top;
+        const was = places.get(element);
+        if (was === undefined) return [0, arriving];
+        const now = element.getBoundingClientRect();
+        return [(was.left ?? 0) - (now.left ?? 0), was.top - now.top];
     });
-    moved.forEach((element, index) => { element.style.translate = shifts[index] ? `0 ${shifts[index]}px` : ''; });
+    const still = ([x, y]) => !x && !y;
+    moved.forEach((element, index) => { element.style.translate = still(shifts[index]) ? '' : `${shifts[index][0]}px ${shifts[index][1]}px`; });
     scope?.getBoundingClientRect();
     moved.forEach((element, index) => {
         element.style.transition = '';
-        if (!shifts[index]) return;
+        if (still(shifts[index])) return;
         element.dataset.sliding = '';
         element.style.translate = '';
     });

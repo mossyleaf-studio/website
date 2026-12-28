@@ -4,6 +4,7 @@ import { computed, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../components/ui/BaseButton.vue';
 import BaseCard from '../../components/ui/BaseCard.vue';
+import FormSection from '../../components/ui/FormSection.vue';
 import LocalizedField from '../../components/ui/LocalizedField.vue';
 import PageHeader from '../../components/ui/PageHeader.vue';
 import StatusBadge from '../../components/ui/StatusBadge.vue';
@@ -84,26 +85,28 @@ async function submit() {
                 >{{ t(`admin.legal.kinds.${item.kind}`) }}</button>
             </div>
 
-            <form v-if="page && drafts[current]" class="legal-page__form" data-test="legal-form" @submit.prevent="submit">
-                <div class="legal-page__status">
-                    <StatusBadge v-if="empty" tone="warning" :icon="EyeOff" data-test="legal-hidden">{{ t('admin.legal.hidden') }}</StatusBadge>
-                    <p class="legal-page__changed">{{ page.updatedAt ? t('admin.legal.changed', { when: changedOn(page.updatedAt) }) : t('admin.legal.neverChanged') }}</p>
-                    <a class="legal-page__preview" :href="page.preview[previewLocale]" target="_blank" rel="noopener" data-test="legal-preview">
-                        <ExternalLink size="0.9rem" aria-hidden="true" />{{ t('admin.legal.preview') }}
-                    </a>
-                </div>
-                <LocalizedField
-                    v-model="drafts[current]"
-                    :label="t(`admin.legal.kinds.${current}`)"
-                    name="text"
-                    :max="LIMITS.legalText"
-                    :rows="18"
-                    markdown
-                    :errors="{ en: errors.text, fr: errors.textFr }"
-                />
-                <div class="actions-row">
-                    <BaseButton type="submit" :loading="saving" :saved="ticked === current">{{ t('common.save') }}</BaseButton>
-                </div>
+            <form v-if="page && drafts[current]" data-test="legal-form" @submit.prevent="submit">
+                <FormSection :title="t(`admin.legal.kinds.${current}`)" :level="2">
+                    <template #aside>
+                        <StatusBadge v-if="empty" tone="warning" :icon="EyeOff" data-test="legal-hidden">{{ t('admin.legal.hidden') }}</StatusBadge>
+                        <p class="legal-page__changed">{{ page.updatedAt ? t('admin.legal.changed', { when: changedOn(page.updatedAt) }) : t('admin.legal.neverChanged') }}</p>
+                        <a class="legal-page__preview" :href="page.preview[previewLocale]" target="_blank" rel="noopener" data-test="legal-preview">
+                            <ExternalLink size="0.9rem" aria-hidden="true" />{{ t('admin.legal.preview') }}
+                        </a>
+                    </template>
+                    <LocalizedField
+                        v-model="drafts[current]"
+                        :label="t(`admin.legal.kinds.${current}`)"
+                        name="text"
+                        :max="LIMITS.legalText"
+                        :rows="18"
+                        markdown
+                        :errors="{ en: errors.text, fr: errors.textFr }"
+                    />
+                    <div class="actions-row">
+                        <BaseButton type="submit" :loading="saving" :saved="ticked === current">{{ t('common.save') }}</BaseButton>
+                    </div>
+                </FormSection>
             </form>
         </BaseCard>
     </div>
@@ -126,8 +129,6 @@ async function submit() {
 }
 
 .legal-page__tab--current { border-color: var(--color-accent); color: var(--color-accent-strong); background: var(--color-accent-soft); }
-.legal-page__form { display: flex; flex-direction: column; gap: var(--space-4); }
-.legal-page__status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
 .legal-page__changed { color: var(--color-muted); font-size: var(--font-size-sm); }
-.legal-page__preview { display: inline-flex; align-items: center; gap: var(--space-1); margin-left: auto; color: var(--color-muted); font-size: var(--font-size-md); }
+.legal-page__preview { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-muted); font-size: var(--font-size-md); }
 </style>
