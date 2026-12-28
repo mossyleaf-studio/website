@@ -42,7 +42,7 @@ final readonly class CatalogueQueries
     /** @return list<ShopProductView> */
     public function shop(bool $preview): array
     {
-        return $this->shopViews($this->products->forSale($preview), $preview, $this->held(null, false));
+        return $this->shopViews($this->products->forSale($preview), $preview, $this->heldUnits->byOthers(null));
     }
 
     /**
