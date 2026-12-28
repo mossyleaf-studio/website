@@ -32,7 +32,9 @@ const root = useTemplateRef('root');
 async function retry() {
     await reload();
     await nextTick();
-    if (document.activeElement === document.body) (root.value?.querySelector('[data-test="order-failed"] button') ?? root.value?.querySelector('a'))?.focus();
+    const again = root.value?.querySelector('[data-test="order-failed"] button');
+    if (again) again.focus();
+    else if (document.activeElement === document.body) root.value?.querySelector('a')?.focus();
 }
 
 const order = computed(() => orders.value.find((candidate) => candidate.id === props.id) ?? null);
