@@ -48,9 +48,20 @@ final readonly class DoctrineProductRepository implements ProductRepository
 
     public function forSale(bool $hiddenToo): array
     {
-        return $this->entityManager
-            ->createQuery('SELECT p, c, co, v, ph FROM '.Product::class.' p JOIN p.category c LEFT JOIN p.collection co LEFT JOIN p.variants v LEFT JOIN p.photos ph WHERE p.retiredAt IS NULL AND '.OnSale::PRODUCT_P.($hiddenToo ? '' : ' AND p.visible = true').' ORDER BY p.position ASC, p.id ASC')
+        /** @var list<Product> $products */
+        $products = $this->onSale($hiddenToo)->getResult();
+
+        return $products;
+    }
+
+    public function forSaleWithSkus(bool $hiddenToo, array $skus): array
+    {
+        /** @var list<Product> $products */
+        $products = $this->onSale($hiddenToo, ' AND EXISTS (SELECT wv.id FROM '.ProductVariant::class.' wv WHERE wv.product = p AND wv.sku IN (:skus))')
+            ->setParameter('skus', $skus)
             ->getResult();
+
+        return $products;
     }
 
     public function variantsWithSkus(array $skus): array
@@ -67,6 +78,13 @@ final readonly class DoctrineProductRepository implements ProductRepository
             ->getResult();
 
         return $variants;
+    }
+
+    /** @return Query<mixed, mixed> */
+    private function onSale(bool $hiddenToo, string $narrowed = ''): Query
+    {
+        return $this->entityManager
+            ->createQuery('SELECT p, c, co, v, ph FROM '.Product::class.' p JOIN p.category c LEFT JOIN p.collection co LEFT JOIN p.variants v LEFT JOIN p.photos ph WHERE p.retiredAt IS NULL AND '.OnSale::PRODUCT_P.($hiddenToo ? '' : ' AND p.visible = true').$narrowed.' ORDER BY p.position ASC, p.id ASC');
     }
 
     public function photoFiles(): array
