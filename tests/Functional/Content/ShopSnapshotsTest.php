@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Content;
 
-use App\Application\Content\ShopContentView;
-use App\Application\Content\ShopLegalPageView;
-use App\Application\Content\SiteSnapshots;
-use App\Domain\Content\Artwork;
-use App\Domain\Content\FontRole;
-use App\Domain\Content\LegalKind;
-use App\Domain\Content\LegalPage;
-use App\Domain\Content\Link;
-use App\Domain\Content\Logo;
-use App\Domain\Content\SiteText;
-use App\Domain\Content\TapeTone;
-use App\Domain\Content\Typeface;
-use App\Domain\Shared\Translation;
+use App\Content\Application\ShopContentView;
+use App\Content\Application\ShopLegalPageView;
+use App\Content\Application\SiteSnapshots;
+use App\Content\Domain\Artwork;
+use App\Content\Domain\FontRole;
+use App\Content\Domain\LegalKind;
+use App\Content\Domain\LegalPage;
+use App\Content\Domain\Link;
+use App\Content\Domain\Logo;
+use App\Content\Domain\SiteText;
+use App\Content\Domain\TapeTone;
+use App\Content\Domain\Typeface;
+use App\Shared\Domain\Translation;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Uid\Ulid;
 

@@ -1,0 +1,12 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Content\Domain;
+
+interface SiteTextRepository
+{
+    public function current(): SiteText;
+
+    public function save(SiteText $text): void;
+}

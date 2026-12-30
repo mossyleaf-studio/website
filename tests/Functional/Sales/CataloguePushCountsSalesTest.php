@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Sales;
 
-use App\Application\Catalogue\CatalogueQueries;
-use App\Application\Catalogue\ShopVariantView;
-use App\Application\Sales\PaymentState;
-use App\Application\Sales\PlaceOrder\PlacedOrder;
+use App\Catalogue\Application\CatalogueQueries;
+use App\Catalogue\Application\ShopVariantView;
+use App\Sales\Application\PaymentState;
+use App\Sales\Application\PlaceOrder\PlacedOrder;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 

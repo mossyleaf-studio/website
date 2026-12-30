@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Fixtures;
 
-use App\Domain\Content\Convention;
-use App\Domain\Content\LegalKind;
-use App\Domain\Content\LegalPage;
-use App\Domain\Sales\ShippingZone;
-use App\Domain\Sales\Zone;
-use App\Domain\Shared\Translation;
+use App\Content\Domain\LegalKind;
+use App\Content\Domain\LegalPage;
+use App\Convention\Domain\Convention;
+use App\Sales\Domain\ShippingZone;
+use App\Sales\Domain\Zone;
+use App\Shared\Domain\Translation;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
 use Psr\Clock\ClockInterface;

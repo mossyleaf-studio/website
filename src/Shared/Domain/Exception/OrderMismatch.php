@@ -1,0 +1,13 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Shared\Domain\Exception;
+
+final class OrderMismatch extends DomainException
+{
+    public function __construct()
+    {
+        parent::__construct('content.order_mismatch');
+    }
+}

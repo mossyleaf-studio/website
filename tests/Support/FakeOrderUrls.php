@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Support;
 
-use App\Application\Sales\OrderUrls;
-use App\Domain\Shared\Locale;
+use App\Sales\Application\OrderUrls;
+use App\Shared\Domain\Locale;
 
 final class FakeOrderUrls implements OrderUrls
 {

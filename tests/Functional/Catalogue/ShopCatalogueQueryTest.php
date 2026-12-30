@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Catalogue;
 
-use App\Application\Catalogue\CatalogueQueries;
-use App\Application\Catalogue\CategoryView;
-use App\Application\Catalogue\ReplaceCatalogue\PushedProduct;
-use App\Application\Catalogue\ShopCategoryView;
-use App\Application\Catalogue\ShopProductView;
-use App\Domain\Shared\Locale;
+use App\Catalogue\Application\CatalogueQueries;
+use App\Catalogue\Application\CategoryView;
+use App\Catalogue\Application\ReplaceCatalogue\PushedProduct;
+use App\Catalogue\Application\ShopCategoryView;
+use App\Catalogue\Application\ShopProductView;
+use App\Shared\Domain\Locale;
 use App\Tests\Support\SharedFiles;
 use App\Tests\Support\SignsInClient;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;

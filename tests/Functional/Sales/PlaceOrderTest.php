@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Sales;
 
-use App\Application\Catalogue\CatalogueQueries;
-use App\Application\Sales\CartLine;
-use App\Application\Sales\CartPricer;
-use App\Application\Sales\PaymentState;
-use App\Domain\Sales\Exception\CartOutdated;
-use App\Domain\Sales\Exception\EmptyCart;
-use App\Domain\Sales\OrderLine;
-use App\Domain\Sales\OrderRepository;
-use App\Domain\Sales\OrderStatus;
-use App\Domain\Sales\Zone;
-use App\Domain\Shared\Locale;
+use App\Catalogue\Application\CatalogueQueries;
+use App\Sales\Application\CartLine;
+use App\Sales\Application\CartPricer;
+use App\Sales\Application\PaymentState;
+use App\Sales\Domain\Exception\CartOutdated;
+use App\Sales\Domain\Exception\EmptyCart;
+use App\Sales\Domain\OrderLine;
+use App\Sales\Domain\OrderRepository;
+use App\Sales\Domain\OrderStatus;
+use App\Sales\Domain\Zone;
+use App\Shared\Domain\Locale;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Tests\Support;
 
-use App\Application\Sales\CheckoutState;
-use App\Application\Sales\OpenedCheckout;
-use App\Application\Sales\PaymentGateway;
-use App\Application\Sales\PaymentState;
-use App\Domain\Sales\Exception\PaymentUnavailable;
+use App\Sales\Application\CheckoutState;
+use App\Sales\Application\OpenedCheckout;
+use App\Sales\Application\PaymentGateway;
+use App\Sales\Application\PaymentState;
+use App\Sales\Domain\Exception\PaymentUnavailable;
 
 final class InMemoryPaymentGateway implements PaymentGateway
 {

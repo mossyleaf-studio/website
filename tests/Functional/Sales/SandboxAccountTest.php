@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Sales;
 
-use App\Application\Sales\SettleStaleOrders\SettleStaleOrdersHandler;
-use App\Domain\Sales\OrderStatus;
+use App\Sales\Application\SettleStaleOrders\SettleStaleOrdersHandler;
+use App\Sales\Domain\OrderStatus;
 use App\Tests\Functional\Content\OpensTheShop;
 use App\Tests\Support\FakeSumUp;
 use App\Tests\Support\Json;

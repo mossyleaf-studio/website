@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Catalogue;
 
-use App\Application\Catalogue\CatalogueQueries;
-use App\Application\Catalogue\CategoryView;
-use App\Application\Catalogue\ProductView;
-use App\Application\Catalogue\ReplaceCatalogue\PushedCollection;
-use App\Application\Catalogue\ReplaceCatalogue\PushedProduct;
-use App\Application\Catalogue\ReplaceCatalogue\PushedVariant;
-use App\Application\Catalogue\ReplaceCatalogue\ReplaceCatalogue;
-use App\Application\Catalogue\ReplaceCatalogue\ReplaceCatalogueHandler;
+use App\Catalogue\Application\CatalogueQueries;
+use App\Catalogue\Application\CategoryView;
+use App\Catalogue\Application\ProductView;
+use App\Catalogue\Application\ReplaceCatalogue\PushedCollection;
+use App\Catalogue\Application\ReplaceCatalogue\PushedProduct;
+use App\Catalogue\Application\ReplaceCatalogue\PushedVariant;
+use App\Catalogue\Application\ReplaceCatalogue\ReplaceCatalogue;
+use App\Catalogue\Application\ReplaceCatalogue\ReplaceCatalogueHandler;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Uid\Ulid;

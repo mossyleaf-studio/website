@@ -243,7 +243,17 @@ def rule_dialog_wording(root, files, config):
                     yield "assets/vue/i18n/%s/%s" % (language, name), 1, "%s.%s reads « %s »: a button names its action (verb + object) and a confirmation states its consequence, never OK/Oui/Valider/Confirmer or « Êtes-vous sûr »" % (name[:-5], key, value)
 
 
-PER_FILE = {"page-header": rule_page_header}
+CONTEXT_LAYER = re.compile(r"src/(?:Identity|Catalogue|Content|Convention|Contact|Sales|Storefront|Shared)/(?:Domain|Application|Infrastructure|Presentation)/")
+
+
+def rule_layout(path, text, config):
+    if not path.startswith("src/") or not path.endswith(".php") or path == "src/Kernel.php":
+        return
+    if not CONTEXT_LAYER.match(path):
+        yield 1, "put it in src/<Context>/<Domain|Application|Infrastructure|Presentation>/, with a context of bin/rules_local.py"
+
+
+PER_FILE = {"page-header": rule_page_header, "layout": rule_layout}
 
 PER_REPO = {
     "spacing-scale": rule_spacing_scale,

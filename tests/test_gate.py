@@ -14,7 +14,7 @@ CHECKS = ["cs", "phpstan", "deptrac", "audit", "crap", "lint-js", "test-js"]
 PHP = ["cs", "phpstan", "deptrac", "crap"]
 JS = ["lint-js", "test-js"]
 MUTATION = ["mutation-changed"]
-ORDER = "src/Domain/Sales/Order.php"
+ORDER = "src/Sales/Domain/Order.php"
 
 
 class GateTest(unittest.TestCase):
@@ -29,7 +29,7 @@ class GateTest(unittest.TestCase):
     def test_a_change_runs_what_its_pull_request_runs(self):
         self.assertCountEqual(["rules"], self.names("docs/a.md", "tests/test_gate.py"))
         self.assertCountEqual(["rules", *PHP, "e2e", gate.MUTANTS], self.names(ORDER))
-        self.assertCountEqual(["rules", *PHP], self.names("tests/Unit/Domain/OrderTest.php"))
+        self.assertCountEqual(["rules", *PHP], self.names("tests/Unit/Sales/Domain/OrderTest.php"))
         self.assertCountEqual(["rules", *JS, "e2e"], self.names("assets/vue/a.vue"))
         self.assertCountEqual(["rules", "e2e"], self.names("e2e/tests/a.spec.js"))
         self.assertCountEqual(["rules", *PHP, *JS, "audit-php", "audit-js", "e2e"], self.names("a-new-file"))
@@ -58,7 +58,7 @@ class GateTest(unittest.TestCase):
             "assets/vue/a.js": ["rules", *JS, "e2e"],
             "assets/vue/a.test.js": ["rules", *JS],
             "e2e/tests/a.spec.js": ["rules", "e2e"],
-            "tests/Unit/Domain/OrderTest.php": ["rules", *PHP, gate.MUTANTS],
+            "tests/Unit/Sales/Domain/OrderTest.php": ["rules", *PHP, gate.MUTANTS],
             ORDER: ["rules", *PHP, "e2e", gate.MUTANTS],
             "rules.json": ["rules", "audit-php", "audit-js", *PHP, *JS, "e2e", gate.MUTANTS],
         }.items():

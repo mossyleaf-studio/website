@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Sales;
 
-use App\Application\Sales\CartLine;
-use App\Application\Sales\PlaceOrder\PlaceOrder;
-use App\Application\Sales\PlaceOrder\PlaceOrderHandler;
-use App\Domain\Sales\Delivery;
-use App\Domain\Sales\Zone;
-use App\Domain\Shared\Locale;
+use App\Sales\Application\CartLine;
+use App\Sales\Application\PlaceOrder\PlaceOrder;
+use App\Sales\Application\PlaceOrder\PlaceOrderHandler;
+use App\Sales\Domain\Delivery;
+use App\Sales\Domain\Zone;
+use App\Shared\Domain\Locale;
 use App\Tests\Support\FakeSumUp;
 use App\Tests\Support\Json;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;

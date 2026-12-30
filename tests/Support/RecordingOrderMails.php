@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Support;
 
-use App\Application\Sales\OrderMails;
-use App\Domain\Sales\Order;
+use App\Sales\Application\OrderMails;
+use App\Sales\Domain\Order;
 
 final class RecordingOrderMails implements OrderMails
 {

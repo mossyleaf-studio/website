@@ -16,7 +16,7 @@ Read it before touching a check, the gate, the mutation run, the profiler or the
 
 ## Mutation
 
-Every pull request mutates the lines of `src` it adds or changes (`Exception` folders excluded) with Infection, against all PHPUnit tests but `timing`. `make gate` does it on the coverage of its own PHPUnit run; `make mutation-changed` does it alone, `FILES="src/Domain/Sales"` keeps only these files or folders. A new file must be known to git first (`git add`). `bin/mutation` then fails on a changed line no test runs, on a mutant its tests let through, and on one that timed out twice, each named with its diff. Add the missing assertion or write the line more simply. A mutant no test could see is accepted with its reason in `mutationEscapes` of `rules.json` (file, then the key the log prints), an endless loop in `mutationTimeouts` (file, then mutator).
+Every pull request mutates the lines of `src` it adds or changes (`Exception` folders excluded) with Infection, against all PHPUnit tests but `timing`. `make gate` does it on the coverage of its own PHPUnit run; `make mutation-changed` does it alone, `FILES="src/Sales/Domain"` keeps only these files or folders. A new file must be known to git first (`git add`). `bin/mutation` then fails on a changed line no test runs, on a mutant its tests let through, and on one that timed out twice, each named with its diff. Add the missing assertion or write the line more simply. A mutant no test could see is accepted with its reason in `mutationEscapes` of `rules.json` (file, then the key the log prints), an endless loop in `mutationTimeouts` (file, then mutator).
 
 ## ESLint
 

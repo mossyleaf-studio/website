@@ -5,11 +5,32 @@ from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "bin"))
+import rules
 import rules_local
 
 PAGE = "assets/vue/admin/pages/APage.vue"
 SITE = "assets/vue/site/pages/APage.vue"
 CONFIG = json.loads((ROOT / "rules.json").read_text(encoding="utf-8"))
+
+
+class BackendRulesTest(unittest.TestCase):
+    def test_a_file_outside_a_context_and_a_layer_is_refused(self):
+        def scan(path):
+            return list(rules_local.PER_FILE["layout"](path, "", {}))
+
+        for path in ("src/Domain/Sales/Order.php", "src/Media/Domain/Picture.php", "src/Sales/Order.php", "src/Sales/Web/Page.php", "src/Other.php"):
+            self.assertEqual(1, len(scan(path)), path)
+        self.assertEqual([], scan("src/Sales/Domain/Order.php"))
+        self.assertEqual([], scan("src/Kernel.php"))
+
+    def test_json_is_decoded_outside_domain_and_application(self):
+        def scan(layer):
+            return list(rules.PER_FILE["json-decode"]("src/Sales/%s/A.php" % layer, "json_decode($a);", CONFIG))
+
+        self.assertEqual(1, len(scan("Domain")))
+        self.assertEqual(1, len(scan("Application")))
+        self.assertEqual([], scan("Infrastructure"))
+        self.assertEqual([], scan("Presentation"))
 
 
 class DesignRulesTest(unittest.TestCase):

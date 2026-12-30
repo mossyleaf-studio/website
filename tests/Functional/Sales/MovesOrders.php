@@ -4,22 +4,22 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Sales;
 
-use App\Application\AtomicChange;
-use App\Application\Sales\CancelOrder\CancelOrder;
-use App\Application\Sales\CancelOrder\CancelOrderHandler;
-use App\Application\Sales\ConfirmPayment\ConfirmPaymentHandler;
-use App\Application\Sales\DeleteTestOrder\DeleteTestOrder;
-use App\Application\Sales\DeleteTestOrder\DeleteTestOrderHandler;
-use App\Application\Sales\OrderStock;
-use App\Application\Sales\OrderView;
-use App\Application\Sales\SettleStaleOrders\SettleStaleOrdersHandler;
-use App\Application\Sales\ShipOrder\ShipOrder;
-use App\Application\Sales\ShipOrder\ShipOrderHandler;
-use App\Domain\Catalogue\ProductRepository;
-use App\Domain\Sales\Order;
-use App\Domain\Sales\OrderLine;
-use App\Domain\Sales\OrderRepository;
-use App\Domain\Sales\ReservationRepository;
+use App\Catalogue\Domain\ProductRepository;
+use App\Sales\Application\CancelOrder\CancelOrder;
+use App\Sales\Application\CancelOrder\CancelOrderHandler;
+use App\Sales\Application\ConfirmPayment\ConfirmPaymentHandler;
+use App\Sales\Application\DeleteTestOrder\DeleteTestOrder;
+use App\Sales\Application\DeleteTestOrder\DeleteTestOrderHandler;
+use App\Sales\Application\OrderStock;
+use App\Sales\Application\OrderView;
+use App\Sales\Application\SettleStaleOrders\SettleStaleOrdersHandler;
+use App\Sales\Application\ShipOrder\ShipOrder;
+use App\Sales\Application\ShipOrder\ShipOrderHandler;
+use App\Sales\Domain\Order;
+use App\Sales\Domain\OrderLine;
+use App\Sales\Domain\OrderRepository;
+use App\Sales\Domain\ReservationRepository;
+use App\Shared\Application\AtomicChange;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 

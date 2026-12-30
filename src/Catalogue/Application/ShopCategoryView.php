@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Catalogue\Application;
+
+use App\Catalogue\Domain\Category;
+use App\Content\Application\LocalizedText;
+use App\Shared\Domain\Locale;
+
+final readonly class ShopCategoryView
+{
+    private function __construct(
+        public string $key,
+        public LocalizedText $label,
+        public int $position,
+    ) {
+    }
+
+    public static function of(Category $category): self
+    {
+        return new self($category->slug(), new LocalizedText($category->labelIn(Locale::En), $category->labelIn(Locale::Fr)), $category->position());
+    }
+
+    /**
+     * @param list<ShopProductView> $products
+     *
+     * @return list<self>
+     */
+    public static function shownIn(array $products): array
+    {
+        $categories = [];
+        foreach ($products as $product) {
+            $categories[$product->category->key] ??= $product->category;
+        }
+
+        return self::ordered(array_values($categories));
+    }
+
+    /**
+     * @param list<self> $categories
+     *
+     * @return list<self>
+     */
+    public static function ordered(array $categories): array
+    {
+        usort($categories, static fn (self $a, self $b): int => [$a->position, $a->key] <=> [$b->position, $b->key]);
+
+        return $categories;
+    }
+}
