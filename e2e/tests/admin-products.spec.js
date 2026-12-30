@@ -97,6 +97,15 @@ test('photos are reordered by dragging or with the arrows, and deleted down to n
         await expect(page.getByRole('button', { name: 'Move photo 2 up' })).toBeFocused();
         await reloadsAs([second, first]);
 
+        await page.route(/\/photos\/order$/, (route) => route.abort());
+        const refused = page.waitForEvent('requestfailed');
+        await page.getByRole('button', { name: 'Move photo 1 down' }).press('Enter');
+        await refused;
+        await expect(image(0)).toHaveAttribute('src', second);
+        await expect(cards.nth(0).getByTestId('photo-cover')).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Move photo 1 down' })).toBeFocused();
+        await page.unroute(/\/photos\/order$/);
+
         for (const left of [1, 0]) {
             answer = saved('DELETE', /\/photos\/[^/]+$/);
             await page.getByRole('button', { name: 'Delete photo 1' }).click();
