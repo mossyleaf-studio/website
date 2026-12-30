@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Catalogue\Application\ReplaceCatalogue;
 
+use App\Catalogue\Application\UncountedSales;
 use App\Catalogue\Domain\Category;
 use App\Catalogue\Domain\CategoryRepository;
 use App\Catalogue\Domain\Collection;
@@ -16,8 +17,6 @@ use App\Catalogue\Domain\Product;
 use App\Catalogue\Domain\ProductRepository;
 use App\Convention\Application\ReplaceEvents\ReplaceEvents;
 use App\Convention\Application\ReplaceEvents\ReplaceEventsHandler;
-use App\Sales\Domain\OrderLine;
-use App\Sales\Domain\OrderRepository;
 use App\Shared\Application\AtomicChange;
 use App\Shared\Application\Transaction;
 use App\Shared\Domain\Exception\DomainException;
@@ -39,7 +38,7 @@ final readonly class ReplaceCatalogueHandler
         private ClockInterface $clock,
         private AtomicChange $atomicChange,
         private Transaction $transaction,
-        private OrderRepository $orders,
+        private UncountedSales $uncountedSales,
         private CollectionRepository $collections,
         private ReplaceEventsHandler $replaceEvents,
     ) {
@@ -116,7 +115,7 @@ final readonly class ReplaceCatalogueHandler
             $slugs[$product->slug()] = true;
             $position = max($position, $product->position() + 1);
         }
-        $sold = $this->uncountedLinesBySku($leftOut);
+        $stock = $this->uncountedSales->serve(self::stockBySku($pushed), $leftOut);
         $categories = $this->categories->all();
         [$collections, $nextCollection] = $this->collectionsBySourceId();
 
@@ -132,7 +131,7 @@ final readonly class ReplaceCatalogueHandler
                 }
                 $this->fileUnder($product, $item->collection, $collections, $nextCollection);
                 foreach ($item->variants as $index => $variant) {
-                    $product->stock($variant->sku, $variant->name, self::unsold($variant->stock, $sold[trim($variant->sku)] ?? []), $index, $variant->format, $variant->option, $variant->price);
+                    $product->stock($variant->sku, $variant->name, $stock[$variant->sku], $index, $variant->format, $variant->option, $variant->price);
                 }
             } catch (DomainException $reason) {
                 throw new ProductRefused($item->reference, $reason);
@@ -169,18 +168,20 @@ final readonly class ReplaceCatalogueHandler
     }
 
     /**
-     * @param list<string> $leftOut
+     * @param array<string, PushedProduct> $pushed
      *
-     * @return array<string, list<OrderLine>>
+     * @return array<string, int>
      */
-    private function uncountedLinesBySku(array $leftOut): array
+    private static function stockBySku(array $pushed): array
     {
-        $sold = [];
-        foreach ($this->orders->uncountedLines($leftOut) as $line) {
-            $sold[$line->sku()][] = $line;
+        $stock = [];
+        foreach ($pushed as $item) {
+            foreach ($item->variants as $variant) {
+                $stock[$variant->sku] = $variant->stock;
+            }
         }
 
-        return $sold;
+        return $stock;
     }
 
     /** @return array{array<string, Collection>, int} */
@@ -283,19 +284,6 @@ final readonly class ReplaceCatalogueHandler
                 $this->collections->remove($collection);
             }
         }
-    }
-
-    /** @param list<OrderLine> $lines */
-    private static function unsold(int $pushed, array $lines): int
-    {
-        if ($pushed < 0) {
-            return $pushed;
-        }
-        foreach ($lines as $line) {
-            $pushed -= $line->take($pushed);
-        }
-
-        return $pushed;
     }
 
     /**

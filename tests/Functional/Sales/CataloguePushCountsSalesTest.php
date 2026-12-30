@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Sales;
 
 use App\Catalogue\Application\CatalogueQueries;
+use App\Catalogue\Application\ReplaceCatalogue\PushedProduct;
+use App\Catalogue\Application\ReplaceCatalogue\PushedVariant;
 use App\Catalogue\Application\ShopVariantView;
 use App\Sales\Application\PaymentState;
 use App\Sales\Application\PlaceOrder\PlacedOrder;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Uid\Ulid;
 
 final class CataloguePushCountsSalesTest extends WebTestCase
 {
@@ -99,6 +103,20 @@ final class CataloguePushCountsSalesTest extends WebTestCase
         self::push(self::shopProducts(8));
 
         self::assertSame([2, 11, 1], [self::stockOf('STI-MOTH'), self::stockOf('PRI-FOX-A4'), self::stockOf('PRI-OWL')]);
+    }
+
+    public function testThePushSubtractsTheUnitsOfASkuMadeOfDigitsOnly(): void
+    {
+        self::stockTheShop();
+        $barcode = [new PushedProduct(new Ulid('01JD3K7Q000000000000000017'), 'STI-CODE', 'Code', 'Stickers', 'Stickers Code', 300, [new PushedVariant(null, '4006381', 8)])];
+        $client = static::getClient();
+        self::assertInstanceOf(KernelBrowser::class, $client);
+        self::show($client, self::push([...self::shopProducts(8), ...$barcode])['stickers-code']);
+        $this->paidOrder([['4006381', 2]], 1250);
+
+        self::push([...self::shopProducts(8), ...$barcode]);
+
+        self::assertSame(6, self::stockOf('4006381'));
     }
 
     public function testThePushNeverWritesAStockBelowZero(): void
