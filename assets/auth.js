@@ -2,7 +2,7 @@ import { createApp } from 'vue';
 import './styles/fonts.css';
 import './styles/tokens.css';
 import './styles/base.css';
-import LoginPage from './vue/pages/auth/LoginPage.vue';
+import LoginPage from './vue/presentation/auth/LoginPage.vue';
 import { i18n } from './vue/i18n/index.js';
 
 const PAGES = { LoginPage };

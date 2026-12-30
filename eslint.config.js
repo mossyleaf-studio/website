@@ -45,7 +45,7 @@ export default [
         rules: { 'no-restricted-globals': ['error', ...storageGlobals] },
     },
     {
-        files: ['assets/vue/site/**/*.{js,vue}'],
+        files: ['assets/vue/site/**/*.{js,vue}', 'assets/vue/presentation/site/**/*.{js,vue}'],
         rules: { 'no-restricted-imports': ['error', { patterns: [{ group: ['**/useApi.js'], message: 'The shop sends its requests through site/api.js, never through the admin client.' }] }] },
     },
     {
