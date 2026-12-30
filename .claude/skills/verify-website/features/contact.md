@@ -8,7 +8,7 @@ A visitor writes from the Contact page; the studio mailbox receives a plain-text
 - `contact-form` "Write to the studio": Your name, Your email, Your message with a character count.
 - `contact-send` "Send the message" / "Sending..."; green "Message sent".
 - `contact-errors` "Fill in this field." and email format messages.
-- `contact-failure` red box: too many messages, form closed, other failure.
+- `contact-failure` red box: too many messages, form closed, other failure; it takes the focus and the typed values stay.
 - `contact-links` "Find the studio elsewhere": link cards from admin Links.
 - `contact-mail` studio mail "Message from {name} on the website".
 
