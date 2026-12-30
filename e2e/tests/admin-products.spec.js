@@ -1,4 +1,5 @@
 import { expect, test } from './support/test.js';
+import { addProducts, removeAddedProducts } from './support/orders.js';
 import { editorOf } from './support/rich.js';
 import { PNG, signIn, unique } from './support/session.js';
 
@@ -49,6 +50,65 @@ test('a hidden product gets a photo and its texts, then goes live', async ({ pag
         await expect(row(page, 'CRD-002').getByTestId('product-chip')).toHaveCount(0);
     } finally {
         await page.request.delete(`/api/admin/products/${id}/visibility`);
+    }
+});
+
+test('photos are reordered by dragging or with the arrows, and deleted down to none', async ({ page }) => {
+    const cards = page.getByTestId('photo-card');
+    const image = (index) => cards.nth(index).locator('img');
+    const saved = (method, path) => page.waitForResponse((response) => path.test(response.url()) && response.request().method() === method && response.ok());
+    const orderSaved = () => saved('PUT', /\/photos\/order$/);
+    const reloadsAs = async (sources) => {
+        await page.reload();
+        await expect(cards).toHaveCount(sources.length);
+        for (const [index, source] of sources.entries()) {
+            await expect(image(index)).toHaveAttribute('src', source);
+        }
+        await expect(page.getByTestId('photo-cover')).toHaveCount(1);
+        await expect(cards.nth(0).getByTestId('photo-cover')).toBeVisible();
+    };
+
+    await addProducts(page.request, 1);
+    try {
+        const { id } = (await (await page.request.get('/api/admin/products')).json()).find((product) => product.reference.startsWith('FAKE-PAGE-'));
+        await page.goto(`/admin/products/${id}`);
+        for (const count of [1, 2]) {
+            await page.getByTestId('photo-upload').setInputFiles(PNG);
+            await expect(cards).toHaveCount(count);
+        }
+        const first = await image(0).getAttribute('src');
+        const second = await image(1).getAttribute('src');
+        expect(second).not.toBe(first);
+
+        let answer = orderSaved();
+        await cards.nth(1).locator('.product-photos__grip').dragTo(cards.nth(0));
+        await answer;
+        await reloadsAs([second, first]);
+
+        answer = orderSaved();
+        await page.getByRole('button', { name: 'Move photo 2 up' }).click();
+        await answer;
+        await reloadsAs([first, second]);
+
+        answer = orderSaved();
+        await page.getByRole('button', { name: 'Move photo 1 down' }).click();
+        await answer;
+        await reloadsAs([second, first]);
+
+        for (const left of [1, 0]) {
+            answer = saved('DELETE', /\/photos\/[^/]+$/);
+            await page.getByRole('button', { name: 'Delete photo 1' }).click();
+            await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
+            await answer;
+            await expect(cards).toHaveCount(left);
+        }
+        const empty = page.getByTestId('product-photos').getByText('No photo yet');
+        await expect(empty).toBeVisible();
+        await page.reload();
+        await expect(empty).toBeVisible();
+        await expect(cards).toHaveCount(0);
+    } finally {
+        await removeAddedProducts(page.request);
     }
 });
 
