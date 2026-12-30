@@ -7,6 +7,7 @@ import { usePricing } from '../../../application/usePricing.js';
 import { issueNotices } from '../../../i18n/cartNotices.js';
 import { orderPayload } from '../../../domain/checkoutValidation.js';
 import { formatPrice } from '../../../i18n/money.js';
+import { focusAfterRetry } from '../../composables/focusAfterRetry.js';
 import CheckoutForm from '../components/orders/CheckoutForm.vue';
 import Notice from '../components/shared/Notice.vue';
 import OrderSummary from '../components/orders/OrderSummary.vue';
@@ -36,6 +37,9 @@ const outdated = ref(null);
 const open = ref(false);
 const form = ref(null);
 const notice = ref(null);
+const heading = ref(null);
+const retryButton = ref(null);
+let asking = null;
 const placedUrl = ref(null);
 const returned = ref(false);
 const waitingUrl = ref(null);
@@ -44,13 +48,30 @@ const zone = computed(() => quote.value?.shipping?.zone ?? null);
 const payable = computed(() => quote.value !== null && quote.value.deliverable && !pending.value && quoteFailure.value === null);
 const total = computed(() => (quote.value ? formatPrice(quote.value.total, locale.value) : ''));
 
-async function ask() {
+async function priceLatest() {
     pending.value = true;
     await reservation.settled();
+    if (!active) return null;
     quoteFailure.value = null;
     if (cart.cart.value.lines.length === 0) return leaveForTheCart();
 
-    return price();
+    const sent = request.value;
+    const answer = await price();
+
+    return !answer && sent !== request.value ? priceLatest() : answer;
+}
+
+function ask() {
+    asking ??= priceLatest().finally(() => {
+        asking = null;
+    });
+
+    return asking;
+}
+
+async function retry() {
+    await ask();
+    await focusAfterRetry(retryButton, heading);
 }
 
 watch(request, (current, previous) => {
@@ -113,7 +134,7 @@ async function place(delivery) {
 <template>
     <article class="checkout" data-test="checkout">
         <header class="checkout__header">
-            <h1 class="checkout__title">{{ data.title }}</h1>
+            <h1 ref="heading" class="checkout__title" tabindex="-1">{{ data.title }}</h1>
             <a class="checkout__back" :href="data.cartUrl" data-cart-back>{{ $t('checkout.backToCart') }}</a>
         </header>
 
@@ -123,7 +144,7 @@ async function place(delivery) {
 
         <Notice v-if="quoteFailure" class="checkout__quote-failure" tone="error" role="alert" data-test="checkout-quote-failure">
             <p>{{ $t(`cart.failure.${quoteFailure}`) }}</p>
-            <PillButton class="checkout__retry" tone="paper" @click="ask">{{ $t('cart.failure.retry') }}</PillButton>
+            <PillButton class="checkout__retry" ref="retryButton" tone="paper" @click="retry">{{ $t('cart.failure.retry') }}</PillButton>
         </Notice>
 
         <div class="checkout__body">
@@ -181,6 +202,14 @@ async function place(delivery) {
     font-weight: var(--font-display-weight);
     font-size: clamp(2.125rem, 1.5rem + 2.5vw, var(--font-size-3xl));
     line-height: 1.08;
+}
+
+.checkout__title:focus {
+    outline: none;
+}
+
+.checkout__title:focus-visible {
+    outline: 0.1875rem solid var(--color-ink);
 }
 
 .checkout__back {

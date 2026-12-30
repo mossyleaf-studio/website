@@ -3,6 +3,7 @@ import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } fr
 import { useI18n } from 'vue-i18n';
 import { usePricing } from '../../../application/usePricing.js';
 import { issueNotices } from '../../../i18n/cartNotices.js';
+import { focusAfterRetry } from '../../composables/focusAfterRetry.js';
 import CartLine from '../components/orders/CartLine.vue';
 import Notice from '../components/shared/Notice.vue';
 import OrderSummary from '../components/orders/OrderSummary.vue';
@@ -22,6 +23,7 @@ const issues = ref([]);
 const refused = ref([]);
 const unreserved = ref(null);
 const heading = ref(null);
+const retryButton = ref(null);
 let timer = null;
 let priced = null;
 
@@ -73,9 +75,10 @@ function changeQuantity(sku, quantity) {
     cart.setQuantity(sku, quantity);
 }
 
-function retry() {
+async function retry() {
     unreserved.value = null;
-    ask();
+    await ask();
+    await focusAfterRetry(retryButton, heading);
 }
 
 async function remove(sku) {
@@ -106,7 +109,7 @@ async function remove(sku) {
 
         <Notice v-if="shown" class="cart__notice" tone="error" role="alert" data-test="cart-failure">
             <p>{{ $t(`cart.failure.${shown}`) }}</p>
-            <PillButton class="cart__retry" tone="paper" data-test="cart-retry" @click="retry">{{ $t('cart.failure.retry') }}</PillButton>
+            <PillButton ref="retryButton" class="cart__retry" tone="paper" data-test="cart-retry" @click="retry">{{ $t('cart.failure.retry') }}</PillButton>
         </Notice>
 
         <div v-if="empty" class="cart__empty" data-test="cart-empty">
