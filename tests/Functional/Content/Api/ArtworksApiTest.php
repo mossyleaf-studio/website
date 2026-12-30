@@ -6,6 +6,7 @@ namespace App\Tests\Functional\Content\Api;
 
 use App\Storefront\Application\StorefrontQueries;
 use App\Tests\Support\Json;
+use App\Tests\Support\PngHeader;
 use App\Tests\Support\SharedFiles;
 use App\Tests\Support\SignsInClient;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -60,6 +61,20 @@ final class ArtworksApiTest extends WebTestCase
         $problem = Json::decode((string) $client->getResponse()->getContent());
         self::assertSame('content.image_too_large', Json::string($problem, 'code'));
         self::assertStringContainsString('20', Json::string($problem, 'detail'));
+    }
+
+    public function testALightImageWithHugeDimensionsIsRefusedAndNotStored(): void
+    {
+        $client = self::signedInClient();
+        $path = (string) tempnam(sys_get_temp_dir(), 'artwork');
+        file_put_contents($path, PngHeader::declaring(10000, 10000));
+
+        $client->request('POST', '/api/admin/artworks', files: ['image' => new UploadedFile($path, 'huge.png', 'image/png', test: true)], server: ['HTTP_ACCEPT' => 'application/json']);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame('content.image_too_large', Json::string(Json::decode((string) $client->getResponse()->getContent()), 'code'));
+        $client->jsonRequest('GET', '/api/admin/artworks');
+        self::assertSame([], Json::decode((string) $client->getResponse()->getContent()));
     }
 
     public function testOnlyOneArtworkIsFeaturedAtATime(): void

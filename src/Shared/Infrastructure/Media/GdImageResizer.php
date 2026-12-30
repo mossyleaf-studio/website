@@ -6,6 +6,7 @@ namespace App\Shared\Infrastructure\Media;
 
 use App\Shared\Application\Media\ImageResizer;
 use App\Shared\Application\Media\ResizedImage;
+use App\Shared\Domain\Exception\ImageTooLarge;
 use App\Shared\Domain\Exception\UnsupportedImage;
 
 final readonly class GdImageResizer implements ImageResizer
@@ -42,13 +43,10 @@ final readonly class GdImageResizer implements ImageResizer
     private function open(string $path): \GdImage
     {
         $size = @getimagesize($path);
-        $image = match (false === $size ? null : $size[2]) {
-            \IMAGETYPE_JPEG => @imagecreatefromjpeg($path),
-            \IMAGETYPE_PNG => @imagecreatefrompng($path),
-            \IMAGETYPE_WEBP => @imagecreatefromwebp($path),
-            \IMAGETYPE_AVIF => \function_exists('imagecreatefromavif') ? @imagecreatefromavif($path) : false,
-            default => false,
-        };
+        if (false !== $size && $size[0] * $size[1] > ImageTooLarge::MAX_MEGAPIXELS * 1_000_000) {
+            throw new ImageTooLarge(ImageTooLarge::MAX_MEGABYTES);
+        }
+        $image = $this->decode($path, false === $size ? null : $size[2]);
         if (!$image instanceof \GdImage) {
             throw new UnsupportedImage();
         }
@@ -57,5 +55,16 @@ final readonly class GdImageResizer implements ImageResizer
         }
 
         return $image;
+    }
+
+    private function decode(string $path, ?int $type): \GdImage|false
+    {
+        return match ($type) {
+            \IMAGETYPE_JPEG => @imagecreatefromjpeg($path),
+            \IMAGETYPE_PNG => @imagecreatefrompng($path),
+            \IMAGETYPE_WEBP => @imagecreatefromwebp($path),
+            \IMAGETYPE_AVIF => \function_exists('imagecreatefromavif') ? @imagecreatefromavif($path) : false,
+            default => false,
+        };
     }
 }

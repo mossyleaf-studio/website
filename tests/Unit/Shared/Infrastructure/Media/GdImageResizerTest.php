@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Shared\Infrastructure\Media;
 
+use App\Shared\Domain\Exception\ImageTooLarge;
+use App\Shared\Domain\Exception\UnsupportedImage;
 use App\Shared\Infrastructure\Media\GdImageResizer;
+use App\Tests\Support\PngHeader;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -44,6 +47,24 @@ final class GdImageResizerTest extends TestCase
         $image = imagecreatefromstring($resized->bytes);
         self::assertInstanceOf(\GdImage::class, $image);
         self::assertGreaterThan(0xB0, (imagecolorat($image, 20, 10) >> 16) & 0xFF);
+    }
+
+    /** @return iterable<string, array{int, int, class-string<\Throwable>}> */
+    public static function declaredSizes(): iterable
+    {
+        yield 'exactly 50 megapixels' => [10000, 5000, UnsupportedImage::class];
+        yield 'one pixel over' => [16666667, 3, ImageTooLarge::class];
+    }
+
+    /** @param class-string<\Throwable> $refusal */
+    #[DataProvider('declaredSizes')]
+    public function testAnImageIsRefusedForItsDimensionsOnlyOverFiftyMegapixels(int $width, int $height, string $refusal): void
+    {
+        file_put_contents($this->file, PngHeader::declaring($width, $height));
+
+        $this->expectException($refusal);
+
+        new GdImageResizer()->resize($this->file);
     }
 
     private static function redPicture(bool $trueColor): \GdImage
