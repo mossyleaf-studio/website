@@ -13,7 +13,7 @@
         "doctrine/doctrine-bundle": "^3.3",
         "doctrine/doctrine-migrations-bundle": "^4.0",
         "doctrine/orm": "^3.7",
-        "league/commonmark": "^2.11.1",
+        "league/commonmark": "^2.13.0",
         "mossyleaf-studio/sign-in-bundle": "^1.0",
         "pentatrion/vite-bundle": "^8.2",
         "phpdocumentor/reflection-docblock": "^6.0",
