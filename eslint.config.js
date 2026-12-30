@@ -45,10 +45,7 @@ const requests = (until) => ({ lifts: 'infrastructure', reason: `Sends its reque
 
 export const exceptions = {
     'assets/vue/presentation/admin/components/layout/AccountMenu.vue': { lifts: 'infrastructure', reason: 'Reads the session the server embedded in the page: a composable would only forward the call.' },
-    'assets/vue/presentation/site/components/orders/CheckoutForm.vue': requests('#100'),
     'assets/vue/presentation/site/components/contact/ContactForm.vue': requests('#101'),
-    'assets/vue/presentation/site/pages/CartPage.vue': requests('#100'),
-    'assets/vue/presentation/site/pages/CheckoutPage.vue': requests('#100'),
     'assets/vue/presentation/site/pages/OrderPage.vue': requests('#101'),
     'assets/vue/admin/router.js': { lifts: 'presentation', reason: 'The router names the page of each route.' },
 };

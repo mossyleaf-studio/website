@@ -2,8 +2,8 @@
 import { CircleAlert, LockKeyhole } from '@lucide/vue';
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { addressAdvice, addressQuery, looksUp } from '../../../../domain/addresses.js';
-import { postJson } from '../../../../infrastructure/http.js';
+import { useAddressLookup } from '../../../../application/useAddressLookup.js';
+import { looksUp } from '../../../../domain/addresses.js';
 import { CHECKOUT_LIMITS, checkoutErrors, emptyDelivery, firstInvalid, needsRegion } from '../../../../domain/checkoutValidation.js';
 import { formatPrice } from '../../../../i18n/money.js';
 import AddressField from './AddressField.vue';
@@ -28,7 +28,7 @@ const emit = defineEmits(['submit']);
 const { t, locale } = useI18n();
 const form = reactive(emptyDelivery());
 const errors = ref({});
-const advice = ref(null);
+const { advice, suggest, verify: check, forget } = useAddressLookup(props.addressesUrl);
 
 watch(
     () => ({ ...form, country: country.value }),
@@ -37,13 +37,10 @@ watch(
         if (changed.length) errors.value = Object.fromEntries(Object.entries(errors.value).filter(([field]) => !changed.includes(field)));
         if (current.country !== previous.country) recheck('postalCode');
         if ([...ADDRESS, 'country'].some((field) => current[field] !== previous[field])) {
-            advice.value = null;
-            verified = null;
+            forget();
         }
     },
 );
-
-let verified = null;
 
 function recheck(field) {
     if (form[field].trim() === '') return;
@@ -52,24 +49,11 @@ function recheck(field) {
     errors.value = error ? { ...others, [field]: error } : others;
 }
 
-async function lookUp() {
-    const query = looksUp(country.value) ? addressQuery(form) : null;
-    if (query === null) return null;
-    try {
-        return (await postJson(props.addressesUrl, { query }))?.suggestions ?? null;
-    } catch {
-        return null;
-    }
-}
+const find = () => suggest(form, country.value);
 
-const suggest = async () => (await lookUp()) ?? [];
-
-async function verify() {
-    const query = addressQuery(form);
-    if (query === verified || ADDRESS.some((field) => form[field].trim() === '' || field in errors.value)) return;
-    verified = query;
-    const found = await lookUp();
-    if (found !== null && verified === query) advice.value = addressAdvice(form, found);
+function verify() {
+    if (ADDRESS.some((field) => form[field].trim() === '' || field in errors.value)) return;
+    check(form, country.value);
 }
 
 function left({ target }) {
@@ -134,7 +118,7 @@ defineExpose({ showErrors });
 
         <fieldset class="checkout-form__group">
             <legend class="checkout-form__legend">{{ $t('checkout.delivery') }}</legend>
-            <AddressField :id="id('line1')" v-model="form.line1" :label="$t('checkout.line1')" :hint="looksUp(country) ? $t('checkout.address.hint') : null" :error="errorText('line1')" :find="suggest" @choose="Object.assign(form, $event)" />
+            <AddressField :id="id('line1')" v-model="form.line1" :label="$t('checkout.line1')" :hint="looksUp(country) ? $t('checkout.address.hint') : null" :error="errorText('line1')" :find="find" @choose="Object.assign(form, $event)" />
             <SiteField v-slot="{ control }" :id="id('line2')" :label="$t('checkout.line2')" :error="errorText('line2')">
                 <input v-bind="control" v-model="form.line2" type="text" name="line2" autocomplete="shipping address-line2" inputmode="text" enterkeyhint="next" />
             </SiteField>

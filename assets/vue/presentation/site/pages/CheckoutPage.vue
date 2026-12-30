@@ -2,13 +2,11 @@
 import { ChevronDown } from '@lucide/vue';
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ApiError } from '../../../domain/apiError.js';
-import { postJson } from '../../../infrastructure/http.js';
-import { pricedLines } from '../../../domain/cart.js';
+import { usePlaceOrder } from '../../../application/usePlaceOrder.js';
+import { usePricing } from '../../../application/usePricing.js';
 import { issueNotices } from '../../../i18n/cartNotices.js';
-import { orderPayload, serverErrors } from '../../../domain/checkoutValidation.js';
+import { orderPayload } from '../../../domain/checkoutValidation.js';
 import { formatPrice } from '../../../i18n/money.js';
-import { chosenCountry } from '../../../domain/shipping.js';
 import CheckoutForm from '../components/orders/CheckoutForm.vue';
 import Notice from '../components/shared/Notice.vue';
 import OrderSummary from '../components/orders/OrderSummary.vue';
@@ -21,12 +19,20 @@ const props = defineProps({
 
 const { t, locale } = useI18n();
 const cart = inject('cart');
-const quote = ref(null);
-const pending = ref(false);
-const quoteFailure = ref(null);
+const reservation = inject('reservation');
+const placedOrder = inject('placedOrder');
+
+let active = true;
+const leaveForTheCart = () => {
+    if (!active) return;
+    reservation.carry();
+    window.Turbo ? window.Turbo.visit(props.data.cartUrl, { action: 'replace' }) : window.location.replace(props.data.cartUrl);
+};
+
+const { country, request, quote, lines, pending, failure: quoteFailure, price } = usePricing(cart, reservation, props.data, { emptied: leaveForTheCart });
+const { sending, place: send, reopen } = usePlaceOrder(placedOrder, props.data.ordersUrl);
 const failure = ref(null);
 const outdated = ref(null);
-const sending = ref(false);
 const open = ref(false);
 const form = ref(null);
 const notice = ref(null);
@@ -34,44 +40,17 @@ const placedUrl = ref(null);
 const returned = ref(false);
 const waitingUrl = ref(null);
 
-const stored = computed(() => cart.cart.value);
-const country = computed({
-    get: () => chosenCountry(stored.value.country, props.data.countries, props.data.defaultCountry),
-    set: (code) => cart.setCountry(code),
-});
-const request = computed(() => JSON.stringify({ lines: stored.value.lines.map(({ sku, quantity }) => ({ sku, quantity })), country: country.value, cart: cart.id.value ?? undefined }));
-const lines = computed(() => (quote.value ? pricedLines(stored.value, quote.value) : []));
 const zone = computed(() => quote.value?.shipping?.zone ?? null);
 const payable = computed(() => quote.value !== null && quote.value.deliverable && !pending.value && quoteFailure.value === null);
 const total = computed(() => (quote.value ? formatPrice(quote.value.total, locale.value) : ''));
 
-let active = true;
-const leaveForTheCart = () => {
-    if (!active) return;
-    cart.carry();
-    window.Turbo ? window.Turbo.visit(props.data.cartUrl, { action: 'replace' }) : window.location.replace(props.data.cartUrl);
-};
-
 async function ask() {
     pending.value = true;
-    await cart.settled();
-    const sent = request.value;
+    await reservation.settled();
     quoteFailure.value = null;
-    if (stored.value.lines.length === 0) return leaveForTheCart();
+    if (cart.cart.value.lines.length === 0) return leaveForTheCart();
 
-    try {
-        const answer = await postJson(props.data.quoteUrl, JSON.parse(sent));
-        if (sent !== request.value) return;
-        if (answer.lines.length === 0) return leaveForTheCart();
-        quote.value = answer;
-        cart.settle(answer);
-        pending.value = false;
-        return answer;
-    } catch (error) {
-        if (sent !== request.value) return;
-        quoteFailure.value = error instanceof ApiError && error.status === 429 ? 'tooMany' : 'other';
-        pending.value = false;
-    }
+    return price();
 }
 
 watch(request, (current, previous) => {
@@ -83,7 +62,7 @@ watch(request, (current, previous) => {
 
 function restored(event) {
     if (!event.persisted) return;
-    sending.value = false;
+    reopen();
     returned.value = placedUrl.value !== null;
     ask();
 }
@@ -111,39 +90,23 @@ async function refresh() {
     await showNotice();
 }
 
-function failureOf(error) {
-    if (error instanceof ApiError && error.status === 429) return 'tooMany';
-    return 'payment';
-}
-
 async function place(delivery) {
     if (!payable.value || sending.value) return;
     failure.value = null;
     outdated.value = null;
     returned.value = false;
     waitingUrl.value = null;
-    sending.value = true;
-    try {
-        const placed = await postJson(props.data.ordersUrl, orderPayload(delivery, { lines: stored.value.lines, country: country.value, expectedTotal: quote.value.total, zone: zone.value, cart: cart.id.value }));
-        cart.placed(placed.reference, placed.statusUrl);
-        placedUrl.value = placed.statusUrl;
-        window.location.assign(placed.paymentUrl);
-        return;
-    } catch (error) {
-        sending.value = false;
-        const fields = error instanceof ApiError && error.status === 422 ? serverErrors(error.violations) : {};
-        if (Object.keys(fields).length) return form.value.showErrors(fields);
-        if (error instanceof ApiError && error.code === 'sales.empty_cart') return leaveForTheCart();
-        if (error instanceof ApiError && error.code === 'sales.order_awaiting_payment') {
-            waitingUrl.value = cart.placedUrl();
-            failure.value = 'waiting';
-        } else if (error instanceof ApiError && (error.status === 409 || error.status === 422)) {
-            return refresh();
-        } else {
-            failure.value = failureOf(error);
-        }
-        await showNotice();
+    const result = await send(orderPayload(delivery, { lines: cart.cart.value.lines, country: country.value, expectedTotal: quote.value.total, zone: zone.value, cart: reservation.id.value }));
+    if (result.outcome === 'placed') {
+        placedUrl.value = result.statusUrl;
+        return window.location.assign(result.paymentUrl);
     }
+    if (result.outcome === 'fields') return form.value.showErrors(result.fields);
+    if (result.outcome === 'empty') return leaveForTheCart();
+    if (result.outcome === 'outdated') return refresh();
+    if (result.outcome === 'waiting') waitingUrl.value = result.statusUrl;
+    failure.value = result.outcome;
+    await showNotice();
 }
 </script>
 

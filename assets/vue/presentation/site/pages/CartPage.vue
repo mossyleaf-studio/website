@@ -1,11 +1,8 @@
 <script setup>
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ApiError } from '../../../domain/apiError.js';
-import { postJson } from '../../../infrastructure/http.js';
-import { pricedLines } from '../../../domain/cart.js';
+import { usePricing } from '../../../application/usePricing.js';
 import { issueNotices } from '../../../i18n/cartNotices.js';
-import { chosenCountry } from '../../../domain/shipping.js';
 import CartLine from '../components/orders/CartLine.vue';
 import Notice from '../components/shared/Notice.vue';
 import OrderSummary from '../components/orders/OrderSummary.vue';
@@ -19,24 +16,17 @@ const DEBOUNCE = 300;
 
 const { t, locale } = useI18n();
 const cart = inject('cart');
-const quote = ref(null);
+const reservation = inject('reservation');
+const { country, request, quote, lines, pending, failure, price } = usePricing(cart, reservation, props.data);
 const issues = ref([]);
-const failure = ref(null);
 const refused = ref([]);
 const unreserved = ref(null);
-const pending = ref(false);
 const heading = ref(null);
 let timer = null;
 let priced = null;
 
 const stored = computed(() => cart.cart.value);
-const country = computed({
-    get: () => chosenCountry(stored.value.country, props.data.countries, props.data.defaultCountry),
-    set: (code) => cart.setCountry(code),
-});
-const request = computed(() => JSON.stringify({ lines: stored.value.lines.map(({ sku, quantity }) => ({ sku, quantity })), country: country.value, cart: cart.id.value ?? undefined }));
 const empty = computed(() => stored.value.lines.length === 0);
-const lines = computed(() => (quote.value ? pricedLines(stored.value, quote.value) : []));
 const units = computed(() => cart.units.value);
 
 const notices = computed(() => issueNotices([...issues.value, ...refused.value], t, locale.value));
@@ -46,28 +36,18 @@ async function ask() {
     clearTimeout(timer);
     failure.value = null;
     pending.value = !empty.value;
-    const reserved = await cart.sync();
+    const reserved = await reservation.sync();
     if (reserved.failure) unreserved.value = reserved.failure;
     else if (reserved.issues.length) refused.value = reserved.issues;
-    const sent = request.value;
     if (empty.value) {
         pending.value = false;
         issues.value = [];
         return;
     }
-
-    try {
-        const answer = await postJson(props.data.quoteUrl, JSON.parse(sent));
-        if (sent !== request.value) return;
-        quote.value = answer;
+    await price((answer) => {
         issues.value = answer.issues;
-        cart.settle(answer);
         priced = request.value;
-    } catch (error) {
-        if (sent !== request.value) return;
-        failure.value = error instanceof ApiError && error.status === 429 ? 'tooMany' : 'other';
-    }
-    pending.value = false;
+    });
 }
 
 watch(request, (current) => {
@@ -78,7 +58,7 @@ watch(request, (current) => {
 });
 
 onMounted(async () => {
-    await cart.settled();
+    await reservation.settled();
     ask();
 });
 onBeforeUnmount(() => clearTimeout(timer));
@@ -101,7 +81,7 @@ function retry() {
 async function remove(sku) {
     changed();
     cart.remove(sku);
-    cart.sync();
+    reservation.sync();
     await nextTick();
     heading.value?.focus();
 }

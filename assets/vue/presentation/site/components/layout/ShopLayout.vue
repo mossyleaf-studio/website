@@ -16,8 +16,8 @@ defineProps({
 });
 
 const { t, locale } = useI18n();
-const cart = inject('cart');
-const stockAlert = computed(() => issueNotices(cart.alert.value, t, locale.value));
+const reservation = inject('reservation');
+const stockAlert = computed(() => issueNotices(reservation.alert.value, t, locale.value));
 const draft = computed(() => Object.fromEntries(['region', 'title', 'text', 'shop', 'note', 'admin'].map((key) => [key, t(`draft.${key}`)])));
 </script>
 
