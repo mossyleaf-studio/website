@@ -16,6 +16,7 @@ import PageHeader from '../../ui/PageHeader.vue';
 import StatusBadge from '../../ui/StatusBadge.vue';
 import { ApiError } from '../../../domain/apiError.js';
 import { useSavedTick } from '../../composables/useSavedTick.js';
+import { useLoad } from '../../../application/useLoad.js';
 import { useFormDirty } from '../../../application/useFormDirty.js';
 import { useToast } from '../../../application/useToast.js';
 import { intlLocale } from '../../../i18n/locale.js';
@@ -23,7 +24,7 @@ import ProductPhotos from '../components/products/ProductPhotos.vue';
 import { LIMITS } from '../../../domain/limits.js';
 import { formatPrice } from '../../../i18n/money.js';
 import { pickState } from '../../../domain/products.js';
-import { useProducts } from '../../../admin/useShop.js';
+import { useProducts } from '../../../application/useProducts.js';
 
 const props = defineProps({
     id: { type: String, required: true },
@@ -35,15 +36,7 @@ const toast = useToast();
 const route = useRoute();
 const { products, load, describe, show, hide, pick, unpick } = useProducts();
 
-const loaded = ref(false);
-const failed = ref(false);
-
-function fetchProducts() {
-    failed.value = false;
-    load().then(() => { loaded.value = true; }, () => { failed.value = true; });
-}
-
-fetchProducts();
+const { loaded, failed, fetch: fetchProducts } = useLoad(load);
 
 const product = computed(() => products.value.find((candidate) => candidate.id === props.id) ?? null);
 

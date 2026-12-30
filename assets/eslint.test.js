@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ESLint } from 'eslint';
 import { expect, test } from 'vitest';
-import { exceptions } from '../eslint.config.js';
+import { exceptions, wideComposables } from '../eslint.config.js';
 
 const root = new URL('..', import.meta.url);
 const eslint = new ESLint({ cwd: fileURLToPath(root) });
@@ -83,4 +83,30 @@ test.each(Object.entries(exceptions))('the exception of %s has a reason and is s
 
     expect(found.some((message) => message.message.includes(`from ${lifts}/`))).toBe(true);
     expect(await lint(readFileSync(new URL(file, root), 'utf8'), file)).toEqual([]);
+}, 30000);
+
+const returning = (count) => `{ ${Array.from({ length: count }, (_, index) => `m${index}: 1`).join(', ')} }`;
+const shapes = [
+    (members) => `export function useX() { return ${members}; }`,
+    (members) => `export const useX = () => (${members});`,
+    (members) => `export const useX = () => { return ${members}; };`,
+];
+
+test.each(['application', 'infrastructure', 'presentation/composables', 'admin', 'site'])('a composable of %s/ returns at most 10 members', async (folder) => {
+    for (const shape of shapes) {
+        expect(await lint(shape(returning(11)), `assets/vue/${folder}/a.js`)).toHaveLength(1);
+        expect(await lint(shape(returning(10)), `assets/vue/${folder}/a.js`)).toEqual([]);
+    }
+}, 30000);
+
+test.each(Object.entries(wideComposables))('the wide composable %s has a reason, is still needed and keeps the other rules', async (file, reason) => {
+    expect(reason).toBeTruthy();
+    expect(existsSync(new URL(file, root))).toBe(true);
+    const code = readFileSync(new URL(file, root), 'utf8');
+    const unlisted = file.replace(/(\.\w+)$/, 'Unlisted$1');
+
+    expect((await lint(code, unlisted)).some((message) => message.message.includes('at most 10 members'))).toBe(true);
+    expect(await lint(code, file)).toEqual([]);
+    expect(await lint("import '../presentation/x.js';", file)).toHaveLength(1);
+    expect(await lint("const a = {}; a.value = await api.get('/x');", file)).toHaveLength(1);
 }, 30000);

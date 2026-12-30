@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue';
 import { useApi } from '../infrastructure/useApi.js';
 import { currentLanguage } from '../i18n/locale.js';
-import { orderQueue } from './orderQueue.js';
+import { orderQueue } from '../application/orderQueue.js';
 import { aboutHref, noteHref, shopHref } from '../domain/publication.js';
 
 const TEXTS = '/api/admin/texts';

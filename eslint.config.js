@@ -10,6 +10,15 @@ const awaitedGet = {
     message: 'Load through useApi().load, which drops stale answers; never assign an awaited get() to .value.',
 };
 
+const membersGuard = {
+    selector: ":matches(FunctionDeclaration[id.name=/^use[A-Z]/] > BlockStatement > ReturnStatement, VariableDeclarator[id.name=/^use[A-Z]/] > ArrowFunctionExpression, VariableDeclarator[id.name=/^use[A-Z]/] > ArrowFunctionExpression > BlockStatement > ReturnStatement) > ObjectExpression[properties.length>10]",
+    message: 'A use* composable returns at most 10 members: split it by concern.',
+};
+
+export const wideComposables = {
+    'assets/vue/site/useCart.js': 'the lines, pricing and notices of the cart, split in #100',
+};
+
 const folder = (name) => ({ regex: `(^|/)${name}/`, message: `Nothing here imports from ${name}/ (see « Layers » in docs/guides/frontend.md).` });
 
 const directions = {
@@ -44,12 +53,12 @@ export const exceptions = {
     'assets/vue/admin/router.js': { lifts: 'presentation', reason: 'The router names the page of each route.' },
 };
 
-function imports(names) {
+function imports(names, guards = [membersGuard]) {
     const patterns = names.map((name) => directions[name]);
 
     return {
         'no-restricted-imports': ['error', { patterns }],
-        'no-restricted-syntax': ['error', awaitedGet, ...patterns.map(({ regex, message }) => ({
+        'no-restricted-syntax': ['error', awaitedGet, ...guards, ...patterns.map(({ regex, message }) => ({
             selector: `ImportExpression[source.value=/${regex.replaceAll('/', '\\u002F')}/]`,
             message,
         }))],
@@ -62,11 +71,11 @@ const zoneBlocks = Object.entries(zones).map(([zone, names]) => ({
     rules: imports(names),
 }));
 
-const exceptionBlocks = Object.entries(exceptions).map(([file, { lifts }]) => {
-    const zone = Object.keys(zones).filter((name) => file.startsWith(`${name}/`)).sort((a, b) => b.length - a.length)[0];
+const zoneOf = (file) => Object.keys(zones).filter((name) => file.startsWith(`${name}/`)).sort((a, b) => b.length - a.length)[0];
 
-    return { files: [file], rules: imports(zones[zone].filter((name) => name !== lifts)) };
-});
+const exceptionBlocks = Object.entries(exceptions).map(([file, { lifts }]) => ({ files: [file], rules: imports(zones[zoneOf(file)].filter((name) => name !== lifts)) }));
+
+const wideBlocks = Object.keys(wideComposables).map((file) => ({ files: [file], rules: imports(zones[zoneOf(file)], []) }));
 
 const inputLike = '^(input|select|textarea|Base(Select|MoneyField|Checkbox|Switch)|LocalizedField|RichTextField)$';
 const indexKeyedRow = "VElement:has(> VStartTag:has(VAttribute[key.name.name='for']):has(VAttribute[key.argument.name='key'][value.expression.name=/^(index|i|idx)$/]))";
@@ -102,6 +111,7 @@ export default [
     },
     ...zoneBlocks,
     ...exceptionBlocks,
+    ...wideBlocks,
     {
         files: ['assets/vue/infrastructure/**/*.js'],
         rules: { 'no-restricted-globals': 'off' },

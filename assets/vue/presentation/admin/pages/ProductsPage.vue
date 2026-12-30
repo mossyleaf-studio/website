@@ -27,7 +27,9 @@ import { formatPrice } from '../../../i18n/money.js';
 import { canShift, collectionLabel, completeness, filterProducts, pageFromQuery, pickSkip, placePage, totalStock, unpickSkip } from '../../../domain/products.js';
 import { useReorder } from '../../composables/useReorder.js';
 import { useSelection } from '../../composables/useSelection.js';
-import { useCategories, useCollections, useProducts } from '../../../admin/useShop.js';
+import { useCategories } from '../../../application/useCategories.js';
+import { useCollections } from '../../../application/useCollections.js';
+import { useProducts } from '../../../application/useProducts.js';
 
 const GAP_ICONS = { noPhoto: ImageOff, frenchMissing: Languages };
 const { t } = useI18n();
