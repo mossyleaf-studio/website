@@ -7,6 +7,7 @@ namespace App\Content\Infrastructure\Persistence\Doctrine;
 use App\Content\Domain\PublishedSite;
 use App\Content\Domain\PublishedSiteRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Query;
 
 final readonly class DoctrinePublishedSiteRepository implements PublishedSiteRepository
 {
@@ -16,7 +17,12 @@ final readonly class DoctrinePublishedSiteRepository implements PublishedSiteRep
 
     public function current(): ?PublishedSite
     {
-        return $this->entityManager->getRepository(PublishedSite::class)->findOneBy([]);
+        $query = $this->entityManager->getRepository(PublishedSite::class)->createQueryBuilder('s')->getQuery();
+
+        /** @var PublishedSite|null $site */
+        $site = $query->setHint(Query::HINT_REFRESH, true)->getOneOrNullResult();
+
+        return $site;
     }
 
     public function add(PublishedSite $site): void
