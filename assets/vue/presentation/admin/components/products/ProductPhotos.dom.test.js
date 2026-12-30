@@ -3,7 +3,8 @@ import { createApp, h } from 'vue';
 import { TooltipProvider } from 'reka-ui';
 import ProductPhotos from './ProductPhotos.vue';
 import { i18n } from '../../../../i18n/index.js';
-import { useProducts } from '../../../../admin/useShop.js';
+import { useProductPhotos } from '../../../../application/useProductPhotos.js';
+import { useProducts } from '../../../../application/useProducts.js';
 import { useToast, resetToastsForTests } from '../../../../application/useToast.js';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -26,7 +27,8 @@ async function open() {
         });
     });
     window.matchMedia = () => ({ matches: true });
-    const { products, load, deletePhoto } = useProducts();
+    const { products, load } = useProducts();
+    const { deletePhoto } = useProductPhotos();
     products.value = [];
     await load();
     products.value = [product('abc')];

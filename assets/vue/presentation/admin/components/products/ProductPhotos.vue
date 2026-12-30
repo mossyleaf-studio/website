@@ -10,7 +10,7 @@ import EmptyState from '../../../ui/EmptyState.vue';
 import IconButton from '../../../ui/IconButton.vue';
 import { useToast } from '../../../../application/useToast.js';
 import { ignoreUnavailable } from '../../../composables/unavailableClick.js';
-import { useProducts } from '../../../../admin/useShop.js';
+import { useProductPhotos } from '../../../../application/useProductPhotos.js';
 
 const props = defineProps({
     product: { type: Object, required: true },
@@ -18,7 +18,7 @@ const props = defineProps({
 
 const { t } = useI18n();
 const toast = useToast();
-const { uploadPhoto, deletePhoto, reorderPhotos, shownPhotos } = useProducts();
+const { uploadPhoto, deletePhoto, reorderPhotos, shownPhotos } = useProductPhotos();
 
 const photos = ref([]);
 const sending = ref(0);

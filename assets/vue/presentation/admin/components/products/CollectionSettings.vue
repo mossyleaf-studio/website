@@ -15,7 +15,7 @@ import { useFormDirty } from '../../../../application/useFormDirty.js';
 import { useToast } from '../../../../application/useToast.js';
 import { LIMITS } from '../../../../domain/limits.js';
 import { bulkProgress } from '../../../composables/useSelection.js';
-import { useCollections } from '../../../../admin/useShop.js';
+import { useCollections } from '../../../../application/useCollections.js';
 
 const open = defineModel('open', { type: Boolean, required: true });
 
@@ -50,15 +50,12 @@ const changed = (collection) => labels[collection.id].en !== collection.label ||
 const { dirty } = useFormDirty(() => open.value && collections.value.some(changed));
 
 async function move(index, offset) {
-    const before = collections.value;
-    const list = [...before];
+    const list = [...collections.value];
     const [collection] = list.splice(index, 1);
     list.splice(index + offset, 0, collection);
-    collections.value = list;
     moving.value = true;
-    const saved = await toast.attempt(() => reorder(list.map((item) => item.id)));
+    await toast.attempt(() => reorder(list.map((item) => item.id)));
     moving.value = false;
-    if (!saved) collections.value = before;
     await nextTick();
     const [up, down] = form.value.querySelectorAll(`[data-collection="${collection.id}"] .collection-names__moves button`);
     const [pressed, other] = offset < 0 ? [up, down] : [down, up];
