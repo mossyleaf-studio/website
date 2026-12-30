@@ -15,9 +15,7 @@ const membersGuard = {
     message: 'A use* composable returns at most 10 members: split it by concern.',
 };
 
-export const wideComposables = {
-    'assets/vue/site/useCart.js': 'the lines, pricing and notices of the cart, split in #100',
-};
+export const wideComposables = {};
 
 const folder = (name) => ({ regex: `(^|/)${name}/`, message: `Nothing here imports from ${name}/ (see « Layers » in docs/guides/frontend.md).` });
 
