@@ -18,7 +18,7 @@ class Kernel extends BaseKernel
     {
         parent::boot();
 
-        if (!class_exists(self::PRE_CONTEXT_SECURITY_USER, false)) {
+        if (!class_exists(self::PRE_CONTEXT_SECURITY_USER)) {
             class_alias(SecurityUser::class, self::PRE_CONTEXT_SECURITY_USER);
         }
     }

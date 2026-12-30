@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Identity\Infrastructure\Security;
 
 use App\Identity\Infrastructure\Security\SecurityUser;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Uid\Ulid;
@@ -12,6 +13,7 @@ use Symfony\Component\Uid\Ulid;
 final class PreContextSessionTest extends KernelTestCase
 {
     #[Test]
+    #[RunInSeparateProcess]
     public function aSessionStoredUnderTheOldClassNameStillSignsTheUserIn(): void
     {
         self::bootKernel();
