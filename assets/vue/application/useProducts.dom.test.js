@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { effectScope } from 'vue';
-import { useProducts } from './useShop.js';
+import { useProducts } from './useProducts.js';
 
 const ORDER = '/api/admin/products/order';
 const settle = () => new Promise((resolve) => setTimeout(resolve));
