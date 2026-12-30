@@ -1,6 +1,6 @@
 <script setup>
 import { ArrowLeft, CircleAlert, Copy, ExternalLink, PackageX, FlaskConical } from '@lucide/vue';
-import { computed, nextTick, useTemplateRef } from 'vue';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../ui/BaseButton.vue';
 import BaseCard from '../../ui/BaseCard.vue';
@@ -26,17 +26,7 @@ const props = defineProps({
 const { t } = useI18n();
 const toast = useToast();
 const { orders, load } = useOrders();
-const { loaded, failed, fetch: reload } = useLoad(load);
-
-const root = useTemplateRef('root');
-
-async function retry() {
-    await reload();
-    await nextTick();
-    const again = root.value?.querySelector('[data-test="order-failed"] button');
-    if (again) again.focus();
-    else if (document.activeElement === document.body) root.value?.querySelector('a')?.focus();
-}
+const { loaded, failed, loading, fetch: reload } = useLoad(load);
 
 const order = computed(() => orders.value.find((candidate) => candidate.id === props.id) ?? null);
 
@@ -65,7 +55,7 @@ async function copyAddress() {
 </script>
 
 <template>
-    <div ref="root" class="order-page" data-test="order-page">
+    <div class="order-page" data-test="order-page">
         <PageHeader v-if="order" wrapping :title="order.reference" :subtitle="actions.includes('checkPayment') ? t('admin.order.checkPayment.hint') : null">
             <template #back><RouterLink :to="{ name: 'orders' }"><ArrowLeft size="0.875rem" aria-hidden="true" />{{ t('admin.order.back') }}</RouterLink></template>
             <template #badges>
@@ -77,7 +67,7 @@ async function copyAddress() {
         <RouterLink v-else class="order-page__back" :to="{ name: 'orders' }"><ArrowLeft size="0.875rem" aria-hidden="true" />{{ t('admin.order.back') }}</RouterLink>
 
         <EmptyState v-if="failed && !order" :icon="CircleAlert" :title="t('admin.order.loadFailed')" :hint="t('common.error')" data-test="order-failed">
-            <BaseButton variant="secondary" @click="retry">{{ t('admin.retry') }}</BaseButton>
+            <BaseButton variant="secondary" :loading="loading" data-focus-after="main" @click="reload">{{ t('admin.retry') }}</BaseButton>
         </EmptyState>
 
         <p v-else-if="!loaded && !order" class="order-page__hint" role="status">{{ t('admin.orders.loading') }}</p>

@@ -21,7 +21,7 @@ import { useConventions } from '../../../application/useConventions.js';
 const { t } = useI18n();
 const toast = useToast();
 const { conventions, load, remove, show, hide } = useConventions();
-const { loaded, failed, fetch } = useLoad(load);
+const { loaded, failed, loading, fetch } = useLoad(load);
 const deletion = useDeletion(toast);
 const root = ref(null);
 
@@ -74,7 +74,7 @@ function confirmRemove(convention) {
 
         <BaseCard v-if="failed && !conventions.length">
             <EmptyState :icon="CircleAlert" :title="t('admin.conventions.loadFailed')" :hint="t('common.error')">
-                <BaseButton variant="secondary" @click="fetch">{{ t('admin.retry') }}</BaseButton>
+                <BaseButton variant="secondary" :loading="loading" data-focus-after="main" @click="fetch">{{ t('admin.retry') }}</BaseButton>
             </EmptyState>
         </BaseCard>
 

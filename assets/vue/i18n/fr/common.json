@@ -5,5 +5,6 @@
     "close": "Fermer",
     "choose": "Choisir…",
     "error": "Une erreur est survenue. Réessayez.",
+    "unreachable": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
     "pageHelp": "Comment ça marche ?"
 }

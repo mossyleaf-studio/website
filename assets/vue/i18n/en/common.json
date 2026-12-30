@@ -5,5 +5,6 @@
     "close": "Close",
     "choose": "Choose…",
     "error": "Something went wrong. Try again.",
+    "unreachable": "The server could not be reached. Check your connection and try again.",
     "pageHelp": "How does it work?"
 }
