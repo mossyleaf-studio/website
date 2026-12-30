@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Content;
 
+use App\Content\Application\ContentQueries;
 use App\Content\Application\DraftFiles;
 use App\Content\Application\PublishedSiteFiles;
 use App\Content\Domain\Artwork;
 use App\Content\Domain\ArtworkRepository;
+use App\Content\Domain\LinkRepository;
+use App\Content\Domain\Logo;
 use App\Content\Domain\PublicPage;
 use App\Content\Domain\PublishedSite;
 use App\Content\Domain\PublishedSiteRepository;
@@ -81,6 +84,38 @@ final class PublicationMediaTest extends WebTestCase
         }
 
         $client->request('GET', "/media/artworks/{$file}");
+        self::assertResponseIsSuccessful();
+    }
+
+    public function testALogoRemovedWhileThePublicationReadsTheDraftKeepsItsFile(): void
+    {
+        $client = self::signedInClient();
+        $container = self::getContainer();
+        $id = new Ulid();
+        $image = $container->get(ImageResizer::class)->resize(\dirname(__DIR__, 2).'/Fixtures/large-fern.png');
+        $file = $container->get(ImageStorage::class)->store($id, $image);
+        $text = SiteText::initial();
+        $text->useLogo(new Logo($file, $image->width, $image->height));
+        $container->get(SiteTextRepository::class)->save($text);
+        $container->get(EntityManagerInterface::class)->flush();
+
+        $removals = 0;
+        $links = self::createStub(LinkRepository::class);
+        $links->method('all')->willReturnCallback(static function () use ($container, &$removals): array {
+            if (0 === $removals) {
+                $removals = $container->get(Connection::class)->executeStatement('UPDATE site_text SET logo_file = NULL, logo_width = NULL, logo_height = NULL');
+            }
+
+            return [];
+        });
+        $container->set(LinkRepository::class, $links);
+
+        $client->jsonRequest('POST', '/api/admin/publication', ['page' => 'note']);
+        self::assertResponseIsSuccessful();
+        self::assertSame(1, $removals, 'The logo was never removed.');
+        self::assertSame($file, $container->get(ContentQueries::class)->publicLogoFile());
+
+        $client->request('GET', ImageStorage::URL_PREFIX.$file);
         self::assertResponseIsSuccessful();
     }
 
