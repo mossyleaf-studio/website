@@ -56,6 +56,7 @@ class DesignRulesTest(unittest.TestCase):
             for path in (PAGE, SHARED):
                 self.assertEqual(1, len(self.hits(rule, text, path)), (rule, path))
             self.assertEqual([], self.hits(rule, text, SITE), rule)
+        self.assertEqual([], self.hits("data-table", "<table />", "assets/vue/presentation/ui/DataTable.vue"))
         self.assertEqual([], self.restricted('<BaseModal variant="drawer" />', SITE))
 
     def test_a_script_of_the_admin_is_still_held_to_the_form_rule(self):

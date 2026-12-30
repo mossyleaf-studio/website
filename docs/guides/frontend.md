@@ -6,7 +6,7 @@ Read it before touching `assets/` or `templates/`. The house rules are in [`CLAU
 
 Every `.vue` file is in `assets/vue/presentation/`:
 
-- `presentation/site/` and `presentation/admin/`, one per bundle: the shell (`ShopApp.vue`, `AdminShell.vue`) at the root, pages in `pages/`, components in `components/<context>/` (`layout`, `shared`, `products`, `orders`, `conventions`, `content`, `contact` for the site, `publication` for the admin). `shared` holds what several contexts of that app use.
+- `presentation/site/` and `presentation/admin/`, one per bundle: the shell (`ShopApp.vue`, `AdminShell.vue`) at the root, pages in `pages/`, components in `components/<context>/` (`layout`, `shared`, `products`, `orders`, `conventions`, `content`, `contact` for the site only, `publication` for the admin only). `shared` holds what several contexts of that app use.
 - `presentation/auth/`: the sign-in error page and its layout, flat.
 - `presentation/ui/`: the shared components of the admin, flat.
 
