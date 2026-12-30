@@ -4,26 +4,26 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Sales;
 
-use App\Application\AtomicChange;
-use App\Application\Catalogue\CatalogueQueries;
-use App\Application\Catalogue\ShopVariantView;
-use App\Application\Catalogue\VariantView;
-use App\Application\Sales\CartLine;
-use App\Application\Sales\CartPricer;
-use App\Application\Sales\ConfirmPayment\ConfirmPayment;
-use App\Application\Sales\ConfirmPayment\ConfirmPaymentHandler;
-use App\Application\Sales\EditShippingZone\EditShippingZone;
-use App\Application\Sales\EditShippingZone\EditShippingZoneHandler;
-use App\Application\Sales\PlaceOrder\PlacedOrder;
-use App\Application\Sales\PlaceOrder\PlaceOrder;
-use App\Application\Sales\PlaceOrder\PlaceOrderHandler;
-use App\Domain\Catalogue\ProductRepository;
-use App\Domain\Sales\Delivery;
-use App\Domain\Sales\Order;
-use App\Domain\Sales\OrderRepository;
-use App\Domain\Sales\ReservationRepository;
-use App\Domain\Sales\Zone;
-use App\Domain\Shared\Locale;
+use App\Catalogue\Application\CatalogueQueries;
+use App\Catalogue\Application\ShopVariantView;
+use App\Catalogue\Application\VariantView;
+use App\Catalogue\Domain\ProductRepository;
+use App\Sales\Application\CartLine;
+use App\Sales\Application\CartPricer;
+use App\Sales\Application\ConfirmPayment\ConfirmPayment;
+use App\Sales\Application\ConfirmPayment\ConfirmPaymentHandler;
+use App\Sales\Application\EditShippingZone\EditShippingZone;
+use App\Sales\Application\EditShippingZone\EditShippingZoneHandler;
+use App\Sales\Application\PlaceOrder\PlacedOrder;
+use App\Sales\Application\PlaceOrder\PlaceOrder;
+use App\Sales\Application\PlaceOrder\PlaceOrderHandler;
+use App\Sales\Domain\Delivery;
+use App\Sales\Domain\Order;
+use App\Sales\Domain\OrderRepository;
+use App\Sales\Domain\ReservationRepository;
+use App\Sales\Domain\Zone;
+use App\Shared\Application\AtomicChange;
+use App\Shared\Domain\Locale;
 use App\Tests\Functional\Catalogue\PushesCatalogue;
 use App\Tests\Support\FakeOrderUrls;
 use App\Tests\Support\InMemoryPaymentGateway;
@@ -62,7 +62,7 @@ trait PlacesOrders
         self::zone(Zone::World, 1800, null, true);
     }
 
-    /** @return list<\App\Application\Catalogue\ReplaceCatalogue\PushedProduct> */
+    /** @return list<\App\Catalogue\Application\ReplaceCatalogue\PushedProduct> */
     private static function shopProducts(int $moths, bool $foxA4 = true): array
     {
         return [

@@ -21,10 +21,10 @@ class CheckTest(unittest.TestCase):
 
     def test_the_related_tests_are_the_changed_ones_and_those_of_the_changed_classes(self):
         self.write("tests/Unit/Stock/StockItemTest.php")
-        self.write("tests/Functional/Stock/ReceiveTest.php", "<?php\nuse App\\Domain\\Sales\\StockItem;\n")
-        self.write("tests/Unit/Stock/StockItemsTest.php", "<?php\nuse App\\Domain\\Sales\\StockItems;\n")
+        self.write("tests/Functional/Stock/ReceiveTest.php", "<?php\nuse App\\Sales\\Domain\\StockItem;\n")
+        self.write("tests/Unit/Stock/StockItemsTest.php", "<?php\nuse App\\Sales\\Domain\\StockItems;\n")
         self.write("tests/Unit/Order/OrderTest.php")
-        changed = ["src/Domain/Sales/StockItem.php", "tests/Unit/Order/OrderTest.php", "tests/Support/Json.php", "docs/a.md"]
+        changed = ["src/Sales/Domain/StockItem.php", "tests/Unit/Order/OrderTest.php", "tests/Support/Json.php", "docs/a.md"]
         self.assertEqual(
             ["tests/Functional/Stock/ReceiveTest.php", "tests/Unit/Order/OrderTest.php", "tests/Unit/Stock/StockItemTest.php"],
             check.related_tests(self.root, changed),

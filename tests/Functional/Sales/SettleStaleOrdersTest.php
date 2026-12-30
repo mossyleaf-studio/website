@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Sales;
 
-use App\Application\Sales\PaymentState;
-use App\Domain\Sales\Country;
-use App\Domain\Sales\Delivery;
-use App\Domain\Sales\Order;
-use App\Domain\Sales\OrderRepository;
-use App\Domain\Sales\OrderStatus;
-use App\Domain\Sales\Zone;
-use App\Domain\Shared\Locale;
+use App\Sales\Application\PaymentState;
+use App\Sales\Domain\Country;
+use App\Sales\Domain\Delivery;
+use App\Sales\Domain\Order;
+use App\Sales\Domain\OrderRepository;
+use App\Sales\Domain\OrderStatus;
+use App\Sales\Domain\Zone;
+use App\Shared\Domain\Locale;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Clock\ClockInterface;

@@ -9,7 +9,7 @@ parameters:
         -
             identifier: shipmonk.deadMethod
             message: '#\(all usages excluded by tests excluder\)$#'
-            path: src/Infrastructure/*/Fake*.php
+            path: src/*/Infrastructure/*/Fake*.php
             reportUnmatched: false
     excludePaths:
         - tests/bootstrap.php

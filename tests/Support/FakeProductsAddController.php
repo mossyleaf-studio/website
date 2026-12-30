@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Support;
 
-use App\Domain\Catalogue\CategoryRepository;
-use App\Domain\Catalogue\Product;
-use App\Domain\Catalogue\ProductRepository;
+use App\Catalogue\Domain\CategoryRepository;
+use App\Catalogue\Domain\Product;
+use App\Catalogue\Domain\ProductRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Sales;
 
-use App\Domain\Sales\Exception\OrderMoveRefused;
-use App\Domain\Sales\OrderStatus;
+use App\Sales\Domain\Exception\OrderMoveRefused;
+use App\Sales\Domain\OrderStatus;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;

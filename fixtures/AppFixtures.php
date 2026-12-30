@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Fixtures;
 
-use App\Domain\Content\Link;
-use App\Domain\Content\SiteText;
-use App\Domain\Content\TapeTone;
+use App\Content\Domain\Link;
+use App\Content\Domain\SiteText;
+use App\Content\Domain\TapeTone;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
 

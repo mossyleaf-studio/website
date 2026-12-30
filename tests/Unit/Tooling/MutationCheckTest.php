@@ -32,9 +32,9 @@ final class MutationCheckTest extends TestCase
         [$code, $output] = $this->check();
 
         self::assertSame(1, $code);
-        self::assertStringContainsString('src/Domain/Sales/Order.php:12: Plus timed out', $output);
+        self::assertStringContainsString('src/Sales/Domain/Order.php:12: Plus timed out', $output);
 
-        $this->reasons(['src/Domain/Sales/Order.php' => ['Plus' => 'infinite loop']]);
+        $this->reasons(['src/Sales/Domain/Order.php' => ['Plus' => 'infinite loop']]);
 
         self::assertSame(0, $this->check()[0]);
     }
@@ -104,17 +104,17 @@ final class MutationCheckTest extends TestCase
     {
         $this->report(['escaped' => 1, 'killed' => 3]);
 
-        $this->reasons(escapes: ['src/Domain/Sales/Order.php' => ['Plus: return $a * $b;' => 'another change']]);
+        $this->reasons(escapes: ['src/Sales/Domain/Order.php' => ['Plus: return $a * $b;' => 'another change']]);
         self::assertSame(1, $this->check()[0]);
 
-        $this->reasons(escapes: ['src/Domain/Sales/Order.php' => ['Plus: return $a - $b;' => ' ']]);
+        $this->reasons(escapes: ['src/Sales/Domain/Order.php' => ['Plus: return $a - $b;' => ' ']]);
         self::assertSame(1, $this->check()[0]);
 
-        $this->reasons(escapes: ['src/Domain/Sales/Order.php' => ['Plus: return $a - $b;' => 'b is always 0 here']]);
+        $this->reasons(escapes: ['src/Sales/Domain/Order.php' => ['Plus: return $a - $b;' => 'b is always 0 here']]);
         [$code, $output] = $this->check();
 
         self::assertSame(0, $code);
-        self::assertStringContainsString('src/Domain/Sales/Order.php:12: Plus (accepted: b is always 0 here)', $output);
+        self::assertStringContainsString('src/Sales/Domain/Order.php:12: Plus (accepted: b is always 0 here)', $output);
     }
 
     public function testEachMutantNotCaughtIsNamedWithItsDiff(): void
@@ -124,8 +124,8 @@ final class MutationCheckTest extends TestCase
 
         $output = $this->check()[1];
 
-        self::assertStringContainsString("src/Domain/Sales/Order.php:12: Plus (its tests still pass)\n@@ @@\n-    return \$a + \$b;\n+    return \$a - \$b;", $output);
-        self::assertStringContainsString("src/Domain/Sales/Order.php:12: Plus (no test runs this line)\n@@ @@", $output);
+        self::assertStringContainsString("src/Sales/Domain/Order.php:12: Plus (its tests still pass)\n@@ @@\n-    return \$a + \$b;\n+    return \$a - \$b;", $output);
+        self::assertStringContainsString("src/Sales/Domain/Order.php:12: Plus (no test runs this line)\n@@ @@", $output);
         self::assertStringContainsString('its key in mutationEscapes: "Plus: return $a - $b;"', $output);
     }
 
@@ -142,7 +142,7 @@ final class MutationCheckTest extends TestCase
         $mutant = [
             'id' => 'abc',
             'diff' => "@@ @@\n-    return \$a + \$b;\n+    return \$a - \$b;",
-            'mutator' => ['mutatorName' => 'Plus', 'originalFilePath' => '/app/src/Domain/Sales/Order.php', 'originalStartLine' => 12],
+            'mutator' => ['mutatorName' => 'Plus', 'originalFilePath' => '/app/src/Sales/Domain/Order.php', 'originalStartLine' => 12],
         ];
         $total = array_sum($counts);
         $missed = ($counts['escaped'] ?? 0) + ($counts['uncovered'] ?? 0);

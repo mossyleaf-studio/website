@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Sales;
 
-use App\Application\Sales\CancelOrder\CancelOrder;
-use App\Application\Sales\CancelOrder\CancelOrderHandler;
-use App\Application\Sales\DeleteTestOrder\DeleteTestOrder;
-use App\Application\Sales\DeleteTestOrder\DeleteTestOrderHandler;
-use App\Application\Sales\ExportedOrder;
-use App\Application\Sales\ExportOrders\ExportOrders;
-use App\Application\Sales\ExportOrders\ExportOrdersHandler;
-use App\Application\Sales\PaymentState;
-use App\Application\Sales\PlaceOrder\PlacedOrder;
-use App\Application\Sales\ShipOrder\ShipOrder;
-use App\Application\Sales\ShipOrder\ShipOrderHandler;
-use App\Domain\Sales\Order;
+use App\Sales\Application\CancelOrder\CancelOrder;
+use App\Sales\Application\CancelOrder\CancelOrderHandler;
+use App\Sales\Application\DeleteTestOrder\DeleteTestOrder;
+use App\Sales\Application\DeleteTestOrder\DeleteTestOrderHandler;
+use App\Sales\Application\ExportedOrder;
+use App\Sales\Application\ExportOrders\ExportOrders;
+use App\Sales\Application\ExportOrders\ExportOrdersHandler;
+use App\Sales\Application\PaymentState;
+use App\Sales\Application\PlaceOrder\PlacedOrder;
+use App\Sales\Application\ShipOrder\ShipOrder;
+use App\Sales\Application\ShipOrder\ShipOrderHandler;
+use App\Sales\Domain\Order;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 

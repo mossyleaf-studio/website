@@ -47,9 +47,9 @@ One rule, one test, at the lowest layer that can see it (unit, then functional, 
 - Specs import `test` and `expect` from `e2e/tests/support/test.js`, never from `@playwright/test`: its `context` fixture fails a test that leaves the keyboard focus on nothing. `layout.spec.js` looks for cut, spilling or overlapping text at every width, also with the longest names (`support/worstCase.js`): a new page or dialog is added to its lists.
 - PHPStan also fails on a `src` method nothing calls (shipmonk/dead-code-detector); a call from a test does not count, a test reads a private stamp through `Tests\Support\Stamp`.
 
-## Backend (Onion) — `src/`
+## Backend (Onion) — `src/<Context>/<Layer>/`
 
-Contexts: `Identity` (accounts), `Sales` (shipping zones, cart pricing, orders), `Content` (studio texts, links, artworks, legal pages, conventions) and `Catalogue` (pushed by mossytrunk through `PUT /integrations/catalogue`). Same layers and rules as MossyDew: Domain has no dependencies, Application holds use cases `<Context>/<UseCase>/{Command, Handler}`, views and ports, Infrastructure the adapters, Presentation the controllers.
+Contexts: `Identity` (accounts), `Catalogue` (pushed by mossytrunk through `PUT /integrations/catalogue`), `Content` (studio texts, links, artworks, legal pages), `Convention` (conventions), `Contact` (the contact form), `Sales` (shipping zones, cart pricing, orders), `Storefront` (the frame of the public site), plus `Shared` (kernel and technical code no context owns). Same layers and rules as MossyDew: Domain has no dependencies, Application holds use cases `<UseCase>/{Command, Handler}`, views and ports, Infrastructure the adapters, Presentation the controllers. `deptrac.yaml` lists the links between contexts: the final ones are Sales to Catalogue, and Storefront to Identity, Catalogue, Content, Contact and Sales. The others are frozen: remove one when the code stops needing it, never add one.
 
 - Every admin edit of the site changes the draft; only « Publish » (`PublishSite`) changes what the public sees. Products, photos, conventions, shipping zones and stock are live at once.
 - The shop is open only through `ContentQueries::shopIsOpen()`: no other flag or setting.
@@ -57,7 +57,7 @@ Contexts: `Identity` (accounts), `Sales` (shipping zones, cart pricing, orders),
 - `ShopUrls` is the only place that builds shop and preview URLs; the front never writes one by hand.
 - `CartPricer` is the only code that prices a cart, `ShopVariantView::of` the only place that computes available stock, `ConfirmPayment` the only way to paid.
 - The catalogue push never overwrites what the studio wrote on the website.
-- `App\Application\Content\Markdown` is the only Markdown parser; no `v-html`.
+- `App\Shared\Application\Markdown` is the only Markdown parser; no `v-html`.
 - Visitors never contact Google: fonts are self-hosted.
 
 ## Guides

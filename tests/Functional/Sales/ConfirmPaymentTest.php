@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Sales;
 
-use App\Application\Sales\OrderQueries;
-use App\Application\Sales\OrderStatusLine;
-use App\Application\Sales\PaymentState;
-use App\Domain\Sales\Exception\PaymentUnavailable;
-use App\Domain\Sales\OrderRepository;
-use App\Domain\Sales\OrderStatus;
+use App\Sales\Application\OrderQueries;
+use App\Sales\Application\OrderStatusLine;
+use App\Sales\Application\PaymentState;
+use App\Sales\Domain\Exception\PaymentUnavailable;
+use App\Sales\Domain\OrderRepository;
+use App\Sales\Domain\OrderStatus;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Clock\ClockInterface;

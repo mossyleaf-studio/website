@@ -3,8 +3,8 @@
 controllers:
     resource: routing.controllers
 
-shop_preview:
-    resource: ../src/Presentation/Web/Shop/
+shop_preview_catalogue:
+    resource: ../src/Catalogue/Presentation/Web/Shop/
     type: attribute
     prefix: /beta
     name_prefix: beta_
@@ -12,8 +12,62 @@ shop_preview:
         preview: true
     stateless: false
 
-shop_api_preview:
-    resource: ../src/Presentation/Api/Shop/
+shop_preview_contact:
+    resource: ../src/Contact/Presentation/Web/Shop/
+    type: attribute
+    prefix: /beta
+    name_prefix: beta_
+    defaults:
+        preview: true
+    stateless: false
+
+shop_preview_content:
+    resource: ../src/Content/Presentation/Web/Shop/
+    type: attribute
+    prefix: /beta
+    name_prefix: beta_
+    defaults:
+        preview: true
+    stateless: false
+
+shop_preview_convention:
+    resource: ../src/Convention/Presentation/Web/Shop/
+    type: attribute
+    prefix: /beta
+    name_prefix: beta_
+    defaults:
+        preview: true
+    stateless: false
+
+shop_preview_sales:
+    resource: ../src/Sales/Presentation/Web/Shop/
+    type: attribute
+    prefix: /beta
+    name_prefix: beta_
+    defaults:
+        preview: true
+    stateless: false
+
+shop_preview_storefront:
+    resource: ../src/Storefront/Presentation/Web/Shop/
+    type: attribute
+    prefix: /beta
+    name_prefix: beta_
+    defaults:
+        preview: true
+    stateless: false
+
+shop_api_preview_contact:
+    resource: ../src/Contact/Presentation/Api/Shop/
+    type: attribute
+    prefix: /beta
+    name_prefix: beta_
+    defaults:
+        preview: true
+    stateless: false
+
+shop_api_preview_sales:
+    resource: ../src/Sales/Presentation/Api/Shop/
     type: attribute
     prefix: /beta
     name_prefix: beta_

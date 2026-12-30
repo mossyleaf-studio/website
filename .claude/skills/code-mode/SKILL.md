@@ -14,7 +14,7 @@ import { rg, read, sql, console as sf, phpstan, phpunit, sh } from './.claude/sk
 const [commits, tables, errors, tests] = await Promise.all([
     rg('->saveChanges\\(\\)', { path: 'src', glob: '*Handler.php' }),
     sql("select table_name from information_schema.tables where table_schema = 'public'"),
-    phpstan('src/Domain/Sales', 'src/Application/Sales'),
+    phpstan('src/Sales/Domain', 'src/Sales/Application'),
     phpunit('--filter', 'OrderTest'),
 ]);
 console.log(commits.length, 'handlers commit');

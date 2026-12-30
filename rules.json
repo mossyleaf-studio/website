@@ -1,4 +1,5 @@
 {
+    "layout": "src/<Context>/<Layer>",
     "roots": [
         "assets",
         "templates",
@@ -28,7 +29,7 @@
             "assets/vue/site/components/VariantPicker.vue"
         ],
         "json-decode": [
-            "src/Application/Content/ContentQueries.php"
+            "src/Content/Application/ContentQueries.php"
         ]
     },
     "banned": [

@@ -23,7 +23,7 @@ when@prod:
 
 when@test:
     services:
-        App\Infrastructure\Monitoring\FakeErrorTransport:
+        App\Shared\Infrastructure\Monitoring\FakeErrorTransport:
             autowire: true
             autoconfigure: false
             public: true
@@ -52,7 +52,7 @@ when@test:
                 $client: '@.inner'
                 $directory: '%kernel.share_dir%/fake-sumup'
 
-        App\Infrastructure\Payment\SumUpGateway:
+        App\Sales\Infrastructure\Payment\SumUpGateway:
             autowire: true
             arguments:
                 $hostedCheckout: '#^/_fake/sumup/[a-z0-9-]+$#'

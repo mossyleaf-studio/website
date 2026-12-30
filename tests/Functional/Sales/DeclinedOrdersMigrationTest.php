@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Sales;
 
-use App\Application\Sales\PaymentState;
-use App\Domain\Sales\OrderStatus;
+use App\Sales\Application\PaymentState;
+use App\Sales\Domain\OrderStatus;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 use Doctrine\Migrations\Query\Query;

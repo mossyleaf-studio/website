@@ -2,24 +2,99 @@ deptrac:
   paths:
     - ./src
   layers:
-    - name: Domain
+    - name: Shared.Domain
       collectors:
         - type: directory
-          value: src/Domain/.*
-    - name: Application
+          value: src/Shared/Domain/.*
+    - name: Identity.Domain
       collectors:
         - type: directory
-          value: src/Application/.*
+          value: src/Identity/Domain/.*
+    - name: Catalogue.Domain
+      collectors:
+        - type: directory
+          value: src/Catalogue/Domain/.*
+    - name: Content.Domain
+      collectors:
+        - type: directory
+          value: src/Content/Domain/.*
+    - name: Convention.Domain
+      collectors:
+        - type: directory
+          value: src/Convention/Domain/.*
+    - name: Contact.Domain
+      collectors:
+        - type: directory
+          value: src/Contact/Domain/.*
+    - name: Sales.Domain
+      collectors:
+        - type: directory
+          value: src/Sales/Domain/.*
+    - name: Storefront.Domain
+      collectors:
+        - type: directory
+          value: src/Storefront/Domain/.*
+    - name: Shared.Application
+      collectors:
+        - type: directory
+          value: src/Shared/Application/.*
+    - name: Identity.Application
+      collectors:
+        - type: directory
+          value: src/Identity/Application/.*
+    - name: Catalogue.Application
+      collectors:
+        - type: directory
+          value: src/Catalogue/Application/.*
+    - name: Content.Application
+      collectors:
+        - type: directory
+          value: src/Content/Application/.*
+    - name: Convention.Application
+      collectors:
+        - type: directory
+          value: src/Convention/Application/.*
+    - name: Contact.Application
+      collectors:
+        - type: directory
+          value: src/Contact/Application/.*
+    - name: Sales.Application
+      collectors:
+        - type: directory
+          value: src/Sales/Application/.*
+    - name: Storefront.Application
+      collectors:
+        - type: directory
+          value: src/Storefront/Application/.*
     - name: Infrastructure
       collectors:
         - type: directory
-          value: src/Infrastructure/.*
+          value: src/[^/]+/Infrastructure/.*
     - name: Presentation
       collectors:
         - type: directory
-          value: src/Presentation/.*
+          value: src/[^/]+/Presentation/.*
+    - name: Kernel
+      collectors:
+        - type: directory
+          value: src/Kernel\.php
   ruleset:
-    Domain: ~
-    Application: [Domain]
-    Infrastructure: [Domain, Application]
-    Presentation: [Application, Domain]
+    Shared.Domain: ~
+    Identity.Domain: [Shared.Domain]
+    Catalogue.Domain: [Shared.Domain]
+    Content.Domain: [Shared.Domain]
+    Convention.Domain: [Shared.Domain, Content.Domain]
+    Contact.Domain: [Shared.Domain]
+    Sales.Domain: [Shared.Domain, Catalogue.Domain]
+    Storefront.Domain: [Shared.Domain]
+    Shared.Application: [Shared.Domain]
+    Identity.Application: [Shared.Domain, Shared.Application, Identity.Domain]
+    Catalogue.Application: [Shared.Domain, Shared.Application, Catalogue.Domain, Content.Application, Convention.Application, Sales.Domain]
+    Content.Application: [Shared.Domain, Shared.Application, Content.Domain, Catalogue.Application, Catalogue.Domain, Contact.Application, Identity.Application, Sales.Application, Sales.Domain]
+    Convention.Application: [Shared.Domain, Shared.Application, Convention.Domain, Catalogue.Domain]
+    Contact.Application: [Shared.Domain, Shared.Application, Contact.Domain]
+    Sales.Application: [Shared.Domain, Shared.Application, Sales.Domain, Catalogue.Application, Catalogue.Domain]
+    Storefront.Application: [Shared.Domain, Shared.Application, Storefront.Domain]
+    Infrastructure: [Shared.Domain, Identity.Domain, Catalogue.Domain, Content.Domain, Convention.Domain, Contact.Domain, Sales.Domain, Storefront.Domain, Shared.Application, Identity.Application, Catalogue.Application, Content.Application, Convention.Application, Contact.Application, Sales.Application, Storefront.Application]
+    Presentation: [Shared.Domain, Identity.Domain, Catalogue.Domain, Content.Domain, Convention.Domain, Contact.Domain, Sales.Domain, Storefront.Domain, Shared.Application, Identity.Application, Catalogue.Application, Content.Application, Convention.Application, Contact.Application, Sales.Application, Storefront.Application]
+    Kernel: [Infrastructure]
