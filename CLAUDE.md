@@ -84,7 +84,7 @@ Read the guide before touching its area (plain links, not imports: open one only
 
 ## Frontend — `assets/`
 
-- `vue/site/` is the public site, `vue/admin/` the admin, `vue/components/ui/` the shared UI (Reka UI, Lucide). Details: [`docs/guides/frontend.md`](docs/guides/frontend.md).
+- `vue/presentation/` holds every component: `site/` the public site, `admin/` the admin, `auth/` the sign-in page, `ui/` the shared UI (Reka UI, Lucide); `vue/site/` and `vue/admin/` hold their scripts. Details: [`docs/guides/frontend.md`](docs/guides/frontend.md).
 - The sketchbook design is deliberate: keep it, no drawn animals or illustrations (images come from the studio's own artworks).
 - On the public site: no `background-blend-mode`, `mix-blend-mode` or `:has()`; never white text on the sage band.
 - The Twig prerender and Vue must show the same content.

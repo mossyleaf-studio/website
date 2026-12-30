@@ -5,8 +5,8 @@ import '@fontsource-variable/quicksand/wght.css';
 import './styles/site/tokens.css';
 import './styles/site/base.css';
 import './styles/site/markdown.css';
-import DraftBanner from './vue/site/components/DraftBanner.vue';
-import NotePage from './vue/site/pages/NotePage.vue';
+import DraftBanner from './vue/presentation/site/components/layout/DraftBanner.vue';
+import NotePage from './vue/presentation/site/pages/NotePage.vue';
 
 const root = document.getElementById('site');
 const site = JSON.parse(document.getElementById('site-content').textContent);
