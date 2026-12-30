@@ -496,6 +496,34 @@ final class CatalogueIntegrationTest extends WebTestCase
     }
 
     /**
+     * @return iterable<string, array{list<array<string, mixed>>, list<array<string, mixed>>, string}>
+     */
+    public static function entriesSentTwice(): iterable
+    {
+        yield 'id' => [[self::owl(), self::fern(['id' => strtolower(self::OWL)])], [], 'The product '.self::OWL.' is sent twice.'];
+        yield 'reference' => [[self::owl(), self::fern(['reference' => 'STK-OWL '])], [], 'The reference “STK-OWL” is sent for two products.'];
+        yield 'sku' => [[self::owl(), self::fern(['variants' => [['name' => null, 'sku' => 'STK-OWL', 'stock' => 1]]])], [], 'The SKU “STK-OWL” is sent twice.'];
+        yield 'event' => [[self::owl()], [self::event(), self::event()], 'The event '.self::FOLK.' is sent twice.'];
+    }
+
+    /**
+     * @param list<array<string, mixed>> $products
+     * @param list<array<string, mixed>> $events
+     */
+    #[DataProvider('entriesSentTwice')]
+    public function testAnEntrySentTwiceIsNamed(array $products, array $events, string $detail): void
+    {
+        $client = self::createClient();
+
+        self::push($client, $products, events: $events);
+
+        self::assertResponseStatusCodeSame(422);
+        $problem = Json::decode((string) $client->getResponse()->getContent());
+        self::assertSame('catalogue.duplicate_entry', Json::string($problem, 'code'));
+        self::assertSame($detail, Json::string($problem, 'detail'));
+    }
+
+    /**
      * @return iterable<string, array{array<string, mixed>, string}>
      */
     public static function refusalsThatNameTheProduct(): iterable
