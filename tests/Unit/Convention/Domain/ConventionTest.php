@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Convention\Domain;
 
-use App\Content\Domain\Exception\InvalidLinkUrl;
 use App\Convention\Domain\Convention;
 use App\Convention\Domain\Exception\ConventionEndsBeforeStart;
 use App\Convention\Domain\Exception\ConventionFromMossytrunk;
 use App\Shared\Domain\Exception\EmptyText;
+use App\Shared\Domain\Exception\InvalidLinkUrl;
 use App\Shared\Domain\Exception\TextTooLong;
 use App\Shared\Domain\Translation;
 use PHPUnit\Framework\Attributes\DataProvider;

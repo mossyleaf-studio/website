@@ -7,6 +7,7 @@ namespace App\Catalogue\Domain;
 use App\Catalogue\Domain\Exception\NegativeAmount;
 use App\Shared\Domain\Exception\EmptyText;
 use App\Shared\Domain\Exception\TextTooLong;
+use App\Shared\Domain\ItemLength;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Component\Uid\Ulid;
@@ -15,8 +16,7 @@ use Symfony\Component\Uid\Ulid;
 #[ORM\Table(name: 'product_variant')]
 class ProductVariant
 {
-    public const int MAX_SKU = 320;
-    public const int MAX_NAME = 255;
+    public const int MAX_NAME = ItemLength::VARIANT_NAME;
     public const int MAX_STOCK = 2_147_483_647;
 
     #[ORM\Id]
@@ -27,7 +27,7 @@ class ProductVariant
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private Product $product;
 
-    #[ORM\Column(length: self::MAX_SKU, unique: true)]
+    #[ORM\Column(length: ItemLength::SKU, unique: true)]
     private string $sku;
 
     #[ORM\Column(length: self::MAX_NAME, nullable: true)]
@@ -53,8 +53,8 @@ class ProductVariant
         if ('' === $sku) {
             throw new EmptyText('sku');
         }
-        if (mb_strlen($sku) > self::MAX_SKU) {
-            throw new TextTooLong('sku', self::MAX_SKU);
+        if (mb_strlen($sku) > ItemLength::SKU) {
+            throw new TextTooLong('sku', ItemLength::SKU);
         }
 
         $this->id = new Ulid();

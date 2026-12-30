@@ -8,6 +8,7 @@ use App\Catalogue\Domain\Category;
 use App\Catalogue\Domain\Product;
 use App\Catalogue\Domain\ProductVariant;
 use App\Shared\Domain\Exception\TextTooLong;
+use App\Shared\Domain\ItemLength;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Ulid;
@@ -67,6 +68,16 @@ final class ProductVariantTest extends TestCase
         $this->expectException(TextTooLong::class);
 
         self::variant(1)->rewrite(null, 1, 0, $format, $option);
+    }
+
+    public function testASkuIsNoLongerThanAnOrderLineKeeps(): void
+    {
+        try {
+            new ProductVariant(Product::pushed(new Ulid(), 'PRT-FOX', 'Fox', 'Prints Fox', Category::named('Prints', 0, 'prints'), 1500, 'prints-fox', 0), str_repeat('s', ItemLength::SKU + 1), null, 1, 0);
+            self::fail('The SKU was taken.');
+        } catch (TextTooLong $refusal) {
+            self::assertSame((new TextTooLong('sku', 320))->parameters(), $refusal->parameters());
+        }
     }
 
     private static function variant(int $stock): ProductVariant

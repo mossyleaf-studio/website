@@ -10,6 +10,7 @@ use App\Catalogue\Domain\Exception\ProductRetired;
 use App\Shared\Domain\Exception\EmptyText;
 use App\Shared\Domain\Exception\NotFound;
 use App\Shared\Domain\Exception\TextTooLong;
+use App\Shared\Domain\ItemLength;
 use App\Shared\Domain\Orderable;
 use App\Shared\Domain\Ordering;
 use App\Shared\Domain\Translation;
@@ -25,7 +26,6 @@ class Product implements Orderable
 {
     public const int MAX_REFERENCE = 64;
     public const int MAX_NAME = 255;
-    public const int MAX_DISPLAY_NAME = 356;
     public const int MAX_PRICE = 2_147_483_647;
     public const int MAX_SLUG = 80;
     public const int MAX_TITLE = 120;
@@ -45,7 +45,7 @@ class Product implements Orderable
     #[ORM\Column(length: self::MAX_NAME)]
     private string $name;
 
-    #[ORM\Column(length: self::MAX_DISPLAY_NAME)]
+    #[ORM\Column(length: ItemLength::DISPLAY_NAME)]
     private string $displayName;
 
     #[ORM\ManyToOne(targetEntity: Category::class)]
@@ -116,7 +116,7 @@ class Product implements Orderable
 
         $this->reference = self::text('product_reference', $reference, self::MAX_REFERENCE);
         $this->name = self::text('product_name', $name, self::MAX_NAME);
-        $this->displayName = self::text('product_display_name', $displayName, self::MAX_DISPLAY_NAME);
+        $this->displayName = self::text('product_display_name', $displayName, ItemLength::DISPLAY_NAME);
         $this->category = $category;
         $this->price = $price;
         $this->retiredAt = null;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Sales\Domain\Exception;
 
-use App\Shared\Domain\Exception\DomainException;
+use App\Shared\Domain\Exception\Conflict;
 
-final class CartOutdated extends DomainException
+final class CartOutdated extends SalesRefusal implements Conflict
 {
     public function __construct()
     {

@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Content\Domain\Exception;
 
-use App\Shared\Domain\Exception\DomainException;
-
-final class UnknownFont extends DomainException
+final class UnknownFont extends ContentRefusal
 {
     public function __construct(string $family)
     {

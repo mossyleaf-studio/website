@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Catalogue\Domain\Exception;
 
-use App\Shared\Domain\Exception\DomainException;
-
-final class ProductRetired extends DomainException
+final class ProductRetired extends CatalogueRefusal
 {
     public function __construct(string $reference)
     {

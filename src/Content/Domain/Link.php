@@ -6,6 +6,7 @@ namespace App\Content\Domain;
 
 use App\Shared\Domain\Exception\EmptyText;
 use App\Shared\Domain\Exception\TextTooLong;
+use App\Shared\Domain\HttpsUrl;
 use App\Shared\Domain\Orderable;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UlidType;

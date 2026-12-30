@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace App\Sales\Domain\Exception;
 
 use App\Sales\Domain\OrderStatus;
-use App\Shared\Domain\Exception\DomainException;
 
-final class OrderMoveRefused extends DomainException
+final class OrderMoveRefused extends SalesRefusal
 {
     public function __construct(OrderStatus $from, OrderStatus $to)
     {

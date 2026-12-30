@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Content\Domain;
+namespace App\Shared\Domain;
 
-use App\Content\Domain\Exception\InvalidLinkUrl;
+use App\Shared\Domain\Exception\InvalidLinkUrl;
 
 final class HttpsUrl
 {
