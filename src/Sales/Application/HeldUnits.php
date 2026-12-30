@@ -2,13 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Catalogue\Application;
+namespace App\Sales\Application;
 
+use App\Catalogue\Application\HeldStock;
 use App\Sales\Domain\OrderRepository;
 use App\Sales\Domain\ReservationRepository;
 use Psr\Clock\ClockInterface;
 
-final readonly class HeldUnits
+final readonly class HeldUnits implements HeldStock
 {
     public function __construct(
         private OrderRepository $orders,

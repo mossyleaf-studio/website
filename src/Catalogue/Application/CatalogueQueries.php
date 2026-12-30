@@ -16,7 +16,7 @@ final readonly class CatalogueQueries
     public function __construct(
         private ProductRepository $products,
         private CategoryRepository $categories,
-        private HeldUnits $heldUnits,
+        private HeldStock $heldUnits,
         private CollectionRepository $collections,
     ) {
     }
