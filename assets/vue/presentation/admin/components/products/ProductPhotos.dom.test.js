@@ -31,8 +31,20 @@ async function open() {
     await load();
     products.value = [product('abc')];
     const root = document.body.appendChild(document.createElement('div'));
-    const app = createApp({ render: () => h(TooltipProvider, () => h(ProductPhotos, { product: products.value[0] })) });
-    app.use(i18n).mount(root);
+    const mount = () => {
+        const app = createApp({ render: () => h(TooltipProvider, () => h(ProductPhotos, { product: products.value[0] })) });
+        app.use(i18n).mount(root);
+        return app;
+    };
+    let app = mount();
+    const leave = () => app.unmount();
+    const comeBack = () => { app = mount(); };
+    const upload = async (...names) => {
+        const input = root.querySelector('input[type="file"]');
+        Object.defineProperty(input, 'files', { configurable: true, value: names.map((name) => new File(['x'], name)) });
+        input.dispatchEvent(new Event('change'));
+        await settle();
+    };
     const shown = () => [...root.querySelectorAll('img')].map((image) => image.getAttribute('src')[1]).join('');
     const press = async (label) => {
         const button = root.querySelector(`button[aria-label="${label}"]`);
@@ -40,14 +52,14 @@ async function open() {
         button.click();
         await settle();
     };
-    return { app, root, writes, shown, press, deletePhoto };
+    return { root, writes, shown, press, deletePhoto, leave, comeBack, upload };
 }
 
 describe('the order of the photos of a product', () => {
     let view;
 
     afterEach(() => {
-        view.app.unmount();
+        view.leave();
         view.root.remove();
         resetToastsForTests();
         vi.unstubAllGlobals();
@@ -95,5 +107,60 @@ describe('the order of the photos of a product', () => {
         await settle();
 
         expect(view.shown()).toBe('bc');
+    });
+
+    it('ends on the last order when several quick moves are all accepted', async () => {
+        view = await open();
+        await view.press('Move photo 1 down');
+        await view.press('Move photo 2 down');
+
+        view.writes[0].accept('bac');
+        await settle();
+        expect(view.writes[1].ids).toBe('bca');
+        view.writes[1].accept('bca');
+        await settle();
+
+        expect(view.shown()).toBe('bca');
+    });
+
+    it('sends an upload after the pending order, keeps the focus and accepts a further move', async () => {
+        view = await open();
+        await view.press('Move photo 1 down');
+        await view.upload('d.png', 'e.png');
+        expect(view.writes).toHaveLength(1);
+        const remove = view.root.querySelector('button[aria-label="Delete photo 1"]');
+        remove.focus();
+
+        view.writes[0].accept('bac');
+        await settle();
+        view.writes[1].accept('bacd');
+        await settle();
+        expect(view.shown()).toBe('bacd');
+        expect(document.activeElement).toBe(remove);
+
+        view.writes[2].accept('bacde');
+        await settle();
+        await view.press('Move photo 1 down');
+        view.writes[3].accept('abcde');
+        await settle();
+
+        expect(view.shown()).toBe('abcde');
+    });
+
+    it.each([
+        ['accept', 'bac'],
+        ['refuse', 'abc'],
+    ])('shows the pending order on coming back to the page, then the saved one on %s', async (outcome, saved) => {
+        view = await open();
+        await view.press('Move photo 1 down');
+        view.leave();
+        view.comeBack();
+        expect(view.shown()).toBe('bac');
+
+        view.writes[0][outcome]('bac');
+        await settle();
+
+        expect(view.shown()).toBe(saved);
+        expect(useToast().toasts.some((toast) => toast.type === 'error')).toBe(outcome === 'refuse');
     });
 });

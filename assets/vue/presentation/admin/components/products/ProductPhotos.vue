@@ -24,7 +24,8 @@ const sending = ref(0);
 
 function focusUsable(pressed) {
     const [up, down] = pressed.parentElement.querySelectorAll('button');
-    (pressed.getAttribute('aria-disabled') === 'true' ? (pressed === up ? down : up) : pressed).focus();
+    const other = pressed === up ? down : pressed === down ? up : pressed;
+    (pressed.getAttribute('aria-disabled') === 'true' ? other : pressed).focus();
 }
 
 watch(() => shownPhotos(props.product), async (list) => {
