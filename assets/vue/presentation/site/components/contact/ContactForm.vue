@@ -1,9 +1,9 @@
 <script setup>
 import { computed, nextTick, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ApiError } from '../../../../composables/apiError.js';
-import { postJson } from '../../../../site/api.js';
-import { CONTACT_LIMITS, characters, contactErrors, contactPayload, serverErrors } from '../../../../site/contactForm.js';
+import { ApiError } from '../../../../domain/apiError.js';
+import { postJson } from '../../../../infrastructure/http.js';
+import { CONTACT_LIMITS, characters, contactErrors, contactPayload, serverErrors } from '../../../../domain/contactForm.js';
 import Notice from '../shared/Notice.vue';
 import PillButton from '../shared/PillButton.vue';
 import SiteField from '../shared/SiteField.vue';

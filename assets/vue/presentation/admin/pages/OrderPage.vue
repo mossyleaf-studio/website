@@ -9,12 +9,12 @@ import EmptyState from '../../ui/EmptyState.vue';
 import FactList from '../../ui/FactList.vue';
 import PageHeader from '../../ui/PageHeader.vue';
 import StatusBadge from '../../ui/StatusBadge.vue';
-import { useToast } from '../../../composables/useToast.js';
+import { useToast } from '../../../application/useToast.js';
 import { dateFormat, intlLocale, LANGUAGES } from '../../../i18n/locale.js';
 import OrderActions from '../components/orders/OrderActions.vue';
 import OrderStatusBadge from '../components/orders/OrderStatusBadge.vue';
-import { formatPrice } from '../../../site/money.js';
-import { actionsFor, addressLines, countryName, mailtoOf } from '../../../admin/orders.js';
+import { formatPrice } from '../../../i18n/money.js';
+import { actionsFor, addressLines, countryName, mailtoOf } from '../../../domain/orders.js';
 import { useOrders } from '../../../admin/useOrders.js';
 
 const props = defineProps({

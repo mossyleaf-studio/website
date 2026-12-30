@@ -1,5 +1,5 @@
 import { ref } from 'vue';
-import { useApi } from '../composables/useApi.js';
+import { useApi } from '../infrastructure/useApi.js';
 
 const ORDERS = '/api/admin/orders';
 

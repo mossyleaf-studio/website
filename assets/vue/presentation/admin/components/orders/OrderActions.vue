@@ -1,4 +1,5 @@
 <script setup>
+import { describeError } from '../../../../application/describeError.js';
 import { PackageCheck, RefreshCw } from '@lucide/vue';
 import { computed, ref, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -8,11 +9,11 @@ import BaseModal from '../../../ui/BaseModal.vue';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import FormActions from '../../../ui/FormActions.vue';
 import FormField from '../../../ui/FormField.vue';
-import { ApiError } from '../../../../composables/useApi.js';
-import { useFormDirty } from '../../../../composables/useFormDirty.js';
-import { useToast } from '../../../../composables/useToast.js';
-import { LIMITS } from '../../../../admin/limits.js';
-import { actionsFor } from '../../../../admin/orders.js';
+import { ApiError } from '../../../../domain/apiError.js';
+import { useFormDirty } from '../../../../application/useFormDirty.js';
+import { useToast } from '../../../../application/useToast.js';
+import { LIMITS } from '../../../../domain/limits.js';
+import { actionsFor } from '../../../../domain/orders.js';
 import { useOrders } from '../../../../admin/useOrders.js';
 
 const props = defineProps({
@@ -39,7 +40,7 @@ function openShip() {
 }
 
 function fail(error) {
-    toast.error(error instanceof ApiError && error.status === 503 ? t('admin.order.unreachable') : error.message);
+    toast.error(error instanceof ApiError && error.status === 503 ? t('admin.order.unreachable') : describeError(error));
 }
 
 async function run(action, done) {

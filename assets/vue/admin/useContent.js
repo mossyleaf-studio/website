@@ -1,8 +1,8 @@
 import { computed, ref } from 'vue';
-import { useApi } from '../composables/useApi.js';
+import { useApi } from '../infrastructure/useApi.js';
 import { currentLanguage } from '../i18n/locale.js';
 import { orderQueue } from './orderQueue.js';
-import { aboutHref, noteHref, shopHref } from './publication.js';
+import { aboutHref, noteHref, shopHref } from '../domain/publication.js';
 
 const TEXTS = '/api/admin/texts';
 const LINKS = '/api/admin/links';

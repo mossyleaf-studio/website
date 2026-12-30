@@ -62,6 +62,17 @@ class DesignRulesTest(unittest.TestCase):
     def test_a_script_of_the_admin_is_still_held_to_the_form_rule(self):
         self.assertEqual(1, len(self.hits("form-dirty", "<form />", SCRIPT)))
 
+    def test_the_new_folders_keep_the_form_rule_and_the_restricted_rules(self):
+        for folder in ("application", "presentation/composables"):
+            composable = ("assets/vue/%s/useGuarded.js" % folder, "useFormDirty(() => 1)")
+            form = (PAGE, "useGuarded();<form />")
+            self.assertEqual([], list(rules_local.PER_REPO["form-dirty"](str(ROOT), [composable, form], {})), folder)
+        moved = "assets/vue/presentation/composables/a.js"
+        self.assertTrue(any(rules_local.within(moved, entry["paths"]) for entry in CONFIG["restricted"]))
+        for entry in CONFIG["restricted"]:
+            if "assets/vue/admin/*" in entry["paths"]:
+                self.assertTrue(rules_local.within(moved, entry["paths"]), entry["pattern"])
+
     def test_the_public_site_refuses_what_old_browsers_paint_badly(self):
         for path in (SITE, "assets/vue/site/thing.js", "assets/styles/site/a.css"):
             for text in ("mix-blend-mode: multiply", "background-blend-mode: multiply", "backdrop-filter: blur(1px)", ".a:has(b) {}"):

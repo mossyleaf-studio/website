@@ -1,5 +1,5 @@
 <script setup>
-import { relOf } from '../../../../site/links.js';
+import { relOf } from '../../../../domain/links.js';
 import LanguageSwitch from './LanguageSwitch.vue';
 
 defineProps({

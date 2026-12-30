@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { effectScope, nextTick, ref } from 'vue';
-import { useToast } from '../composables/useToast.js';
+import { useToast } from '../../application/useToast.js';
 import { useBulk } from './useBulk.js';
 import { useSelection } from './useSelection.js';
 
-vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key, values) => `${key}:${values.count}` }) }));
+vi.mock('vue-i18n', async (importOriginal) => ({ ...(await importOriginal()), useI18n: () => ({ t: (key, values) => `${key}:${values.count}` }) }));
 
 let scope;
 

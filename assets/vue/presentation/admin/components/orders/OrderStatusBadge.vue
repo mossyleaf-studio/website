@@ -1,7 +1,7 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
 import StatusBadge from '../../../ui/StatusBadge.vue';
-import { statusTone } from '../../../../admin/orders.js';
+import { statusTone } from '../../../../domain/orders.js';
 
 const { t } = useI18n();
 

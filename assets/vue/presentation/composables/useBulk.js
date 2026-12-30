@@ -1,6 +1,8 @@
 import { useI18n } from 'vue-i18n';
-import { useToast } from '../composables/useToast.js';
-import { bulkMessage, planBulk, runBulk } from './bulk.js';
+import { useToast } from '../../application/useToast.js';
+import { runBulk } from '../../application/runBulk.js';
+import { planBulk } from '../../domain/bulk.js';
+import { bulkMessage } from '../../i18n/bulkMessage.js';
 import { bulkProgress } from './useSelection.js';
 
 export function useBulk(selection) {

@@ -1,4 +1,5 @@
 import { reactive } from 'vue';
+import { describeError } from './describeError.js';
 
 const state = reactive({ toasts: [] });
 let nextId = 1;
@@ -26,7 +27,7 @@ async function attempt(action, successMessage = null) {
         if (successMessage) push('success', successMessage);
         return true;
     } catch (error) {
-        push('error', error.message);
+        push('error', describeError(error));
         return false;
     }
 }

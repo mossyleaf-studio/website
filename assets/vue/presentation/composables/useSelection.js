@@ -1,5 +1,5 @@
 import { computed, onScopeDispose, ref, toValue, watch } from 'vue';
-import { headState, keepVisible, tick, tickAll } from './selection.js';
+import { headState, keepVisible, tick, tickAll } from '../../domain/selection.js';
 
 export const bulkProgress = ref(null);
 

@@ -20,7 +20,7 @@ Every pull request mutates the lines of `src` it adds or changes (`Exception` fo
 
 ## ESLint
 
-`make lint-js` (`eslint.config.js`) reads `assets/`, `e2e/` and `vite.config.js`. Beyond the recommended rules: requests go through `composables/useApi.js` (admin) or `site/api.js` (shop), the shop never imports the admin client, browser storage belongs to `site/useCart.js`, an awaited `get()` is never written to a ref, and a row with inputs never has its index as `:key`.
+`make lint-js` (`eslint.config.js`) reads `assets/`, `e2e/` and `vite.config.js`. Beyond the recommended rules: only `infrastructure/` sends requests and touches browser storage, imports follow the [layers](frontend.md#layers), the shop never imports the admin client, an awaited `get()` is never written to a ref, and a row with inputs never has its index as `:key`.
 
 ## Profiler
 

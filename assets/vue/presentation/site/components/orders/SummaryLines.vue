@@ -1,6 +1,6 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
-import { formatPrice } from '../../../../site/money.js';
+import { formatPrice } from '../../../../i18n/money.js';
 
 defineProps({
     lines: { type: Array, required: true },

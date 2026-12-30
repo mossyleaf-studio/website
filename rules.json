@@ -66,6 +66,9 @@
         {
             "paths": [
                 "assets/vue/admin/*",
+                "assets/vue/domain/*",
+                "assets/vue/application/*",
+                "assets/vue/presentation/composables/*",
                 "assets/vue/presentation/admin/*",
                 "assets/vue/presentation/ui/*"
             ],
@@ -75,6 +78,9 @@
         {
             "paths": [
                 "assets/vue/admin/*",
+                "assets/vue/domain/*",
+                "assets/vue/application/*",
+                "assets/vue/presentation/composables/*",
                 "assets/vue/presentation/admin/*",
                 "assets/vue/presentation/ui/*"
             ],
@@ -84,6 +90,9 @@
         {
             "paths": [
                 "assets/vue/admin/*",
+                "assets/vue/domain/*",
+                "assets/vue/application/*",
+                "assets/vue/presentation/composables/*",
                 "assets/vue/presentation/admin/*",
                 "assets/vue/presentation/ui/*"
             ],
@@ -93,6 +102,9 @@
         {
             "paths": [
                 "assets/vue/admin/*",
+                "assets/vue/domain/*",
+                "assets/vue/application/*",
+                "assets/vue/presentation/composables/*",
                 "assets/vue/presentation/admin/*",
                 "assets/vue/presentation/ui/*"
             ],
@@ -102,6 +114,9 @@
         {
             "paths": [
                 "assets/vue/admin/*",
+                "assets/vue/domain/*",
+                "assets/vue/application/*",
+                "assets/vue/presentation/composables/*",
                 "assets/vue/presentation/admin/*",
                 "assets/vue/presentation/ui/*"
             ],
@@ -111,6 +126,9 @@
         {
             "paths": [
                 "assets/vue/admin/*",
+                "assets/vue/domain/*",
+                "assets/vue/application/*",
+                "assets/vue/presentation/composables/*",
                 "assets/vue/presentation/admin/*",
                 "assets/vue/presentation/ui/*"
             ],
@@ -128,6 +146,9 @@
         {
             "paths": [
                 "assets/vue/admin/*",
+                "assets/vue/domain/*",
+                "assets/vue/application/*",
+                "assets/vue/presentation/composables/*",
                 "assets/vue/presentation/admin/*",
                 "assets/vue/presentation/ui/*"
             ],
@@ -137,6 +158,9 @@
         {
             "paths": [
                 "assets/vue/admin/*",
+                "assets/vue/domain/*",
+                "assets/vue/application/*",
+                "assets/vue/presentation/composables/*",
                 "assets/vue/presentation/admin/*",
                 "assets/vue/presentation/ui/*"
             ],
@@ -154,6 +178,9 @@
         {
             "paths": [
                 "assets/vue/admin/*",
+                "assets/vue/domain/*",
+                "assets/vue/application/*",
+                "assets/vue/presentation/composables/*",
                 "assets/vue/presentation/admin/*",
                 "assets/vue/presentation/ui/*"
             ],
@@ -169,6 +196,9 @@
         {
             "paths": [
                 "assets/vue/admin/*",
+                "assets/vue/domain/*",
+                "assets/vue/application/*",
+                "assets/vue/presentation/composables/*",
                 "assets/vue/presentation/admin/*",
                 "assets/vue/presentation/ui/*",
                 "assets/styles/base.css"
@@ -179,6 +209,9 @@
         {
             "paths": [
                 "assets/vue/admin/*",
+                "assets/vue/domain/*",
+                "assets/vue/application/*",
+                "assets/vue/presentation/composables/*",
                 "assets/vue/presentation/admin/*",
                 "assets/vue/presentation/ui/*"
             ],
@@ -188,6 +221,9 @@
         {
             "paths": [
                 "assets/vue/admin/*",
+                "assets/vue/domain/*",
+                "assets/vue/application/*",
+                "assets/vue/presentation/composables/*",
                 "assets/vue/presentation/admin/*",
                 "assets/vue/presentation/ui/*",
                 "assets/styles/base.css"

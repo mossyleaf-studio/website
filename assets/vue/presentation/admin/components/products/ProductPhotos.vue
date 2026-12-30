@@ -1,4 +1,5 @@
 <script setup>
+import { describeError } from '../../../../application/describeError.js';
 import { ArrowDown, ArrowUp, GripVertical, Image, ImagePlus, Star, Trash2 } from '@lucide/vue';
 import { ref, watch } from 'vue';
 import { VueDraggable } from 'vue-draggable-plus';
@@ -7,8 +8,8 @@ import BaseCard from '../../../ui/BaseCard.vue';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import EmptyState from '../../../ui/EmptyState.vue';
 import IconButton from '../../../ui/IconButton.vue';
-import { useToast } from '../../../../composables/useToast.js';
-import { ignoreUnavailable } from '../../../../composables/unavailableClick.js';
+import { useToast } from '../../../../application/useToast.js';
+import { ignoreUnavailable } from '../../../composables/unavailableClick.js';
 import { useProducts } from '../../../../admin/useShop.js';
 
 const props = defineProps({
@@ -39,7 +40,7 @@ async function send(event) {
             await uploadPhoto(props.product.id, file);
             toast.success(t('admin.product.photos.uploaded', { file: file.name }));
         } catch (error) {
-            toast.error(t('admin.product.photos.uploadFailed', { file: file.name, error: error.message }));
+            toast.error(t('admin.product.photos.uploadFailed', { file: file.name, error: describeError(error) }));
         }
         sending.value -= 1;
     }
