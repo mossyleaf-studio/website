@@ -39,7 +39,7 @@ const open = defineModel('open', { type: Boolean, default: false });
     cursor: pointer;
 }
 
-.form-disclosure__trigger:focus-visible { border-radius: var(--radius); }
+.form-disclosure__trigger:focus-visible { border-radius: var(--radius); outline-offset: -0.125rem; }
 .form-disclosure__chevron { align-self: center; flex-shrink: 0; color: var(--color-muted); transition: transform var(--transition); }
 .form-disclosure__trigger[data-state="open"] .form-disclosure__chevron { transform: rotate(90deg); }
 .form-disclosure__title,

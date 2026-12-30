@@ -31,6 +31,13 @@ final class ReleaseNotesParserTest extends TestCase
         ], $sections);
     }
 
+    public function testMultibyteCharactersDoNotSplitALine(): void
+    {
+        $sections = new ReleaseNotesParser()->parse('- add a ✅ mark to Å (#12)');
+
+        self::assertEquals([new NoteSection('', [new NoteItem(null, 'add a ✅ mark to Å', 12)])], $sections);
+    }
+
     public function testEmptyNotesHaveNoSection(): void
     {
         self::assertSame([], new ReleaseNotesParser()->parse("\n\n### Features\n\n"));
