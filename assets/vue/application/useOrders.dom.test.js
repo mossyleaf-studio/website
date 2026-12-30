@@ -10,6 +10,7 @@ async function loadedOrders(answer) {
     const scope = effectScope();
     const api = scope.run(useOrders);
     await scope.run(api.load);
+    await new Promise((resolve) => setTimeout(resolve));
     return api;
 }
 
