@@ -26,7 +26,7 @@ Every `.vue` file is in `assets/vue/presentation/`:
 
 `presentation/site/` and `presentation/admin/` are separate bundles and never import each other; `presentation/ui/` imports neither. `vue/site/` and `vue/admin/` keep a few scripts until their tickets: they follow the rules of `application/` and stay apart too. A file that breaks a direction is named with its reason in `exceptions` of `eslint.config.js`; the list only shrinks.
 
-A `use*` composable returns at most 10 members (ESLint): split it by concern. A larger one is named with its reason in `wideComposables` of `eslint.config.js` (`vue/site/useCart.js`, until #100); the list only shrinks.
+A `use*` composable returns at most 10 members (ESLint): split it by concern. A larger one is named with its reason in `wideComposables` of `eslint.config.js`; the list only shrinks.
 
 A new file goes where its dependencies allow: no Vue state and no I/O, `domain/`; a request or the browser's storage, `infrastructure/`; state or a use case, `application/`; only the interface, `presentation/composables/`; wording or formatting, `i18n/`.
 
