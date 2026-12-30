@@ -9,7 +9,7 @@ Browse products by category or collection (filter chips), then open a product: g
 - `cat-chips` filter chips "All" and one per collection or category, current one checked.
 - `cat-grid` product grid; cards with photo, title, price ("From €x" when the variants differ), "Sold out" and "Hidden" tapes.
 - `prod-breadcrumb` Home > category > product.
-- `prod-gallery` cover and thumbnails.
+- `prod-gallery` cover and thumbnails; a product without a photo (`/beta/en/shop/leaf-sticker-pack`) shows one meadow square instead, unannounced, also without JavaScript.
 - `prod-hidden-note` note on a product not shown yet (preview only).
 - `prod-title` title and "Collection:" link.
 - `prod-price` price of the chosen option (`moss-print`: A4 €18.00, A3 €28.00) and the line under it ("Line under the prices" in admin Texts).

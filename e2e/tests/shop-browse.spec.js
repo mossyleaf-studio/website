@@ -62,6 +62,35 @@ test('showing another photo keeps the gallery the same size', async ({ page }) =
     expect(await thumbsTop()).toBe(before);
 });
 
+test('a product without a photo shows one meadow square where the gallery is, with or without JavaScript', async ({ browser, page }) => {
+    await page.goto('/beta/en/category/stickers');
+    const card = cards(page).filter({ hasText: 'Leaf sticker pack' }).locator(':scope > :first-child');
+    const [meadow, radius] = await card.evaluate((blank) => [getComputedStyle(blank).backgroundColor, getComputedStyle(blank).borderRadius]);
+    for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }, { width: 1440, height: 500 }]) {
+        const squares = [];
+        for (const javaScriptEnabled of [true, false]) {
+            const context = await browser.newContext({ javaScriptEnabled, viewport, storageState: await page.context().storageState() });
+            const visitor = await context.newPage();
+            await visitor.goto('/beta/en/shop/leaf-sticker-pack');
+            const blank = visitor.locator(javaScriptEnabled ? '[data-test="gallery-blank"]' : '.shop-prerender__product-body > .shop-prerender__blank');
+            await expect(blank).toHaveCSS('background-color', meadow);
+            await expect(blank).toHaveCSS('border-radius', radius);
+            await expect(blank).toBeEmpty();
+            await expect(visitor.getByRole('region', { name: 'Photos' })).toHaveCount(0);
+            const square = await blank.boundingBox();
+            const title = await visitor.getByRole('heading', { level: 1 }).boundingBox();
+            expect(Math.abs(square.width - square.height)).toBeLessThan(1);
+            expect(square.height).toBeLessThanOrEqual(viewport.height * 0.8 + 1);
+            if (viewport.width === 390) expect(square.y + square.height).toBeLessThanOrEqual(title.y);
+            else expect(square.x + square.width).toBeLessThanOrEqual(title.x);
+            const trail = await visitor.getByRole('navigation', { name: 'Breadcrumb' }).boundingBox();
+            squares.push([square.x, square.y - trail.y - trail.height, square.width].map(Math.round));
+            await context.close();
+        }
+        expect(squares[1]).toEqual(squares[0]);
+    }
+});
+
 const boxes = async (locator) => Promise.all((await locator.all()).map((item) => item.boundingBox()));
 const firstRow = (all) => all.filter((box) => Math.abs(box.y - all[0].y) < 1);
 

@@ -715,8 +715,8 @@ html[data-layout="shop"] .shop-prerender__card > :is(img, .shop-prerender__blank
 
 html[data-layout="shop"] .shop-prerender__product-body > .shop-prerender__blank {
     display: block;
-    width: 100%;
-    aspect-ratio: 4 / 5;
+    width: min(100%, 80vh);
+    aspect-ratio: 1;
     background: var(--color-meadow);
     border-radius: var(--radius-photo);
 }

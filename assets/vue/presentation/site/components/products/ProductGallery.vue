@@ -7,12 +7,13 @@ const props = defineProps({
 
 const shown = ref(0);
 const cover = computed(() => props.photos[shown.value] ?? null);
-const tallest = computed(() => (props.photos.length ? Math.min(...props.photos.map((photo) => photo.width / photo.height)) : null));
+const tallest = computed(() => Math.min(...props.photos.map((photo) => photo.width / photo.height)));
 </script>
 
 <template>
-    <section class="product-gallery" :aria-label="$t('product.photos')" data-test="product-gallery">
-        <div class="product-gallery__frame" :style="tallest ? { '--tallest': tallest } : undefined">
+    <div v-if="!photos.length" class="product-gallery__blank" data-test="gallery-blank"></div>
+    <section v-else class="product-gallery" :aria-label="$t('product.photos')" data-test="product-gallery">
+        <div class="product-gallery__frame" :style="{ '--tallest': tallest }">
             <img
                 v-if="cover"
                 :key="cover.src"
@@ -49,6 +50,13 @@ const tallest = computed(() => (props.photos.length ? Math.min(...props.photos.m
     display: grid;
     gap: var(--space-4);
     align-content: start;
+}
+
+.product-gallery__blank {
+    width: min(100%, 80vh);
+    aspect-ratio: 1;
+    background: var(--color-meadow);
+    border-radius: var(--radius-photo);
 }
 
 .product-gallery__frame {
