@@ -8,8 +8,10 @@ sys.path.insert(0, str(ROOT / "bin"))
 import rules
 import rules_local
 
-PAGE = "assets/vue/admin/pages/APage.vue"
-SITE = "assets/vue/site/pages/APage.vue"
+PAGE = "assets/vue/presentation/admin/pages/APage.vue"
+SHARED = "assets/vue/presentation/ui/AThing.vue"
+SCRIPT = "assets/vue/admin/useThing.js"
+SITE = "assets/vue/presentation/site/pages/APage.vue"
 CONFIG = json.loads((ROOT / "rules.json").read_text(encoding="utf-8"))
 
 
@@ -51,9 +53,18 @@ class DesignRulesTest(unittest.TestCase):
             "form-dirty": "<form />",
         }
         for rule, text in offences.items():
-            self.assertEqual(1, len(self.hits(rule, text)), rule)
+            for path in (PAGE, SHARED):
+                self.assertEqual(1, len(self.hits(rule, text, path)), (rule, path))
             self.assertEqual([], self.hits(rule, text, SITE), rule)
         self.assertEqual([], self.restricted('<BaseModal variant="drawer" />', SITE))
+
+    def test_a_script_of_the_admin_is_still_held_to_the_form_rule(self):
+        self.assertEqual(1, len(self.hits("form-dirty", "<form />", SCRIPT)))
+
+    def test_the_public_site_refuses_what_old_browsers_paint_badly(self):
+        for path in (SITE, "assets/vue/site/thing.js", "assets/styles/site/a.css"):
+            for text in ("mix-blend-mode: multiply", "background-blend-mode: multiply", "backdrop-filter: blur(1px)", ".a:has(b) {}"):
+                self.assertEqual(1, len(list(rules.rule_banned([(path, text)], CONFIG))), (path, text))
 
     def test_what_follows_the_rules_passes(self):
         self.assertEqual([], self.hits("spacing-scale", "<style>.a { padding: 0 var(--space-4) 0.0625rem; }</style>"))
@@ -69,7 +80,7 @@ class DesignRulesTest(unittest.TestCase):
 
     def test_a_reason_nobody_needs_any_more_is_refused(self):
         self.assertEqual("rules.json", self.hits("data-table", "<DataTable />", config={"dataTable": {PAGE: "until #1"}})[0][0])
-        entry = {"paths": ["assets/vue/admin/*"], "pattern": "bad", "reason": "x", "allow": [PAGE], "allowReasons": {PAGE: "x"}}
+        entry = {"paths": ["assets/vue/presentation/admin/*"], "pattern": "bad", "reason": "x", "allow": [PAGE], "allowReasons": {PAGE: "x"}}
         self.assertEqual(1, len(self.hits("restricted-exceptions", "good", config={"restricted": [entry]})))
         self.assertEqual([], self.hits("restricted-exceptions", "bad", config={"restricted": [entry]}))
 
@@ -96,7 +107,8 @@ class DesignRulesTest(unittest.TestCase):
             "{ value: '__new__' }",
             "<ConfirmButton :label=\"t('admin.refund')\" destructive />",
         ):
-            self.assertEqual(1, len(self.restricted(text)), text)
+            for path in (PAGE, SHARED, SCRIPT):
+                self.assertEqual(1, len(self.restricted(text, path)), (text, path))
         self.assertEqual([], self.restricted('<DataTable :items="orders" :error="error"><td></td></DataTable>'))
         self.assertEqual([], self.restricted("<IconButton :label=\"t('admin.edit', { name })\" />"))
 

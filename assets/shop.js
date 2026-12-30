@@ -7,7 +7,7 @@ import './styles/site/tokens.css';
 import './styles/site/shop.css';
 import './styles/site/markdown.css';
 import './vue/site/progressBar.js';
-import ShopApp from './vue/site/ShopApp.vue';
+import ShopApp from './vue/presentation/site/ShopApp.vue';
 import { createSiteI18n } from './vue/site/i18n.js';
 import { useCart } from './vue/site/useCart.js';
 
