@@ -1,4 +1,5 @@
 import { expect, test } from './support/test.js';
+import { measureLayout } from './support/measure.js';
 import { signIn } from './support/session.js';
 
 const ZONES = { france: { price: 450, freeFrom: 4000, enabled: true }, eu: { price: 900, freeFrom: null, enabled: true }, world: { price: 1500, freeFrom: null, enabled: true } };
@@ -172,3 +173,59 @@ test.describe('in French on a small desktop', () => {
         }
     });
 });
+
+async function expectStripReadable(page) {
+    const bar = page.getByTestId('publish-bar');
+    const [outer, state] = [await bar.boundingBox(), await bar.locator('.publish__state').boundingBox()];
+    expect(outer.height).toBe(48);
+    expect(state.y).toBeGreaterThanOrEqual(outer.y);
+    expect(state.y + state.height).toBeLessThanOrEqual(outer.y + outer.height);
+    const faults = await page.evaluate(measureLayout);
+    expect(faults.filter((fault) => /publish|button|wide/.test(`${fault.kind} ${fault.element} ${fault.detail}`))).toEqual([]);
+}
+
+for (const [locale, failure, retry] of [
+    ['en-GB', 'The publication could not be loaded.', 'Try again'],
+    ['fr-FR', 'La publication n’a pas pu être chargée.', 'Réessayer'],
+]) {
+    test.describe(`at 320px in ${locale}`, () => {
+        test.use({ locale, viewport: { width: 320, height: 640 } });
+
+        test('the load error and Try again both fit on the strip', async ({ page }) => {
+            let down = true;
+            await page.route('**/api/admin/{publication,shop/readiness}', (route) => (down ? route.fulfill({ status: 500, json: {} }) : route.continue()));
+            await page.addInitScript(() => document.addEventListener('readystatechange', () => document.getElementById('app-preload')?.remove()));
+            await page.goto('/admin/texts');
+
+            const bar = page.getByTestId('publish-bar');
+            await expect(bar.getByRole('alert')).toContainText(failure);
+            await expect(bar.getByRole('button', { name: retry })).toBeInViewport({ ratio: 1 });
+            await expectStripReadable(page);
+            down = false;
+            await bar.getByRole('button', { name: retry }).press('Enter');
+            await expect(bar.getByTestId('publish-action')).toBeEnabled();
+            await expect(page.locator('#main')).toBeFocused();
+        });
+
+        test('every short state fits on the strip', async ({ page }) => {
+            const bar = page.getByTestId('publish-bar');
+            const readable = async () => {
+                await page.goto('/admin/texts');
+                await expect(bar.getByTestId('publish-state')).toBeVisible();
+                await expectStripReadable(page);
+            };
+            let linkId;
+            try {
+                await readable();
+                await page.request.post('/api/admin/publication', { data: { page: 'full' } });
+                await readable();
+                const created = await page.request.post('/api/admin/links', { data: { title: 'Waiting link', description: 'To publish', url: 'https://example.com/waiting', tape: 'leaf' } });
+                linkId = (await created.json()).id;
+                await readable();
+            } finally {
+                if (linkId) await page.request.delete(`/api/admin/links/${linkId}`);
+                await page.request.post('/api/admin/publication', { data: { page: 'note' } });
+            }
+        });
+    });
+}
