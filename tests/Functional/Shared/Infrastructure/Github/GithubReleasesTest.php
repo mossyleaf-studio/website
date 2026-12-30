@@ -22,7 +22,9 @@ final class GithubReleasesTest extends TestCase
     public function testTheReleasesAreReadOnceAndKeptOneHour(): void
     {
         $requests = [];
-        $client = new MockHttpClient(static function (string $method, string $url, array $options) use (&$requests): MockResponse {
+        $limits = [];
+        $client = new MockHttpClient(static function (string $method, string $url, array $options) use (&$requests, &$limits): MockResponse {
+            $limits = [$options['max_redirects'] ?? null, $options['timeout'] ?? null, $options['max_duration'] ?? null];
             $requests[] = [$method, $url, Json::at($options, 'normalized_headers', 'user-agent', 0), Json::at($options, 'normalized_headers', 'accept', 0), \array_key_exists('authorization', Json::array($options, 'normalized_headers'))];
 
             return new JsonMockResponse([self::RELEASE]);
@@ -33,6 +35,7 @@ final class GithubReleasesTest extends TestCase
 
         $first = $gateway->latest();
         $clock->sleep(3599);
+        self::assertEquals([0, 5, 10], $limits);
         $second = $gateway->latest();
         self::assertSame(1, $client->getRequestsCount());
         self::assertEquals($first, $second);

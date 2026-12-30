@@ -13,7 +13,7 @@ final class ReleaseNotesParserTest extends TestCase
 {
     public function testSectionsHoldItemsWithTheirScopeAndPullRequest(): void
     {
-        $sections = new ReleaseNotesParser()->parse("### Features\n\n- **orders:** Ship the check (#12)\n- Plain subject\n\n### Bug Fixes\n\n- **stock:** Round (#13) (**BREAKING**)\n- Drop it (**BREAKING**)\n");
+        $sections = new ReleaseNotesParser()->parse("### Features\n\n- **orders:** Ship the check (#12)\n  - Plain subject  \n   \n### Bug Fixes\n\n- **stock:** Round (#13) (**BREAKING**)\n- Drop it (**BREAKING**)\n");
 
         self::assertEquals([
             new NoteSection('Features', [new NoteItem('orders', 'Ship the check', 12), new NoteItem(null, 'Plain subject', null)]),
