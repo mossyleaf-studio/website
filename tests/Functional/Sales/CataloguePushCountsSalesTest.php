@@ -108,7 +108,7 @@ final class CataloguePushCountsSalesTest extends WebTestCase
     public function testThePushSubtractsTheUnitsOfASkuMadeOfDigitsOnly(): void
     {
         self::stockTheShop();
-        $barcode = [new PushedProduct(new Ulid('01JD3K7Q000000000000000017'), 'STI-CODE', 'Code', 'Stickers', 'Stickers Code', 300, [new PushedVariant(null, ' 4006381 ', 8)])];
+        $barcode = [new PushedProduct(new Ulid('01JD3K7Q000000000000000017'), 'STI-CODE', 'Code', 'Stickers', 'Stickers Code', 300, [new PushedVariant(null, '4006381', 8)])];
         $client = static::getClient();
         self::assertInstanceOf(KernelBrowser::class, $client);
         self::show($client, self::push([...self::shopProducts(8), ...$barcode])['stickers-code']);

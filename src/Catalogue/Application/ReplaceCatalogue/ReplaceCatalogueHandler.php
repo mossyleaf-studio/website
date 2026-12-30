@@ -131,7 +131,7 @@ final readonly class ReplaceCatalogueHandler
                 }
                 $this->fileUnder($product, $item->collection, $collections, $nextCollection);
                 foreach ($item->variants as $index => $variant) {
-                    $product->stock($variant->sku, $variant->name, $stock[trim($variant->sku)], $index, $variant->format, $variant->option, $variant->price);
+                    $product->stock($variant->sku, $variant->name, $stock[$variant->sku], $index, $variant->format, $variant->option, $variant->price);
                 }
             } catch (DomainException $reason) {
                 throw new ProductRefused($item->reference, $reason);
@@ -177,7 +177,7 @@ final readonly class ReplaceCatalogueHandler
         $stock = [];
         foreach ($pushed as $item) {
             foreach ($item->variants as $variant) {
-                $stock[trim($variant->sku)] = $variant->stock;
+                $stock[$variant->sku] = $variant->stock;
             }
         }
 
