@@ -88,11 +88,13 @@ test('photos are reordered by dragging or with the arrows, and deleted down to n
         answer = orderSaved();
         await page.getByRole('button', { name: 'Move photo 2 up' }).click();
         await answer;
+        await expect(page.getByRole('button', { name: 'Move photo 1 down' })).toBeFocused();
         await reloadsAs([first, second]);
 
         answer = orderSaved();
         await page.getByRole('button', { name: 'Move photo 1 down' }).click();
         await answer;
+        await expect(page.getByRole('button', { name: 'Move photo 2 up' })).toBeFocused();
         await reloadsAs([second, first]);
 
         for (const left of [1, 0]) {
