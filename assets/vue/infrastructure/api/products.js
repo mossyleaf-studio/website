@@ -1,8 +1,11 @@
+import { orderRequests } from '../orderRequests.js';
 import { useApi } from '../useApi.js';
 
 export const PRODUCTS = '/api/admin/products';
 
 const api = useApi();
+
+export const productOrder = orderRequests(PRODUCTS);
 
 export const loadProducts = (target) => api.load(PRODUCTS, target);
 export const refreshProducts = () => api.refresh(PRODUCTS);

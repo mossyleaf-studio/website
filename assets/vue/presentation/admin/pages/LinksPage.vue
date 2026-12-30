@@ -19,7 +19,7 @@ import BulkBar from '../components/shared/BulkBar.vue';
 import LinkEditor from '../components/content/LinkEditor.vue';
 import SelectCheck from '../components/shared/SelectCheck.vue';
 import { placePage } from '../../../domain/products.js';
-import { useLinks } from '../../../admin/useContent.js';
+import { useLinks } from '../../../application/useLinks.js';
 import { useReorder } from '../../composables/useReorder.js';
 import { useSelection } from '../../composables/useSelection.js';
 

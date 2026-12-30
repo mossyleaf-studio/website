@@ -8,7 +8,7 @@ import RowActions from '../../../ui/RowActions.vue';
 import { useFormDirty } from '../../../../application/useFormDirty.js';
 import { useToast } from '../../../../application/useToast.js';
 import { LIMITS } from '../../../../domain/limits.js';
-import { useArtworks } from '../../../../admin/useContent.js';
+import { useArtworks } from '../../../../application/useArtworks.js';
 
 const props = defineProps({
     artwork: { type: Object, required: true },

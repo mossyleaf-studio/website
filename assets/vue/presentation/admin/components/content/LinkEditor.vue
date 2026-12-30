@@ -12,7 +12,7 @@ import { ApiError } from '../../../../domain/apiError.js';
 import { useFormDirty } from '../../../../application/useFormDirty.js';
 import { useToast } from '../../../../application/useToast.js';
 import { LIMITS } from '../../../../domain/limits.js';
-import { useLinks } from '../../../../admin/useContent.js';
+import { useLinks } from '../../../../application/useLinks.js';
 
 const props = defineProps({
     link: { type: Object, default: null },

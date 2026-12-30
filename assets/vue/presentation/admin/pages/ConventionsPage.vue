@@ -16,7 +16,7 @@ import ConventionEditor from '../components/conventions/ConventionEditor.vue';
 import ConventionList from '../components/conventions/ConventionList.vue';
 import { splitConventions } from '../../../domain/conventions.js';
 import { useSelection } from '../../composables/useSelection.js';
-import { useConventions } from '../../../admin/useShop.js';
+import { useConventions } from '../../../application/useConventions.js';
 
 const { t } = useI18n();
 const toast = useToast();

@@ -14,14 +14,14 @@ import {
 } from 'reka-ui';
 import { ref, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useSession } from '../../../../infrastructure/useSession.js';
+import { useSignedInUser } from '../../../../application/useSignedInUser.js';
 import { LANGUAGES, chooseLanguage, currentLanguage } from '../../../../i18n/locale.js';
 
 const STUDIO = 'mossyleaf.studio';
 const INITIALS = 'MS';
 
 const { t } = useI18n();
-const session = useSession();
+const session = useSignedInUser();
 const open = ref(false);
 const logoutForm = useTemplateRef('logoutForm');
 
