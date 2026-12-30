@@ -10,16 +10,14 @@ use App\Catalogue\Domain\CategoryRepository;
 use App\Catalogue\Domain\Collection;
 use App\Catalogue\Domain\CollectionRepository;
 use App\Catalogue\Domain\Exception\CatalogueTooLarge;
-use App\Catalogue\Domain\Exception\DuplicateEntry;
 use App\Catalogue\Domain\Exception\EmptyCatalogue;
 use App\Catalogue\Domain\Exception\ProductRefused;
 use App\Catalogue\Domain\Product;
 use App\Catalogue\Domain\ProductRepository;
-use App\Convention\Application\ReplaceEvents\ReplaceEvents;
-use App\Convention\Application\ReplaceEvents\ReplaceEventsHandler;
 use App\Shared\Application\AtomicChange;
 use App\Shared\Application\Transaction;
 use App\Shared\Domain\Exception\DomainException;
+use App\Shared\Domain\Exception\DuplicateEntry;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\String\Slugger\SluggerInterface;
 
@@ -40,7 +38,6 @@ final readonly class ReplaceCatalogueHandler
         private Transaction $transaction,
         private UncountedSales $uncountedSales,
         private CollectionRepository $collections,
-        private ReplaceEventsHandler $replaceEvents,
     ) {
     }
 
@@ -48,14 +45,7 @@ final readonly class ReplaceCatalogueHandler
     {
         $pushed = self::bySourceId($command->products);
 
-        return $this->atomicChange->apply(function () use ($pushed, $command): CatalogueReport {
-            $report = $this->replace($pushed, $command->leftOut);
-            if (null !== $command->events) {
-                ($this->replaceEvents)(new ReplaceEvents($command->events));
-            }
-
-            return $report;
-        });
+        return $this->atomicChange->apply(fn (): CatalogueReport => $this->replace($pushed, $command->leftOut));
     }
 
     /**

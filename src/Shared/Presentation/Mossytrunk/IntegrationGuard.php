@@ -2,11 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Catalogue\Presentation\Integration;
+namespace App\Shared\Presentation\Mossytrunk;
 
-use App\Catalogue\Application\IntegrationToken;
-use App\Catalogue\Domain\Exception\CatalogueTooLarge;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use App\Shared\Application\MossytrunkToken;
+use App\Shared\Domain\Exception\RequestTooLarge;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Response;
@@ -22,9 +21,7 @@ final readonly class IntegrationGuard
     private const int MAX_MEGABYTES = 8;
 
     public function __construct(
-        #[\SensitiveParameter]
-        #[Autowire(env: 'MOSSYTRUNK_TOKEN')]
-        private string $token,
+        private MossytrunkToken $token,
         #[Target('integration_authentication')]
         private RateLimiterFactoryInterface $failedAuthentications,
     ) {
@@ -38,7 +35,7 @@ final readonly class IntegrationGuard
             return;
         }
 
-        if (!IntegrationToken::accepts($this->token)) {
+        if (!$this->token->isUsable()) {
             $event->setResponse(new Response(status: Response::HTTP_NOT_FOUND));
 
             return;
@@ -53,7 +50,7 @@ final readonly class IntegrationGuard
         }
 
         $authorization = $request->headers->get('Authorization') ?? '';
-        if (!str_starts_with($authorization, self::SCHEME) || !hash_equals($this->token, substr($authorization, \strlen(self::SCHEME)))) {
+        if (!str_starts_with($authorization, self::SCHEME) || !$this->token->matches(substr($authorization, \strlen(self::SCHEME)))) {
             $failures->consume();
             $event->setResponse(new Response(status: Response::HTTP_UNAUTHORIZED, headers: ['WWW-Authenticate' => 'Bearer']));
 
@@ -62,7 +59,7 @@ final readonly class IntegrationGuard
 
         $maxBytes = self::MAX_MEGABYTES * 1024 * 1024;
         if ((int) $request->headers->get('Content-Length') > $maxBytes || \strlen($request->getContent()) > $maxBytes) {
-            throw new CatalogueTooLarge('megabytes', self::MAX_MEGABYTES);
+            throw new RequestTooLarge(self::MAX_MEGABYTES);
         }
     }
 }

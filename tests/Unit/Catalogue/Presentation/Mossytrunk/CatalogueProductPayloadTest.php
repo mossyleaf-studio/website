@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Unit\Catalogue\Presentation\Integration;
+namespace App\Tests\Unit\Catalogue\Presentation\Mossytrunk;
 
 use App\Catalogue\Domain\Product;
-use App\Catalogue\Presentation\Integration\CatalogueProductPayload;
-use App\Catalogue\Presentation\Integration\CatalogueVariantPayload;
+use App\Catalogue\Presentation\Mossytrunk\CatalogueProductPayload;
+use App\Catalogue\Presentation\Mossytrunk\CatalogueVariantPayload;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\ConstraintViolationInterface;

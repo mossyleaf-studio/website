@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Convention\Application\ReplaceEvents;
 
-use App\Catalogue\Domain\Exception\DuplicateEntry;
 use App\Convention\Application\ConventionQueries;
 use App\Convention\Domain\Convention;
 use App\Convention\Domain\ConventionRepository;
+use App\Shared\Domain\Exception\DuplicateEntry;
 
 final readonly class ReplaceEventsHandler
 {

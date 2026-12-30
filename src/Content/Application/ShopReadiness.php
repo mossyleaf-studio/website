@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Content\Application;
 
-use App\Catalogue\Application\IntegrationToken;
 use App\Catalogue\Domain\Product;
 use App\Catalogue\Domain\ProductRepository;
 use App\Contact\Application\StudioMailbox;
@@ -15,6 +14,7 @@ use App\Content\Domain\SiteTextRepository;
 use App\Sales\Application\PaymentGateway;
 use App\Sales\Application\ShippingZoneQueries;
 use App\Sales\Domain\OrderRepository;
+use App\Shared\Application\MossytrunkToken;
 use App\Shared\Domain\Locale;
 
 final readonly class ShopReadiness
@@ -28,7 +28,7 @@ final readonly class ShopReadiness
         private ShippingZoneQueries $zones,
         private ProductRepository $products,
         private LegalPageRepository $legalPages,
-        private IntegrationToken $mossytrunk,
+        private MossytrunkToken $mossytrunk,
         private OrderRepository $orders,
     ) {
     }
