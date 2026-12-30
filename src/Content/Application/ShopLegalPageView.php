@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Content\Application;
 
 use App\Content\Domain\LegalPage;
+use App\Shared\Application\LocalizedText;
 
 final readonly class ShopLegalPageView
 {

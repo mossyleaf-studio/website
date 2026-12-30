@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Content\Application;
 
 use App\Content\Domain\Artwork;
+use App\Shared\Application\Media\ImageStorage;
 
 final readonly class DraftArtworkView
 {
@@ -21,7 +22,7 @@ final readonly class DraftArtworkView
 
     public static function of(Artwork $artwork): self
     {
-        return new self((string) $artwork->id(), ArtworkView::URL_PREFIX.$artwork->file(), $artwork->alt(), $artwork->altFr(), $artwork->width(), $artwork->height(), $artwork->isFeatured());
+        return new self((string) $artwork->id(), ImageStorage::URL_PREFIX.$artwork->file(), $artwork->alt(), $artwork->altFr(), $artwork->width(), $artwork->height(), $artwork->isFeatured());
     }
 
     /**

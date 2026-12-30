@@ -6,7 +6,7 @@ namespace App\Catalogue\Application;
 
 use App\Catalogue\Domain\Product;
 use App\Catalogue\Domain\ProductVariant;
-use App\Content\Application\LocalizedText;
+use App\Shared\Application\LocalizedText;
 use App\Shared\Domain\Locale;
 use Symfony\Component\Uid\Ulid;
 

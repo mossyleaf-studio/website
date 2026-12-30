@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Convention\Presentation\Web\Shop;
 
-use App\Content\Application\LocalizedText;
 use App\Convention\Application\ConventionView;
+use App\Shared\Application\LocalizedText;
 use App\Shared\Application\Markdown;
 use App\Shared\Domain\Locale;
 

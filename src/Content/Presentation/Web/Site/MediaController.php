@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Content\Presentation\Web\Site;
 
-use App\Content\Application\ArtworkStorage;
+use App\Shared\Application\Media\ImageStorage;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -16,7 +16,7 @@ final readonly class MediaController
 {
     private const int ONE_YEAR = 31536000;
 
-    public function __construct(private ArtworkStorage $storage)
+    public function __construct(private ImageStorage $storage)
     {
     }
 

@@ -8,9 +8,9 @@ use App\Catalogue\Application\ProductView;
 use App\Catalogue\Domain\PhotoFile;
 use App\Catalogue\Domain\ProductPhoto;
 use App\Catalogue\Domain\ProductRepository;
-use App\Content\Application\ArtworkStorage;
-use App\Content\Application\ImageResizer;
-use App\Content\Application\MediaSweeper;
+use App\Shared\Application\Media\ImageResizer;
+use App\Shared\Application\Media\ImageStorage;
+use App\Shared\Application\Media\MediaSweeper;
 use Symfony\Component\Uid\Ulid;
 
 final readonly class UploadProductPhotoHandler
@@ -20,7 +20,7 @@ final readonly class UploadProductPhotoHandler
     public function __construct(
         private ProductRepository $products,
         private ImageResizer $resizer,
-        private ArtworkStorage $storage,
+        private ImageStorage $storage,
         private MediaSweeper $media,
     ) {
     }

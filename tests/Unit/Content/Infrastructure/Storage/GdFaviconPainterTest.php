@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Content\Infrastructure\Storage;
 
-use App\Content\Application\ResizedImage;
 use App\Content\Infrastructure\Storage\GdFaviconPainter;
-use App\Content\Infrastructure\Storage\LocalArtworkStorage;
+use App\Shared\Application\Media\ResizedImage;
+use App\Shared\Infrastructure\Media\LocalImageStorage;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Filesystem\Filesystem;
@@ -18,14 +18,14 @@ final class GdFaviconPainterTest extends TestCase
     private const int RED = 0xD02020;
 
     private string $directory;
-    private LocalArtworkStorage $storage;
+    private LocalImageStorage $storage;
     private ArrayAdapter $cache;
     private GdFaviconPainter $painter;
 
     protected function setUp(): void
     {
         $this->directory = sys_get_temp_dir().'/favicon-'.bin2hex(random_bytes(6));
-        $this->storage = new LocalArtworkStorage($this->directory);
+        $this->storage = new LocalImageStorage($this->directory);
         $this->cache = new ArrayAdapter();
         $this->painter = new GdFaviconPainter($this->storage, $this->cache);
     }

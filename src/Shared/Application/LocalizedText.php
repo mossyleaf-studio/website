@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Content\Application;
+namespace App\Shared\Application;
 
 use App\Shared\Domain\Locale;
 use App\Shared\Domain\Translation;

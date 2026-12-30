@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Content\Infrastructure\Fonts;
 
-use App\Content\Application\DownloadedFont;
-use App\Content\Application\FontFile;
 use App\Content\Application\FontLibrary;
 use App\Content\Domain\Exception\FontsUnreachable;
 use App\Content\Domain\Exception\FontWithoutLatin;
 use App\Content\Domain\Exception\UnknownFont;
 use App\Content\Domain\Typeface;
+use App\Shared\Application\Media\DownloadedFont;
+use App\Shared\Application\Media\FontFile;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;

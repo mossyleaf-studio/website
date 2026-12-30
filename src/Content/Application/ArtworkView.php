@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace App\Content\Application;
 
 use App\Content\Domain\Artwork;
+use App\Shared\Application\Media\ImageStorage;
 
 final readonly class ArtworkView
 {
-    public const string URL_PREFIX = '/media/artworks/';
-
     private function __construct(
         public string $id,
         public string $url,
@@ -22,7 +21,7 @@ final readonly class ArtworkView
 
     public static function of(Artwork $artwork): self
     {
-        return new self((string) $artwork->id(), self::URL_PREFIX.$artwork->file(), $artwork->alt(), $artwork->width(), $artwork->height(), $artwork->isFeatured());
+        return new self((string) $artwork->id(), ImageStorage::URL_PREFIX.$artwork->file(), $artwork->alt(), $artwork->width(), $artwork->height(), $artwork->isFeatured());
     }
 
     /**

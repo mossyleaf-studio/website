@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Content\Presentation\Web\Site;
 
-use App\Content\Application\FontStorage;
+use App\Shared\Application\Media\FontStorage;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;

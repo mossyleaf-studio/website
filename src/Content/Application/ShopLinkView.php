@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Content\Application;
 
 use App\Content\Domain\Link;
+use App\Shared\Application\LocalizedText;
 
 final readonly class ShopLinkView
 {

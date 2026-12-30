@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Content\Application\DeleteArtwork;
 
-use App\Content\Application\MediaSweeper;
 use App\Content\Domain\ArtworkRepository;
+use App\Shared\Application\Media\MediaSweeper;
 use App\Shared\Application\Transaction;
 
 final readonly class DeleteArtworkHandler

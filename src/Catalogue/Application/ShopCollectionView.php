@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Catalogue\Application;
 
 use App\Catalogue\Domain\Collection;
-use App\Content\Application\LocalizedText;
+use App\Shared\Application\LocalizedText;
 use App\Shared\Domain\Locale;
 
 final readonly class ShopCollectionView

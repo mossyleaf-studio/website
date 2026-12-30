@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Content\Application;
 
 use App\Content\Domain\Artwork;
+use App\Shared\Application\LocalizedText;
+use App\Shared\Application\Media\ImageStorage;
 
 final readonly class ShopArtworkView
 {
@@ -22,7 +24,7 @@ final readonly class ShopArtworkView
     {
         return new self(
             (string) $artwork->id(),
-            ArtworkView::URL_PREFIX.$artwork->file(),
+            ImageStorage::URL_PREFIX.$artwork->file(),
             LocalizedText::of($artwork->alt(), $artwork->altFr()),
             $artwork->width(),
             $artwork->height(),

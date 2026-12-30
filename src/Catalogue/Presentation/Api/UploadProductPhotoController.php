@@ -6,7 +6,7 @@ namespace App\Catalogue\Presentation\Api;
 
 use App\Catalogue\Application\UploadProductPhoto\UploadProductPhoto;
 use App\Catalogue\Application\UploadProductPhoto\UploadProductPhotoHandler;
-use App\Content\Presentation\Api\UploadedImage;
+use App\Shared\Presentation\Api\UploadedImage;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;

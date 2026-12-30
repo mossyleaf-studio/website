@@ -48,6 +48,19 @@ final class ArtworksApiTest extends WebTestCase
         self::assertSame('content.unsupported_image', Json::string(Json::decode((string) $client->getResponse()->getContent()), 'code'));
     }
 
+    public function testAnImageOverTheUploadLimitOfPhpIsRefused(): void
+    {
+        $client = self::signedInClient();
+        $file = new UploadedFile(__FILE__, 'fern.png', 'image/png', \UPLOAD_ERR_INI_SIZE, true);
+
+        $client->request('POST', '/api/admin/artworks', files: ['image' => $file], server: ['HTTP_ACCEPT' => 'application/json']);
+
+        self::assertResponseStatusCodeSame(422);
+        $problem = Json::decode((string) $client->getResponse()->getContent());
+        self::assertSame('content.image_too_large', Json::string($problem, 'code'));
+        self::assertStringContainsString('20', Json::string($problem, 'detail'));
+    }
+
     public function testOnlyOneArtworkIsFeaturedAtATime(): void
     {
         $client = self::signedInClient();

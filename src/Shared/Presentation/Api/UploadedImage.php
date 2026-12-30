@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Content\Presentation\Api;
+namespace App\Shared\Presentation\Api;
 
-use App\Content\Domain\Exception\ImageTooLarge;
-use App\Content\Domain\Exception\UnsupportedImage;
+use App\Shared\Domain\Exception\ImageTooLarge;
+use App\Shared\Domain\Exception\UnsupportedImage;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 
