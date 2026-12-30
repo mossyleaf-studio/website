@@ -9,7 +9,7 @@ Links become cards on the Contact page and footer links; images are the drawings
 - `link-row` table row: checkbox, grip (arrow keys move), tape swatch, title, description, address, « Edit » and the « Actions: {title} » menu (Move up, Move down, Delete); drag order saved; paged above 20.
 - `link-editor` dialog (with typed text, Escape, cross or click outside ask « Discard what you typed? »): Title, Description (EN and FR), Address, Tape ("Green stripes", "Green dots").
 - `link-bulk` "Delete {count} links"; `link-empty` "No link yet".
-- `img-upload` "Add images" (several files); "JPEG, PNG, WebP or AVIF, up to 20 MB...".
+- `img-upload` "Add images" (several files); "JPEG, PNG, WebP or AVIF, up to 20 MB and 50 megapixels...".
 - `img-card` picture, "Featured" badge, description field, "Save the description", drag grip (arrow keys move), and the « Actions: {name} » menu ("Feature" / "Stop featuring", Move up, Move down, Delete).
 - `img-bulk` "Delete {count} images"; `img-empty` "No image yet".
 
