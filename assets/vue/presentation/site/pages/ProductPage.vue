@@ -17,12 +17,12 @@ const props = defineProps({
     cartUrl: { type: String, required: true },
 });
 
-const cart = inject('cart');
+const reservation = inject('reservation');
 const added = ref(null);
 const busy = ref(false);
 const add = async (line) => {
     busy.value = true;
-    added.value = await cart.add(line);
+    added.value = await reservation.add(line);
     busy.value = false;
 };
 

@@ -9,7 +9,7 @@ const props = defineProps({
     cartUrl: { type: String, required: true },
 });
 
-const cart = inject('cart');
+const placedOrder = inject('placedOrder');
 const order = ref(props.data.order);
 const stalled = ref(false);
 const startedAt = Date.now();
@@ -31,7 +31,7 @@ function schedule() {
 
 watch(
     () => statusView(order.value).settled,
-    (settled) => settled && cart.paid(order.value.reference),
+    (settled) => settled && placedOrder.paid(order.value.reference),
     { immediate: true },
 );
 

@@ -2,6 +2,8 @@ import { effectScope } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CART_KEY, RESERVATION_KEY } from '../domain/cart.js';
 import { useCart } from './useCart.js';
+import { usePlacedOrder } from './usePlacedOrder.js';
+import { useReservation } from './useReservation.js';
 
 const URL = '/api/shop/en/reservation';
 const ID = 'a'.repeat(32);
@@ -45,7 +47,12 @@ afterEach(() => {
 });
 
 const mount = () => {
-    const cart = effectScope().run(() => useCart());
+    const cart = effectScope().run(() => {
+        const lines = useCart();
+        const reservation = useReservation(lines);
+
+        return { ...lines, ...reservation, ...usePlacedOrder(lines, reservation) };
+    });
     cart.load(URL);
 
     return cart;
