@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../domain/apiError.js';
+import { NetworkError } from '../domain/networkError.js';
 import { getJson, postJson } from './http.js';
 
 const answer = (status, body = null, type = 'application/problem+json') =>
@@ -66,10 +67,16 @@ describe('postJson', () => {
         expect(error).toMatchObject({ status: 502, code: null, violations: [], message: '' });
     });
 
-    it('lets a network failure through', async () => {
+    it('tells a request with no answer apart from a programming error', async () => {
         vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch'); }));
 
-        await expect(postJson('/api/shop/en/contact', {})).rejects.toThrow(TypeError);
+        await expect(postJson('/api/shop/en/contact', {})).rejects.toBeInstanceOf(NetworkError);
+    });
+
+    it('reads a connection lost during a successful answer as no answer', async () => {
+        fakeFetch({ ok: true, status: 200, headers: new Headers(), json: async () => { throw new TypeError('network error'); } });
+
+        await expect(postJson('/api/shop/en/quote', {})).rejects.toBeInstanceOf(NetworkError);
     });
 });
 

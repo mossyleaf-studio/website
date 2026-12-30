@@ -11,6 +11,7 @@ import { computed, ref, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import ConfirmDialog from '../../../ui/ConfirmDialog.vue';
+import { useLoad } from '../../../../application/useLoad.js';
 import { useToast } from '../../../../application/useToast.js';
 import { useMediaQuery } from '../../../composables/useMediaQuery.js';
 import { currentLanguage } from '../../../../i18n/locale.js';
@@ -27,7 +28,6 @@ const confirming = ref(false);
 const asked = ref(null);
 const publishing = ref(false);
 const readinessFailed = ref(false);
-const failed = ref(false);
 const details = ref(false);
 const toList = ref(false);
 const list = useTemplateRef('list');
@@ -39,14 +39,14 @@ const compact = useMediaQuery('(max-width: 63.9375rem)');
 
 const refreshReadiness = (read = loadReadiness) => read().then(() => { readinessFailed.value = false; }, () => { readinessFailed.value = true; });
 
-const loadPublication = () => load().then(() => { failed.value = false; }, () => { failed.value = true; });
+const { failed, loading, fetch: loadPublication } = useLoad(load);
 
 function loadAll() {
     loadPublication();
     refreshReadiness();
 }
 
-loadAll();
+refreshReadiness();
 
 const noteEffect = computed(() => noteMessage(publication.value));
 const blockerCount = computed(() => blockingCount(readiness.value));
@@ -140,7 +140,7 @@ function askToPublish() {
         </section>
         <div v-else-if="failed" class="publish__row" role="alert">
             <p class="publish__state">{{ t('admin.publish.loadFailed') }}</p>
-            <div class="publish__actions"><BaseButton variant="secondary" data-test="publish-retry" @click="loadAll">{{ t('admin.publish.retry') }}</BaseButton></div>
+            <div class="publish__actions"><BaseButton variant="secondary" :loading="loading" data-focus-after="main" data-test="publish-retry" @click="loadAll">{{ t('admin.publish.retry') }}</BaseButton></div>
         </div>
 
         <Teleport v-if="shownList && wide" to="#opening-column" defer>

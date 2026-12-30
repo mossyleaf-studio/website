@@ -19,6 +19,16 @@ test.each(['en', 'fr'])('an answer without a text reads as the common error in %
     expect(describeError(new TypeError('Failed to fetch'))).toBe('Failed to fetch');
 });
 
+test.each([
+    ['en', 'The server could not be reached. Check your connection and try again.'],
+    ['fr', 'Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.'],
+])('a request with no answer reads as a translated sentence in %s', async (language, sentence) => {
+    i18n.global.locale.value = language;
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch'); }));
+
+    expect(describeError(await postJson('/api/admin/x', {}).catch((caught) => caught))).toBe(sentence);
+});
+
 test('a 401 goes to the sign-in page each time and still fails for its caller, once the admin asked for it', async () => {
     const assign = vi.spyOn(window.location, 'assign').mockImplementation(() => {});
     vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 401 })));

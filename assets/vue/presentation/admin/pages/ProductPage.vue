@@ -36,7 +36,7 @@ const toast = useToast();
 const route = useRoute();
 const { products, load, describe, show, hide, pick, unpick } = useProducts();
 
-const { loaded, failed, fetch: fetchProducts } = useLoad(load);
+const { loaded, failed, loading, fetch: fetchProducts } = useLoad(load);
 
 const product = computed(() => products.value.find((candidate) => candidate.id === props.id) ?? null);
 
@@ -108,7 +108,7 @@ function togglePick(picked) {
         <RouterLink v-else class="product-page__back" :to="{ name: 'products', query: route.query }"><ArrowLeft size="0.875rem" aria-hidden="true" />{{ t('admin.product.back') }}</RouterLink>
 
         <EmptyState v-if="failed && !product" :icon="CircleAlert" :title="t('admin.product.loadFailed')" :hint="t('common.error')" data-test="product-failed">
-            <BaseButton variant="secondary" @click="fetchProducts">{{ t('admin.retry') }}</BaseButton>
+            <BaseButton variant="secondary" :loading="loading" data-focus-after="main" @click="fetchProducts">{{ t('admin.retry') }}</BaseButton>
         </EmptyState>
 
         <EmptyState v-else-if="loaded && !product" :icon="PackageX" :title="t('admin.product.notFound')" :hint="t('admin.product.notFoundHint')" data-test="product-not-found" />

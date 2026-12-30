@@ -36,6 +36,8 @@ export function holdFocus(element) {
 
 export const vKeepFocus = {
     beforeUnmount(element) {
-        if (document.activeElement === element) nextTick(holdFocus(element));
+        if (document.activeElement !== element) return;
+        const target = document.getElementById(element.dataset.focusAfter);
+        nextTick(target ? () => target.focus({ preventScroll: true }) : holdFocus(element));
     },
 };

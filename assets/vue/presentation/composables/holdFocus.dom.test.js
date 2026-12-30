@@ -73,3 +73,24 @@ describe('vKeepFocus', () => {
         expect(document.activeElement.id).toBe('save');
     });
 });
+
+it('sends the focus of a removed button where the button says, unless the user has moved on', async () => {
+    const shown = ref(true);
+    const root = document.body.appendChild(document.createElement('div'));
+    document.body.insertAdjacentHTML('beforeend', '<main id="main" tabindex="-1"></main><button id="other">Other</button>');
+    const app = createApp({ render: () => h('div', [h('button', { id: 'before' }), shown.value ? withDirectives(h('button', { id: 'retry', 'data-focus-after': 'main' }), [[vKeepFocus]]) : null]) });
+    app.mount(root);
+    const remove = async (focused) => {
+        shown.value = true;
+        await nextTick();
+        byId(focused).focus();
+        shown.value = false;
+        await nextTick();
+        await nextTick();
+        return document.activeElement.id;
+    };
+
+    expect(await remove('retry')).toBe('main');
+    expect(await remove('other')).toBe('other');
+    app.unmount();
+});
