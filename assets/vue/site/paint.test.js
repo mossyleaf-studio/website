@@ -9,22 +9,21 @@ const files = (directory) =>
         return entry.isDirectory() ? files(path) : [path];
     });
 
-test('the public site paints without blend modes, which Firefox scrolls slowly on old machines', () => {
-    const offenders = [new URL('./', import.meta.url), new URL('../../styles/site/', import.meta.url)]
-        .flatMap(files)
-        .filter((file) => /\.(css|vue)$/.test(file.pathname))
-        .filter((file) => /(background|mix)-blend-mode/.test(readFileSync(file, 'utf8')))
-        .map((file) => fileURLToPath(file).replace(/^.*\/assets\//, 'assets/'));
+const painted = [new URL('../presentation/site/', import.meta.url), new URL('../../styles/site/', import.meta.url)]
+    .flatMap(files)
+    .filter((file) => /\.(css|vue)$/.test(file.pathname));
 
-    expect(offenders).toEqual([]);
+const offenders = (pattern) =>
+    painted.filter((file) => pattern.test(readFileSync(file, 'utf8'))).map((file) => fileURLToPath(file).replace(/^.*\/assets\//, 'assets/'));
+
+test('the paint checks read the components of the public site', () => {
+    expect(painted.filter((file) => file.pathname.endsWith('.vue'))).not.toEqual([]);
+});
+
+test('the public site paints without blend modes, which Firefox scrolls slowly on old machines', () => {
+    expect(offenders(/(background|mix)-blend-mode/)).toEqual([]);
 });
 
 test('the public site styles do without :has(), which Firefox before 121 does not know', () => {
-    const offenders = [new URL('./', import.meta.url), new URL('../../styles/site/', import.meta.url)]
-        .flatMap(files)
-        .filter((file) => /\.(css|vue)$/.test(file.pathname))
-        .filter((file) => readFileSync(file, 'utf8').includes(':has('))
-        .map((file) => fileURLToPath(file).replace(/^.*\/assets\//, 'assets/'));
-
-    expect(offenders).toEqual([]);
+    expect(offenders(/:has\(/)).toEqual([]);
 });

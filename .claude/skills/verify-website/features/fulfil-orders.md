@@ -6,7 +6,7 @@ The studio sees paid orders under "To ship", opens one, ships it with a tracking
 
 - `ord-tabs` one segmented control "To ship", "Shipped", "Other", each with a count; the chosen one has a grey background that slides to it.
 - `ord-search` search "Reference, name or email".
-- `ord-row` one table row per order (`components/ui/DataTable.vue`), columns checkbox, Reference (link; neutral "Test" badge with a flask under it), Date, Customer, Country, Items (bare number), Total, State; only the reference opens the order; no « … » menu.
+- `ord-row` one table row per order (`presentation/ui/DataTable.vue`), columns checkbox, Reference (link; neutral "Test" badge with a flask under it), Date, Customer, Country, Items (bare number), Total, State; only the reference opens the order; no « … » menu.
 - `ord-toolbar` tabs and search on one line with the matching count ("{count} orders") at the right; above 20 rows, paged like products (`orders-pagination`).
 - `ord-select` select-all checkbox in the heading row and bulk bar: "Ship {count} orders" (confirm; mails without tracking) and "Delete {count} test orders".
 - `ord-states` empty and error states: "No order yet", "Nothing to ship", "No order matches", "No match in this tab", loading, load error with "Try again".

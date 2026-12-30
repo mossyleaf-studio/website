@@ -5,7 +5,7 @@ import re
 
 import rules
 
-ADMIN = ("assets/vue/admin/", "assets/vue/components/ui/", "assets/styles/")
+ADMIN = ("assets/vue/admin/", "assets/vue/presentation/admin/", "assets/vue/presentation/ui/", "assets/styles/")
 PUBLIC_STYLES = "assets/styles/site/"
 
 
@@ -27,7 +27,7 @@ HEADER_ICON_ONLY = re.compile(r"<IconButton\b|<ConfirmButton\b[^>]*\s:icon=")
 
 
 def rule_page_header(path, text, config):
-    if not path.startswith("assets/vue/admin/pages/") or not path.endswith(".vue"):
+    if not path.startswith("assets/vue/presentation/admin/pages/") or not path.endswith(".vue"):
         return
     found = HEADER_ACTIONS.search(text)
     if not found:
@@ -164,8 +164,8 @@ def rule_accent_border(root, files, config):
 
 
 def rule_data_table(root, files, config):
-    flagged = [(path, line_of(text, text.index("<table"))) for path, text in files if is_admin(path) and path.endswith(".vue") and path != "assets/vue/components/ui/DataTable.vue" and "<table" in text]
-    yield from allowed_files(config, "dataTable", flagged, "tables go through components/ui/DataTable.vue, which carries the row height, the sticky header, the pagination and the empty cells: no <table> elsewhere")
+    flagged = [(path, line_of(text, text.index("<table"))) for path, text in files if is_admin(path) and path.endswith(".vue") and path != "assets/vue/presentation/ui/DataTable.vue" and "<table" in text]
+    yield from allowed_files(config, "dataTable", flagged, "tables go through presentation/ui/DataTable.vue, which carries the row height, the sticky header, the pagination and the empty cells: no <table> elsewhere")
 
 
 LIST_ROWS = re.compile(r"<li\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?\sv-for=")
@@ -173,7 +173,7 @@ LIST_ROWS = re.compile(r"<li\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?\sv-for=")
 
 def rule_plain_list(root, files, config):
     flagged = [(path, line_of(text, row.start())) for path, text in files if is_admin(path) and path.endswith(".vue") and (row := LIST_ROWS.search(text))]
-    yield from allowed_files(config, "plainList", flagged, "a list goes through components/ui/DataTable.vue, which paginates by itself above 20 rows; a list that has a reason not to (editable lines, navigation, cards, a few fixed entries) says it in rules.json plainList")
+    yield from allowed_files(config, "plainList", flagged, "a list goes through presentation/ui/DataTable.vue, which paginates by itself above 20 rows; a list that has a reason not to (editable lines, navigation, cards, a few fixed entries) says it in rules.json plainList")
 
 
 COMPOSABLE_FOLDERS = ("assets/vue/composables/", "assets/vue/admin/")

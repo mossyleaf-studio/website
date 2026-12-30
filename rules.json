@@ -47,11 +47,11 @@
             "templates/shop/*"
         ],
         "native-controls": [
-            "assets/vue/admin/components/ConventionEditor.vue",
-            "assets/vue/site/components/CheckoutForm.vue",
-            "assets/vue/site/components/OrderSummary.vue",
-            "assets/vue/site/components/QuantityStepper.vue",
-            "assets/vue/site/components/VariantPicker.vue"
+            "assets/vue/presentation/admin/components/conventions/ConventionEditor.vue",
+            "assets/vue/presentation/site/components/orders/CheckoutForm.vue",
+            "assets/vue/presentation/site/components/orders/OrderSummary.vue",
+            "assets/vue/presentation/site/components/shared/QuantityStepper.vue",
+            "assets/vue/presentation/site/components/products/VariantPicker.vue"
         ]
     },
     "banned": [
@@ -59,38 +59,40 @@
             "pattern": "mix-blend-mode|background-blend-mode|backdrop-filter|:has\\(",
             "in": [
                 "assets/styles/site/*",
-                "assets/vue/site/*"
+                "assets/vue/site/*",
+                "assets/vue/presentation/site/*"
             ],
             "why": "too heavy or too new for old browsers: the shop must stay fast everywhere"
         }
     ],
     "spacingScale": {},
     "fontSizeScale": {
-        "assets/vue/admin/components/FontSection.vue": 2,
-        "assets/vue/components/ui/RichTextField.vue": 3
+        "assets/vue/presentation/admin/components/content/FontSection.vue": 2,
+        "assets/vue/presentation/ui/RichTextField.vue": 3
     },
     "computedDefault": {
-        "assets/vue/admin/components/FontSection.vue": "the hint of the field says that the site keeps this font while it is empty",
-        "assets/vue/components/ui/BaseSelect.vue": "forwards the placeholder prop, or its own translated « Choose »"
+        "assets/vue/presentation/admin/components/content/FontSection.vue": "the hint of the field says that the site keeps this font while it is empty",
+        "assets/vue/presentation/ui/BaseSelect.vue": "forwards the placeholder prop, or its own translated « Choose »"
     },
     "accentBorder": {
-        "assets/vue/admin/components/ArtworkCard.vue": "the featured picture, a chosen state",
-        "assets/vue/admin/components/ProductPhotos.vue": "the cover, a chosen state"
+        "assets/vue/presentation/admin/components/content/ArtworkCard.vue": "the featured picture, a chosen state",
+        "assets/vue/presentation/admin/components/products/ProductPhotos.vue": "the cover, a chosen state"
     },
     "dataTable": {},
     "plainList": {
-        "assets/vue/admin/AdminShell.vue": "navigation",
-        "assets/vue/admin/components/OpeningList.vue": "a few fixed entries",
-        "assets/vue/admin/pages/ShippingPage.vue": "editable lines"
+        "assets/vue/presentation/admin/AdminShell.vue": "navigation",
+        "assets/vue/presentation/admin/components/publication/OpeningList.vue": "a few fixed entries",
+        "assets/vue/presentation/admin/pages/ShippingPage.vue": "editable lines"
     },
     "formDirty": {
-        "assets/vue/admin/components/AccountMenu.vue": "the sign-out form holds no input"
+        "assets/vue/presentation/admin/components/layout/AccountMenu.vue": "the sign-out form holds no input"
     },
     "restricted": [
         {
             "paths": [
                 "assets/vue/admin/*",
-                "assets/vue/components/ui/*"
+                "assets/vue/presentation/admin/*",
+                "assets/vue/presentation/ui/*"
             ],
             "pattern": "<ConfirmButton\\b(?=(?:(?!/>)[\\s\\S])*?\\sdestructive\\b)(?!(?:(?!/>)[\\s\\S])*?t\\('[\\w.]*\\.(?:delete|remove|withdraw|cancel|renumber)\\w*')",
             "reason": "the danger style is for deletions and irreversible destruction: a refund, a validation or a publication confirms with the normal primary"
@@ -98,7 +100,8 @@
         {
             "paths": [
                 "assets/vue/admin/*",
-                "assets/vue/components/ui/*"
+                "assets/vue/presentation/admin/*",
+                "assets/vue/presentation/ui/*"
             ],
             "pattern": "variant=\"drawer\"",
             "reason": "forms never open in a side panel: a short form uses the default BaseModal, a heavy one variant=\"large\" (centred on desktop, bottom sheet on mobile)"
@@ -106,7 +109,8 @@
         {
             "paths": [
                 "assets/vue/admin/*",
-                "assets/vue/components/ui/*"
+                "assets/vue/presentation/admin/*",
+                "assets/vue/presentation/ui/*"
             ],
             "pattern": "<DataTable\\b(?![^>]*:items\\b)",
             "reason": "a table is given its rows as :items, so it paginates by itself above 20"
@@ -114,7 +118,8 @@
         {
             "paths": [
                 "assets/vue/admin/*",
-                "assets/vue/components/ui/*"
+                "assets/vue/presentation/admin/*",
+                "assets/vue/presentation/ui/*"
             ],
             "pattern": "<DataTable\\b(?![^>]*:error\\b)[^>]*:items\\b",
             "reason": "a paginated table must take :error and emit retry, so a failed load shows a notice with a retry instead of an empty list"
@@ -122,7 +127,8 @@
         {
             "paths": [
                 "assets/vue/admin/*",
-                "assets/vue/components/ui/*"
+                "assets/vue/presentation/admin/*",
+                "assets/vue/presentation/ui/*"
             ],
             "pattern": "<td\\b[^>]*>(?:(?!</td>)[\\s\\S])*?(?:(?<=>)\\s*—\\s*<|'—')",
             "reason": "an empty table cell is blank, never a dash: a dash reads as a value and a 0,00 € as an amount"
@@ -130,23 +136,25 @@
         {
             "paths": [
                 "assets/vue/admin/*",
-                "assets/vue/components/ui/*"
+                "assets/vue/presentation/admin/*",
+                "assets/vue/presentation/ui/*"
             ],
             "pattern": "<IconButton\\b[^>]*?:label=\"t\\('[\\w.-]+'\\)\"|<ConfirmButton\\b(?=[^>]*:icon=)[^>]*?:label=\"t\\('[\\w.-]+'\\)\"",
             "reason": "a row action names its row (« Edit Moss print »): pass the row's name to the label",
             "allow": [
-                "assets/vue/admin/components/LogoSection.vue",
-                "assets/vue/components/ui/SelectionBar.vue"
+                "assets/vue/presentation/admin/components/content/LogoSection.vue",
+                "assets/vue/presentation/ui/SelectionBar.vue"
             ],
             "allowReasons": {
-                "assets/vue/admin/components/LogoSection.vue": "the logo is the only one: there is no row to name",
-                "assets/vue/components/ui/SelectionBar.vue": "the cross clears the whole selection: there is no row to name"
+                "assets/vue/presentation/admin/components/content/LogoSection.vue": "the logo is the only one: there is no row to name",
+                "assets/vue/presentation/ui/SelectionBar.vue": "the cross clears the whole selection: there is no row to name"
             }
         },
         {
             "paths": [
                 "assets/vue/admin/*",
-                "assets/vue/components/ui/*"
+                "assets/vue/presentation/admin/*",
+                "assets/vue/presentation/ui/*"
             ],
             "pattern": "tone=\"outline\"|'outline'",
             "reason": "a status pill has four tones (neutral, warning, danger, success), each with an icon: an outline pill is a neutral one"
@@ -154,37 +162,40 @@
         {
             "paths": [
                 "assets/vue/admin/*",
-                "assets/vue/components/ui/*"
+                "assets/vue/presentation/admin/*",
+                "assets/vue/presentation/ui/*"
             ],
             "pattern": "import\\s*\\{[^}]*\\b(?:Alert)?Dialog[A-Z]\\w*[^}]*\\}\\s*from 'reka-ui'|<dialog\\b|(?<!\\[)role=\\\"(?:alert)?dialog\\\"",
-            "reason": "a pop-in is components/ui/BaseModal.vue, a confirmation ConfirmDialog.vue: BaseModal asks before dropping what a form inside it holds, a second pop-in would not",
+            "reason": "a pop-in is presentation/ui/BaseModal.vue, a confirmation ConfirmDialog.vue: BaseModal asks before dropping what a form inside it holds, a second pop-in would not",
             "allow": [
-                "assets/vue/components/ui/BaseModal.vue",
-                "assets/vue/components/ui/ConfirmDialog.vue"
+                "assets/vue/presentation/ui/BaseModal.vue",
+                "assets/vue/presentation/ui/ConfirmDialog.vue"
             ],
             "allowReasons": {
-                "assets/vue/components/ui/BaseModal.vue": "the pop-in itself",
-                "assets/vue/components/ui/ConfirmDialog.vue": "the confirmation itself"
+                "assets/vue/presentation/ui/BaseModal.vue": "the pop-in itself",
+                "assets/vue/presentation/ui/ConfirmDialog.vue": "the confirmation itself"
             }
         },
         {
             "paths": [
                 "assets/vue/admin/*",
-                "assets/vue/components/ui/*"
+                "assets/vue/presentation/admin/*",
+                "assets/vue/presentation/ui/*"
             ],
             "pattern": "import\\s*\\{[^}]*\\b(?:Date|Calendar|RangeCalendar|MonthPicker|YearPicker)[A-Z]\\w*[^}]*\\}\\s*from 'reka-ui'|type=\\\"(?:date|datetime-local|month|week)\\\"",
-            "reason": "a date goes through one shared date picker of components/ui, which gives a date that is not required its cross",
+            "reason": "a date goes through one shared date picker of presentation/ui, which gives a date that is not required its cross",
             "allow": [
-                "assets/vue/admin/components/ConventionEditor.vue"
+                "assets/vue/presentation/admin/components/conventions/ConventionEditor.vue"
             ],
             "allowReasons": {
-                "assets/vue/admin/components/ConventionEditor.vue": "the first and last day of a convention are the only dates of the admin: the browser's field is enough"
+                "assets/vue/presentation/admin/components/conventions/ConventionEditor.vue": "the first and last day of a convention are the only dates of the admin: the browser's field is enough"
             }
         },
         {
             "paths": [
                 "assets/vue/admin/*",
-                "assets/vue/components/ui/*",
+                "assets/vue/presentation/admin/*",
+                "assets/vue/presentation/ui/*",
                 "assets/styles/base.css"
             ],
             "pattern": "\\.[\\w-]+__(?:line|row)\\b[^{}]*\\{[^}]*grid-template-columns:[^;}]*(?<![\\w-])(?:auto|min-content|max-content|fit-content)(?![\\w-])",
@@ -193,7 +204,8 @@
         {
             "paths": [
                 "assets/vue/admin/*",
-                "assets/vue/components/ui/*"
+                "assets/vue/presentation/admin/*",
+                "assets/vue/presentation/ui/*"
             ],
             "pattern": "\\{\\s*value:\\s*(?:'__(?:new|create|add)\\w*__'|(?:NEW|CREATE|ADD)\\w*)\\s*[,}]",
             "reason": "an action is a button, not an option of a select: keep the options to the values the field can hold and put « new », « create » or « add » in a button next to it"
@@ -201,7 +213,8 @@
         {
             "paths": [
                 "assets/vue/admin/*",
-                "assets/vue/components/ui/*",
+                "assets/vue/presentation/admin/*",
+                "assets/vue/presentation/ui/*",
                 "assets/styles/base.css"
             ],
             "pattern": "grid-template-columns:\\s*1fr\\s*[;}]",
