@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import { elementOf } from '../../../../site/markdown.js';
+import { elementOf } from '../../../composables/markdown.js';
 
 const props = defineProps({
     node: { type: Object, required: true },
