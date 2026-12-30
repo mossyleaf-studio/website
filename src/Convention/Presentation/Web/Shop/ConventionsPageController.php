@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Convention\Presentation\Web\Shop;
 
-use App\Content\Application\ContentQueries;
 use App\Convention\Application\ConventionQueries;
 use App\Shared\Application\Markdown;
+use App\Storefront\Application\StorefrontQueries;
 use App\Storefront\Presentation\Web\Shop\ShopDoor;
 use App\Storefront\Presentation\Web\Shop\ShopPage;
 use App\Storefront\Presentation\Web\Shop\ShopUrls;
@@ -24,7 +24,7 @@ final readonly class ConventionsPageController
     public function __construct(
         private ShopDoor $door,
         private ShopUrls $urls,
-        private ContentQueries $queries,
+        private StorefrontQueries $queries,
         private ConventionQueries $conventions,
         private ShopPage $page,
         private SiteLabels $labels,

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Storefront\Presentation\Web\Site;
 
-use App\Content\Application\ContentQueries;
+use App\Storefront\Application\StorefrontQueries;
 use App\Storefront\Presentation\Web\Shop\ShopUrls;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -17,7 +17,7 @@ use Symfony\Component\Routing\Attribute\Route;
 final readonly class HomeController
 {
     public function __construct(
-        private ContentQueries $queries,
+        private StorefrontQueries $queries,
         private SitePage $page,
         private ShopUrls $urls,
     ) {

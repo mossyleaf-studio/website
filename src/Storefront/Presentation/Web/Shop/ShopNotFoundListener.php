@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Storefront\Presentation\Web\Shop;
 
-use App\Content\Application\ContentQueries;
+use App\Storefront\Application\StorefrontQueries;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -18,7 +18,7 @@ final readonly class ShopNotFoundListener
     public function __construct(
         private ShopDoor $door,
         private ShopUrls $urls,
-        private ContentQueries $queries,
+        private StorefrontQueries $queries,
         private ShopPage $page,
         private SiteLabels $labels,
     ) {

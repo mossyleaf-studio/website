@@ -6,8 +6,8 @@ namespace App\Catalogue\Presentation\Web\Shop;
 
 use App\Catalogue\Application\CatalogueQueries;
 use App\Catalogue\Application\PhotoView;
-use App\Content\Application\ContentQueries;
 use App\Shared\Application\Markdown;
+use App\Storefront\Application\StorefrontQueries;
 use App\Storefront\Presentation\Web\Shop\ShopDoor;
 use App\Storefront\Presentation\Web\Shop\ShopPage;
 use App\Storefront\Presentation\Web\Shop\ShopUrls;
@@ -25,7 +25,7 @@ final readonly class ShopProductController
     public function __construct(
         private ShopDoor $door,
         private ShopUrls $urls,
-        private ContentQueries $content,
+        private StorefrontQueries $content,
         private CatalogueQueries $catalogue,
         private CatalogueProps $props,
         private ProductSeo $seo,

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sales\Presentation\Web\Shop;
 
-use App\Content\Application\ContentQueries;
 use App\Sales\Presentation\Api\Shop\OrderStatusJson;
+use App\Storefront\Application\StorefrontQueries;
 use App\Storefront\Presentation\Web\Shop\ShopPage;
 use App\Storefront\Presentation\Web\Shop\ShopUrls;
 use App\Storefront\Presentation\Web\Shop\SiteLabels;
@@ -24,7 +24,7 @@ final readonly class ShopOrderController
     public function __construct(
         private OrderStatusJson $status,
         private ShopUrls $urls,
-        private ContentQueries $content,
+        private StorefrontQueries $content,
         private SiteLabels $labels,
         private ShopPage $page,
     ) {

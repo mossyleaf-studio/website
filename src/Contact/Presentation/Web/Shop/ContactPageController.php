@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Contact\Presentation\Web\Shop;
 
 use App\Contact\Application\StudioMailbox;
-use App\Content\Application\ContentQueries;
-use App\Content\Application\ShopLinkView;
+use App\Storefront\Application\ShopLinkView;
+use App\Storefront\Application\StorefrontQueries;
 use App\Storefront\Presentation\Web\Shop\ShopDoor;
 use App\Storefront\Presentation\Web\Shop\ShopPage;
 use App\Storefront\Presentation\Web\Shop\ShopUrls;
@@ -24,7 +24,7 @@ final readonly class ContactPageController
     public function __construct(
         private ShopDoor $door,
         private ShopUrls $urls,
-        private ContentQueries $queries,
+        private StorefrontQueries $queries,
         private ShopPage $page,
         private SiteLabels $labels,
         private StudioMailbox $mailbox,

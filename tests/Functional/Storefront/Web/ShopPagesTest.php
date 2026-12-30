@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Storefront\Web;
 
-use App\Content\Application\ContentQueries;
-use App\Content\Application\SiteSnapshots;
+use App\Storefront\Application\SiteSnapshots;
+use App\Storefront\Application\StorefrontQueries;
 use App\Tests\Functional\Catalogue\PushesCatalogue;
 use App\Tests\Support\Json;
 use App\Tests\Support\SharedFiles;
@@ -250,7 +250,7 @@ final class ShopPagesTest extends WebTestCase
     {
         $client = self::signedInClient();
         $snapshots = self::getContainer()->get(SiteSnapshots::class);
-        $expected = array_diff_key(Json::decode($snapshots->encode(self::getContainer()->get(ContentQueries::class)->site())), ['homeNote' => true]);
+        $expected = array_diff_key(Json::decode($snapshots->encode(self::getContainer()->get(StorefrontQueries::class)->site())), ['homeNote' => true]);
 
         foreach (['/', '/beta/note/'] as $url) {
             $crawler = $client->request('GET', $url);

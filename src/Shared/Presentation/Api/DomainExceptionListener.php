@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Shared\Presentation\Api;
 
-use App\Content\Domain\Exception\ShopNotReady;
 use App\Sales\Domain\Exception\CartOutdated;
 use App\Sales\Domain\Exception\OrderAwaitingPayment;
 use App\Sales\Domain\Exception\PaymentUnavailable;
 use App\Shared\Domain\Exception\DomainException;
 use App\Shared\Domain\Exception\NotFound;
+use App\Storefront\Domain\Exception\ShopNotReady;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;

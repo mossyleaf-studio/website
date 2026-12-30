@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Content\Api;
 
-use App\Content\Application\ContentQueries;
+use App\Storefront\Application\StorefrontQueries;
 use App\Tests\Support\Json;
 use App\Tests\Support\SharedFiles;
 use App\Tests\Support\SignsInClient;
@@ -81,7 +81,7 @@ final class ArtworksApiTest extends WebTestCase
         self::assertSame([$first], array_column(Json::array($content, 'gallery', 'artworks'), 'id'));
         $address = '#^/media/artworks/[0-9A-Z]{26}\.webp$#';
         self::assertMatchesRegularExpression($address, Json::string($content, 'featured', 'url'));
-        self::assertMatchesRegularExpression($address, self::getContainer()->get(ContentQueries::class)->shop(true)->artworks[0]->url);
+        self::assertMatchesRegularExpression($address, self::getContainer()->get(StorefrontQueries::class)->shop(true)->artworks[0]->url);
     }
 
     public function testAnArtworkIsDescribedReorderedAndDeletedWithItsFile(): void

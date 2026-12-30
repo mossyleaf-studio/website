@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Storefront\Presentation\Web\Site;
 
-use App\Content\Application\PublicSnapshot;
-use App\Content\Domain\PublicPage;
 use App\Shared\Application\Markdown;
 use App\Shared\Domain\Locale;
+use App\Storefront\Application\PublicSnapshot;
+use App\Storefront\Application\SiteSnapshots;
+use App\Storefront\Domain\PublicPage;
 use App\Storefront\Presentation\Web\Shop\ShopPage;
 use App\Storefront\Presentation\Web\Shop\ShopUrls;
 use Symfony\Component\HttpFoundation\Request;
@@ -20,13 +21,14 @@ final readonly class SitePage
         private Environment $twig,
         private ShopUrls $urls,
         private Markdown $markdown,
+        private SiteSnapshots $snapshots,
     ) {
     }
 
     public function render(Request $request, PublicSnapshot $snapshot, bool $draft): Response
     {
         /** @var array<string, mixed>&array{homeNote: array{title: string, text: string}} $site */
-        $site = json_decode($snapshot->content, true, flags: \JSON_THROW_ON_ERROR);
+        $site = $this->snapshots->decodeNote($snapshot->content);
         $site['homeNote'] = ['title' => $site['homeNote']['title'], 'blocks' => $this->markdown->parse($site['homeNote']['text'])];
         $content = json_encode($site, ShopPage::SAFE_IN_HTML | \JSON_THROW_ON_ERROR);
         $response = new Response();

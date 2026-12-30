@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Storefront\Presentation\Web\Site;
 
-use App\Content\Application\ContentQueries;
 use App\Shared\Domain\Locale;
+use App\Storefront\Application\StorefrontQueries;
 use App\Storefront\Presentation\Web\Shop\ShopUrls;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
@@ -20,7 +20,7 @@ final readonly class RobotsController
 
     public function __construct(
         private UrlGeneratorInterface $urls,
-        private ContentQueries $queries,
+        private StorefrontQueries $queries,
         private ShopUrls $shopUrls,
     ) {
     }
