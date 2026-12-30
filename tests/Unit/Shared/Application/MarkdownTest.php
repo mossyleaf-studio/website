@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Unit\Content\Application;
+namespace App\Tests\Unit\Shared\Application;
 
 use App\Shared\Application\Markdown;
 use PHPUnit\Framework\Attributes\DataProvider;
