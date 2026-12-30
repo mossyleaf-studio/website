@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Content\Infrastructure\Storage;
+namespace App\Shared\Infrastructure\Media;
 
-use App\Content\Application\ArtworkStorage;
-use App\Content\Application\ResizedImage;
+use App\Shared\Application\Media\ImageStorage;
+use App\Shared\Application\Media\ResizedImage;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Uid\Ulid;
 
-final readonly class LocalArtworkStorage implements ArtworkStorage
+final readonly class LocalImageStorage implements ImageStorage
 {
     private const string FILE_PATTERN = '/^[0-9A-HJKMNP-TV-Z]{26}\.webp$/';
 

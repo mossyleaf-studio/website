@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Unit\Content\Infrastructure\Storage;
+namespace App\Tests\Unit\Shared\Infrastructure\Media;
 
-use App\Content\Infrastructure\Storage\GdImageResizer;
+use App\Shared\Infrastructure\Media\GdImageResizer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Content\Application\PublishSite;
 
 use App\Content\Application\ContentQueries;
-use App\Content\Application\MediaSweeper;
+use App\Content\Application\DraftFiles;
 use App\Content\Application\PublicationView;
 use App\Content\Application\ShopReadiness;
 use App\Content\Application\SiteSnapshots;
@@ -14,6 +14,7 @@ use App\Content\Domain\PublicPage;
 use App\Content\Domain\PublishedSite;
 use App\Content\Domain\PublishedSiteRepository;
 use App\Identity\Application\CurrentUser;
+use App\Shared\Application\Media\MediaSweeper;
 use App\Shared\Application\Transaction;
 use Psr\Clock\ClockInterface;
 
@@ -24,6 +25,7 @@ final readonly class PublishSiteHandler
         private SiteSnapshots $snapshots,
         private PublishedSiteRepository $published,
         private MediaSweeper $media,
+        private DraftFiles $draft,
         private CurrentUser $currentUser,
         private ClockInterface $clock,
         private Transaction $transaction,
@@ -42,7 +44,7 @@ final readonly class PublishSiteHandler
 
         $content = $this->snapshots->encode($this->queries->site());
         $shopContent = $this->snapshots->encodeShop($this->queries->shop(true));
-        $files = $this->media->draftFiles();
+        $files = $this->draft->files();
         $by = $this->currentUser->get()->displayName();
         $now = $this->clock->now();
 

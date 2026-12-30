@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Content\Infrastructure\Storage;
+namespace App\Shared\Infrastructure\Media;
 
-use App\Content\Application\DownloadedFont;
-use App\Content\Application\FontStorage;
+use App\Shared\Application\Media\DownloadedFont;
+use App\Shared\Application\Media\FontStorage;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Uid\Ulid;

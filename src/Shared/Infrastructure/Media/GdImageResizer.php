@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Content\Infrastructure\Storage;
+namespace App\Shared\Infrastructure\Media;
 
-use App\Content\Application\ImageResizer;
-use App\Content\Application\ResizedImage;
-use App\Content\Domain\Exception\UnsupportedImage;
+use App\Shared\Application\Media\ImageResizer;
+use App\Shared\Application\Media\ResizedImage;
+use App\Shared\Domain\Exception\UnsupportedImage;
 
 final readonly class GdImageResizer implements ImageResizer
 {

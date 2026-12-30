@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Content\Application;
+namespace App\Shared\Application\Media;
 
 final readonly class ResizedImage
 {

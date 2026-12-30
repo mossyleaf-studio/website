@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Content\Infrastructure\Storage;
 
-use App\Content\Application\ArtworkStorage;
 use App\Content\Application\FaviconPainter;
+use App\Shared\Application\Media\ImageStorage;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;
 
@@ -20,7 +20,7 @@ final readonly class GdFaviconPainter implements FaviconPainter
     private const int RETRY_LATER = 300;
 
     public function __construct(
-        private ArtworkStorage $storage,
+        private ImageStorage $storage,
         private CacheInterface $cache,
     ) {
     }

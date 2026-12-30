@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Content\Application\ChooseFont;
 
 use App\Content\Application\FontLibrary;
-use App\Content\Application\FontStorage;
-use App\Content\Application\MediaSweeper;
 use App\Content\Application\SiteTextView;
 use App\Content\Domain\SiteText;
 use App\Content\Domain\SiteTextRepository;
 use App\Content\Domain\Typeface;
+use App\Shared\Application\Media\FontStorage;
+use App\Shared\Application\Media\MediaSweeper;
 use Symfony\Component\Uid\Ulid;
 
 final readonly class ChooseFontHandler

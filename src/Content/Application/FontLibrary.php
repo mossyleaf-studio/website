@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Content\Application;
 
+use App\Shared\Application\Media\DownloadedFont;
+
 interface FontLibrary
 {
     /** @return list<string> */

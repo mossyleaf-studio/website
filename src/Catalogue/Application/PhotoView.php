@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Catalogue\Application;
 
 use App\Catalogue\Domain\ProductPhoto;
-use App\Content\Application\ArtworkView;
+use App\Shared\Application\Media\ImageStorage;
 
 final readonly class PhotoView
 {
@@ -22,6 +22,6 @@ final readonly class PhotoView
 
     public static function of(ProductPhoto $photo): self
     {
-        return new self((string) $photo->id(), ArtworkView::URL_PREFIX.$photo->file(), $photo->width(), $photo->height(), ArtworkView::URL_PREFIX.$photo->thumbFile(), $photo->thumbWidth(), $photo->thumbHeight());
+        return new self((string) $photo->id(), ImageStorage::URL_PREFIX.$photo->file(), $photo->width(), $photo->height(), ImageStorage::URL_PREFIX.$photo->thumbFile(), $photo->thumbWidth(), $photo->thumbHeight());
     }
 }

@@ -6,6 +6,7 @@ namespace App\Content\Presentation\Api;
 
 use App\Content\Application\UploadLogo\UploadLogo;
 use App\Content\Application\UploadLogo\UploadLogoHandler;
+use App\Shared\Presentation\Api\UploadedImage;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;

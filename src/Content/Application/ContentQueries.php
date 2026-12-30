@@ -9,6 +9,7 @@ use App\Content\Domain\LegalPageRepository;
 use App\Content\Domain\LinkRepository;
 use App\Content\Domain\PublishedSiteRepository;
 use App\Content\Domain\SiteTextRepository;
+use App\Shared\Application\Media\ImageStorage;
 
 final readonly class ContentQueries
 {
@@ -45,7 +46,7 @@ final readonly class ContentQueries
         $logo = \is_array($site) ? ($site['logo'] ?? null) : null;
         $url = \is_array($logo) ? ($logo['url'] ?? null) : null;
 
-        return \is_string($url) && str_starts_with($url, ArtworkView::URL_PREFIX) ? substr($url, \strlen(ArtworkView::URL_PREFIX)) : null;
+        return \is_string($url) && str_starts_with($url, ImageStorage::URL_PREFIX) ? substr($url, \strlen(ImageStorage::URL_PREFIX)) : null;
     }
 
     public function shopIsOpen(): bool

@@ -9,6 +9,7 @@ use App\Content\Domain\FontRole;
 use App\Content\Domain\LegalPage;
 use App\Content\Domain\Link;
 use App\Content\Domain\SiteText;
+use App\Shared\Application\LocalizedText;
 
 final readonly class ShopContentView
 {

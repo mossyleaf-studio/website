@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Content\Application\RemoveLogo;
 
-use App\Content\Application\MediaSweeper;
 use App\Content\Application\SiteTextView;
 use App\Content\Domain\SiteTextRepository;
+use App\Shared\Application\Media\MediaSweeper;
 use App\Shared\Application\Transaction;
 
 final readonly class RemoveLogoHandler

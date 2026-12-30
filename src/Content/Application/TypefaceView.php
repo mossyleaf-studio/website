@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace App\Content\Application;
 
 use App\Content\Domain\Typeface;
+use App\Shared\Application\Media\FontStorage;
 
 final readonly class TypefaceView
 {
-    public const string URL_PREFIX = '/media/fonts/';
-
     public function __construct(
         public string $family,
         public int $weight,
@@ -19,6 +18,6 @@ final readonly class TypefaceView
 
     public static function of(?Typeface $typeface): ?self
     {
-        return null === $typeface ? null : new self($typeface->family, $typeface->weight, self::URL_PREFIX.$typeface->file);
+        return null === $typeface ? null : new self($typeface->family, $typeface->weight, FontStorage::URL_PREFIX.$typeface->file);
     }
 }

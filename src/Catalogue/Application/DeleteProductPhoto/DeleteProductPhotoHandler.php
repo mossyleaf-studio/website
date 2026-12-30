@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Catalogue\Application\DeleteProductPhoto;
 
 use App\Catalogue\Domain\ProductRepository;
-use App\Content\Application\MediaSweeper;
+use App\Shared\Application\Media\MediaSweeper;
 use App\Shared\Application\Transaction;
 
 final readonly class DeleteProductPhotoHandler

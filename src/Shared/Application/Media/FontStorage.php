@@ -2,13 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Content\Application;
+namespace App\Shared\Application\Media;
 
 use Symfony\Component\Uid\Ulid;
 
-interface ArtworkStorage
+interface FontStorage
 {
-    public function store(Ulid $id, ResizedImage $image): string;
+    public const string URL_PREFIX = '/media/fonts/';
+
+    public function store(Ulid $id, DownloadedFont $font): string;
 
     public function delete(string $file): void;
 
