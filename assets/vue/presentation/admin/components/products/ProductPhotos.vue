@@ -17,12 +17,22 @@ const props = defineProps({
 
 const { t } = useI18n();
 const toast = useToast();
-const { uploadPhoto, deletePhoto, reorderPhotos } = useProducts();
+const { uploadPhoto, deletePhoto, reorderPhotos, shownPhotos } = useProducts();
 
 const photos = ref([]);
 const sending = ref(0);
 
-watch(() => props.product.photos, (list) => { photos.value = [...list]; }, { immediate: true });
+function focusUsable(pressed) {
+    const [up, down] = pressed.parentElement.querySelectorAll('button');
+    (pressed.getAttribute('aria-disabled') === 'true' ? (pressed === up ? down : up) : pressed).focus();
+}
+
+watch(() => shownPhotos(props.product), async (list) => {
+    const focused = document.activeElement;
+    photos.value = list;
+    await nextTick();
+    if (focused?.isConnected && focused.closest('.product-photos__actions')) focusUsable(focused);
+}, { immediate: true });
 
 const animation = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 160;
 
@@ -56,8 +66,7 @@ async function move(index, offset, pressed) {
     photos.value = list;
     saveOrder(t('admin.product.photos.moved', { position: index + offset + 1 }));
     await nextTick();
-    const [up, down] = pressed.parentElement.querySelectorAll('button');
-    (pressed.ariaDisabled === 'true' ? (pressed === up ? down : up) : pressed).focus();
+    focusUsable(pressed);
 }
 
 function remove(photo) {
