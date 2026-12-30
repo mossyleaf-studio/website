@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sales\Domain;
 
-use App\Catalogue\Domain\Product;
-use App\Catalogue\Domain\ProductVariant;
+use App\Shared\Domain\ItemLength;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Component\Uid\Ulid;
@@ -22,16 +21,16 @@ class OrderLine
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private Order $order;
 
-    #[ORM\Column(length: ProductVariant::MAX_SKU)]
+    #[ORM\Column(length: ItemLength::SKU)]
     private string $sku;
 
-    #[ORM\Column(length: Product::MAX_DISPLAY_NAME)]
+    #[ORM\Column(length: ItemLength::DISPLAY_NAME)]
     private string $name;
 
-    #[ORM\Column(length: Product::MAX_DISPLAY_NAME)]
+    #[ORM\Column(length: ItemLength::DISPLAY_NAME)]
     private string $title;
 
-    #[ORM\Column(length: ProductVariant::MAX_NAME, nullable: true)]
+    #[ORM\Column(length: ItemLength::VARIANT_NAME, nullable: true)]
     private ?string $variant;
 
     #[ORM\Column]

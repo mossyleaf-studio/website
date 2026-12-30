@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Convention\Domain\Exception;
 
-use App\Shared\Domain\Exception\DomainException;
-
-final class ConventionEndsBeforeStart extends DomainException
+final class ConventionEndsBeforeStart extends ConventionRefusal
 {
     public function __construct()
     {

@@ -6,7 +6,7 @@ namespace App\Catalogue\Domain\Exception;
 
 use App\Shared\Domain\Exception\DomainException;
 
-final class ProductRefused extends DomainException
+final class ProductRefused extends CatalogueRefusal
 {
     public function __construct(string $reference, DomainException $reason)
     {

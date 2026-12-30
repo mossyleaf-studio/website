@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace App\Shared\Presentation\Api;
 
-use App\Sales\Domain\Exception\CartOutdated;
-use App\Sales\Domain\Exception\OrderAwaitingPayment;
-use App\Sales\Domain\Exception\PaymentUnavailable;
+use App\Shared\Domain\Exception\Conflict;
+use App\Shared\Domain\Exception\DetailedRefusal;
 use App\Shared\Domain\Exception\DomainException;
 use App\Shared\Domain\Exception\NotFound;
-use App\Storefront\Domain\Exception\ShopNotReady;
+use App\Shared\Domain\Exception\Unavailable;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
@@ -33,8 +32,8 @@ final readonly class DomainExceptionListener
 
         $status = match (true) {
             $exception instanceof NotFound => Response::HTTP_NOT_FOUND,
-            $exception instanceof CartOutdated, $exception instanceof OrderAwaitingPayment => Response::HTTP_CONFLICT,
-            $exception instanceof PaymentUnavailable => Response::HTTP_SERVICE_UNAVAILABLE,
+            $exception instanceof Conflict => Response::HTTP_CONFLICT,
+            $exception instanceof Unavailable => Response::HTTP_SERVICE_UNAVAILABLE,
             default => Response::HTTP_UNPROCESSABLE_ENTITY,
         };
 
@@ -43,7 +42,7 @@ final readonly class DomainExceptionListener
             $status,
             $this->translator->trans($exception->getMessage(), $exception->parameters(), 'exceptions'),
             $exception->getMessage(),
-            $exception instanceof ShopNotReady ? ['blockers' => $exception->blockers] : [],
+            $exception instanceof DetailedRefusal ? $exception->details() : [],
         ));
     }
 }

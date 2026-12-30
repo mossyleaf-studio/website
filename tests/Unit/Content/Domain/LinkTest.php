@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Content\Domain;
 
-use App\Content\Domain\Exception\InvalidLinkUrl;
 use App\Content\Domain\Link;
 use App\Content\Domain\TapeTone;
+use App\Shared\Domain\Exception\InvalidLinkUrl;
 use App\Shared\Domain\Exception\TextTooLong;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

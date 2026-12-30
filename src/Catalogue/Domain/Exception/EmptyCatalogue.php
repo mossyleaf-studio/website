@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Catalogue\Domain\Exception;
 
-use App\Shared\Domain\Exception\DomainException;
-
-final class EmptyCatalogue extends DomainException
+final class EmptyCatalogue extends CatalogueRefusal
 {
     public function __construct()
     {

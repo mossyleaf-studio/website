@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sales\Domain;
 
-use App\Catalogue\Domain\ProductVariant;
+use App\Shared\Domain\ItemLength;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Component\Uid\Ulid;
@@ -25,7 +25,7 @@ class Reservation
     #[ORM\Column(length: self::CART_LENGTH)]
     private string $cart;
 
-    #[ORM\Column(length: ProductVariant::MAX_SKU)]
+    #[ORM\Column(length: ItemLength::SKU)]
     private string $sku;
 
     #[ORM\Column]

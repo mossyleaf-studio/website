@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Convention\Domain;
 
-use App\Content\Domain\HttpsUrl;
 use App\Convention\Domain\Exception\ConventionEndsBeforeStart;
 use App\Convention\Domain\Exception\ConventionFromMossytrunk;
 use App\Shared\Domain\Exception\EmptyText;
 use App\Shared\Domain\Exception\TextTooLong;
+use App\Shared\Domain\HttpsUrl;
 use App\Shared\Domain\Translation;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UlidType;

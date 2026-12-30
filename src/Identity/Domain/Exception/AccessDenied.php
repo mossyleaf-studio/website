@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Identity\Domain\Exception;
 
-use App\Shared\Domain\Exception\DomainException;
-
-final class AccessDenied extends DomainException
+final class AccessDenied extends InvalidUser
 {
     public function __construct()
     {

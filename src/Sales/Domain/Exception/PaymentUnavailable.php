@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Sales\Domain\Exception;
 
-use App\Shared\Domain\Exception\DomainException;
+use App\Shared\Domain\Exception\Unavailable;
 
-final class PaymentUnavailable extends DomainException
+final class PaymentUnavailable extends SalesRefusal implements Unavailable
 {
     public function __construct()
     {
