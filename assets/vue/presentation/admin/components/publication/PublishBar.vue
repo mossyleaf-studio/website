@@ -11,6 +11,7 @@ import { computed, ref, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import ConfirmDialog from '../../../ui/ConfirmDialog.vue';
+import { useLoad } from '../../../../application/useLoad.js';
 import { useToast } from '../../../../application/useToast.js';
 import { useMediaQuery } from '../../../composables/useMediaQuery.js';
 import { currentLanguage } from '../../../../i18n/locale.js';
@@ -27,8 +28,6 @@ const confirming = ref(false);
 const asked = ref(null);
 const publishing = ref(false);
 const readinessFailed = ref(false);
-const failed = ref(false);
-const loading = ref(false);
 const details = ref(false);
 const toList = ref(false);
 const list = useTemplateRef('list');
@@ -40,15 +39,14 @@ const compact = useMediaQuery('(max-width: 63.9375rem)');
 
 const refreshReadiness = (read = loadReadiness) => read().then(() => { readinessFailed.value = false; }, () => { readinessFailed.value = true; });
 
-const loadPublication = () => load().then(() => { failed.value = false; }, () => { failed.value = true; });
+const { failed, loading, fetch: loadPublication } = useLoad(load);
 
 function loadAll() {
-    loading.value = true;
-    loadPublication().finally(() => { loading.value = false; });
+    loadPublication();
     refreshReadiness();
 }
 
-loadAll();
+refreshReadiness();
 
 const noteEffect = computed(() => noteMessage(publication.value));
 const blockerCount = computed(() => blockingCount(readiness.value));
