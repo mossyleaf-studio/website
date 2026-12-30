@@ -1,10 +1,11 @@
 <script setup>
 import { describeError } from '../../../application/describeError.js';
-import { ExternalLink, EyeOff } from '@lucide/vue';
-import { computed, reactive, ref } from 'vue';
+import { CircleAlert, ExternalLink, EyeOff } from '@lucide/vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../ui/BaseButton.vue';
 import BaseCard from '../../ui/BaseCard.vue';
+import EmptyState from '../../ui/EmptyState.vue';
 import FormSection from '../../ui/FormSection.vue';
 import LocalizedField from '../../ui/LocalizedField.vue';
 import PageHeader from '../../ui/PageHeader.vue';
@@ -15,6 +16,7 @@ import { useSavedTick } from '../../composables/useSavedTick.js';
 import { useToast } from '../../../application/useToast.js';
 import { dateFormat } from '../../../i18n/locale.js';
 import { LIMITS } from '../../../domain/limits.js';
+import { useLoad } from '../../../application/useLoad.js';
 import { useLegalPages } from '../../../application/useLegalPages.js';
 
 const { t, locale } = useI18n();
@@ -40,7 +42,11 @@ function select(kind) {
 
 useFormDirty(() => legalPages.value.some(({ kind, text, textFr }) => Boolean(drafts[kind]) && (drafts[kind].en !== text || drafts[kind].fr !== textFr)));
 
-load().then(() => select(legalPages.value[0]?.kind ?? null));
+const { failed, loading, fetch } = useLoad(load);
+
+watch(legalPages, ([first]) => {
+    if (first && !current.value) select(first.kind);
+}, { immediate: true });
 
 function changedOn(value) {
     return dateFormat({ dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
@@ -73,7 +79,13 @@ async function submit() {
     <div class="legal-page">
         <PageHeader :title="t('admin.legal.title')" :subtitle="t('admin.legal.summary')" :help="t('admin.legal.subtitle')" />
 
-        <BaseCard class="legal-page__card">
+        <BaseCard v-if="failed && !legalPages.length">
+            <EmptyState :icon="CircleAlert" :title="t('admin.legal.loadFailed')" :hint="t('common.error')">
+                <BaseButton variant="secondary" :loading="loading" data-focus-after="main" @click="fetch">{{ t('admin.retry') }}</BaseButton>
+            </EmptyState>
+        </BaseCard>
+
+        <BaseCard v-else class="legal-page__card">
             <div class="legal-page__tabs" role="group" :aria-label="t('admin.legal.pages')">
                 <button
                     v-for="item in legalPages"
