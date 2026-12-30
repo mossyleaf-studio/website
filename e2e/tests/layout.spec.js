@@ -195,6 +195,7 @@ test('a long cancelled order with a huge amount and the longest address stays re
     const failedAgain = page.waitForResponse((response) => response.url().endsWith('/api/admin/orders'));
     await again.press('Enter');
     await failedAgain;
+    await expect(again).not.toHaveAttribute('aria-busy');
     await expect(again).toBeFocused();
     answers = true;
     await again.press('Enter');

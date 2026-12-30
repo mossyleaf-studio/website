@@ -24,7 +24,7 @@ import { useSelection } from '../../composables/useSelection.js';
 
 const { t } = useI18n();
 const { orders, load, ship, remove } = useOrders();
-const { loaded, failed, fetch: reload } = useLoad(load);
+const { loaded, failed, loading, fetch: reload } = useLoad(load);
 
 const tab = ref('toShip');
 const query = ref('');
@@ -76,7 +76,7 @@ const actions = [
 
         <BaseCard class="orders-page__card">
             <EmptyState v-if="failed && !orders.length" :icon="CircleAlert" :title="t('admin.orders.loadFailed')" :hint="t('common.error')" data-test="orders-failed">
-                <BaseButton variant="secondary" @click="reload">{{ t('admin.retry') }}</BaseButton>
+                <BaseButton variant="secondary" :loading="loading" data-focus-after="main" @click="reload">{{ t('admin.retry') }}</BaseButton>
             </EmptyState>
 
             <p v-else-if="!loaded && !orders.length" class="orders-page__note" role="status" data-test="orders-loading">{{ t('admin.orders.loading') }}</p>

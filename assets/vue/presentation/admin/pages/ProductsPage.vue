@@ -40,7 +40,7 @@ const root = ref(null);
 const { products, load, show, hide, pick, unpick, reorder } = useProducts();
 const { categories, load: loadCategories } = useCategories();
 const { collections, load: loadCollections } = useCollections();
-const { loaded, failed, fetch: fetchProducts } = useLoad(load);
+const { loaded, failed, loading, fetch: fetchProducts } = useLoad(load);
 loadCategories();
 loadCollections();
 
@@ -142,7 +142,7 @@ function toggle(product, visible) {
 
         <BaseCard v-if="failed || loaded || products.length" class="products-page__card">
             <EmptyState v-if="failed && !products.length" :icon="CircleAlert" :title="t('admin.products.loadFailed')" :hint="t('common.error')" data-test="products-failed">
-                <BaseButton variant="secondary" @click="fetchProducts">{{ t('admin.retry') }}</BaseButton>
+                <BaseButton variant="secondary" :loading="loading" data-focus-after="main" @click="fetchProducts">{{ t('admin.retry') }}</BaseButton>
             </EmptyState>
 
             <EmptyState v-else-if="loaded && !products.length" :icon="Package" :title="t('admin.products.empty')" :hint="t('admin.products.emptyHint')" data-test="products-empty" />

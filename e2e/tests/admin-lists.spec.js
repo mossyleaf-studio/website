@@ -71,7 +71,13 @@ test('a failed load of the links says so and retries', async ({ page }) => {
     const retry = page.getByRole('button', { name: 'Try again' });
     await expect(retry).toBeVisible();
     await expect(page.getByText('No link yet')).toHaveCount(0);
+    const failedAgain = page.waitForResponse('**/api/admin/links');
+    await retry.press('Enter');
+    await failedAgain;
+    await expect(retry).not.toHaveAttribute('aria-busy');
+    await expect(retry).toBeFocused();
     await page.unroute('**/api/admin/links');
-    await retry.click();
+    await retry.press('Enter');
     await expect(retry).toHaveCount(0);
+    await expect(page.locator('#main')).toBeFocused();
 });

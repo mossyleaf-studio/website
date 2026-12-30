@@ -117,8 +117,9 @@ test('when the publication cannot be loaded, the strip keeps its place and Try a
     await expect(bar.getByTestId('publish-retry')).toBeVisible();
     expect((await bar.boundingBox()).height).toBe(48);
     down = false;
-    await bar.getByTestId('publish-retry').click();
+    await bar.getByTestId('publish-retry').press('Enter');
     await expect(bar.getByTestId('publish-action')).toBeEnabled();
+    await expect(page.locator('#main')).toBeFocused();
 });
 
 test('the account menu works with the keyboard alone and gives the focus back', async ({ page }) => {

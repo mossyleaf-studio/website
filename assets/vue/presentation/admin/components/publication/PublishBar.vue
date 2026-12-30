@@ -28,6 +28,7 @@ const asked = ref(null);
 const publishing = ref(false);
 const readinessFailed = ref(false);
 const failed = ref(false);
+const loading = ref(false);
 const details = ref(false);
 const toList = ref(false);
 const list = useTemplateRef('list');
@@ -42,7 +43,8 @@ const refreshReadiness = (read = loadReadiness) => read().then(() => { readiness
 const loadPublication = () => load().then(() => { failed.value = false; }, () => { failed.value = true; });
 
 function loadAll() {
-    loadPublication();
+    loading.value = true;
+    loadPublication().finally(() => { loading.value = false; });
     refreshReadiness();
 }
 
@@ -140,7 +142,7 @@ function askToPublish() {
         </section>
         <div v-else-if="failed" class="publish__row" role="alert">
             <p class="publish__state">{{ t('admin.publish.loadFailed') }}</p>
-            <div class="publish__actions"><BaseButton variant="secondary" data-test="publish-retry" @click="loadAll">{{ t('admin.publish.retry') }}</BaseButton></div>
+            <div class="publish__actions"><BaseButton variant="secondary" :loading="loading" data-focus-after="main" data-test="publish-retry" @click="loadAll">{{ t('admin.publish.retry') }}</BaseButton></div>
         </div>
 
         <Teleport v-if="shownList && wide" to="#opening-column" defer>
