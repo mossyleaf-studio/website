@@ -1,5 +1,5 @@
 import { expect, test } from './support/test.js';
-import { fillForm, MAILPIT, messages, openCheckout, pay, REFERENCE, stockOf } from './support/orders.js';
+import { fillCart, fillForm, MAILPIT, messages, openCheckout, pay, REFERENCE, stockOf } from './support/orders.js';
 import { signIn } from './support/session.js';
 
 test.beforeEach(async ({ page, request }) => {
@@ -121,6 +121,69 @@ test('the address is chosen from the list with the keyboard, a mistyped one is c
     await expect(page.getByTestId('address-advice')).toBeVisible();
     await expect(page.getByTestId('address-use')).toHaveCount(0);
     await expect(page.getByTestId('checkout-pay')).toBeEnabled();
+});
+
+const QUOTE = '**/api/shop/en/quote';
+const sticker = (quantity) => [{ sku: 'STK-002', quantity }];
+
+async function holdQuote(page) {
+    let hold;
+    const held = new Promise((resolve) => { hold = resolve; });
+    await page.route(QUOTE, (route) => hold(route), { times: 1 });
+    return () => held;
+}
+
+test('a cart changed in another tab while the price is on its way is priced anew, and an emptied one is left', async ({ page, context }) => {
+    await fillCart(page, sticker(1));
+    const other = await context.newPage();
+    await other.goto('/beta/en/shop');
+    const change = (lines) => other.evaluate((value) => localStorage.setItem('mossyleaf.cart', JSON.stringify({ lines: value, country: 'FR' })), lines);
+    let quantity = 1;
+
+    for (const release of [(route) => route.continue(), (route) => route.fulfill({ status: 500 })]) {
+        const held = await holdQuote(page);
+        await page.goto('/beta/en/checkout');
+        const route = await held();
+        await page.getByLabel('Email', { exact: true }).fill('camille@example.test');
+        await change(sticker(++quantity));
+        await release(route);
+        await expect(page.getByTestId('checkout-pay')).toBeEnabled();
+        await expect(page.getByTestId('checkout-quote-failure')).toHaveCount(0);
+        await expect(page.getByTestId('checkout-summary-toggle').or(page.getByTestId('summary-goods')).filter({ visible: true })).toContainText(`${4 * quantity}.`);
+        await expect(page.getByLabel('Email', { exact: true })).toHaveValue('camille@example.test');
+    }
+
+    const held = await holdQuote(page);
+    await page.goto('/beta/en/checkout');
+    const route = await held();
+    await change([]);
+    await route.continue();
+    await expect(page).toHaveURL(/\/beta\/en\/cart$/);
+});
+
+test('Try again leaves the focus on the button when it fails and on the title, without scrolling, when it works', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 300 });
+    await fillCart(page, sticker(1));
+    await page.route(QUOTE, (route) => route.fulfill({ status: 500 }));
+    await page.goto('/beta/en/checkout');
+    const retry = page.getByRole('button', { name: 'Try again' });
+    await retry.click();
+    await expect(retry).toBeFocused();
+
+    let held = await holdQuote(page);
+    await retry.click();
+    const route = await held();
+    await page.getByLabel('Email', { exact: true }).focus();
+    await route.fulfill({ status: 500 });
+    await expect(retry).toBeVisible();
+    await expect(page.getByLabel('Email', { exact: true })).toBeFocused();
+
+    await page.unroute(QUOTE);
+    await retry.evaluate((button) => button.scrollIntoView({ block: 'start' }));
+    await retry.click();
+    const title = page.getByRole('heading', { level: 1 });
+    await expect(title).toBeFocused();
+    await expect(title).not.toBeInViewport();
 });
 
 async function deleteOrders(page) {

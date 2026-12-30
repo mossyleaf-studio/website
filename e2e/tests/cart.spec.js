@@ -91,3 +91,22 @@ test('a new zone price is live in the cart, and a zone turned off leaves the cou
         for (const [code, body] of Object.entries(ZONES)) await page.request.put(`/api/admin/shipping-zones/${code}`, { data: body });
     }
 });
+
+test('Try again leaves the focus on the button when it fails and on the title when it works, on a full or an emptied cart', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 300 });
+    const title = page.getByRole('heading', { level: 1 });
+    const retry = page.getByTestId('cart-retry');
+
+    for (const [sku, shown] of [['STK-002', 'cart-line'], ['GONE-001', 'cart-empty']]) {
+        await page.goto('/beta/en/shop');
+        await page.evaluate((value) => localStorage.setItem('mossyleaf.cart', JSON.stringify({ lines: [{ sku: value, quantity: 1 }], country: 'FR' })), sku);
+        await page.route('**/api/shop/en/{quote,reservation}', (route) => route.fulfill({ status: 500 }));
+        await page.goto('/beta/en/cart');
+        await retry.click();
+        await expect(retry).toBeFocused();
+        await page.unroute('**/api/shop/en/{quote,reservation}');
+        await retry.click();
+        await expect(page.getByTestId(shown)).toBeVisible();
+        await expect(title).toBeFocused();
+    }
+});
