@@ -11,6 +11,7 @@ use App\Catalogue\Application\ShopVariantView;
 use App\Sales\Application\PaymentState;
 use App\Sales\Application\PlaceOrder\PlacedOrder;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Uid\Ulid;
 
@@ -108,7 +109,8 @@ final class CataloguePushCountsSalesTest extends WebTestCase
     {
         self::stockTheShop();
         $barcode = [new PushedProduct(new Ulid('01JD3K7Q000000000000000017'), 'STI-CODE', 'Code', 'Stickers', 'Stickers Code', 300, [new PushedVariant(null, '4006381', 8)])];
-        $client = static::getClient() ?? throw new \LogicException('No client');
+        $client = static::getClient();
+        self::assertInstanceOf(KernelBrowser::class, $client);
         self::show($client, self::push([...self::shopProducts(8), ...$barcode])['stickers-code']);
         $this->paidOrder([['4006381', 2]], 1250);
 
