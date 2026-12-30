@@ -15,7 +15,6 @@ use App\Content\Domain\PublishedSite;
 use App\Content\Domain\PublishedSiteRepository;
 use App\Identity\Application\CurrentUser;
 use App\Shared\Application\Media\MediaSweeper;
-use App\Shared\Application\Transaction;
 use Psr\Clock\ClockInterface;
 
 final readonly class PublishSiteHandler
@@ -28,7 +27,6 @@ final readonly class PublishSiteHandler
         private DraftFiles $draft,
         private CurrentUser $currentUser,
         private ClockInterface $clock,
-        private Transaction $transaction,
         private ShopReadiness $readiness,
     ) {
     }
@@ -42,19 +40,20 @@ final readonly class PublishSiteHandler
             }
         }
 
-        $content = $this->snapshots->encode($this->queries->site());
-        $shopContent = $this->snapshots->encodeShop($this->queries->shop(true));
-        $files = $this->draft->files();
-        $by = $this->currentUser->get()->displayName();
-        $now = $this->clock->now();
+        $this->media->whileStoring(function () use ($command): void {
+            $files = $this->draft->files();
+            $content = $this->snapshots->encode($this->queries->site());
+            $shopContent = $this->snapshots->encodeShop($this->queries->shop(true));
+            $by = $this->currentUser->get()->displayName();
+            $now = $this->clock->now();
 
-        $site = $this->published->current();
-        if (null === $site) {
-            $this->published->add(PublishedSite::first($content, $shopContent, $files, $command->page, $by, $now));
-        } else {
-            $site->replace($content, $shopContent, $files, $command->page, $by, $now);
-        }
-        $this->transaction->commit();
+            $site = $this->published->current();
+            if (null === $site) {
+                $this->published->add(PublishedSite::first($content, $shopContent, $files, $command->page, $by, $now));
+            } else {
+                $site->replace($content, $shopContent, $files, $command->page, $by, $now);
+            }
+        });
         $this->media->sweep();
 
         return $this->queries->publication();
