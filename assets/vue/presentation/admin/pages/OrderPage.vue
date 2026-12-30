@@ -14,8 +14,10 @@ import { dateFormat, intlLocale, LANGUAGES } from '../../../i18n/locale.js';
 import OrderActions from '../components/orders/OrderActions.vue';
 import OrderStatusBadge from '../components/orders/OrderStatusBadge.vue';
 import { formatPrice } from '../../../i18n/money.js';
-import { actionsFor, addressLines, countryName, mailtoOf } from '../../../domain/orders.js';
-import { useOrders } from '../../../admin/useOrders.js';
+import { countryName } from '../../../i18n/countryName.js';
+import { actionsFor, addressLines, mailtoOf } from '../../../domain/orders.js';
+import { useLoad } from '../../../application/useLoad.js';
+import { useOrders } from '../../../application/useOrders.js';
 
 const props = defineProps({
     id: { type: String, required: true },
@@ -23,9 +25,8 @@ const props = defineProps({
 
 const { t } = useI18n();
 const toast = useToast();
-const { orders, loaded, failed, reload } = useOrders();
-
-reload();
+const { orders, load } = useOrders();
+const { loaded, failed, fetch: reload } = useLoad(load);
 
 const root = useTemplateRef('root');
 

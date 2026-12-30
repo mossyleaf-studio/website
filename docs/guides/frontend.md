@@ -19,7 +19,7 @@ Every `.vue` file is in `assets/vue/presentation/`:
 | Folder | Holds | Imports |
 |---|---|---|
 | `domain/` | pure rules, `ApiError`; no function that takes `t` | `domain/` |
-| `infrastructure/` | `http.js` (the only `fetch`), `useApi.js` and `responseCache.js` (admin), `api/` (the endpoint functions of products, photos, categories and collections: plain functions, no state), `storage.js` (`localStorage`), `useSession.js` | `domain/`, itself, packages |
+| `infrastructure/` | `http.js` (the only `fetch`), `useApi.js` and `responseCache.js` (admin), `api/` (the endpoint functions, one file a subject: products, photos, categories, collections, orders, shipping zones; plain functions, no state), `storage.js` (`localStorage`), `useSession.js` | `domain/`, itself, packages |
 | `application/` | composables with state or a use case, `describeError.js` (the text of an error), `signInRedirect.js` (401 to `/login`) | `infrastructure/`, `domain/`, `i18n/` |
 | `presentation/` | components, `composables/` | `application/`, `domain/`, `i18n/` |
 | `i18n/` | messages, price formatting, texts built from `t` | `domain/`, itself, packages |

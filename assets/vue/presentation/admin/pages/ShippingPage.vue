@@ -14,7 +14,8 @@ import { useFormDirty } from '../../../application/useFormDirty.js';
 import { useSavedTick } from '../../composables/useSavedTick.js';
 import { useToast } from '../../../application/useToast.js';
 import { LIMITS } from '../../../domain/limits.js';
-import { useShippingZones } from '../../../admin/useShop.js';
+import { useLoad } from '../../../application/useLoad.js';
+import { useShippingZones } from '../../../application/useShippingZones.js';
 
 const { t } = useI18n();
 const toast = useToast();
@@ -25,7 +26,8 @@ const errors = reactive({});
 const malformed = reactive({});
 const saving = ref(null);
 
-load().then(() => {
+useLoad(async () => {
+    await load();
     for (const zone of shippingZones.value) {
         drafts[zone.code] = { price: zone.price, freeFrom: zone.freeFrom, enabled: zone.enabled };
         errors[zone.code] = {};
