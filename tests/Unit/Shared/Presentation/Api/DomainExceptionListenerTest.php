@@ -8,6 +8,7 @@ use App\Sales\Domain\Exception\CartOutdated;
 use App\Sales\Domain\Exception\EmptyCart;
 use App\Sales\Domain\Exception\OrderAwaitingPayment;
 use App\Sales\Domain\Exception\PaymentUnavailable;
+use App\Shared\Domain\Exception\InvalidLinkUrl;
 use App\Shared\Domain\Exception\NotFound;
 use App\Shared\Presentation\Api\DomainExceptionListener;
 use App\Storefront\Domain\Exception\ShopNotReady;
@@ -17,7 +18,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
-use Symfony\Component\Translation\IdentityTranslator;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class DomainExceptionListenerTest extends TestCase
 {
@@ -29,6 +30,7 @@ final class DomainExceptionListenerTest extends TestCase
         yield 'an order awaiting payment' => [new OrderAwaitingPayment(), 409, 'sales.order_awaiting_payment', []];
         yield 'a payment provider down' => [new PaymentUnavailable(), 503, 'sales.payment_unavailable', []];
         yield 'a shop not ready' => [new ShopNotReady(['shipping', 'privacy']), 422, 'content.shop_not_ready', ['blockers' => ['shipping', 'privacy']]];
+        yield 'a link that is not https' => [new InvalidLinkUrl('http://example.com'), 422, 'content.invalid_link_url', []];
         yield 'any other refusal' => [new EmptyCart(), 422, 'sales.empty_cart', []];
     }
 
@@ -53,7 +55,9 @@ final class DomainExceptionListenerTest extends TestCase
     private static function answer(\Throwable $thrown): ?Response
     {
         $event = new ExceptionEvent(self::createStub(HttpKernelInterface::class), new Request(), HttpKernelInterface::MAIN_REQUEST, $thrown);
-        (new DomainExceptionListener(new IdentityTranslator()))($event);
+        $translator = self::createStub(TranslatorInterface::class);
+        $translator->method('trans')->willReturnArgument(0);
+        (new DomainExceptionListener($translator))($event);
 
         return $event->getResponse();
     }
