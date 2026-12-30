@@ -1,10 +1,11 @@
 <script setup>
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ApiError } from '../../../composables/apiError.js';
-import { postJson } from '../../../site/api.js';
-import { issueNotices, pricedLines } from '../../../site/cart.js';
-import { chosenCountry } from '../../../site/shipping.js';
+import { ApiError } from '../../../domain/apiError.js';
+import { postJson } from '../../../infrastructure/http.js';
+import { pricedLines } from '../../../domain/cart.js';
+import { issueNotices } from '../../../i18n/cartNotices.js';
+import { chosenCountry } from '../../../domain/shipping.js';
 import CartLine from '../components/orders/CartLine.vue';
 import Notice from '../components/shared/Notice.vue';
 import OrderSummary from '../components/orders/OrderSummary.vue';

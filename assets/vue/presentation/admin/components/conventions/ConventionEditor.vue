@@ -1,4 +1,5 @@
 <script setup>
+import { describeError } from '../../../../application/describeError.js';
 import { reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
@@ -6,11 +7,11 @@ import BaseModal from '../../../ui/BaseModal.vue';
 import FormActions from '../../../ui/FormActions.vue';
 import FormField from '../../../ui/FormField.vue';
 import LocalizedField from '../../../ui/LocalizedField.vue';
-import { ApiError } from '../../../../composables/useApi.js';
-import { useFormDirty } from '../../../../composables/useFormDirty.js';
-import { useToast } from '../../../../composables/useToast.js';
-import { conventionForm, conventionPayload } from '../../../../admin/conventions.js';
-import { LIMITS } from '../../../../admin/limits.js';
+import { ApiError } from '../../../../domain/apiError.js';
+import { useFormDirty } from '../../../../application/useFormDirty.js';
+import { useToast } from '../../../../application/useToast.js';
+import { conventionForm, conventionPayload } from '../../../../domain/conventions.js';
+import { LIMITS } from '../../../../domain/limits.js';
 import { useConventions } from '../../../../admin/useShop.js';
 
 const props = defineProps({
@@ -54,9 +55,9 @@ async function submit() {
         if (error instanceof ApiError && error.violations.length) {
             errors.value = error.fieldErrors;
         } else if (error instanceof ApiError && error.status === 422) {
-            errors.value = { endsOn: error.message };
+            errors.value = { endsOn: describeError(error) };
         } else {
-            toast.error(error.message);
+            toast.error(describeError(error));
         }
     } finally {
         saving.value = false;

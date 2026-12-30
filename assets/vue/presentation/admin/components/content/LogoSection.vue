@@ -5,8 +5,8 @@ import { useI18n } from 'vue-i18n';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import BaseCard from '../../../ui/BaseCard.vue';
 import FormSection from '../../../ui/FormSection.vue';
-import { useToast } from '../../../../composables/useToast.js';
-import { ignoreUnavailable } from '../../../../composables/unavailableClick.js';
+import { useToast } from '../../../../application/useToast.js';
+import { ignoreUnavailable } from '../../../composables/unavailableClick.js';
 import { usePreview, useTexts } from '../../../../admin/useContent.js';
 
 defineProps({

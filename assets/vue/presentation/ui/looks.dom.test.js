@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createApp, h, nextTick, ref } from 'vue';
 import { createI18n } from 'vue-i18n';
-import { resetToastsForTests, useToast } from '../../composables/useToast.js';
+import { resetToastsForTests, useToast } from '../../application/useToast.js';
 import BaseButton from './BaseButton.vue';
 import BaseCheckbox from './BaseCheckbox.vue';
 import BaseModal from './BaseModal.vue';

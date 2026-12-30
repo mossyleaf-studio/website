@@ -2,7 +2,7 @@
 import { X } from '@lucide/vue';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { formatPrice } from '../../../../site/money.js';
+import { formatPrice } from '../../../../i18n/money.js';
 import QuantityStepper from '../shared/QuantityStepper.vue';
 
 const props = defineProps({

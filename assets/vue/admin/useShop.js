@@ -1,5 +1,5 @@
 import { ref, shallowReactive } from 'vue';
-import { useApi } from '../composables/useApi.js';
+import { useApi } from '../infrastructure/useApi.js';
 import { orderQueue } from './orderQueue.js';
 
 const PRODUCTS = '/api/admin/products';

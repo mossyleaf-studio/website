@@ -5,7 +5,7 @@ import re
 
 import rules
 
-ADMIN = ("assets/vue/admin/", "assets/vue/presentation/admin/", "assets/vue/presentation/ui/", "assets/styles/")
+ADMIN = ("assets/vue/admin/", "assets/vue/domain/", "assets/vue/application/", "assets/vue/presentation/composables/", "assets/vue/presentation/admin/", "assets/vue/presentation/ui/", "assets/styles/")
 PUBLIC_STYLES = "assets/styles/site/"
 
 
@@ -176,7 +176,7 @@ def rule_plain_list(root, files, config):
     yield from allowed_files(config, "plainList", flagged, "a list goes through presentation/ui/DataTable.vue, which paginates by itself above 20 rows; a list that has a reason not to (editable lines, navigation, cards, a few fixed entries) says it in rules.json plainList")
 
 
-COMPOSABLE_FOLDERS = ("assets/vue/composables/", "assets/vue/admin/")
+COMPOSABLE_FOLDERS = ("assets/vue/application/", "assets/vue/presentation/composables/", "assets/vue/admin/")
 
 
 def rule_form_dirty(root, files, config):

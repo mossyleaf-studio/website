@@ -1,4 +1,5 @@
 <script setup>
+import { describeError } from '../../../../application/describeError.js';
 import { ArrowDown, ArrowUp, Layers } from '@lucide/vue';
 import { nextTick, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -9,11 +10,11 @@ import EmptyState from '../../../ui/EmptyState.vue';
 import FormActions from '../../../ui/FormActions.vue';
 import IconButton from '../../../ui/IconButton.vue';
 import LocalizedField from '../../../ui/LocalizedField.vue';
-import { ApiError } from '../../../../composables/useApi.js';
-import { useFormDirty } from '../../../../composables/useFormDirty.js';
-import { useToast } from '../../../../composables/useToast.js';
-import { LIMITS } from '../../../../admin/limits.js';
-import { bulkProgress } from '../../../../admin/useSelection.js';
+import { ApiError } from '../../../../domain/apiError.js';
+import { useFormDirty } from '../../../../application/useFormDirty.js';
+import { useToast } from '../../../../application/useToast.js';
+import { LIMITS } from '../../../../domain/limits.js';
+import { bulkProgress } from '../../../composables/useSelection.js';
 import { useCollections } from '../../../../admin/useShop.js';
 
 const open = defineModel('open', { type: Boolean, required: true });
@@ -74,7 +75,7 @@ async function submit() {
             labels[collection.id] = { en: stored.label, fr: stored.labelFr };
         } catch (error) {
             failed = true;
-            errors.value = { ...errors.value, [collection.id]: error instanceof ApiError && error.violations.length ? error.fieldErrors : { label: error.message } };
+            errors.value = { ...errors.value, [collection.id]: error instanceof ApiError && error.violations.length ? error.fieldErrors : { label: describeError(error) } };
         }
     }
     saving.value = false;

@@ -3,8 +3,8 @@ import { nextTick, onBeforeUnmount, onMounted } from 'vue';
 import { CircleAlert, CircleCheck, Info, X } from '@lucide/vue';
 import { ToastClose, ToastDescription, ToastProvider, ToastRoot, ToastViewport } from 'reka-ui';
 import { useI18n } from 'vue-i18n';
-import { holdFocus } from '../../composables/holdFocus.js';
-import { useToast } from '../../composables/useToast.js';
+import { holdFocus } from '../composables/holdFocus.js';
+import { useToast } from '../../application/useToast.js';
 
 const { t } = useI18n();
 

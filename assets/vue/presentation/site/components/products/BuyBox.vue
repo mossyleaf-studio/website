@@ -1,7 +1,7 @@
 <script setup>
 import { computed, inject, ref, useId, watch } from 'vue';
-import { quantityOf } from '../../../../site/cart.js';
-import { PARTS, boundedQuantity, partOptions, preselectedVariant, variantAfterChoosing } from '../../../../site/buying.js';
+import { quantityOf } from '../../../../domain/cart.js';
+import { PARTS, boundedQuantity, partOptions, preselectedVariant, variantAfterChoosing } from '../../../../domain/buying.js';
 import PillButton from '../shared/PillButton.vue';
 import QuantityStepper from '../shared/QuantityStepper.vue';
 import VariantPicker from './VariantPicker.vue';

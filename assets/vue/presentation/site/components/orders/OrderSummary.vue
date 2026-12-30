@@ -1,8 +1,8 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { formatPrice } from '../../../../site/money.js';
-import { missingForFree, shippingState } from '../../../../site/shipping.js';
+import { formatPrice } from '../../../../i18n/money.js';
+import { missingForFree, shippingState } from '../../../../domain/shipping.js';
 import PaperSheet from '../shared/PaperSheet.vue';
 import PillButton from '../shared/PillButton.vue';
 import SiteField from '../shared/SiteField.vue';

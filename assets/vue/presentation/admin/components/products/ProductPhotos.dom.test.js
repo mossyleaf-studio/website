@@ -4,7 +4,7 @@ import { TooltipProvider } from 'reka-ui';
 import ProductPhotos from './ProductPhotos.vue';
 import { i18n } from '../../../../i18n/index.js';
 import { useProducts } from '../../../../admin/useShop.js';
-import { useToast, resetToastsForTests } from '../../../../composables/useToast.js';
+import { useToast, resetToastsForTests } from '../../../../application/useToast.js';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 const photo = (id) => ({ id, thumbUrl: `/${id}.png` });

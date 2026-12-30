@@ -85,11 +85,11 @@ Read the guide before touching its area (plain links, not imports: open one only
 
 ## Frontend — `assets/`
 
-- `vue/presentation/` holds every component: `site/` the public site, `admin/` the admin, `auth/` the sign-in page, `ui/` the shared UI (Reka UI, Lucide); `vue/site/` and `vue/admin/` hold their scripts. Details: [`docs/guides/frontend.md`](docs/guides/frontend.md).
+- Layers in `assets/vue/`: `domain/` (pure rules), `infrastructure/` (requests, storage, session), `application/` (state and use cases), `presentation/` (`site/` the public site, `admin/` the admin, `auth/` the sign-in page, `ui/` the shared UI with Reka UI and Lucide, `composables/`) and `i18n/` (texts and formatting); `vue/site/` and `vue/admin/` still hold a few scripts. ESLint enforces the import directions. Details: [`docs/guides/frontend.md`](docs/guides/frontend.md).
 - The sketchbook design is deliberate: keep it, no drawn animals or illustrations (images come from the studio's own artworks).
 - On the public site: no `background-blend-mode`, `mix-blend-mode` or `:has()`; never white text on the sage band.
 - The Twig prerender and Vue must show the same content.
-- The shop never imports `composables/useApi.js`.
+- The shop never imports `infrastructure/useApi.js`.
 - Never hardcode a user-visible admin string: `vue/i18n/<locale>/admin.json`.
 
 ## Exploring in one call

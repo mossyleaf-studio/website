@@ -8,9 +8,9 @@ import BaseButton from '../../../ui/BaseButton.vue';
 import BaseCard from '../../../ui/BaseCard.vue';
 import FormSection from '../../../ui/FormSection.vue';
 import FormField from '../../../ui/FormField.vue';
-import { useSavedTick } from '../../../../composables/useSavedTick.js';
-import { useFormDirty } from '../../../../composables/useFormDirty.js';
-import { useToast } from '../../../../composables/useToast.js';
+import { useSavedTick } from '../../../composables/useSavedTick.js';
+import { useFormDirty } from '../../../../application/useFormDirty.js';
+import { useToast } from '../../../../application/useToast.js';
 import { usePreview, useTexts } from '../../../../admin/useContent.js';
 
 const props = defineProps({

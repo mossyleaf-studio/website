@@ -8,7 +8,7 @@ import './styles/site/shop.css';
 import './styles/site/markdown.css';
 import './vue/site/progressBar.js';
 import ShopApp from './vue/presentation/site/ShopApp.vue';
-import { createSiteI18n } from './vue/site/i18n.js';
+import { createSiteI18n } from './vue/i18n/site.js';
 import { useCart } from './vue/site/useCart.js';
 
 const ANNOUNCE_DELAY = 150;

@@ -1,4 +1,5 @@
 <script setup>
+import { describeError } from '../../../application/describeError.js';
 import { CircleAlert, Image, ImagePlus } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import { VueDraggable } from 'vue-draggable-plus';
@@ -7,18 +8,18 @@ import BaseButton from '../../ui/BaseButton.vue';
 import BaseCard from '../../ui/BaseCard.vue';
 import EmptyState from '../../ui/EmptyState.vue';
 import PageHeader from '../../ui/PageHeader.vue';
-import { reducedMotion } from '../../../composables/slide.js';
-import { useDeletion } from '../../../composables/useDeletion.js';
-import { useLoad } from '../../../composables/useLoad.js';
-import { useRowMotion } from '../../../composables/useRowMotion.js';
-import { useToast } from '../../../composables/useToast.js';
-import { ignoreUnavailable } from '../../../composables/unavailableClick.js';
+import { reducedMotion } from '../../composables/slide.js';
+import { useDeletion } from '../../../application/useDeletion.js';
+import { useLoad } from '../../../application/useLoad.js';
+import { useRowMotion } from '../../composables/useRowMotion.js';
+import { useToast } from '../../../application/useToast.js';
+import { ignoreUnavailable } from '../../composables/unavailableClick.js';
 import ArtworkCard from '../components/content/ArtworkCard.vue';
 import BulkBar from '../components/shared/BulkBar.vue';
 import SelectCheck from '../components/shared/SelectCheck.vue';
 import { useArtworks } from '../../../admin/useContent.js';
-import { useReorder } from '../../../admin/useReorder.js';
-import { useSelection } from '../../../admin/useSelection.js';
+import { useReorder } from '../../composables/useReorder.js';
+import { useSelection } from '../../composables/useSelection.js';
 
 const { t } = useI18n();
 const toast = useToast();
@@ -44,7 +45,7 @@ async function send(event) {
             await upload(file);
             added += 1;
         } catch (error) {
-            toast.error(t('admin.images.uploadFailed', { file: file.name, error: error.message }));
+            toast.error(t('admin.images.uploadFailed', { file: file.name, error: describeError(error) }));
         }
         sending.value -= 1;
     }

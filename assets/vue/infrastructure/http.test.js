@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ApiError } from '../composables/apiError.js';
-import { getJson, postJson } from './api.js';
+import { ApiError } from '../domain/apiError.js';
+import { getJson, postJson } from './http.js';
 
 const answer = (status, body = null, type = 'application/problem+json') =>
     new Response(body === null ? null : JSON.stringify(body), { status, headers: body === null ? {} : { 'Content-Type': type } });
@@ -63,7 +63,7 @@ describe('postJson', () => {
 
         const error = await postJson('/api/shop/en/contact', {}).catch((caught) => caught);
 
-        expect(error).toMatchObject({ status: 502, code: null, violations: [] });
+        expect(error).toMatchObject({ status: 502, code: null, violations: [], message: '' });
     });
 
     it('lets a network failure through', async () => {

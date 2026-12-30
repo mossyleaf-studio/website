@@ -60,16 +60,6 @@ export function issueNames(issues, type) {
     return { titles: [...new Set(mine.map((issue) => issue.title).filter(Boolean))], unnamed: mine.filter((issue) => !issue.title).length };
 }
 
-export function issueNotices(issues, t, locale) {
-    const listed = (type) => {
-        const { titles, unnamed } = issueNames(issues, type);
-        const names = unnamed ? [...titles, t('cart.issues.unnamed', { count: unnamed }, unnamed)] : titles;
-        return names.length ? t(`cart.issues.${type}`, { products: new Intl.ListFormat(locale, { type: 'conjunction' }).format(names) }) : null;
-    };
-
-    return ['removed', 'reduced'].map(listed).filter(Boolean);
-}
-
 export const newCartId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
 
 export function readReservation(stored) {
