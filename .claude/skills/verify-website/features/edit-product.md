@@ -42,6 +42,6 @@ Preconditions: baseline; `CRD-002` hidden with no photo.
 
 ## Gotchas
 
-- The tour drives the list, filters, selection, both dialogs and a photo upload; drag-and-drop reorder, bulk actions, save of texts and the pick switch were not driven (`e2e/tests/admin-products.spec.js` covers texts and visibility).
+- The tour drives the list, filters, selection, both dialogs and a photo upload; drag-and-drop reorder, bulk actions, save of texts and the pick switch were not driven (`e2e/tests/admin-products.spec.js` covers texts, visibility, and the order and deletion of photos).
 - Price, stock and variants are read only here: mossytrunk pushes the catalogue to `PUT /integrations/catalogue`.
 - Photo upload changes the draft database; `scripts/verify reset` restores it.

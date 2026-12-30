@@ -1,6 +1,6 @@
 <script setup>
 import { ArrowDown, ArrowUp, GripVertical, Image, ImagePlus, Star, Trash2 } from '@lucide/vue';
-import { ref, watch } from 'vue';
+import { nextTick, ref, watch } from 'vue';
 import { VueDraggable } from 'vue-draggable-plus';
 import { useI18n } from 'vue-i18n';
 import BaseCard from '../../../ui/BaseCard.vue';
@@ -49,12 +49,15 @@ function saveOrder(message = null) {
     toast.attempt(() => reorderPhotos(props.product.id, photos.value.map((photo) => photo.id)), message);
 }
 
-function move(index, offset) {
+async function move(index, offset, pressed) {
     const list = [...photos.value];
     const [photo] = list.splice(index, 1);
     list.splice(index + offset, 0, photo);
     photos.value = list;
     saveOrder(t('admin.product.photos.moved', { position: index + offset + 1 }));
+    await nextTick();
+    const [up, down] = pressed.parentElement.querySelectorAll('button');
+    (pressed.ariaDisabled === 'true' ? (pressed === up ? down : up) : pressed).focus();
 }
 
 function remove(photo) {
@@ -103,8 +106,8 @@ function remove(photo) {
                         <span v-if="index === 0" class="product-photos__badge" data-test="photo-cover"><Star size="0.8rem" aria-hidden="true" />{{ t('admin.product.photos.cover') }}</span>
                     </div>
                     <footer class="product-photos__actions">
-                        <IconButton :icon="ArrowUp" :label="t('admin.product.photos.moveUp', { position: index + 1 })" :disabled="index === 0" @click="move(index, -1)" />
-                        <IconButton :icon="ArrowDown" :label="t('admin.product.photos.moveDown', { position: index + 1 })" :disabled="index === photos.length - 1" @click="move(index, 1)" />
+                        <IconButton :icon="ArrowUp" :label="t('admin.product.photos.moveUp', { position: index + 1 })" :disabled="index === 0" @click="move(index, -1, $event.currentTarget)" />
+                        <IconButton :icon="ArrowDown" :label="t('admin.product.photos.moveDown', { position: index + 1 })" :disabled="index === photos.length - 1" @click="move(index, 1, $event.currentTarget)" />
                         <span class="product-photos__spacer" />
                         <ConfirmButton destructive :icon="Trash2" :label="t('admin.product.photos.delete', { position: index + 1 })" :message="t('admin.product.photos.deleteMessage')" :disabled="sending > 0" @confirm="remove(photo)" />
                     </footer>
