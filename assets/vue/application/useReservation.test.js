@@ -126,6 +126,23 @@ describe('adding to the cart', () => {
 });
 
 describe('changing the cart', () => {
+    it.each([
+        ['a quantity change', (cart) => cart.setQuantity('A', 5)],
+        ['a removal', (cart) => cart.remove('B')],
+    ])('marks the reservation as due at once after %s, not after a change of country', (name, edit) => {
+        const until = Date.now() + 1000;
+        seed([line('A', 2), line('B', 1)]);
+        const cart = mount();
+
+        cart.setCountry('FR');
+
+        expect(reservation().until).toBe(until);
+
+        edit(cart);
+
+        expect(reservation().until).toBeNull();
+    });
+
     it('goes back to the reserved quantity when a raise is refused', async () => {
         seed([line('A', 2)]);
         const cart = mount();
