@@ -42,6 +42,10 @@ when@test:
             decorates: http_client
             arguments: ['@.inner']
 
+        App\Tests\Support\FakeGithub:
+            decorates: http_client
+            arguments: ['@.inner']
+
         App\Tests\Support\FakeGoogleFonts:
             decorates: http_client
             arguments: ['@.inner']

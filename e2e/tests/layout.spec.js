@@ -5,7 +5,7 @@ import { fillCart, placePaidOrder } from './support/orders.js';
 import { measureLayout } from './support/measure.js';
 import { addWorstCase, LONG_NAME, removeWorstCase } from './support/worstCase.js';
 
-const PAGES = ['/', '/beta/note/', '/beta/fr/', '/beta/en/about', '/beta/fr/contact', '/beta/fr/category/prints', '/beta/fr/shop/moss-print', '/beta/fr/conventions', '/beta/fr/legal/terms', '/beta/fr/cart', '/admin/orders', '/admin/products', '/admin/texts', '/admin/links', '/admin/images', '/admin/conventions', '/admin/legal', '/admin/settings'];
+const PAGES = ['/', '/beta/note/', '/beta/fr/', '/beta/en/about', '/beta/fr/contact', '/beta/fr/category/prints', '/beta/fr/shop/moss-print', '/beta/fr/conventions', '/beta/fr/legal/terms', '/beta/fr/cart', '/admin/orders', '/admin/products', '/admin/texts', '/admin/links', '/admin/images', '/admin/conventions', '/admin/legal', '/admin/settings', '/admin/changelog'];
 
 for (const path of PAGES) {
     test(`nothing is cut off on ${path}`, async ({ page }) => {
@@ -96,9 +96,9 @@ test.describe('with the longest names', () => {
     const STARTS = {
         orders: ['[data-test="order-row"]', 2], products: ['[data-test="product-row"]', 2], links: ['[data-test="link-row"]', 2],
         'admin conventions': ['[data-test="convention-row"]', 2], texts: ['main input:not([type="file"])', 1], images: ['[data-test="artwork-card"]', 2], legal: ['main textarea, main [contenteditable]', 1],
-        settings: ['main input', 1], order: ['[data-test="order-line"]', 1], 'admin product': ['[data-test="product-form"] input', 1],
+        settings: ['main input', 1], changelog: ['main [data-test="release"] li', 1], order: ['[data-test="order-line"]', 1], 'admin product': ['[data-test="product-form"] input', 1],
     };
-    const ADMIN = { images: '/admin/images', legal: '/admin/legal', settings: '/admin/settings' };
+    const ADMIN = { images: '/admin/images', legal: '/admin/legal', settings: '/admin/settings', changelog: '/admin/changelog' };
 
     const PREPARED = {
         orders: (page) => placePaidOrder(page, [{ sku: 'STK-002', quantity: 1 }]),
