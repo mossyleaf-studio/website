@@ -6,7 +6,8 @@ import FontSection from '../components/content/FontSection.vue';
 import LogoSection from '../components/content/LogoSection.vue';
 import TextSection from '../components/content/TextSection.vue';
 import { LIMITS } from '../../../domain/limits.js';
-import { usePreview, useTexts } from '../../../admin/useContent.js';
+import { usePreview } from '../../../application/usePublication.js';
+import { useTexts } from '../../../application/useTexts.js';
 
 const { t } = useI18n();
 const { texts, load } = useTexts();

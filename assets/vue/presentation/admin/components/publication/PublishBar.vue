@@ -17,7 +17,7 @@ import { currentLanguage } from '../../../../i18n/locale.js';
 import { blockingCount, canPublish, canShowNote, lineOf, listShown, noteMessage, publishingMessage, shopHref, shortOf } from '../../../../domain/publication.js';
 import OpeningList from './OpeningList.vue';
 import PublishDetails from './PublishDetails.vue';
-import { usePublication, useReadiness } from '../../../../admin/useContent.js';
+import { usePublication, useReadiness } from '../../../../application/usePublication.js';
 
 const { t } = useI18n();
 const toast = useToast();

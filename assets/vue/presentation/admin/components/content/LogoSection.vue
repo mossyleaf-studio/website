@@ -7,7 +7,8 @@ import BaseCard from '../../../ui/BaseCard.vue';
 import FormSection from '../../../ui/FormSection.vue';
 import { useToast } from '../../../../application/useToast.js';
 import { ignoreUnavailable } from '../../../composables/unavailableClick.js';
-import { usePreview, useTexts } from '../../../../admin/useContent.js';
+import { usePreview } from '../../../../application/usePublication.js';
+import { useTexts } from '../../../../application/useTexts.js';
 
 defineProps({
     logo: { type: Object, default: null },

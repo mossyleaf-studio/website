@@ -1,19 +1,19 @@
-export function orderQueue(api, url, target) {
+export function orderQueue({ hold, save, publish, refresh }, target) {
     let unsaved = 0;
     let saving = Promise.resolve();
-    api.hold(url, () => unsaved > 0);
+    hold(() => unsaved > 0);
 
     return (ids) => {
         unsaved += 1;
-        const save = saving.catch(() => {}).then(() => api.put(`${url}/order`, { ids }));
-        saving = save.then((saved) => {
+        const sent = saving.catch(() => {}).then(() => save(ids));
+        saving = sent.then((saved) => {
             unsaved -= 1;
             if (unsaved > 0) return;
-            api.publish(url, saved);
+            publish(saved);
             target.value = saved;
         }, (error) => {
             unsaved -= 1;
-            if (unsaved === 0) api.refresh(url).catch(() => {});
+            if (unsaved === 0) refresh().catch(() => {});
             throw error;
         });
         return saving;

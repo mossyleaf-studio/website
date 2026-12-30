@@ -12,7 +12,7 @@ import { useFormDirty } from '../../../../application/useFormDirty.js';
 import { useToast } from '../../../../application/useToast.js';
 import { conventionForm, conventionPayload } from '../../../../domain/conventions.js';
 import { LIMITS } from '../../../../domain/limits.js';
-import { useConventions } from '../../../../admin/useShop.js';
+import { useConventions } from '../../../../application/useConventions.js';
 
 const props = defineProps({
     convention: { type: Object, default: null },
