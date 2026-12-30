@@ -15,9 +15,7 @@ const membersGuard = {
     message: 'A use* composable returns at most 10 members: split it by concern.',
 };
 
-export const wideComposables = {
-    'assets/vue/site/useCart.js': 'the lines, pricing and notices of the cart, split in #100',
-};
+export const wideComposables = {};
 
 const folder = (name) => ({ regex: `(^|/)${name}/`, message: `Nothing here imports from ${name}/ (see « Layers » in docs/guides/frontend.md).` });
 
@@ -44,10 +42,7 @@ const zones = {
 const requests = (until) => ({ lifts: 'infrastructure', reason: `Sends its requests itself until ${until}.` });
 
 export const exceptions = {
-    'assets/vue/presentation/site/components/orders/CheckoutForm.vue': requests('#100'),
     'assets/vue/presentation/site/components/contact/ContactForm.vue': requests('#101'),
-    'assets/vue/presentation/site/pages/CartPage.vue': requests('#100'),
-    'assets/vue/presentation/site/pages/CheckoutPage.vue': requests('#100'),
     'assets/vue/presentation/site/pages/OrderPage.vue': requests('#101'),
 };
 

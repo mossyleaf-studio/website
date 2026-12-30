@@ -9,10 +9,17 @@ import './styles/site/markdown.css';
 import './vue/site/progressBar.js';
 import ShopApp from './vue/presentation/site/ShopApp.vue';
 import { createSiteI18n } from './vue/i18n/site.js';
-import { useCart } from './vue/site/useCart.js';
+import { useCart } from './vue/application/useCart.js';
+import { usePlacedOrder } from './vue/application/usePlacedOrder.js';
+import { useReservation } from './vue/application/useReservation.js';
 
 const ANNOUNCE_DELAY = 150;
-const cart = effectScope(true).run(useCart);
+const { cart, reservation, placedOrder } = effectScope(true).run(() => {
+    const cart = useCart();
+    const reservation = useReservation(cart);
+
+    return { cart, reservation, placedOrder: usePlacedOrder(cart, reservation) };
+});
 let app = null;
 
 function mount() {
@@ -21,8 +28,8 @@ function mount() {
     if (!content || !root) return null;
     const { layout, data } = JSON.parse(content.textContent);
     document.documentElement.lang = layout.locale;
-    cart.load(layout.reservationUrl);
-    app = createApp(ShopApp, { layout, data }).use(createSiteI18n(layout.locale)).provide('cart', cart);
+    reservation.load(layout.reservationUrl);
+    app = createApp(ShopApp, { layout, data }).use(createSiteI18n(layout.locale)).provide('cart', cart).provide('reservation', reservation).provide('placedOrder', placedOrder);
     app.mount(root);
     return root;
 }
@@ -49,8 +56,8 @@ function arrive(root) {
 
 window.addEventListener('pageshow', (event) => {
     if (!event.persisted) return;
-    cart.refresh();
-    cart.load();
+    reservation.refresh();
+    reservation.load();
 });
 mount();
 document.addEventListener('turbo:before-render', unmount);
