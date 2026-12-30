@@ -17,7 +17,7 @@ final readonly class ServeUncountedSales implements UncountedSales
     {
         foreach ($this->orders->uncountedLines($leftOut) as $line) {
             $sku = $line->sku();
-            if (($stock[$sku] ?? -1) >= 0) {
+            if (isset($stock[$sku]) && $stock[$sku] >= 0) {
                 $stock[$sku] -= $line->take($stock[$sku]);
             }
         }
