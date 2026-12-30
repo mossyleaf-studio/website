@@ -60,7 +60,8 @@
         "assets/vue/presentation/admin/pages/ShippingPage.vue": "editable lines"
     },
     "formDirty": {
-        "assets/vue/presentation/admin/components/layout/AccountMenu.vue": "the sign-out form holds no input"
+        "assets/vue/presentation/admin/components/layout/AccountMenu.vue": "the sign-out form holds no input",
+        "assets/vue/presentation/composables/unavailableClick.dom.test.js": "a test fixture, not a screen: the form only proves that a click submits nothing"
     },
     "restricted": [
         {
@@ -168,11 +169,13 @@
             "reason": "a pop-in is presentation/ui/BaseModal.vue, a confirmation ConfirmDialog.vue: BaseModal asks before dropping what a form inside it holds, a second pop-in would not",
             "allow": [
                 "assets/vue/presentation/ui/BaseModal.vue",
-                "assets/vue/presentation/ui/ConfirmDialog.vue"
+                "assets/vue/presentation/ui/ConfirmDialog.vue",
+                "assets/vue/presentation/composables/holdFocus.dom.test.js"
             ],
             "allowReasons": {
                 "assets/vue/presentation/ui/BaseModal.vue": "the pop-in itself",
-                "assets/vue/presentation/ui/ConfirmDialog.vue": "the confirmation itself"
+                "assets/vue/presentation/ui/ConfirmDialog.vue": "the confirmation itself",
+                "assets/vue/presentation/composables/holdFocus.dom.test.js": "a test fixture, not a screen: the focus is handed back inside a pop-in"
             }
         },
         {
