@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Storefront\Presentation\Web\Site;
 
 use App\Catalogue\Application\CatalogueQueries;
-use App\Content\Application\ContentQueries;
-use App\Content\Application\ShopLegalPageView;
 use App\Shared\Domain\Locale;
+use App\Storefront\Application\ShopLegalPageView;
+use App\Storefront\Application\StorefrontQueries;
 use App\Storefront\Presentation\Web\Shop\ShopUrls;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
@@ -22,7 +22,7 @@ final readonly class SitemapController
     private const array HREFLANG = [Locale::Fr, Locale::En];
 
     public function __construct(
-        private ContentQueries $queries,
+        private StorefrontQueries $queries,
         private CatalogueQueries $catalogue,
         private UrlGeneratorInterface $urls,
         private ShopUrls $shopUrls,

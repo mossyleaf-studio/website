@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Content\Api;
 
-use App\Content\Application\ContentQueries;
-use App\Content\Domain\PublishedSiteRepository;
+use App\Storefront\Application\StorefrontQueries;
+use App\Storefront\Domain\PublishedSiteRepository;
 use App\Tests\Support\Json;
 use App\Tests\Support\SignsInClient;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -70,8 +70,8 @@ final class LegalPagesApiTest extends WebTestCase
             ['kind' => 'privacy-policy', 'text' => ['en' => '', 'fr' => ''], 'updatedAt' => null],
         ], Json::array(Json::decode((string) $site->shopContent()), 'legal'));
         self::assertStringNotContainsString('Pay first', $site->content());
-        self::assertSame('Pay first.', self::getContainer()->get(ContentQueries::class)->shop(false)->legal[0]->text->fr);
-        self::assertSame('Payez plus tard.', self::getContainer()->get(ContentQueries::class)->shop(true)->legal[0]->text->fr);
+        self::assertSame('Pay first.', self::getContainer()->get(StorefrontQueries::class)->shop(false)->legal[0]->text->fr);
+        self::assertSame('Payez plus tard.', self::getContainer()->get(StorefrontQueries::class)->shop(true)->legal[0]->text->fr);
     }
 
     public function testAnUnknownKindIsNotFound(): void

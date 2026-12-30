@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Sales\Presentation\Web\Shop;
 
-use App\Content\Application\ContentQueries;
-use App\Content\Application\ShopLegalPageView;
 use App\Content\Domain\LegalKind;
 use App\Sales\Application\PaymentGateway;
+use App\Storefront\Application\ShopLegalPageView;
+use App\Storefront\Application\StorefrontQueries;
 use App\Storefront\Presentation\Web\Shop\ShopDoor;
 use App\Storefront\Presentation\Web\Shop\ShopPage;
 use App\Storefront\Presentation\Web\Shop\ShopUrls;
@@ -26,7 +26,7 @@ final readonly class ShopCheckoutController
     public function __construct(
         private ShopDoor $door,
         private ShopUrls $urls,
-        private ContentQueries $content,
+        private StorefrontQueries $content,
         private CartCountries $countries,
         private SiteLabels $labels,
         private ShopPage $page,

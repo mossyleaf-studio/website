@@ -7,11 +7,11 @@ namespace App\Storefront\Presentation\Web\Shop;
 use App\Catalogue\Application\CatalogueQueries;
 use App\Catalogue\Application\ShopProductView;
 use App\Catalogue\Presentation\Web\Shop\CatalogueProps;
-use App\Content\Application\ContentQueries;
 use App\Content\Presentation\Web\Shop\LocalizedArtwork;
 use App\Convention\Application\ConventionQueries;
 use App\Convention\Presentation\Web\Shop\LocalizedConvention;
 use App\Shared\Application\Markdown;
+use App\Storefront\Application\StorefrontQueries;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -27,7 +27,7 @@ final readonly class ShopHomeController
     public function __construct(
         private ShopDoor $door,
         private ShopUrls $urls,
-        private ContentQueries $queries,
+        private StorefrontQueries $queries,
         private CatalogueQueries $catalogue,
         private CatalogueProps $props,
         private ShopPage $page,

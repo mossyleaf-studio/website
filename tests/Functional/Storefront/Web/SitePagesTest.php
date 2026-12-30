@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Storefront\Web;
 
-use App\Content\Domain\PublishedSiteRepository;
+use App\Storefront\Domain\PublishedSiteRepository;
 use App\Tests\Functional\Catalogue\PushesCatalogue;
 use App\Tests\Functional\Content\OpensTheShop;
 use App\Tests\Support\Json;

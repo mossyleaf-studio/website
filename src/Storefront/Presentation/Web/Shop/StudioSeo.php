@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Storefront\Presentation\Web\Shop;
 
-use App\Content\Application\ShopContentView;
-use App\Content\Application\ShopLinkView;
 use App\Content\Presentation\Web\Shop\LocalizedArtwork;
 use App\Shared\Domain\Locale;
+use App\Storefront\Application\ShopContentView;
+use App\Storefront\Application\ShopLinkView;
 use Symfony\Component\HttpFoundation\Request;
 
 final readonly class StudioSeo

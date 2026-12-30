@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Storefront\Presentation\Web\Shop;
 
-use App\Content\Application\ContentQueries;
+use App\Storefront\Application\StorefrontQueries;
 use Symfony\Component\HttpFoundation\Request;
 
 final readonly class ShopDoor
 {
     public const array EXEMPT = ['shop_order', 'api_shop_orders_status'];
 
-    public function __construct(private ContentQueries $queries)
+    public function __construct(private StorefrontQueries $queries)
     {
     }
 

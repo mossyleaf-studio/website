@@ -40,6 +40,12 @@ doctrine:
                 dir: '%kernel.project_dir%/src/Sales/Domain'
                 prefix: 'App\Sales\Domain'
                 alias: Sales
+            Storefront:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Storefront/Domain'
+                prefix: 'App\Storefront\Domain'
+                alias: Storefront
             Shared:
                 type: attribute
                 is_bundle: false

@@ -27,9 +27,6 @@
             "assets/vue/site/components/OrderSummary.vue",
             "assets/vue/site/components/QuantityStepper.vue",
             "assets/vue/site/components/VariantPicker.vue"
-        ],
-        "json-decode": [
-            "src/Content/Application/ContentQueries.php"
         ]
     },
     "banned": [
@@ -187,7 +184,7 @@
         }
     ],
     "mutationEscapes": {
-        "src/Content/Infrastructure/Persistence/Doctrine/DoctrinePublishedSiteRepository.php": {
+        "src/Storefront/Infrastructure/Persistence/Doctrine/DoctrinePublishedSiteRepository.php": {
             "TrueValue: $site = $query->setHint(Query::HINT_REFRESH, false)->getOneOrNullResult();": "Doctrine tests HINT_REFRESH with isset, so false refreshes too"
         },
         "src/Content/Infrastructure/Persistence/Doctrine/DoctrineSiteTextRepository.php": {

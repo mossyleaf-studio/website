@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Content\Presentation\Web\Shop;
 
-use App\Content\Application\ShopArtworkView;
-use App\Content\Application\ShopContentView;
 use App\Shared\Domain\Locale;
+use App\Storefront\Application\ShopArtworkView;
+use App\Storefront\Application\ShopContentView;
 
 final readonly class LocalizedArtwork
 {
