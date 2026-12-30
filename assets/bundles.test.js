@@ -41,3 +41,17 @@ describe('the rich text editor', () => {
         expect(reach('assets/admin.js', { lazy: true }).some((item) => /RichTextField/.test(item))).toBe(true);
     });
 });
+
+describe('the admin client', () => {
+    const ADMIN_ONLY = [/infrastructure\/useApi\.js$/, /infrastructure\/responseCache\.js$/, /vue\/i18n\/index\.js$/];
+
+    it.each(['assets/site.js', 'assets/shop.js'])('is nowhere in what %s loads, nor are the admin texts', (entry) => {
+        const loaded = reach(entry, { lazy: true });
+        expect(ADMIN_ONLY.flatMap((pattern) => loaded.filter((item) => pattern.test(item)))).toEqual([]);
+    });
+
+    it('is found from the admin, so the check above looks for files that exist', () => {
+        const loaded = reach('assets/admin.js', { lazy: true });
+        ADMIN_ONLY.forEach((pattern) => expect(loaded.some((item) => pattern.test(item))).toBe(true));
+    });
+});

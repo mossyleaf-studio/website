@@ -1,7 +1,7 @@
 <script setup>
 import { inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { getJson } from '../../../site/api.js';
-import { POLL_INTERVAL, keepAsking, statusView } from '../../../site/orderStatus.js';
+import { getJson } from '../../../infrastructure/http.js';
+import { POLL_INTERVAL, keepAsking, statusView } from '../../../domain/orderStatus.js';
 import OrderStatus from '../components/orders/OrderStatus.vue';
 
 const props = defineProps({

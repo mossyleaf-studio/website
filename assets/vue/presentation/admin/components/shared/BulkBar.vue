@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import SelectionBar from '../../../ui/SelectionBar.vue';
-import { useBulk } from '../../../../admin/useBulk.js';
+import { useBulk } from '../../../composables/useBulk.js';
 
 const props = defineProps({
     selection: { type: Object, required: true },

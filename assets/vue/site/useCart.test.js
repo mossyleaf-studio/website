@@ -1,6 +1,6 @@
 import { effectScope } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CART_KEY, RESERVATION_KEY } from './cart.js';
+import { CART_KEY, RESERVATION_KEY } from '../domain/cart.js';
 import { useCart } from './useCart.js';
 
 const URL = '/api/shop/en/reservation';

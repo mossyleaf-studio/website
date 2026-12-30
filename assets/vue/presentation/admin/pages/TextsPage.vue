@@ -5,7 +5,7 @@ import PageHeader from '../../ui/PageHeader.vue';
 import FontSection from '../components/content/FontSection.vue';
 import LogoSection from '../components/content/LogoSection.vue';
 import TextSection from '../components/content/TextSection.vue';
-import { LIMITS } from '../../../admin/limits.js';
+import { LIMITS } from '../../../domain/limits.js';
 import { usePreview, useTexts } from '../../../admin/useContent.js';
 
 const { t } = useI18n();

@@ -1,4 +1,5 @@
 <script setup>
+import { describeError } from '../../../application/describeError.js';
 import { ArrowLeft, CircleAlert, ExternalLink, PackageX } from '@lucide/vue';
 import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -13,15 +14,15 @@ import FormSection from '../../ui/FormSection.vue';
 import LocalizedField from '../../ui/LocalizedField.vue';
 import PageHeader from '../../ui/PageHeader.vue';
 import StatusBadge from '../../ui/StatusBadge.vue';
-import { ApiError } from '../../../composables/useApi.js';
-import { useSavedTick } from '../../../composables/useSavedTick.js';
-import { useFormDirty } from '../../../composables/useFormDirty.js';
-import { useToast } from '../../../composables/useToast.js';
+import { ApiError } from '../../../domain/apiError.js';
+import { useSavedTick } from '../../composables/useSavedTick.js';
+import { useFormDirty } from '../../../application/useFormDirty.js';
+import { useToast } from '../../../application/useToast.js';
 import { intlLocale } from '../../../i18n/locale.js';
 import ProductPhotos from '../components/products/ProductPhotos.vue';
-import { LIMITS } from '../../../admin/limits.js';
-import { formatPrice } from '../../../site/money.js';
-import { pickState } from '../../../admin/products.js';
+import { LIMITS } from '../../../domain/limits.js';
+import { formatPrice } from '../../../i18n/money.js';
+import { pickState } from '../../../domain/products.js';
 import { useProducts } from '../../../admin/useShop.js';
 
 const props = defineProps({
@@ -86,8 +87,8 @@ async function submit() {
         toast.success(t('admin.saved'));
     } catch (error) {
         if (error instanceof ApiError && error.violations.length) errors.value = error.fieldErrors;
-        else if (error instanceof ApiError && error.status === 422) errors.value = { slug: error.message };
-        else toast.error(error.message);
+        else if (error instanceof ApiError && error.status === 422) errors.value = { slug: describeError(error) };
+        else toast.error(describeError(error));
     } finally {
         saving.value = false;
     }

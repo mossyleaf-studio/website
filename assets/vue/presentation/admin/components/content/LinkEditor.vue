@@ -1,4 +1,5 @@
 <script setup>
+import { describeError } from '../../../../application/describeError.js';
 import { RadioGroupItem, RadioGroupRoot } from 'reka-ui';
 import { reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -7,10 +8,10 @@ import BaseModal from '../../../ui/BaseModal.vue';
 import FormActions from '../../../ui/FormActions.vue';
 import FormField from '../../../ui/FormField.vue';
 import LocalizedField from '../../../ui/LocalizedField.vue';
-import { ApiError } from '../../../../composables/useApi.js';
-import { useFormDirty } from '../../../../composables/useFormDirty.js';
-import { useToast } from '../../../../composables/useToast.js';
-import { LIMITS } from '../../../../admin/limits.js';
+import { ApiError } from '../../../../domain/apiError.js';
+import { useFormDirty } from '../../../../application/useFormDirty.js';
+import { useToast } from '../../../../application/useToast.js';
+import { LIMITS } from '../../../../domain/limits.js';
 import { useLinks } from '../../../../admin/useContent.js';
 
 const props = defineProps({
@@ -61,7 +62,7 @@ async function submit() {
         if (error instanceof ApiError && error.violations.length) {
             errors.value = error.fieldErrors;
         } else {
-            errors.value = { url: error.message };
+            errors.value = { url: describeError(error) };
         }
     } finally {
         saving.value = false;

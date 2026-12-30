@@ -1,7 +1,7 @@
 <script setup>
 import { TooltipArrow, TooltipContent, TooltipPortal, TooltipRoot, TooltipTrigger } from 'reka-ui';
-import { vKeepFocus } from '../../composables/holdFocus.js';
-import { ignoreUnavailable } from '../../composables/unavailableClick.js';
+import { vKeepFocus } from '../composables/holdFocus.js';
+import { ignoreUnavailable } from '../composables/unavailableClick.js';
 
 defineOptions({ inheritAttrs: false });
 

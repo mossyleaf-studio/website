@@ -5,9 +5,9 @@ import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import LocalizedField from '../../../ui/LocalizedField.vue';
 import RowActions from '../../../ui/RowActions.vue';
-import { useFormDirty } from '../../../../composables/useFormDirty.js';
-import { useToast } from '../../../../composables/useToast.js';
-import { LIMITS } from '../../../../admin/limits.js';
+import { useFormDirty } from '../../../../application/useFormDirty.js';
+import { useToast } from '../../../../application/useToast.js';
+import { LIMITS } from '../../../../domain/limits.js';
 import { useArtworks } from '../../../../admin/useContent.js';
 
 const props = defineProps({

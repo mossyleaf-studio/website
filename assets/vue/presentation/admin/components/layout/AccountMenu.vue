@@ -14,7 +14,7 @@ import {
 } from 'reka-ui';
 import { ref, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useSession } from '../../../../composables/useSession.js';
+import { useSession } from '../../../../infrastructure/useSession.js';
 import { LANGUAGES, chooseLanguage, currentLanguage } from '../../../../i18n/locale.js';
 
 const STUDIO = 'mossyleaf.studio';

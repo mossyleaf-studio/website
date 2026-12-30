@@ -7,7 +7,7 @@ const DEFAULT_LANGUAGE = 'en';
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
 export function currentLanguage() {
-    const language = document.body?.dataset.locale;
+    const language = globalThis.document?.body?.dataset.locale;
     return LANGUAGES.some((known) => known.value === language) ? language : DEFAULT_LANGUAGE;
 }
 

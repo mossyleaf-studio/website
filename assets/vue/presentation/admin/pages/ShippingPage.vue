@@ -1,4 +1,5 @@
 <script setup>
+import { describeError } from '../../../application/describeError.js';
 import { reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../ui/BaseButton.vue';
@@ -8,11 +9,11 @@ import BaseMoneyField from '../../ui/BaseMoneyField.vue';
 import BaseSwitch from '../../ui/BaseSwitch.vue';
 import FormField from '../../ui/FormField.vue';
 import PageHeader from '../../ui/PageHeader.vue';
-import { ApiError } from '../../../composables/useApi.js';
-import { useFormDirty } from '../../../composables/useFormDirty.js';
-import { useSavedTick } from '../../../composables/useSavedTick.js';
-import { useToast } from '../../../composables/useToast.js';
-import { LIMITS } from '../../../admin/limits.js';
+import { ApiError } from '../../../domain/apiError.js';
+import { useFormDirty } from '../../../application/useFormDirty.js';
+import { useSavedTick } from '../../composables/useSavedTick.js';
+import { useToast } from '../../../application/useToast.js';
+import { LIMITS } from '../../../domain/limits.js';
 import { useShippingZones } from '../../../admin/useShop.js';
 
 const { t } = useI18n();
@@ -54,7 +55,7 @@ async function submit(code) {
         if (error instanceof ApiError && error.violations.length) {
             errors[code] = error.fieldErrors;
         } else {
-            toast.error(error.message);
+            toast.error(describeError(error));
         }
     } finally {
         saving.value = null;

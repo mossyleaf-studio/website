@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import { anyFormDirty } from '../composables/useFormDirty.js';
+import { anyFormDirty } from '../application/useFormDirty.js';
 import { t } from '../i18n/index.js';
 import ImagesPage from '../presentation/admin/pages/ImagesPage.vue';
 import LinksPage from '../presentation/admin/pages/LinksPage.vue';

@@ -1,6 +1,6 @@
 import { nextTick } from 'vue';
-import { reducedMotion, slideThrough } from '../composables/slide.js';
-import { canShift, pageOf, shift } from './products.js';
+import { reducedMotion, slideThrough } from './slide.js';
+import { canShift, pageOf, shift } from '../../domain/products.js';
 
 export function useReorder({ list, save, root, movers, locked, pager = null }) {
     const persist = (moved) => save(list.value.map((item) => item.id), moved);

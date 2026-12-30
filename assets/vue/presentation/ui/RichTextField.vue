@@ -4,7 +4,7 @@ import { Editor, EditorContent } from '@tiptap/vue-3';
 import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot } from 'reka-ui';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { editorExtensions, isSafeLink, markdownManager } from '../../admin/markdownEditor.js';
+import { editorExtensions, isSafeLink, markdownManager } from './markdownEditor.js';
 import BaseButton from './BaseButton.vue';
 import FieldError from './FieldError.vue';
 import IconButton from './IconButton.vue';

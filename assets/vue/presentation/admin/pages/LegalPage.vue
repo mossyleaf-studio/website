@@ -1,4 +1,5 @@
 <script setup>
+import { describeError } from '../../../application/describeError.js';
 import { ExternalLink, EyeOff } from '@lucide/vue';
 import { computed, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -8,12 +9,12 @@ import FormSection from '../../ui/FormSection.vue';
 import LocalizedField from '../../ui/LocalizedField.vue';
 import PageHeader from '../../ui/PageHeader.vue';
 import StatusBadge from '../../ui/StatusBadge.vue';
-import { ApiError } from '../../../composables/useApi.js';
-import { useFormDirty } from '../../../composables/useFormDirty.js';
-import { useSavedTick } from '../../../composables/useSavedTick.js';
-import { useToast } from '../../../composables/useToast.js';
+import { ApiError } from '../../../domain/apiError.js';
+import { useFormDirty } from '../../../application/useFormDirty.js';
+import { useSavedTick } from '../../composables/useSavedTick.js';
+import { useToast } from '../../../application/useToast.js';
 import { dateFormat } from '../../../i18n/locale.js';
-import { LIMITS } from '../../../admin/limits.js';
+import { LIMITS } from '../../../domain/limits.js';
 import { useLegalPages } from '../../../admin/useShop.js';
 
 const { t, locale } = useI18n();
@@ -60,7 +61,7 @@ async function submit() {
         if (error instanceof ApiError && error.violations.length) {
             errors.value = error.fieldErrors;
         } else {
-            toast.error(error.message);
+            toast.error(describeError(error));
         }
     } finally {
         saving.value = false;

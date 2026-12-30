@@ -1,4 +1,5 @@
 <script setup>
+import { describeError } from '../../../../application/describeError.js';
 import { computed, defineAsyncComponent, nextTick, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
@@ -6,10 +7,10 @@ import BaseCard from '../../../ui/BaseCard.vue';
 import FormSection from '../../../ui/FormSection.vue';
 import FormField from '../../../ui/FormField.vue';
 import LocalizedField from '../../../ui/LocalizedField.vue';
-import { ApiError } from '../../../../composables/useApi.js';
-import { useSavedTick } from '../../../../composables/useSavedTick.js';
-import { useFormDirty } from '../../../../composables/useFormDirty.js';
-import { useToast } from '../../../../composables/useToast.js';
+import { ApiError } from '../../../../domain/apiError.js';
+import { useSavedTick } from '../../../composables/useSavedTick.js';
+import { useFormDirty } from '../../../../application/useFormDirty.js';
+import { useToast } from '../../../../application/useToast.js';
 import { useTexts } from '../../../../admin/useContent.js';
 
 const props = defineProps({
@@ -67,7 +68,7 @@ async function submit() {
         if (error instanceof ApiError && error.violations.length) {
             errors.value = error.fieldErrors;
         } else {
-            toast.error(error.message);
+            toast.error(describeError(error));
         }
     } finally {
         saving.value = false;

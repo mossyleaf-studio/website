@@ -1,32 +1,7 @@
 import { computed, onScopeDispose, readonly, shallowRef } from 'vue';
-import { postJson } from './api.js';
-import { CART_KEY, PLACED_KEY, PLACED_URL_KEY, RESERVATION_KEY, addLine, cartUnits, differsFrom, keepReserved, newCartId, quantityOf, readCart, readReservation, removeLine, reservationDue, setCountry, setQuantity, settle } from './cart.js';
-
-const read = (key) => {
-    try {
-        return window.localStorage.getItem(key);
-    } catch {
-        return null;
-    }
-};
-
-const write = (key, value) => {
-    try {
-        window.localStorage.setItem(key, value);
-    } catch {
-        return false;
-    }
-    return true;
-};
-
-const erase = (...keys) => {
-    try {
-        keys.forEach((key) => window.localStorage.removeItem(key));
-    } catch {
-        return false;
-    }
-    return true;
-};
+import { postJson } from '../infrastructure/http.js';
+import { erase, read, write } from '../infrastructure/storage.js';
+import { CART_KEY, PLACED_KEY, PLACED_URL_KEY, RESERVATION_KEY, addLine, cartUnits, differsFrom, keepReserved, newCartId, quantityOf, readCart, readReservation, removeLine, reservationDue, setCountry, setQuantity, settle } from '../domain/cart.js';
 
 const failureOf = (error) => (error?.status === 429 ? 'tooMany' : 'other');
 
