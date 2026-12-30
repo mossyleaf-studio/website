@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addressLines, actionsFor, countryName, mailtoOf, ordersOfTab, searchOrders, statusTone, tabCounts, tabOf } from './orders.js';
+import { addressLines, actionsFor, deleteSkip, mailtoOf, ordersOfTab, searchOrders, shipSkip, statusTone, tabCounts, tabOf } from './orders.js';
 
 const order = (overrides = {}) => ({
     id: 'o1',
@@ -103,6 +103,31 @@ describe('actionsFor', () => {
     });
 });
 
+describe('shipSkip', () => {
+    it('ships a paid order', () => {
+        expect(shipSkip(order({ status: 'paid' }))).toBeNull();
+    });
+
+    it.each(['pending', 'shipped', 'cancelled'])('skips a %s order as not paid', (status) => {
+        expect(shipSkip(order({ status }))).toBe('notPaid');
+    });
+});
+
+describe('deleteSkip', () => {
+    it('deletes a test order', () => {
+        expect(deleteSkip(order({ status: 'paid', test: true }))).toBeNull();
+    });
+
+    it('skips a real order, pending or not', () => {
+        expect(deleteSkip(order({ status: 'paid' }))).toBe('notTest');
+        expect(deleteSkip(order({ status: 'pending' }))).toBe('notTest');
+    });
+
+    it('skips a pending test order, whose checkout can still be paid', () => {
+        expect(deleteSkip(order({ status: 'pending', test: true }))).toBe('checkoutOpen');
+    });
+});
+
 describe('statusTone', () => {
     it.each([
         ['paid', 'warning'],
@@ -113,17 +138,6 @@ describe('statusTone', () => {
         ['cancelled', 'danger'],
     ])('%s is %s', (status, tone) => {
         expect(statusTone(status)).toBe(tone);
-    });
-});
-
-describe('countryName', () => {
-    it('names a country in the given language', () => {
-        expect(countryName('FR', 'en-GB')).toBe('France');
-        expect(countryName('DE', 'fr-FR')).toBe('Allemagne');
-    });
-
-    it('falls back on the code', () => {
-        expect(countryName('??', 'en-GB')).toBe('??');
     });
 });
 

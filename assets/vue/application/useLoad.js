@@ -5,7 +5,7 @@ export function useLoad(load) {
     const failed = ref(false);
     function fetch() {
         failed.value = false;
-        load().then(() => { loaded.value = true; }, () => { failed.value = true; });
+        return load().then(() => { loaded.value = true; }, () => { failed.value = true; });
     }
     fetch();
     return { loaded, failed, fetch };

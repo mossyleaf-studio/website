@@ -35,17 +35,16 @@ export function actionsFor(order) {
     ].filter(Boolean);
 }
 
+export const shipSkip = (order) => (order.status === 'paid' ? null : 'notPaid');
+
+export function deleteSkip(order) {
+    if (!order.test) return 'notTest';
+    return order.status === 'pending' ? 'checkoutOpen' : null;
+}
+
 export function mailtoOf(email) {
     const at = email.lastIndexOf('@');
     return `mailto:${encodeURIComponent(email.slice(0, at))}@${encodeURIComponent(email.slice(at + 1))}`;
-}
-
-export function countryName(code, locale) {
-    try {
-        return new Intl.DisplayNames(locale, { type: 'region' }).of(code) ?? code;
-    } catch {
-        return code;
-    }
 }
 
 export function addressLines(order, country) {
