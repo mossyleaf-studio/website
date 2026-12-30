@@ -85,7 +85,7 @@ Read the guide before touching its area (plain links, not imports: open one only
 
 ## Frontend — `assets/`
 
-- Layers in `assets/vue/`: `domain/` (pure rules), `infrastructure/` (requests, storage, session), `application/` (state and use cases), `presentation/` (`site/` the public site, `admin/` the admin, `auth/` the sign-in page, `ui/` the shared UI with Reka UI and Lucide, `composables/`) and `i18n/` (texts and formatting); `vue/site/` and `vue/admin/` still hold a few scripts. ESLint enforces the import directions. Details: [`docs/guides/frontend.md`](docs/guides/frontend.md).
+- Layers in `assets/vue/`: `domain/` (pure rules), `infrastructure/` (requests, storage, session), `application/` (state and use cases), `presentation/` (`site/` the public site, `admin/` the admin, `auth/` the sign-in page, `ui/` the shared UI with Reka UI and Lucide, `composables/`) and `i18n/` (texts and formatting); `vue/site/` still holds a few scripts. ESLint enforces the import directions. Details: [`docs/guides/frontend.md`](docs/guides/frontend.md).
 - The shop's cart, reservation, placed order, pricing and order placing are composables of `application/`; their requests are in `infrastructure/api/checkout.js`.
 - The sketchbook design is deliberate: keep it, no drawn animals or illustrations (images come from the studio's own artworks).
 - On the public site: no `background-blend-mode`, `mix-blend-mode` or `:has()`; never white text on the sage band.

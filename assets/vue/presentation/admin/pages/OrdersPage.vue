@@ -16,14 +16,15 @@ import BulkBar from '../components/shared/BulkBar.vue';
 import OrderStatusBadge from '../components/orders/OrderStatusBadge.vue';
 import SelectCheck from '../components/shared/SelectCheck.vue';
 import { formatPrice } from '../../../i18n/money.js';
-import { countryName, ordersOfTab, searchOrders, TABS, tabCounts } from '../../../domain/orders.js';
-import { useOrders } from '../../../admin/useOrders.js';
+import { countryName } from '../../../i18n/countryName.js';
+import { deleteSkip, ordersOfTab, searchOrders, shipSkip, TABS, tabCounts } from '../../../domain/orders.js';
+import { useLoad } from '../../../application/useLoad.js';
+import { useOrders } from '../../../application/useOrders.js';
 import { useSelection } from '../../composables/useSelection.js';
 
 const { t } = useI18n();
-const { orders, loaded, failed, reload, ship, remove } = useOrders();
-
-reload();
+const { orders, load, ship, remove } = useOrders();
+const { loaded, failed, fetch: reload } = useLoad(load);
 
 const tab = ref('toShip');
 const query = ref('');
@@ -48,16 +49,11 @@ const shown = useRowMotion({
     root: () => root.value,
 });
 
-function deleteSkip(order) {
-    if (!order.test) return 'notTest';
-    return order.status === 'pending' ? 'checkoutOpen' : null;
-}
-
 const actions = [
     {
         key: 'ship',
         label: (count) => t('admin.orders.bulk.ship', { count }, count),
-        skip: (order) => (order.status === 'paid' ? null : 'notPaid'),
+        skip: shipSkip,
         perform: (order) => ship(order.id, ''),
         confirm: (count) => t('admin.orders.bulk.shipMessage', { count }, count),
         done: 'admin.orders.bulk.shipped',

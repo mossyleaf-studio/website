@@ -14,7 +14,7 @@ import { useFormDirty } from '../../../../application/useFormDirty.js';
 import { useToast } from '../../../../application/useToast.js';
 import { LIMITS } from '../../../../domain/limits.js';
 import { actionsFor } from '../../../../domain/orders.js';
-import { useOrders } from '../../../../admin/useOrders.js';
+import { useOrders } from '../../../../application/useOrders.js';
 
 const props = defineProps({
     order: { type: Object, required: true },
