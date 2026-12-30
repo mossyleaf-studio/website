@@ -14,7 +14,21 @@
     "fileLimits": {
         "src/Sales/Domain/Order.php": 411,
         "src/Content/Domain/SiteText.php": 362,
-        "src/Catalogue/Domain/Product.php": 357
+        "src/Catalogue/Domain/Product.php": 357,
+        "assets/vue/presentation/site/components/layout/SiteHeader.vue": 432,
+        "assets/vue/presentation/site/pages/CheckoutPage.vue": 339,
+        "assets/vue/presentation/site/components/orders/CheckoutForm.vue": 330,
+        "assets/vue/presentation/admin/pages/ProductsPage.vue": 278,
+        "assets/vue/presentation/admin/components/products/ProductPhotos.dom.test.js": 168,
+        "assets/vue/presentation/ui/RichTextField.vue": 254,
+        "assets/vue/presentation/ui/markdownEditor.js": 229,
+        "assets/vue/application/useReservation.test.js": 431,
+        "assets/vue/application/checkout.test.js": 187,
+        "assets/vue/domain/products.test.js": 226,
+        "assets/vue/domain/publication.test.js": 191,
+        "assets/vue/domain/cart.test.js": 173,
+        "assets/vue/domain/orders.test.js": 170,
+        "assets/vue/domain/checkoutValidation.test.js": 165
     },
     "paramLimits": {
         "src/Sales/Domain/Order.php::place": 10,
@@ -59,7 +73,6 @@
             "pattern": "mix-blend-mode|background-blend-mode|backdrop-filter|:has\\(",
             "in": [
                 "assets/styles/site/*",
-                "assets/vue/site/*",
                 "assets/vue/presentation/site/*"
             ],
             "why": "too heavy or too new for old browsers: the shop must stay fast everywhere"
@@ -92,7 +105,6 @@
     "restricted": [
         {
             "paths": [
-                "assets/vue/admin/*",
                 "assets/vue/domain/*",
                 "assets/vue/application/*",
                 "assets/vue/presentation/composables/*",
@@ -104,7 +116,6 @@
         },
         {
             "paths": [
-                "assets/vue/admin/*",
                 "assets/vue/domain/*",
                 "assets/vue/application/*",
                 "assets/vue/presentation/composables/*",
@@ -116,7 +127,6 @@
         },
         {
             "paths": [
-                "assets/vue/admin/*",
                 "assets/vue/domain/*",
                 "assets/vue/application/*",
                 "assets/vue/presentation/composables/*",
@@ -128,7 +138,6 @@
         },
         {
             "paths": [
-                "assets/vue/admin/*",
                 "assets/vue/domain/*",
                 "assets/vue/application/*",
                 "assets/vue/presentation/composables/*",
@@ -140,7 +149,6 @@
         },
         {
             "paths": [
-                "assets/vue/admin/*",
                 "assets/vue/domain/*",
                 "assets/vue/application/*",
                 "assets/vue/presentation/composables/*",
@@ -152,7 +160,6 @@
         },
         {
             "paths": [
-                "assets/vue/admin/*",
                 "assets/vue/domain/*",
                 "assets/vue/application/*",
                 "assets/vue/presentation/composables/*",
@@ -172,7 +179,6 @@
         },
         {
             "paths": [
-                "assets/vue/admin/*",
                 "assets/vue/domain/*",
                 "assets/vue/application/*",
                 "assets/vue/presentation/composables/*",
@@ -184,7 +190,6 @@
         },
         {
             "paths": [
-                "assets/vue/admin/*",
                 "assets/vue/domain/*",
                 "assets/vue/application/*",
                 "assets/vue/presentation/composables/*",
@@ -206,7 +211,6 @@
         },
         {
             "paths": [
-                "assets/vue/admin/*",
                 "assets/vue/domain/*",
                 "assets/vue/application/*",
                 "assets/vue/presentation/composables/*",
@@ -224,7 +228,6 @@
         },
         {
             "paths": [
-                "assets/vue/admin/*",
                 "assets/vue/domain/*",
                 "assets/vue/application/*",
                 "assets/vue/presentation/composables/*",
@@ -237,7 +240,6 @@
         },
         {
             "paths": [
-                "assets/vue/admin/*",
                 "assets/vue/domain/*",
                 "assets/vue/application/*",
                 "assets/vue/presentation/composables/*",
@@ -249,7 +251,6 @@
         },
         {
             "paths": [
-                "assets/vue/admin/*",
                 "assets/vue/domain/*",
                 "assets/vue/application/*",
                 "assets/vue/presentation/composables/*",

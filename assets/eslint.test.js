@@ -1,8 +1,8 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ESLint } from 'eslint';
 import { expect, test } from 'vitest';
-import { exceptions, wideComposables } from '../eslint.config.js';
+import { wideComposables } from '../eslint.config.js';
 
 const root = new URL('..', import.meta.url);
 const eslint = new ESLint({ cwd: fileURLToPath(root) });
@@ -44,9 +44,7 @@ test.each([
     ['assets/vue/presentation/site/pages/A.vue', '../../../admin/x.js'],
     ['assets/vue/presentation/admin/pages/A.vue', '../../site/ShopApp.vue'],
     ['assets/vue/presentation/admin/pages/A.vue', '../../../site/x.js'],
-    ['assets/vue/site/a.js', '../admin/x.js'],
-    ['assets/vue/admin/a.js', '../site/x.js'],
-    ['assets/vue/site/a.js', '../infrastructure/useApi.js'],
+    ['assets/vue/presentation/site/a.js', '../../infrastructure/useApi.js'],
 ])('%s never imports %s', async (filePath, specifier) => {
     expect(await refused(specifier, filePath)).not.toContain(false);
 }, 30000);
@@ -60,6 +58,12 @@ test.each([
 ])('%s imports %s', async (filePath, specifier) => {
     expect(await refused(specifier, filePath)).not.toContain(true);
 }, 30000);
+
+test('assets/vue/ holds the folders of the layers and nothing else, which no import rule would cover', () => {
+    const found = readdirSync(new URL('assets/vue/', root), { withFileTypes: true }).filter((entry) => entry.name !== '.DS_Store');
+
+    expect(found.map((entry) => `${entry.name}${entry.isDirectory() ? '/' : ''}`).sort()).toEqual(['application/', 'domain/', 'i18n/', 'infrastructure/', 'presentation/']);
+});
 
 test('the rules on awaited get(), index keys and v-html hold next to the import rules', async () => {
     const template = '<template>\n<div v-html="x" />\n<div v-for="(row, index) in rows" :key="index"><input></div>\n</template>\n';
@@ -75,16 +79,6 @@ test.each(['window.localStorage.clear();', 'sessionStorage.clear();', "window.fe
     expect(await lint(statement, 'assets/vue/infrastructure/a.js')).toEqual([]);
 }, 30000);
 
-test.each(Object.entries(exceptions))('the exception of %s has a reason and is still needed', async (file, { reason, lifts }) => {
-    expect(reason).toBeTruthy();
-    expect(existsSync(new URL(file, root))).toBe(true);
-    const unlisted = file.replace(/(\.\w+)$/, 'Unlisted$1');
-    const found = await lint(readFileSync(new URL(file, root), 'utf8'), unlisted);
-
-    expect(found.some((message) => message.message.includes(`from ${lifts}/`))).toBe(true);
-    expect(await lint(readFileSync(new URL(file, root), 'utf8'), file)).toEqual([]);
-}, 30000);
-
 const returning = (count) => `{ ${Array.from({ length: count }, (_, index) => `m${index}: 1`).join(', ')} }`;
 const shapes = [
     (members) => `export function useX() { return ${members}; }`,
@@ -92,7 +86,7 @@ const shapes = [
     (members) => `export const useX = () => { return ${members}; };`,
 ];
 
-test.each(['application', 'infrastructure', 'presentation/composables', 'admin', 'site'])('a composable of %s/ returns at most 10 members', async (folder) => {
+test.each(['application', 'infrastructure', 'presentation/composables', 'presentation/admin', 'presentation/site'])('a composable of %s/ returns at most 10 members', async (folder) => {
     for (const shape of shapes) {
         expect(await lint(shape(returning(11)), `assets/vue/${folder}/a.js`)).toHaveLength(1);
         expect(await lint(shape(returning(10)), `assets/vue/${folder}/a.js`)).toEqual([]);

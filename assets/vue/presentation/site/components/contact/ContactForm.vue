@@ -1,9 +1,8 @@
 <script setup>
 import { computed, nextTick, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ApiError } from '../../../../domain/apiError.js';
-import { postJson } from '../../../../infrastructure/http.js';
-import { CONTACT_LIMITS, characters, contactErrors, contactPayload, serverErrors } from '../../../../domain/contactForm.js';
+import { useSendMessage } from '../../../../application/useSendMessage.js';
+import { CONTACT_LIMITS, characters, contactErrors, contactPayload } from '../../../../domain/contactForm.js';
 import Notice from '../shared/Notice.vue';
 import PillButton from '../shared/PillButton.vue';
 import SiteField from '../shared/SiteField.vue';
@@ -16,7 +15,7 @@ const { t } = useI18n();
 const form = reactive({ name: '', email: '', message: '', website: '' });
 const errors = ref({});
 const failure = ref(null);
-const sending = ref(false);
+const { sending, send } = useSendMessage(props.endpoint);
 const sentTo = ref(null);
 const sentNotice = ref(null);
 
@@ -35,12 +34,6 @@ async function showErrors(found) {
     if (first) document.getElementById(id(first))?.focus();
 }
 
-function failureOf(error) {
-    if (error instanceof ApiError && error.status === 429) return 'tooMany';
-    if (error instanceof ApiError && error.status === 404) return 'closed';
-    return 'other';
-}
-
 async function submit() {
     if (sending.value) return;
     failure.value = null;
@@ -51,19 +44,14 @@ async function submit() {
     }
 
     errors.value = {};
-    sending.value = true;
-    try {
-        const payload = contactPayload(form);
-        await postJson(props.endpoint, payload);
+    const payload = contactPayload(form);
+    const result = await send(payload);
+    if (result.outcome === 'fields') await showErrors(result.fields);
+    else if (result.outcome === 'failure') failure.value = result.failure;
+    else {
         sentTo.value = payload.email;
         await nextTick();
         sentNotice.value?.$el.focus();
-    } catch (error) {
-        const fields = error instanceof ApiError && error.status === 422 ? serverErrors(error.violations) : {};
-        if (Object.keys(fields).length) await showErrors(fields);
-        else failure.value = failureOf(error);
-    } finally {
-        sending.value = false;
     }
 }
 </script>

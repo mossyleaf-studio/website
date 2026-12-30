@@ -5,7 +5,7 @@ import re
 
 import rules
 
-ADMIN = ("assets/vue/admin/", "assets/vue/domain/", "assets/vue/application/", "assets/vue/presentation/composables/", "assets/vue/presentation/admin/", "assets/vue/presentation/ui/", "assets/styles/")
+ADMIN = ("assets/vue/domain/", "assets/vue/application/", "assets/vue/presentation/composables/", "assets/vue/presentation/admin/", "assets/vue/presentation/ui/", "assets/styles/")
 PUBLIC_STYLES = "assets/styles/site/"
 
 
@@ -176,7 +176,7 @@ def rule_plain_list(root, files, config):
     yield from allowed_files(config, "plainList", flagged, "a list goes through presentation/ui/DataTable.vue, which paginates by itself above 20 rows; a list that has a reason not to (editable lines, navigation, cards, a few fixed entries) says it in rules.json plainList")
 
 
-COMPOSABLE_FOLDERS = ("assets/vue/application/", "assets/vue/presentation/composables/", "assets/vue/admin/")
+COMPOSABLE_FOLDERS = ("assets/vue/application/", "assets/vue/presentation/composables/")
 
 
 def rule_form_dirty(root, files, config):
@@ -255,9 +255,9 @@ def rule_layout(path, text, config):
         yield 1, "put it in src/<Context>/<Domain|Application|Infrastructure|Presentation>/, with a context of bin/rules_local.py"
 
 
-def rule_src_file_size(root, files, config):
-    src = [(path, text) for path, text in files if path.startswith("src/")]
-    for problem in rules.rule_file_size(root, src, config):
+def rule_file_size_outside_tests(root, files, config):
+    kept = [(path, text) for path, text in files if not path.startswith("tests/")]
+    for problem in rules.rule_file_size(root, kept, config):
         if not problem[0].startswith("tests/"):
             yield problem
 
@@ -275,5 +275,5 @@ PER_REPO = {
     "restricted": rule_restricted,
     "restricted-exceptions": rule_restricted_exceptions,
     "dialog-wording": rule_dialog_wording,
-    "file-size": rule_src_file_size,
+    "file-size": rule_file_size_outside_tests,
 }

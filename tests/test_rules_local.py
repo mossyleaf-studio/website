@@ -10,7 +10,7 @@ import rules_local
 
 PAGE = "assets/vue/presentation/admin/pages/APage.vue"
 SHARED = "assets/vue/presentation/ui/AThing.vue"
-SCRIPT = "assets/vue/admin/useThing.js"
+SCRIPT = "assets/vue/application/useThing.js"
 SITE = "assets/vue/presentation/site/pages/APage.vue"
 CONFIG = json.loads((ROOT / "rules.json").read_text(encoding="utf-8"))
 
@@ -34,15 +34,14 @@ class BackendRulesTest(unittest.TestCase):
         self.assertEqual([], scan("Infrastructure"))
         self.assertEqual([], scan("Presentation"))
 
-    def test_a_long_file_of_src_is_refused_and_tests_and_assets_are_left_out(self):
+    def test_a_long_file_of_src_or_assets_is_refused_and_tests_are_left_out(self):
         def scan(path, lines, limits=None):
             return list(rules_local.PER_REPO["file-size"](str(ROOT), [(path, "x\n" * lines)], {"layout": CONFIG["layout"], "fileLimits": limits or {}}))
 
-        for path, limit in (("src/Sales/Domain/A.php", 300), ("src/Sales/Application/A/AHandler.php", 120)):
+        for path, limit in (("src/Sales/Domain/A.php", 300), ("src/Sales/Application/A/AHandler.php", 120), ("assets/A.vue", 250), ("assets/A.test.js", 150)):
             self.assertEqual([], scan(path, limit), path)
             self.assertEqual([path], [problem[0] for problem in scan(path, limit + 1)])
         self.assertEqual([], scan("tests/A.php", 301))
-        self.assertEqual([], scan("assets/A.js", 301))
 
     def test_too_many_parameters_or_public_methods_are_refused(self):
         def params(count):
@@ -107,11 +106,11 @@ class DesignRulesTest(unittest.TestCase):
         moved = "assets/vue/presentation/composables/a.js"
         self.assertTrue(any(rules_local.within(moved, entry["paths"]) for entry in CONFIG["restricted"]))
         for entry in CONFIG["restricted"]:
-            if "assets/vue/admin/*" in entry["paths"]:
+            if "assets/vue/presentation/admin/*" in entry["paths"]:
                 self.assertTrue(rules_local.within(moved, entry["paths"]), entry["pattern"])
 
     def test_the_public_site_refuses_what_old_browsers_paint_badly(self):
-        for path in (SITE, "assets/vue/site/thing.js", "assets/styles/site/a.css"):
+        for path in (SITE, "assets/vue/presentation/site/thing.js", "assets/styles/site/a.css"):
             for text in ("mix-blend-mode: multiply", "background-blend-mode: multiply", "backdrop-filter: blur(1px)", ".a:has(b) {}"):
                 self.assertEqual(1, len(list(rules.rule_banned([(path, text)], CONFIG))), (path, text))
 
