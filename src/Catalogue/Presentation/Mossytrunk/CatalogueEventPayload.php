@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Catalogue\Presentation\Integration;
+namespace App\Catalogue\Presentation\Mossytrunk;
 
 use App\Convention\Application\ReplaceEvents\PushedEvent;
 use Symfony\Component\Uid\Ulid;

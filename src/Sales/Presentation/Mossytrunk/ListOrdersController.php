@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Sales\Presentation\Integration;
+namespace App\Sales\Presentation\Mossytrunk;
 
 use App\Sales\Application\ExportedLine;
 use App\Sales\Application\ExportedOrder;

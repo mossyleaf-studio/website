@@ -17,7 +17,7 @@ use App\Catalogue\Domain\PhotoFile;
 use App\Catalogue\Domain\Product;
 use App\Catalogue\Domain\ProductPhoto;
 use App\Catalogue\Domain\ProductVariant;
-use App\Catalogue\Presentation\Integration\CatalogueProductPayload;
+use App\Catalogue\Presentation\Mossytrunk\CatalogueProductPayload;
 use App\Convention\Domain\Convention;
 use App\Shared\Domain\Locale;
 use App\Shared\Domain\Translation;
@@ -25,6 +25,8 @@ use App\Tests\Support\Json;
 use App\Tests\Support\JsonContract;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Event\PostPersistEventArgs;
+use Doctrine\ORM\Events;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -494,6 +496,34 @@ final class CatalogueIntegrationTest extends WebTestCase
     }
 
     /**
+     * @return iterable<string, array{list<array<string, mixed>>, list<array<string, mixed>>, string}>
+     */
+    public static function entriesSentTwice(): iterable
+    {
+        yield 'id' => [[self::owl(), self::fern(['id' => strtolower(self::OWL)])], [], 'The product '.self::OWL.' is sent twice.'];
+        yield 'reference' => [[self::owl(), self::fern(['reference' => 'STK-OWL '])], [], 'The reference “STK-OWL” is sent for two products.'];
+        yield 'sku' => [[self::owl(), self::fern(['variants' => [['name' => null, 'sku' => 'STK-OWL', 'stock' => 1]]])], [], 'The SKU “STK-OWL” is sent twice.'];
+        yield 'event' => [[self::owl()], [self::event(), self::event()], 'The event '.self::FOLK.' is sent twice.'];
+    }
+
+    /**
+     * @param list<array<string, mixed>> $products
+     * @param list<array<string, mixed>> $events
+     */
+    #[DataProvider('entriesSentTwice')]
+    public function testAnEntrySentTwiceIsNamed(array $products, array $events, string $detail): void
+    {
+        $client = self::createClient();
+
+        self::push($client, $products, events: $events);
+
+        self::assertResponseStatusCodeSame(422);
+        $problem = Json::decode((string) $client->getResponse()->getContent());
+        self::assertSame('catalogue.duplicate_entry', Json::string($problem, 'code'));
+        self::assertSame($detail, Json::string($problem, 'detail'));
+    }
+
+    /**
      * @return iterable<string, array{array<string, mixed>, string}>
      */
     public static function refusalsThatNameTheProduct(): iterable
@@ -803,6 +833,78 @@ final class CatalogueIntegrationTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSame(['By hand', 'Ended yesterday in Paris'], array_column(self::conventions(), 0));
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, list<array<string, mixed>>, string}>
+     */
+    public static function refusedProductsBesideChangedEvents(): iterable
+    {
+        $added = self::event(['id' => self::NIGHT, 'name' => 'Added']);
+
+        yield 'valid events' => [self::fern(['price' => -1]), [$added], 'The product “PIN-FERN” is refused: its price is negative.'];
+        yield 'events refused too' => [self::fern(['price' => -1]), [$added, $added], 'The product “PIN-FERN” is refused: its price is negative.'];
+    }
+
+    /**
+     * @param array<string, mixed>       $product
+     * @param list<array<string, mixed>> $events
+     */
+    #[DataProvider('refusedProductsBesideChangedEvents')]
+    public function testRefusedProductsAnswerFirstAndLeaveTheConventions(array $product, array $events, string $detail): void
+    {
+        self::mockTime('2027-06-01 12:00');
+        $client = self::createClient();
+        self::push($client, [self::fox(), self::owl()], events: [self::event()]);
+        $before = self::conventions();
+
+        self::push($client, [self::owl(), $product], events: $events);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame($detail, Json::string(Json::decode((string) $client->getResponse()->getContent()), 'detail'));
+        self::assertNothingChanged();
+        self::assertSame($before, self::conventions());
+    }
+
+    public function testRefusedEventsLeaveTheCatalogueAndTheConventions(): void
+    {
+        self::mockTime('2027-06-01 12:00');
+        $client = self::createClient();
+        self::push($client, [self::fox(), self::owl()], events: [self::event()]);
+        $before = self::conventions();
+        $added = self::event(['id' => self::NIGHT, 'name' => 'Added']);
+
+        self::push($client, [self::owl(['price' => 999]), self::fern()], events: [$added, $added]);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertNothingChanged();
+        self::assertSame($before, self::conventions());
+    }
+
+    public function testTheConventionsAreWrittenAfterTheProductsUnderTheCatalogueLock(): void
+    {
+        $client = self::createClient();
+        /** @var \ArrayObject<int, array{int, int}> $seen */
+        $seen = new \ArrayObject();
+        self::entityManager()->getEventManager()->addEventListener(Events::postPersist, new class(static function (object $entity) use ($seen): void {
+            if ($entity instanceof Convention) {
+                $seen->append([self::rows('product'), self::catalogueLocks()]);
+            }
+        }) {
+            public function __construct(private readonly \Closure $persisted)
+            {
+            }
+
+            public function postPersist(PostPersistEventArgs $event): void
+            {
+                ($this->persisted)($event->getObject());
+            }
+        });
+
+        self::push($client, [self::fox()], events: [self::event()]);
+
+        self::assertResponseIsSuccessful();
+        self::assertSame([[1, 1]], $seen->getArrayCopy());
     }
 
     /**
