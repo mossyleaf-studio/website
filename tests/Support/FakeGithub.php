@@ -17,12 +17,7 @@ final class FakeGithub implements HttpClientInterface
 
     public const string LONG_SUBJECT = 'Keep a very long subject readable withoutanyspaceinthisreallylongwordthatmustwrapsomewhereonasmallphonescreenwithoutspilling';
 
-    private bool $down = false;
-
-    public function breakDown(): void
-    {
-        $this->down = true;
-    }
+    public static bool $down = false;
 
     /** @param array<string, mixed> $options */
     public function request(string $method, string $url, array $options = []): ResponseInterface
@@ -30,7 +25,7 @@ final class FakeGithub implements HttpClientInterface
         if ('api.github.com' !== parse_url($url, \PHP_URL_HOST)) {
             return $this->client->request($method, $url, $options);
         }
-        $answer = $this->down ? new MockResponse('', ['http_code' => 503]) : new JsonMockResponse(self::releases());
+        $answer = self::$down ? new MockResponse('', ['http_code' => 503]) : new JsonMockResponse(self::releases());
 
         return new MockHttpClient($answer)->request($method, $url, $options);
     }

@@ -15,6 +15,12 @@ final class ChangelogApiTest extends WebTestCase
 {
     use SignsInClient;
 
+    protected function tearDown(): void
+    {
+        FakeGithub::$down = false;
+        parent::tearDown();
+    }
+
     public function testTheReleasesComeWithTheirParsedNotes(): void
     {
         $client = self::signedInClient();
@@ -35,7 +41,7 @@ final class ChangelogApiTest extends WebTestCase
     {
         $client = self::signedInClient();
         self::forgetReleases();
-        self::getContainer()->get(FakeGithub::class)->breakDown();
+        FakeGithub::$down = true;
 
         $client->jsonRequest('GET', '/api/admin/changelog');
 

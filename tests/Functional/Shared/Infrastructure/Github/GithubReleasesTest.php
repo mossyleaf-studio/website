@@ -23,7 +23,7 @@ final class GithubReleasesTest extends TestCase
     {
         $requests = [];
         $client = new MockHttpClient(static function (string $method, string $url, array $options) use (&$requests): MockResponse {
-            $requests[] = [$method, $url, Json::at($options, 'normalized_headers', 'user-agent', 0), Json::at($options, 'normalized_headers', 'accept', 0), isset($options['normalized_headers']['authorization'])];
+            $requests[] = [$method, $url, Json::at($options, 'normalized_headers', 'user-agent', 0), Json::at($options, 'normalized_headers', 'accept', 0), \array_key_exists('authorization', Json::array($options, 'normalized_headers'))];
 
             return new JsonMockResponse([self::RELEASE]);
         });
@@ -33,13 +33,15 @@ final class GithubReleasesTest extends TestCase
 
         $first = $gateway->latest();
         $clock->sleep(3599);
-        self::assertEquals($first, $gateway->latest());
-        self::assertSame([$request], $requests);
+        $second = $gateway->latest();
+        self::assertSame(1, $client->getRequestsCount());
+        self::assertEquals($first, $second);
         self::assertEquals([new Release('v2030.01.15.0900', '2030-01-15T09:00:00Z', '')], $first);
 
         $clock->sleep(2);
         $gateway->latest();
-        self::assertSame([$request, $request], $requests);
+        self::assertSame(2, $client->getRequestsCount());
+        self::assertEquals([$request, $request], $requests);
     }
 
     /** @return iterable<string, array{MockResponse}> */
@@ -59,7 +61,10 @@ final class GithubReleasesTest extends TestCase
     {
         $gateway = new GithubReleases(new MockHttpClient([$failure, new JsonMockResponse([self::RELEASE])]), new ArrayAdapter());
 
-        self::assertNull($gateway->latest());
-        self::assertCount(1, $gateway->latest() ?? []);
+        $failed = $gateway->latest();
+        $retried = $gateway->latest();
+
+        self::assertNull($failed);
+        self::assertCount(1, $retried ?? []);
     }
 }
