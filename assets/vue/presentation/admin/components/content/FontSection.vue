@@ -11,7 +11,9 @@ import FormField from '../../../ui/FormField.vue';
 import { useSavedTick } from '../../../composables/useSavedTick.js';
 import { useFormDirty } from '../../../../application/useFormDirty.js';
 import { useToast } from '../../../../application/useToast.js';
-import { usePreview, useTexts } from '../../../../admin/useContent.js';
+import { googleStylesheet } from '../../../../domain/fonts.js';
+import { usePreview } from '../../../../application/usePublication.js';
+import { useTexts } from '../../../../application/useTexts.js';
 
 const props = defineProps({
     values: { type: Object, required: true },
@@ -45,10 +47,6 @@ Object.keys(ROLES).forEach((role) => {
 
 const changedRoles = computed(() => Object.keys(ROLES).filter((role) => form[role].trim() !== saved(role)));
 useFormDirty(() => changedRoles.value.length > 0);
-
-function googleStylesheet(family) {
-    return `https://fonts.googleapis.com/css2?family=${encodeURIComponent(family).replace(/%20/g, '+')}:wght@300;400;700&display=swap`;
-}
 
 const samples = computed(() => Object.fromEntries(Object.entries(ROLES).map(([role, settings]) => {
     const family = form[role].trim();

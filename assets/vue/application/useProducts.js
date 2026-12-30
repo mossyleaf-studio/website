@@ -1,11 +1,10 @@
 import { ref } from 'vue';
-import { PRODUCTS, describeProduct, hideProduct, loadProducts, pickProduct, showProduct, unpickProduct } from '../infrastructure/api/products.js';
-import { useApi } from '../infrastructure/useApi.js';
+import { describeProduct, hideProduct, loadProducts, pickProduct, productOrder, showProduct, unpickProduct } from '../infrastructure/api/products.js';
 import { orderQueue } from './orderQueue.js';
 
 export const products = ref([]);
 
-const saveProductOrder = orderQueue(useApi(), PRODUCTS, products);
+const saveProductOrder = orderQueue(productOrder, products);
 
 export function replaceProduct(saved) {
     products.value = products.value.map((product) => (product.id === saved.id ? saved : product));

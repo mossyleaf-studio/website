@@ -15,7 +15,7 @@ import { useSavedTick } from '../../composables/useSavedTick.js';
 import { useToast } from '../../../application/useToast.js';
 import { dateFormat } from '../../../i18n/locale.js';
 import { LIMITS } from '../../../domain/limits.js';
-import { useLegalPages } from '../../../admin/useShop.js';
+import { useLegalPages } from '../../../application/useLegalPages.js';
 
 const { t, locale } = useI18n();
 const toast = useToast();

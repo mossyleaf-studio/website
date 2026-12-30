@@ -11,7 +11,7 @@ import { ApiError } from '../../../../domain/apiError.js';
 import { useSavedTick } from '../../../composables/useSavedTick.js';
 import { useFormDirty } from '../../../../application/useFormDirty.js';
 import { useToast } from '../../../../application/useToast.js';
-import { useTexts } from '../../../../admin/useContent.js';
+import { useTexts } from '../../../../application/useTexts.js';
 
 const props = defineProps({
     title: { type: String, required: true },

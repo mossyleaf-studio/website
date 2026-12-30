@@ -17,7 +17,7 @@ import { ignoreUnavailable } from '../../composables/unavailableClick.js';
 import ArtworkCard from '../components/content/ArtworkCard.vue';
 import BulkBar from '../components/shared/BulkBar.vue';
 import SelectCheck from '../components/shared/SelectCheck.vue';
-import { useArtworks } from '../../../admin/useContent.js';
+import { useArtworks } from '../../../application/useArtworks.js';
 import { useReorder } from '../../composables/useReorder.js';
 import { useSelection } from '../../composables/useSelection.js';
 
