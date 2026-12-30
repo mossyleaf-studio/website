@@ -37,7 +37,7 @@ final class PushCheck
                 throw new DuplicateEntry('reference', $product->reference);
             }
             $byId[$id] = $product;
-            $references[$product->reference] = true;
+            $references[$product->reference] = $id;
 
             if (\count($product->variants) > self::MAX_VARIANTS) {
                 throw new CatalogueTooLarge('variants', self::MAX_VARIANTS);
@@ -46,7 +46,7 @@ final class PushCheck
                 if (isset($skus[$variant->sku])) {
                     throw new DuplicateEntry('sku', $variant->sku);
                 }
-                $skus[$variant->sku] = true;
+                $skus[$variant->sku] = $id;
             }
         }
 
