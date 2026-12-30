@@ -8,6 +8,7 @@ Architecture and conventions mirror `~/Sites/mossyleaf-studio/mossydew` (read it
 
 - **Never write comments** — no docblocks, no inline `//`/`#`, no `<!-- -->`, no `{# #}`. Only type-only PHPDoc the type system needs is allowed.
 - **SOLID in every layer**: one use case per handler, one route per controller, one exception per file.
+- **Size limits in `src/`** (`make rules`): 300 lines a file, 120 an Application handler, 7 parameters a method (7 injected services a constructor), 5 public methods an Application service. What was already over is frozen in `rules.json` (`fileLimits`, `paramLimits`, `publicMethodLimits`): an entry only goes down.
 
 ## Stack
 

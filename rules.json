@@ -11,6 +11,31 @@
             "assets/vue/i18n/*"
         ]
     },
+    "fileLimits": {
+        "src/Sales/Domain/Order.php": 411,
+        "src/Content/Domain/SiteText.php": 362,
+        "src/Catalogue/Domain/Product.php": 357
+    },
+    "paramLimits": {
+        "src/Sales/Domain/Order.php::place": 10,
+        "src/Sales/Domain/OrderLine.php::__construct": 9,
+        "src/Storefront/Presentation/Web/Shop/ShopHomeController.php::__construct": 9,
+        "src/Catalogue/Domain/Product.php::pushed": 8,
+        "src/Catalogue/Domain/ProductVariant.php::__construct": 8,
+        "src/Sales/Domain/Delivery.php::__construct": 8,
+        "src/Catalogue/Presentation/Web/Shop/ShopProductController.php::__construct": 8,
+        "src/Sales/Application/ConfirmPayment/ConfirmPaymentHandler.php::__construct": 8,
+        "src/Storefront/Application/PublishSite/PublishSiteHandler.php::__construct": 8,
+        "src/Storefront/Application/ShopReadiness.php::__construct": 8
+    },
+    "publicMethodLimits": {
+        "src/Catalogue/Application/CatalogueQueries.php": {
+            "max": 9
+        },
+        "src/Storefront/Application/StorefrontQueries.php": {
+            "max": 7
+        }
+    },
     "comments": {
         ".js": 0,
         ".vue": 0,

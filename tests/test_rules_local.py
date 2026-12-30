@@ -34,6 +34,43 @@ class BackendRulesTest(unittest.TestCase):
         self.assertEqual([], scan("Infrastructure"))
         self.assertEqual([], scan("Presentation"))
 
+    def test_a_long_file_of_src_is_refused_and_tests_and_assets_are_left_out(self):
+        def scan(path, lines, limits=None):
+            return list(rules_local.PER_REPO["file-size"](str(ROOT), [(path, "x\n" * lines)], {"layout": CONFIG["layout"], "fileLimits": limits or {}}))
+
+        for path, limit in (("src/Sales/Domain/A.php", 300), ("src/Sales/Application/A/AHandler.php", 120)):
+            self.assertEqual([], scan(path, limit), path)
+            self.assertEqual([path], [problem[0] for problem in scan(path, limit + 1)])
+        self.assertEqual([], scan("tests/A.php", 301))
+        self.assertEqual([], scan("assets/A.js", 301))
+
+    def test_too_many_parameters_or_public_methods_are_refused(self):
+        def params(count):
+            text = "function f(%s) {}" % ", ".join("$a%d" % n for n in range(count))
+            return list(rules.rule_params(str(ROOT), [("src/Sales/Domain/A.php", text)], {"paramLimits": {}}))
+
+        def public(count):
+            text = "".join("public function f%d() {}\n" % n for n in range(count))
+            config = {"layout": CONFIG["layout"], "publicMethodLimits": {}}
+            return list(rules.rule_public_methods(str(ROOT), [("src/Sales/Application/A.php", text)], config))
+
+        self.assertEqual([], params(7))
+        self.assertEqual(1, len(params(8)))
+        self.assertEqual([], public(5))
+        self.assertEqual(1, len(public(6)))
+
+    def test_a_frozen_entry_above_the_value_or_of_something_gone_is_refused(self):
+        path = "src/Sales/Application/A.php"
+        text = "public function f($a) {}\n"
+        for rule, key, entries in (
+            (rules_local.PER_REPO["file-size"], "fileLimits", ({path: 2}, {"src/Gone.php": 2})),
+            (rules.rule_params, "paramLimits", ({path + "::f": 2}, {"src/Gone.php::f": 2})),
+            (rules.rule_public_methods, "publicMethodLimits", ({path: {"max": 2}}, {"src/Gone.php": {"max": 2}})),
+        ):
+            for entry in entries:
+                problems = list(rule(str(ROOT), [(path, text)], {"layout": CONFIG["layout"], key: entry}))
+                self.assertEqual(["rules.json"], [problem[0] for problem in problems], entry)
+
 
 class DesignRulesTest(unittest.TestCase):
     def hits(self, rule, text, path=PAGE, config=None):
