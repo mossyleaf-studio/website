@@ -9,7 +9,7 @@ const files = (directory) =>
         return entry.isDirectory() ? files(path) : [path];
     });
 
-const painted = [new URL('../presentation/site/', import.meta.url), new URL('../../styles/site/', import.meta.url)]
+const painted = [new URL('./', import.meta.url), new URL('../../../styles/site/', import.meta.url)]
     .flatMap(files)
     .filter((file) => /\.(css|vue)$/.test(file.pathname));
 

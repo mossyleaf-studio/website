@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { formatRange, stubOf } from '../../../../site/dates.js';
+import { formatRange, stubOf } from '../../../../i18n/dates.js';
 import Markdown from '../shared/Markdown.vue';
 import PillButton from '../shared/PillButton.vue';
 import TapeLabel from '../shared/TapeLabel.vue';

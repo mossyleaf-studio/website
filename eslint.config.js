@@ -35,15 +35,6 @@ const zones = {
     'assets/vue/presentation/composables': ['infrastructure', 'admin', 'site'],
     'assets/vue/presentation/admin': ['infrastructure', 'site'],
     'assets/vue/presentation/site': ['infrastructure', 'admin', 'adminClient'],
-    'assets/vue/admin': ['presentation', 'site'],
-    'assets/vue/site': ['presentation', 'admin', 'adminClient'],
-};
-
-const requests = (until) => ({ lifts: 'infrastructure', reason: `Sends its requests itself until ${until}.` });
-
-export const exceptions = {
-    'assets/vue/presentation/site/components/contact/ContactForm.vue': requests('#101'),
-    'assets/vue/presentation/site/pages/OrderPage.vue': requests('#101'),
 };
 
 function imports(names, guards = [membersGuard]) {
@@ -65,8 +56,6 @@ const zoneBlocks = Object.entries(zones).map(([zone, names]) => ({
 }));
 
 const zoneOf = (file) => Object.keys(zones).filter((name) => file.startsWith(`${name}/`)).sort((a, b) => b.length - a.length)[0];
-
-const exceptionBlocks = Object.entries(exceptions).map(([file, { lifts }]) => ({ files: [file], rules: imports(zones[zoneOf(file)].filter((name) => name !== lifts)) }));
 
 const wideBlocks = Object.keys(wideComposables).map((file) => ({ files: [file], rules: imports(zones[zoneOf(file)], []) }));
 
@@ -103,7 +92,6 @@ export default [
         },
     },
     ...zoneBlocks,
-    ...exceptionBlocks,
     ...wideBlocks,
     {
         files: ['assets/vue/infrastructure/**/*.js'],
