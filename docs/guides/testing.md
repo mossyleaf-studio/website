@@ -10,6 +10,10 @@ Read it before touching a check, the gate, the mutation run, the profiler or the
 
 `bin/gate.py` (tested by `tests/test_gate.py`) runs what the CI of the pull request will run for the changed files, picked with the same map (`READS` in `bin/ci_plan.py`, plus `ci` in `rules.json`); a file no tool is known to read runs everything. It installs the dependencies and starts the stack itself. `var/check/passed.json` keeps, for each step that passed, a hash of the files it reads, the Docker image and the day: the next gate runs only the steps whose hash changed. Nothing is kept from a failed step, or from a gate during which a file changed; delete that file to run everything. Each step has its whole output in `var/check/<step>.log`. `make qa` still runs every check and e2e, whatever changed.
 
+## Size limits
+
+`make rules` holds `src/` to 300 lines a file, 120 an Application `*Handler.php`, 7 parameters a method (for a constructor, 7 injected services) and 5 public methods an Application class that is not a handler (`__construct` and `__invoke` aside). `tests/` and `assets/` have no size limit here: `bin/rules_local.py` replaces the shared `file-size` rule to leave them out. What is over is frozen at its value in `rules.json`: `fileLimits` (path), `paramLimits` (`path::method`), `publicMethodLimits` (path, `{"max": n}`). Never raise or add an entry, split instead. When the value drops, or the file or method is gone, the rule fails until the entry is lowered or removed (removed once within the limit).
+
 ## PHPUnit in parallel
 
 `make crap` spreads the tests over `PHPUNIT_PROCESSES` processes (paratest, 4 by default). Process N has its own database (`app_testN`, copied from `app_test`), its own files (`var/share/test-N`) and its own compiled container (`var/cache/test-N`, since the share folder is written in it): `tests/bootstrap.php` sets them from `TEST_TOKEN`. A test that stores files clears them with `Tests\Support\SharedFiles::clear()`, never with a path of its own.

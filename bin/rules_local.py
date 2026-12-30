@@ -3,6 +3,8 @@ import json
 import os
 import re
 
+import rules
+
 ADMIN = ("assets/vue/admin/", "assets/vue/presentation/admin/", "assets/vue/presentation/ui/", "assets/styles/")
 PUBLIC_STYLES = "assets/styles/site/"
 
@@ -253,6 +255,13 @@ def rule_layout(path, text, config):
         yield 1, "put it in src/<Context>/<Domain|Application|Infrastructure|Presentation>/, with a context of bin/rules_local.py"
 
 
+def rule_src_file_size(root, files, config):
+    src = [(path, text) for path, text in files if path.startswith("src/")]
+    for problem in rules.rule_file_size(root, src, config):
+        if not problem[0].startswith("tests/"):
+            yield problem
+
+
 PER_FILE = {"page-header": rule_page_header, "layout": rule_layout}
 
 PER_REPO = {
@@ -266,4 +275,5 @@ PER_REPO = {
     "restricted": rule_restricted,
     "restricted-exceptions": rule_restricted_exceptions,
     "dialog-wording": rule_dialog_wording,
+    "file-size": rule_src_file_size,
 }
