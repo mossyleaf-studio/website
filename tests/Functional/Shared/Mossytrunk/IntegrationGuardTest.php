@@ -43,6 +43,17 @@ final class IntegrationGuardTest extends WebTestCase
     }
 
     #[DataProvider('endpoints')]
+    public function testATokenOf32CharactersOpensTheEndpoint(string $method, string $url): void
+    {
+        $_ENV['MOSSYTRUNK_TOKEN'] = str_repeat('a', 32);
+        $client = self::createClient();
+
+        $client->request($method, $url);
+
+        self::assertResponseStatusCodeSame(401);
+    }
+
+    #[DataProvider('endpoints')]
     public function testAWrongTokenIsRefused(string $method, string $url): void
     {
         $client = self::createClient();
