@@ -6,7 +6,7 @@ import '@fontsource-variable/quicksand/wght.css';
 import './styles/site/tokens.css';
 import './styles/site/shop.css';
 import './styles/site/markdown.css';
-import './vue/site/progressBar.js';
+import './vue/presentation/composables/progressBar.js';
 import ShopApp from './vue/presentation/site/ShopApp.vue';
 import { createSiteI18n } from './vue/i18n/site.js';
 import { useCart } from './vue/application/useCart.js';

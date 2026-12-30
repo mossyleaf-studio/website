@@ -1,7 +1,6 @@
 <script setup>
-import { inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { getJson } from '../../../infrastructure/http.js';
-import { POLL_INTERVAL, keepAsking, statusView } from '../../../domain/orderStatus.js';
+import { inject } from 'vue';
+import { useFollowOrder } from '../../../application/useFollowOrder.js';
 import OrderStatus from '../components/orders/OrderStatus.vue';
 
 const props = defineProps({
@@ -9,37 +8,8 @@ const props = defineProps({
     cartUrl: { type: String, required: true },
 });
 
-const placedOrder = inject('placedOrder');
-const order = ref(props.data.order);
-const stalled = ref(false);
-const startedAt = Date.now();
+const { order, stalled } = useFollowOrder(props.data.order, props.data.statusUrl, inject('placedOrder'));
 const pageUrl = window.location.pathname;
-let timer = null;
-let active = true;
-
-async function ask() {
-    const answer = await getJson(props.data.statusUrl).catch(() => order.value);
-    if (!active) return;
-    order.value = answer;
-    schedule();
-}
-
-function schedule() {
-    if (keepAsking(order.value.status, startedAt, Date.now())) timer = setTimeout(ask, POLL_INTERVAL);
-    else stalled.value = order.value.status === 'pending';
-}
-
-watch(
-    () => statusView(order.value).settled,
-    (settled) => settled && placedOrder.paid(order.value.reference),
-    { immediate: true },
-);
-
-onMounted(schedule);
-onBeforeUnmount(() => {
-    active = false;
-    clearTimeout(timer);
-});
 </script>
 
 <template>
