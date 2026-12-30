@@ -53,7 +53,7 @@ final class GdImageResizerTest extends TestCase
     public static function declaredSizes(): iterable
     {
         yield 'exactly 50 megapixels' => [10000, 5000, UnsupportedImage::class];
-        yield 'one row over' => [10000, 5001, ImageTooLarge::class];
+        yield 'one pixel over' => [16666667, 3, ImageTooLarge::class];
     }
 
     /** @param class-string<\Throwable> $refusal */
