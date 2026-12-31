@@ -125,7 +125,7 @@ final class SeoTest extends WebTestCase
         self::assertResponseHeaderSame('Content-Type', 'application/xml; charset=UTF-8');
         self::assertResponseNotHasHeader('Set-Cookie');
         $sitemap = new \SimpleXMLElement((string) $client->getResponse()->getContent());
-        $pages = ['', 'category/prints', 'shop/prints-fox', 'shop/prints-owl', 'conventions', 'about', 'contact', 'legal/terms', 'legal/legal-notice', 'legal/privacy-policy'];
+        $pages = ['', 'shop', 'category/prints', 'shop/prints-fox', 'shop/prints-owl', 'conventions', 'about', 'contact', 'legal/terms', 'legal/legal-notice', 'legal/privacy-policy'];
         $expected = [];
         foreach ($pages as $page) {
             foreach (['en', 'fr'] as $locale) {
@@ -146,7 +146,7 @@ final class SeoTest extends WebTestCase
             self::assertSame(['fr' => "http://localhost/fr/{$path}", 'en' => "http://localhost/en/{$path}", 'x-default' => "http://localhost/en/{$path}"], $alternates, (string) $url->loc);
         }
         self::assertSame($expected, $urls);
-        self::assertDoesNotMatchRegularExpression('{cart|checkout|order|stickers|prints-hare|cards|/beta/|/shop[<"]}', (string) $client->getResponse()->getContent());
+        self::assertDoesNotMatchRegularExpression('{cart|checkout|order|stickers|prints-hare|cards|/beta/}', (string) $client->getResponse()->getContent());
     }
 
     public function testTheHomeOfTheOpenShopDeclaresTheStudioInTheLanguageOfThePage(): void

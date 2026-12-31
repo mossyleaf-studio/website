@@ -369,7 +369,8 @@ html[data-layout="shop"] .shop-prerender__breadcrumb li {
     min-width: 0;
 }
 
-html[data-layout="shop"] .shop-prerender__breadcrumb a {
+html[data-layout="shop"] .shop-prerender .shop-prerender__breadcrumb a {
+    min-width: 0;
     text-underline-offset: 0.25em;
 }
 

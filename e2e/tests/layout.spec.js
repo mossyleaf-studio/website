@@ -5,7 +5,7 @@ import { fillCart, placePaidOrder } from './support/orders.js';
 import { measureLayout } from './support/measure.js';
 import { addWorstCase, LONG_NAME, removeWorstCase } from './support/worstCase.js';
 
-const PAGES = ['/', '/beta/note/', '/beta/fr/', '/beta/en/about', '/beta/fr/contact', '/beta/fr/category/prints', '/beta/fr/shop/moss-print', '/beta/fr/conventions', '/beta/fr/legal/terms', '/beta/fr/cart', '/admin/orders', '/admin/products', '/admin/texts', '/admin/links', '/admin/images', '/admin/conventions', '/admin/legal', '/admin/settings', '/admin/changelog'];
+const PAGES = ['/', '/beta/note/', '/beta/fr/', '/beta/en/about', '/beta/fr/contact', '/beta/fr/category/prints', '/beta/fr/shop', '/beta/fr/shop/moss-print', '/beta/fr/conventions', '/beta/fr/legal/terms', '/beta/fr/cart', '/admin/orders', '/admin/products', '/admin/texts', '/admin/links', '/admin/images', '/admin/conventions', '/admin/legal', '/admin/settings', '/admin/changelog'];
 
 for (const path of PAGES) {
     test(`nothing is cut off on ${path}`, async ({ page }) => {
@@ -15,7 +15,7 @@ for (const path of PAGES) {
 }
 
 test.describe('with the longest names', () => {
-    const PLACES = { home: '/beta/en/', note: '/beta/note/', category: '/beta/en/category/prints', conventions: '/beta/en/conventions', cart: '/beta/en/cart', checkout: '/beta/en/checkout', orders: '/admin/orders', products: '/admin/products', links: '/admin/links', 'admin conventions': '/admin/conventions', texts: '/admin/texts' };
+    const PLACES = { home: '/beta/en/', shop: '/beta/fr/shop', note: '/beta/note/', category: '/beta/en/category/prints', conventions: '/beta/en/conventions', cart: '/beta/en/cart', checkout: '/beta/en/checkout', orders: '/admin/orders', products: '/admin/products', links: '/admin/links', 'admin conventions': '/admin/conventions', texts: '/admin/texts' };
     let worst;
 
     test.beforeAll(async ({ browser }) => {
@@ -34,7 +34,7 @@ test.describe('with the longest names', () => {
 
     const pathOf = (name) => worst.paths[name] ?? PLACES[name];
 
-    for (const name of ['home', 'note', 'category', 'product', 'conventions', 'cart', 'checkout', 'customer order', 'orders', 'order', 'products', 'admin product', 'links', 'admin conventions']) {
+    for (const name of ['home', 'note', 'shop', 'category', 'product', 'conventions', 'cart', 'checkout', 'customer order', 'orders', 'order', 'products', 'admin product', 'links', 'admin conventions']) {
         test(`nothing is cut off on the ${name} page`, async ({ page }) => {
             await fillCart(page, [{ sku: worst.sku, quantity: 1 }]);
             await expectCleanLayout(page, pathOf(name));
