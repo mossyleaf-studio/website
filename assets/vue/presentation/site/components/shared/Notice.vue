@@ -60,6 +60,7 @@ const icon = computed(() => ({ success: CircleCheck, error: CircleAlert })[props
     gap: var(--space-1);
     font-size: var(--font-size-sm);
     line-height: 1.45;
+    overflow-wrap: anywhere;
 }
 
 .notice__title {
