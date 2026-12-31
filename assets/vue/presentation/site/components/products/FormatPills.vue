@@ -60,8 +60,7 @@ const tone = (format: ProductFormat) => {
     max-width: 100%;
 }
 
-.format-pills__name,
-.format-pills__price {
+.format-pills__name {
     min-width: 0;
 }
 
@@ -71,6 +70,7 @@ const tone = (format: ProductFormat) => {
 }
 
 .format-pills__price {
+    overflow-wrap: break-word;
     text-transform: lowercase;
 }
 </style>

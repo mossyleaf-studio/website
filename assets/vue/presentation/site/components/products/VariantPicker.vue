@@ -105,6 +105,7 @@ const chosen = defineModel<Value>({ required: true });
 }
 
 .variant-picker__note {
+    flex: none;
     font-size: var(--font-size-xs);
 }
 </style>

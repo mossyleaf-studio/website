@@ -2,6 +2,7 @@ html[data-layout="shop"] .shop-prerender__product {
     display: flex;
     flex-direction: column;
     gap: var(--space-5);
+    min-width: 0;
 }
 
 html[data-layout="shop"] .shop-prerender__product-body {
@@ -119,6 +120,10 @@ html[data-layout="shop"] .shop-prerender__variants .shop-prerender__variant--sol
     border-style: dashed;
 }
 
+html[data-layout="shop"] .shop-prerender__variants span + span {
+    flex: none;
+}
+
 html[data-layout="shop"] .shop-prerender__formats .shop-prerender__format--sold-out {
     border-style: dashed;
 }
@@ -129,6 +134,7 @@ html[data-layout="shop"] .shop-prerender__format-bar {
 }
 
 html[data-layout="shop"] .shop-prerender__format-bar + span {
+    overflow-wrap: break-word;
     text-transform: lowercase;
 }
 

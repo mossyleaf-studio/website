@@ -49,7 +49,7 @@ const pick = (variant: ShopVariant | null) => {
                 </p>
                 <h1 class="product__title">{{ data.title }}</h1>
                 <div class="product__price">
-                    <p class="product__amount" aria-live="polite" data-price>{{ price[0] }}<span class="product__cents">{{ price[1] }}</span>{{ price[2] }}</p>
+                    <p class="product__amount" aria-live="polite" aria-atomic="true" data-price>{{ price[0] }}<span class="product__cents">{{ price[1] }}</span>{{ price[2] }}</p>
                     <p v-if="data.priceNote" class="product__note" data-price-note>{{ data.priceNote }}</p>
                 </div>
                 <FormatPills v-if="data.formats" :formats="data.formats" />
