@@ -151,6 +151,7 @@ async function heldCheckout(page) {
     const held = await holdQuote(page);
     await page.goto('/beta/en/checkout');
     const route = await held();
+    await expect(page.getByTestId('checkout-pay')).toContainText('Working out');
     await page.evaluate(() => window.addEventListener('storage', () => { document.body.dataset.changed = 'yes'; }));
     return route;
 }
@@ -185,6 +186,7 @@ for (const order of ['answer first', 'change first']) {
             }, sticker(2));
             await expect(goods(page)).toContainText('8.');
             await expect(page.getByTestId('checkout-pay')).toBeEnabled();
+            await expect(page.getByTestId('checkout-pay')).toContainText('€');
             await expect(page.getByTestId('checkout-quote-failure')).toHaveCount(0);
             await expect(page.getByLabel('Email', { exact: true })).toHaveValue('camille@example.test');
             await expect(page.getByLabel('Email', { exact: true })).toBeFocused();
