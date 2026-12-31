@@ -47,18 +47,18 @@ final class ShopCollectionPagesTest extends WebTestCase
         $data = self::data($crawler);
         self::assertSame(['collection', 'Bestioles de la forêt', ['key' => 'forest-critters', 'label' => 'Bestioles de la forêt']], [$data['page'], $data['title'], $data['collection']]);
         self::assertSame([['/beta/fr/shop/prints-fox', false], ['/beta/fr/shop/prints-owl', false], ['/beta/fr/shop/stickers-moth', true], ['/beta/fr/shop/stickers-newt', false]], self::cards($data));
-        self::assertSame('category', Json::string($data, 'filters', 'kind'));
         self::assertSame([
             [null, '/beta/fr/collection/forest-critters', true],
-            ['prints', '/beta/fr/collection/forest-critters?category=prints', false],
-            ['stickers', '/beta/fr/collection/forest-critters?category=stickers', false],
-        ], array_map(static fn (mixed $item): array => [Json::at($item, 'key'), Json::string($item, 'url'), Json::at($item, 'current')], Json::array($data, 'filters', 'items')));
+            ['prints', '/beta/fr/category/prints?collection=forest-critters', false],
+            ['stickers', '/beta/fr/category/stickers?collection=forest-critters', false],
+            ['cards', '/beta/fr/category/cards?collection=forest-critters', false],
+        ], array_map(static fn (mixed $item): array => [Json::at($item, 'key'), Json::string($item, 'url'), Json::at($item, 'current')], Json::array($data, 'filters', 'categories')));
         self::assertSame('Bestioles de la forêt · mossyleaf.studio', $crawler->filter('title')->text());
 
         $main = $crawler->filter('#shop main');
         self::assertSame('Bestioles de la forêt', $main->filter('h1')->text());
         self::assertSame(['/beta/fr/shop/prints-fox', '/beta/fr/shop/prints-owl', '/beta/fr/shop/stickers-moth', '/beta/fr/shop/stickers-newt'], $main->filter('[data-products] a')->each(static fn (Crawler $link): string => (string) $link->attr('href')));
-        self::assertSame('Filtrer par catégorie', $main->filter('nav[data-filters]')->attr('aria-label'));
+        self::assertSame('Filtrer par catégorie', $main->filter('[data-filters] nav')->attr('aria-label'));
         self::assertSame(self::chips(Json::array($data, 'filters')), self::prerenderedChips($main));
     }
 
@@ -108,71 +108,36 @@ final class ShopCollectionPagesTest extends WebTestCase
         self::assertResponseStatusCodeSame(404);
     }
 
-    public function testACategoryPageOffersTheCollectionsFoundInIt(): void
+    public function testEveryPageOffersEveryCategoryAndCollectionTheVisitorMaySee(): void
     {
         $client = self::signedInClient();
         self::stockCollections($client);
 
-        $prints = self::data($client->request('GET', '/beta/en/category/prints'));
-        self::assertSame(['kind' => 'collection', 'items' => [
-            ['key' => null, 'label' => 'All', 'url' => '/beta/en/category/prints', 'current' => true],
-            ['key' => 'forest-critters', 'label' => 'Forest critters', 'url' => '/beta/en/category/prints?collection=forest-critters', 'current' => false],
-        ]], $prints['filters']);
-
         $crawler = $client->request('GET', '/beta/en/category/cards');
-        $cards = self::data($crawler);
-        self::assertSame([
-            [null, 'All', true, false],
-            ['autumn-market', 'Autumn market', false, true],
-            ['moonlight', 'Moonlight', false, false],
-        ], array_map(static fn (mixed $item): array => [Json::at($item, 'key'), Json::string($item, 'label'), Json::at($item, 'current'), true === (Json::array($item)['hidden'] ?? false)], Json::array($cards, 'filters', 'items')));
-        self::assertSame('Filter by collection', $crawler->filter('#shop main nav[data-filters]')->attr('aria-label'));
-        self::assertSame(self::chips(Json::array($cards, 'filters')), self::prerenderedChips($crawler->filter('#shop main')));
+        $data = self::data($crawler);
+        self::assertSame([null, 'forest-critters', 'autumn-market', 'moonlight'], self::keys($data, 'collections'));
+        self::assertSame(self::keys(self::data($client->request('GET', '/beta/en/shop')), 'categories'), self::keys($data, 'categories'));
+        self::assertSame(self::chips(Json::array($data, 'filters')), self::prerenderedChips($crawler->filter('#shop main')));
 
         $collectionIds = self::collectionIds();
         $client->jsonRequest('PUT', '/api/admin/collections/order', ['ids' => [$collectionIds['Moonlight'], $collectionIds['Forest critters'], $collectionIds['Autumn market'], $collectionIds['Winter']]]);
         self::assertResponseIsSuccessful();
-        self::assertSame([null, 'moonlight', 'autumn-market'], array_map(static fn (mixed $item): mixed => Json::at($item, 'key'), Json::array(self::data($client->request('GET', '/beta/en/category/cards')), 'filters', 'items')));
-        self::assertSame(['moonlight', 'forest-critters', 'autumn-market'], array_map(static fn (mixed $item): string => Json::string($item, 'key'), self::collectionsMenu($client->getCrawler())));
+        self::assertSame([null, 'moonlight', 'forest-critters', 'autumn-market'], self::keys(self::data($client->request('GET', '/beta/en/category/cards')), 'collections'));
     }
 
-    public function testACategoryWithoutCollectionsHasNoFilters(): void
+    public function testWithoutCollectionsThereIsNoPicker(): void
     {
         $client = self::signedInClient();
         self::stockTheDemo($client);
 
         $crawler = $client->request('GET', '/beta/en/category/prints');
 
-        self::assertArrayNotHasKey('filters', self::data($crawler));
-        self::assertCount(0, $crawler->filter('#shop main nav[data-filters]'));
+        self::assertSame([], Json::array(self::data($crawler), 'filters', 'collections'));
+        self::assertCount(0, $crawler->filter('#shop main [data-picker]'));
         self::assertSame([], self::collectionsMenu($crawler));
-        self::assertCount(0, $crawler->filter('#shop [data-collections]'));
     }
 
-    public function testNoChipRowWhenTheOnlyChoiceHoldsEveryProductOfThePage(): void
-    {
-        $client = self::openShop();
-
-        foreach (['/en/category/stickers', '/en/category/stickers?collection=forest-critters'] as $url) {
-            $crawler = $client->request('GET', $url);
-
-            self::assertResponseIsSuccessful($url);
-            self::assertArrayNotHasKey('filters', self::data($crawler), $url);
-            self::assertSame(['/en/shop/stickers-newt'], array_column(self::cards(self::data($crawler)), 0), $url);
-            self::assertCount(0, $crawler->filter('#shop main nav[data-filters]'), $url);
-        }
-
-        $client->loginUser(SecurityUser::fromUser(self::createUser()));
-        foreach (['/beta/en/collection/autumn-market', '/beta/en/collection/moonlight', '/beta/en/category/stickers'] as $url) {
-            $crawler = $client->request('GET', $url);
-
-            self::assertResponseIsSuccessful($url);
-            self::assertArrayNotHasKey('filters', self::data($crawler), $url);
-            self::assertCount(0, $crawler->filter('#shop main nav[data-filters]'), $url);
-        }
-    }
-
-    public function testAFilteredPageNarrowsTheProductsAndKeepsTheAddressesOfThePage(): void
+    public function testBothFormsOfACombinationNarrowTheProductsAndKeepTheAddressesOfThePage(): void
     {
         $client = self::openShop();
 
@@ -180,41 +145,40 @@ final class ShopCollectionPagesTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         $data = self::data($crawler);
-        self::assertSame('Prints', $data['title']);
+        self::assertSame('Prints, Forest critters', $data['title']);
         self::assertSame(['/en/shop/prints-fox', '/en/shop/prints-owl'], array_column(self::cards($data), 0));
-        self::assertSame([false, true], array_map(static fn (mixed $item): mixed => Json::at($item, 'current'), Json::array($data, 'filters', 'items')));
-        self::assertSame(['/en/category/prints'], $crawler->filter('#shop main nav[data-filters] a:not([aria-current])')->each(static fn (Crawler $link): string => (string) $link->attr('href')));
-        self::assertSame(['/en/category/prints?collection=forest-critters'], $crawler->filter('#shop main nav[data-filters] a[aria-current="true"]')->each(static fn (Crawler $link): string => (string) $link->attr('href')));
-        self::assertSame('Prints · mossyleaf.studio', $crawler->filter('title')->text());
+        self::assertSame('Prints, Forest critters · mossyleaf.studio', $crawler->filter('title')->text());
         self::assertSame('http://localhost/en/category/prints', $crawler->filter('link[rel="canonical"]')->attr('href'));
         self::assertSame(['en' => 'http://localhost/en/category/prints', 'fr' => 'http://localhost/fr/category/prints', 'x-default' => 'http://localhost/en/category/prints'], self::alternates($crawler));
         self::assertSame(['/en/category/prints?collection=forest-critters', '/fr/category/prints?collection=forest-critters'], array_map(static fn (mixed $language): string => Json::string($language, 'url'), Json::array(self::props($crawler), 'layout', 'languages')));
-        self::assertSame(['/en/category/prints?collection=forest-critters', '/fr/category/prints?collection=forest-critters'], $crawler->filter('header nav[data-languages] a')->each(static fn (Crawler $link): string => (string) $link->attr('href')));
 
         $crawler = $client->request('GET', '/fr/collection/forest-critters?category=stickers');
 
         self::assertResponseIsSuccessful();
         $data = self::data($crawler);
-        self::assertSame('Bestioles de la forêt', $data['title']);
+        self::assertSame('Stickers, Bestioles de la forêt', $data['title']);
         self::assertSame(['/fr/shop/stickers-newt'], array_column(self::cards($data), 0));
-        self::assertSame([[null, false], ['prints', false], ['stickers', true]], array_map(static fn (mixed $item): array => [Json::at($item, 'key'), Json::at($item, 'current')], Json::array($data, 'filters', 'items')));
         self::assertSame('http://localhost/fr/collection/forest-critters', $crawler->filter('link[rel="canonical"]')->attr('href'));
         self::assertSame(['/en/collection/forest-critters?category=stickers', '/fr/collection/forest-critters?category=stickers'], array_map(static fn (mixed $language): string => Json::string($language, 'url'), Json::array(self::props($crawler), 'layout', 'languages')));
         self::assertSame(self::chips(Json::array($data, 'filters')), self::prerenderedChips($crawler->filter('#shop main')));
     }
 
-    public function testAFilterValueThatIsUnknownHiddenOrMatchesNothingAnswersTheShopNotFoundPage(): void
+    public function testAKnownPairWithNothingInCommonAnswersAnEmptyListAndAnUnknownKeyTheNotFoundPage(): void
     {
         $client = self::openShop();
+
+        $crawler = $client->request('GET', '/en/collection/forest-critters?category=cards');
+        self::assertResponseIsSuccessful();
+        self::assertSame([], self::data($crawler)['products']);
+        self::assertCount(1, $crawler->filter('#shop main [data-empty]'));
+        self::assertCount(1, $crawler->filter('#shop main [data-filters]'));
 
         foreach ([
             '/en/category/prints?collection=nope',
             '/en/category/cards?collection=autumn-market',
             '/en/category/cards?collection=moonlight',
-            '/en/category/prints?collection=moonlight',
             '/en/category/prints?collection[]=forest-critters',
             '/en/category/prints?collection=',
-            '/en/collection/forest-critters?category=cards',
             '/en/collection/forest-critters?category=nope',
             '/fr/collection/forest-critters?category=Prints',
         ] as $url) {
@@ -223,11 +187,6 @@ final class ShopCollectionPagesTest extends WebTestCase
             self::assertResponseStatusCodeSame(404, $url);
             self::assertSame('not-found', $crawler->filter('#shop')->attr('data-page'), $url);
         }
-
-        $client->loginUser(SecurityUser::fromUser(self::createUser()));
-        $client->request('GET', '/beta/en/category/cards?collection=autumn-market');
-        self::assertResponseIsSuccessful();
-        self::assertSame(['/beta/en/shop/cards-bee'], array_column(self::cards(self::data($client->getCrawler())), 0));
     }
 
     public function testTheMenuListsTheCollectionsTheVisitorMaySee(): void
@@ -268,7 +227,7 @@ final class ShopCollectionPagesTest extends WebTestCase
         self::assertSame(['home', 'categories', 'conventions', 'about', 'contact'], array_map(static fn (mixed $entry): string => Json::string($entry, 'key'), Json::array(self::props($crawler), 'layout', 'navigation')));
         self::assertCount(0, $crawler->filter('#shop [data-collections], #shop #menu-collections, #shop [data-menu="collections"]'));
         self::assertStringNotContainsString('forest-critters', $crawler->filter('#shop')->html());
-        self::assertArrayNotHasKey('filters', self::data($crawler));
+        self::assertSame([], Json::array(self::data($crawler), 'filters', 'collections'));
     }
 
     public function testTheProductPageNamesItsCollectionWhenTheVisitorMaySeeIt(): void
@@ -297,7 +256,7 @@ final class ShopCollectionPagesTest extends WebTestCase
     {
         $client = self::openShop();
 
-        foreach (['/en/', '/fr/', '/en/category/prints', '/en/category/cards', '/en/category/stickers', '/en/collection/forest-critters', '/en/shop/prints-fox', '/en/shop/cards-bee', '/en/shop/stickers-newt', '/en/about', '/en/cart', '/en/no-such-page', '/sitemap.xml'] as $url) {
+        foreach (['/en/', '/fr/', '/en/category/prints', '/en/category/cards', '/en/category/stickers', '/en/collection/forest-critters', '/en/shop', '/en/shop/prints-fox', '/en/shop/cards-bee', '/en/shop/stickers-newt', '/en/about', '/en/cart', '/en/no-such-page', '/sitemap.xml'] as $url) {
             $client->request('GET', $url);
             $html = (string) $client->getResponse()->getContent();
 
@@ -363,11 +322,11 @@ final class ShopCollectionPagesTest extends WebTestCase
     {
         $client = self::signedInClient();
         self::stockForest($client, 2);
-        $few = [self::queries($client, '/beta/en/collection/forest-1'), self::queries($client, '/beta/en/category/prints'), self::queries($client, '/beta/en/shop/prints-fern1')];
+        $few = [self::queries($client, '/beta/en/collection/forest-1'), self::queries($client, '/beta/en/category/prints'), self::queries($client, '/beta/en/shop/prints-fern1'), self::queries($client, '/beta/en/shop')];
 
         self::stockForest($client, 8);
 
-        self::assertSame($few, [self::queries($client, '/beta/en/collection/forest-1'), self::queries($client, '/beta/en/category/prints'), self::queries($client, '/beta/en/shop/prints-fern1')]);
+        self::assertSame($few, [self::queries($client, '/beta/en/collection/forest-1'), self::queries($client, '/beta/en/category/prints'), self::queries($client, '/beta/en/shop/prints-fern1'), self::queries($client, '/beta/en/shop')]);
     }
 
     public function testTheMenuReadsTheCollectionsWithoutLoadingTheProducts(): void
@@ -479,13 +438,23 @@ final class ShopCollectionPagesTest extends WebTestCase
      */
     private static function chips(array $filters): array
     {
-        return array_values(array_map(static fn (mixed $item): array => [Json::string($item, 'label'), Json::string($item, 'url'), true === Json::at($item, 'current') ? 'true' : ''], Json::array($filters, 'items')));
+        return array_values(array_map(static fn (mixed $item): array => [Json::string($item, 'label'), Json::string($item, 'url'), true === Json::at($item, 'current') ? 'true' : ''], [...Json::array($filters, 'categories'), ...Json::array($filters, 'collections')]));
     }
 
     /** @return list<array{string, string, string}> */
     private static function prerenderedChips(Crawler $main): array
     {
-        return $main->filter('nav[data-filters] a[data-filter]')->each(static fn (Crawler $link): array => [$link->filter('[data-filter-label]')->text(), (string) $link->attr('href'), (string) $link->attr('aria-current')]);
+        return $main->filter('[data-filters] a[data-filter]')->each(static fn (Crawler $link): array => [$link->filter('[data-filter-label]')->text(), (string) $link->attr('href'), (string) $link->attr('aria-current')]);
+    }
+
+    /**
+     * @param array<mixed> $data
+     *
+     * @return list<mixed>
+     */
+    private static function keys(array $data, string $list): array
+    {
+        return array_values(array_map(static fn (mixed $item): mixed => Json::at($item, 'key'), Json::array($data, 'filters', $list)));
     }
 
     /** @return list<array{string, string, string}> */

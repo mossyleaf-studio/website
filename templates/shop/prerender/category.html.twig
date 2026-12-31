@@ -1,7 +1,1 @@
-<div class="shop-prerender__catalogue">
-    <div class="shop-prerender__catalogue-head">
-        <h1>{{ data.title }}</h1>
-        {% include 'shop/prerender/_filters.html.twig' %}
-    </div>
-    {% include 'shop/prerender/_cards.html.twig' with {products: data.products, eager: true} %}
-</div>
+{% include 'shop/prerender/_catalogue.html.twig' %}

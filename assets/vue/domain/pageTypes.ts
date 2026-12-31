@@ -48,7 +48,9 @@ export interface Card { title: string; url: string; price: Cents; priceVaries?: 
 
 export interface CategoryTile { key: string; label: string; url: string; image: Picture | null }
 
-export interface Filters { kind: string; items: { key: string | null; label: string; url: string; current: boolean; hidden?: boolean }[] }
+export interface FilterOption { key: string | null; label: string; url: string; current: boolean; hidden?: boolean }
+
+export interface Filters { categories: FilterOption[]; collections: FilterOption[] }
 
 export interface ShopVariant { sku: string; name: string | null; price: Cents; available: number; soldOut: boolean; state: string; format: string | null; option: string | null }
 
@@ -65,8 +67,9 @@ export interface HomeData {
 }
 
 export interface CatalogueData {
-    page: 'category' | 'collection';
+    page: 'shop' | 'category' | 'collection';
     title: string;
+    shopUrl: string;
     category?: { key: string; label: string };
     collection?: { key: string; label: string; hidden?: boolean };
     filters?: Filters;

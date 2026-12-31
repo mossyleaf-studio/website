@@ -22,7 +22,7 @@ final readonly class ShopPage
 {
     public const int SAFE_IN_HTML = \JSON_HEX_TAG | \JSON_HEX_AMP | \JSON_HEX_APOS | \JSON_HEX_QUOT | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES;
     private const array NAVIGATION = ['home' => 'shop_home', self::CATEGORIES => 'shop_listing', self::COLLECTIONS => null, 'conventions' => 'shop_conventions', 'about' => 'shop_about', 'contact' => 'shop_contact'];
-    private const array CURRENT = ['shop_category' => self::CATEGORIES, 'shop_product' => self::CATEGORIES, 'shop_collection' => self::COLLECTIONS];
+    private const array CURRENT = ['shop_listing' => self::CATEGORIES, 'shop_category' => self::CATEGORIES, 'shop_product' => self::CATEGORIES, 'shop_collection' => self::COLLECTIONS];
     private const array KEPT_QUERY = ['shop_category' => [CatalogueFilters::COLLECTION], 'shop_collection' => [CatalogueFilters::CATEGORY]];
     private const string CATEGORIES = 'categories';
     private const string COLLECTIONS = 'collections';

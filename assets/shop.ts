@@ -28,6 +28,7 @@ const { cart, reservation, placedOrder } = effectScope(true).run(() => {
     return { cart, reservation, placedOrder: usePlacedOrder(cart, reservation) };
 }) as { cart: ReturnType<typeof useCart>; reservation: ReturnType<typeof useReservation>; placedOrder: ReturnType<typeof usePlacedOrder> };
 let app: App | null = null;
+let chosen: { url: string; control: string } | null = null;
 
 function mount() {
     const content = document.getElementById('site-content');
@@ -49,10 +50,29 @@ function unmount(event: CustomEvent<{ newBody: HTMLElement }>) {
     app = null;
 }
 
+function rememberFilter(event: Event) {
+    const { target, detail } = event as CustomEvent<{ url: string }>;
+    const link = target instanceof Element ? target.closest('[data-filters] a') : null;
+    chosen = link ? { url: detail.url, control: link.closest('details') ? '[data-filters] summary' : '[data-filters] nav a[aria-current]' } : null;
+}
+
+function filterControl() {
+    const control = chosen?.url === location.href ? document.querySelector<HTMLElement>(chosen.control) : null;
+    if (!document.documentElement.hasAttribute('data-turbo-preview')) chosen = null;
+    return control;
+}
+
 function arrive(root: HTMLElement) {
-    root.setAttribute('tabindex', '-1');
-    root.focus({ preventScroll: true });
-    root.addEventListener('blur', () => root.removeAttribute('tabindex'), { once: true });
+    const control = filterControl();
+    if (control) {
+        control.focus({ preventScroll: true });
+        const visit = window.Turbo?.navigator.currentVisit;
+        if (visit) visit.scrolled = true;
+    } else {
+        root.setAttribute('tabindex', '-1');
+        root.focus({ preventScroll: true });
+        root.addEventListener('blur', () => root.removeAttribute('tabindex'), { once: true });
+    }
     const announcer = document.getElementById('shop-announcer');
     if (!announcer) return;
     announcer.textContent = '';
@@ -67,6 +87,7 @@ window.addEventListener('pageshow', (event) => {
     void reservation.load();
 });
 mount();
+document.addEventListener('turbo:click', rememberFilter);
 document.addEventListener('turbo:before-render', unmount);
 document.addEventListener('turbo:render', () => {
     const root = mount();

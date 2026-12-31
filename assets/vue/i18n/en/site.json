@@ -66,6 +66,13 @@
         "unreachable": "Nothing was added: the shop could not be reached. Check your connection, then try again.",
         "tooMany": "Nothing was added: too many requests from this connection. Try again later."
     },
+    "catalogue": {
+        "title": "The whole shop",
+        "crumb": "Shop",
+        "count": "{count} creation | {count} creations",
+        "empty": "Nothing here for now.",
+        "allCollections": "All collections"
+    },
     "filter": {
         "all": "All",
         "collections": "Filter by collection",

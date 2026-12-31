@@ -66,6 +66,13 @@
         "unreachable": "Rien n’a été ajouté : la boutique est injoignable. Vérifiez votre connexion, puis réessayez.",
         "tooMany": "Rien n’a été ajouté : trop de demandes depuis cette connexion. Réessayez plus tard."
     },
+    "catalogue": {
+        "title": "Toute la boutique",
+        "crumb": "Boutique",
+        "count": "{count} création | {count} créations",
+        "empty": "Rien ici pour l'instant.",
+        "allCollections": "Toutes les collections"
+    },
     "filter": {
         "all": "Tout",
         "collections": "Filtrer par collection",
