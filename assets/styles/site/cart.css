@@ -1,0 +1,9 @@
+html[data-layout="shop"] .shop-prerender__cart {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+}
+
+html[data-layout="shop"] .shop-prerender__main .shop-prerender__cart h1 {
+    line-height: 1.08;
+}

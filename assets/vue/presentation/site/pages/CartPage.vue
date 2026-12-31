@@ -7,12 +7,13 @@ import { useI18n } from 'vue-i18n';
 import { usePricing } from '../../../application/usePricing.ts';
 import { issueNotices } from '../../../i18n/cartNotices.ts';
 import { focusAfterRetry } from '../../composables/focusAfterRetry.ts';
+import Breadcrumb from '../components/products/Breadcrumb.vue';
 import CartLine from '../components/orders/CartLine.vue';
 import Notice from '../components/shared/Notice.vue';
 import OrderSummary from '../components/orders/OrderSummary.vue';
 import PillButton from '../components/shared/PillButton.vue';
 
-const props = defineProps<{ data: CartData }>();
+const props = defineProps<{ data: CartData; home: string }>();
 
 const DEBOUNCE = 300;
 
@@ -93,10 +94,13 @@ async function remove(sku: string) {
 
 <template>
     <article class="cart" data-test="cart">
-        <header class="cart__header">
-            <h1 ref="heading" class="cart__title" tabindex="-1">{{ data.title }}</h1>
-            <p v-if="!empty" class="cart__units" data-test="cart-units">{{ $t('cart.units', { count: units }, units) }}</p>
-        </header>
+        <div class="cart__top">
+            <Breadcrumb :items="[{ label: t('nav.home'), url: home }, { label: data.title }]" />
+            <header class="cart__header">
+                <h1 ref="heading" class="cart__title" tabindex="-1">{{ data.title }}</h1>
+                <p v-if="!empty" class="cart__units" data-test="cart-units">{{ $t('cart.units', { count: units }, units) }}</p>
+            </header>
+        </div>
 
         <Notice v-if="data.sandboxMissing" class="cart__sandbox" tone="error" data-test="cart-sandbox-missing">
             <p>{{ $t('cart.sandboxMissing') }}</p>
@@ -114,8 +118,8 @@ async function remove(sku: string) {
         </Notice>
 
         <div v-if="empty" class="cart__empty" data-test="cart-empty">
-            <p class="cart__empty-text">{{ $t('cart.empty') }}</p>
-            <PillButton :href="data.shopUrl" data-shop>{{ $t('cart.backToShop') }}</PillButton>
+            <p>{{ $t('cart.empty') }}</p>
+            <PillButton :href="data.shopUrl" data-shop>{{ $t('cart.seeShop') }}</PillButton>
         </div>
 
         <div v-else-if="quote" class="cart__body">
@@ -137,6 +141,12 @@ async function remove(sku: string) {
 .cart {
     display: grid;
     gap: var(--space-6);
+}
+
+.cart__top {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
 }
 
 .cart__header {
@@ -189,14 +199,6 @@ async function remove(sku: string) {
     display: grid;
     justify-items: start;
     gap: var(--space-5);
-    padding-block: var(--space-6);
-    border-top: 0.0625rem solid var(--color-edge);
-}
-
-.cart__empty-text {
-    max-width: 36ch;
-    font-size: var(--font-size-lg);
-    line-height: 1.4;
 }
 
 .cart__body {
@@ -214,32 +216,32 @@ async function remove(sku: string) {
     font-size: var(--font-size-sm);
 }
 
+.cart__summary {
+    justify-self: end;
+    width: min(100%, 28rem);
+}
+
+.cart__summary :deep(.order-summary__row--total dd) {
+    font-size: var(--font-size-xl);
+}
+
 .cart__loading {
+    container-type: inline-size;
     display: grid;
     border-top: 0.0625rem solid var(--color-edge);
 }
 
 .cart__placeholder {
-    height: 8rem;
+    height: 9rem;
     border-bottom: 0.0625rem solid var(--color-edge);
-    background: linear-gradient(var(--color-wash-leaf), var(--color-wash-leaf)) 0 50% / 5rem 5rem no-repeat;
+    background: linear-gradient(var(--color-wash-leaf), var(--color-wash-leaf)) 0 var(--space-4) / 5rem 5rem no-repeat;
     opacity: 0.6;
 }
 
-@media (min-width: 56rem) {
-    .cart__body {
-        grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
-        column-gap: var(--space-8);
-    }
-
-    .cart__summary {
-        grid-row: span 2;
-        position: sticky;
-        top: var(--space-6);
-    }
-
-    .cart__more {
-        grid-column: 1;
+@container (min-width: 44rem) {
+    .cart__placeholder {
+        height: 8.0625rem;
+        background-size: 6rem 6rem;
     }
 }
 </style>
