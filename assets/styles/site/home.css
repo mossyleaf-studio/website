@@ -223,3 +223,7 @@ html[data-layout="shop"] :is([data-picks], [data-latest]) .shop-prerender__card:
         padding-inline-end: calc(2 * var(--tap) + var(--space-2) + var(--space-4));
     }
 }
+
+html[data-layout="shop"] .shop-prerender__sheet[data-about] .md {
+    max-width: var(--measure);
+}
