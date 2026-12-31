@@ -133,32 +133,89 @@ async function holdQuote(page) {
     return () => held;
 }
 
-test('a cart changed in another tab while the price is on its way is priced anew, and an emptied one is left', async ({ page, context }) => {
+const reprice = 'a cart changed in another tab is priced anew';
+
+async function otherTab(page, context) {
     await fillCart(page, sticker(1));
     const other = await context.newPage();
     await other.goto('/beta/en/shop');
-    const change = (lines) => other.evaluate((value) => localStorage.setItem('mossyleaf.cart', JSON.stringify({ lines: value, country: 'FR' })), lines);
-    let quantity = 1;
+    return (lines) => other.evaluate((value) => localStorage.setItem('mossyleaf.cart', JSON.stringify({ lines: value, country: 'FR' })), lines);
+}
 
-    for (const release of [(route) => route.continue(), (route) => route.fulfill({ status: 500 })]) {
-        const held = await holdQuote(page);
-        await page.goto('/beta/en/checkout');
-        const route = await held();
-        await page.getByLabel('Email', { exact: true }).fill('camille@example.test');
-        await change(sticker(++quantity));
-        await release(route);
-        await expect(page.getByTestId('checkout-pay')).toBeEnabled();
-        await expect(page.getByTestId('checkout-quote-failure')).toHaveCount(0);
-        await expect(page.getByTestId('checkout-summary-toggle').or(page.getByTestId('summary-goods')).filter({ visible: true })).toContainText(`${4 * quantity}.`);
-        await expect(page.getByLabel('Email', { exact: true })).toHaveValue('camille@example.test');
-    }
-
+async function heldCheckout(page) {
     const held = await holdQuote(page);
     await page.goto('/beta/en/checkout');
     const route = await held();
-    await change([]);
-    await route.continue();
-    await expect(page).toHaveURL(/\/beta\/en\/cart$/);
+    await page.evaluate(() => window.addEventListener('storage', () => { document.body.dataset.changed = 'yes'; }));
+    return route;
+}
+
+const answers = {
+    good: { release: (route) => route.continue(), rendered: (page) => expect(page.getByTestId('checkout-pay')).toBeEnabled() },
+    failed: { release: (route) => route.fulfill({ status: 500 }), rendered: (page) => expect(page.getByTestId('checkout-quote-failure')).toBeVisible() },
+};
+
+async function inOrder(page, order, { release, rendered }, change, lines) {
+    const route = await heldCheckout(page);
+    if (order === 'answer first') {
+        await release(route);
+        await rendered(page);
+        await change(lines);
+    } else {
+        await change(lines);
+        await expect(page.locator('body')).toHaveAttribute('data-changed', 'yes');
+        await release(route);
+    }
+}
+
+const goods = (page) => page.getByTestId('checkout-summary-toggle').or(page.getByTestId('summary-goods')).filter({ visible: true });
+
+for (const order of ['answer first', 'change first']) {
+    for (const [name, answer] of Object.entries(answers)) {
+        test(`${reprice}: ${name} quote, ${order}`, async ({ page, context }) => {
+            const change = await otherTab(page, context);
+            await inOrder(page, order, answer, async (lines) => {
+                await page.getByLabel('Email', { exact: true }).fill('camille@example.test');
+                await change(lines);
+            }, sticker(2));
+            await expect(goods(page)).toContainText('8.');
+            await expect(page.getByTestId('checkout-pay')).toBeEnabled();
+            await expect(page.getByTestId('checkout-quote-failure')).toHaveCount(0);
+            await expect(page.getByLabel('Email', { exact: true })).toHaveValue('camille@example.test');
+            await expect(page.getByLabel('Email', { exact: true })).toBeFocused();
+        });
+
+        test(`a cart emptied in another tab is left: ${name} quote, ${order}`, async ({ page, context }) => {
+            const change = await otherTab(page, context);
+            await inOrder(page, order, answer, change, []);
+            await expect(page).toHaveURL(/\/beta\/en\/cart$/);
+        });
+    }
+}
+
+test('a new price that fails keeps pay disabled, and one that corrects the cart says so once', async ({ page, context }) => {
+    const change = await otherTab(page, context);
+    let quotes = 0;
+    page.on('request', (request) => { if (request.url().endsWith('/api/shop/en/quote')) quotes += 1; });
+    await page.goto('/beta/en/checkout');
+    await expect(page.getByTestId('checkout-pay')).toBeEnabled();
+
+    await page.route(QUOTE, (route) => route.fulfill({ status: 500 }), { times: 1 });
+    await change(sticker(2));
+    const retry = page.getByRole('button', { name: 'Try again' });
+    await expect(retry).toBeVisible();
+    await expect(page.getByTestId('checkout-pay')).toBeDisabled();
+
+    await retry.focus();
+    await change([...sticker(2), { sku: 'GONE-1', quantity: 1 }]);
+    await expect(page.getByTestId('checkout-outdated')).toBeVisible();
+    await expect(page.getByTestId('checkout-pay')).toBeEnabled();
+    await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+    expect(quotes).toBe(3);
+
+    await change(sticker(3));
+    await expect(goods(page)).toContainText('12.');
+    await expect(page.getByTestId('checkout-outdated')).toHaveCount(0);
 });
 
 test('Try again leaves the focus on the button when it fails and on the title, without scrolling, when it works', async ({ page }) => {
