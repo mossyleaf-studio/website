@@ -8,7 +8,7 @@ import ConfirmDialog from './ConfirmDialog.vue';
 
 const { t } = useI18n();
 
-const props = withDefaults(defineProps<{ title: string; variant?: 'dialog' | 'drawer'; dirty?: boolean | undefined }>(), { variant: 'dialog', dirty: false });
+const props = withDefaults(defineProps<{ title: string; variant?: 'dialog' | 'large'; dirty?: boolean | undefined }>(), { variant: 'dialog', dirty: false });
 const open = defineModel<boolean>('open', { required: true });
 defineSlots<{ default?: () => unknown }>();
 let giveBack: ReturnType<typeof holdFocus> | null = null;
