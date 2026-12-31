@@ -30,21 +30,21 @@ const saving = ref(null);
 
 const { failed, loading, fetch } = useLoad(load);
 
-watch(shippingZones, (zones) => {
+const edited = ({ code, price, freeFrom, enabled }) => (drafts[code].price ?? 0) !== price || drafts[code].freeFrom !== freeFrom || drafts[code].enabled !== enabled
+    || malformed[code].price || malformed[code].freeFrom;
+
+watch(shippingZones, (zones, previous) => {
     for (const { code, price, freeFrom, enabled } of zones) {
-        if (drafts[code]) continue;
+        if (drafts[code] && edited(previous.find((zone) => zone.code === code))) continue;
+        errors[code] ??= {};
+        malformed[code] ??= { price: false, freeFrom: false };
         drafts[code] = { price, freeFrom, enabled };
-        errors[code] = {};
-        malformed[code] = { price: false, freeFrom: false };
     }
 }, { immediate: true });
 
 const { ticked, tick, untick } = useSavedTick();
 
-useFormDirty(() => shippingZones.value.some(({ code, price, freeFrom, enabled }) => Boolean(drafts[code]) && (
-    (drafts[code].price ?? 0) !== price || drafts[code].freeFrom !== freeFrom || drafts[code].enabled !== enabled
-    || malformed[code]?.price || malformed[code]?.freeFrom
-)));
+useFormDirty(() => shippingZones.value.some((zone) => Boolean(drafts[zone.code]) && edited(zone)));
 
 async function submit(code) {
     if (malformed[code].price || malformed[code].freeFrom) {
