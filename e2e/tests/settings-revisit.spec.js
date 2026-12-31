@@ -118,3 +118,47 @@ test('an edited legal page is kept when newer data arrives, and a page opened be
     await refuseToLeave(page);
     await expect(page).toHaveURL(/\/admin\/legal$/);
 });
+
+test('text typed while a legal page is saved stays in the form and unsaved', async ({ page }) => {
+    const [first] = pages;
+    const form = page.getByTestId('legal-form');
+    const english = editorOf(form, 'text');
+    const save = form.locator('button[type="submit"]');
+    await put(page, `${PAGES}/${first.kind}`, { text: 'Plain', textFr: 'Simple' });
+    await menu(page, 'Legal pages');
+    await english.fill('Sent');
+    const release = await hold(page, `${PAGES}/${first.kind}`);
+    await save.click();
+    await english.press('End');
+    await page.keyboard.type(' and more');
+    release();
+    await expect(save).not.toHaveAttribute('aria-busy');
+    await page.keyboard.type('!');
+    await expect(english).toHaveText('Sent and more!');
+    await expect(editorOf(form, 'textFr')).toHaveText('Simple');
+    await refuseToLeave(page);
+
+    await save.click();
+    await expect(save).not.toHaveAttribute('aria-busy');
+    await leave(page);
+});
+
+test('a legal text put back during a save is kept and unsaved, after a visit to another page too', async ({ page }) => {
+    const [first, second] = pages;
+    const form = page.getByTestId('legal-form');
+    const save = form.locator('button[type="submit"]');
+    await put(page, `${PAGES}/${first.kind}`, { text: 'Plain', textFr: 'Simple' });
+    await menu(page, 'Legal pages');
+    await editorOf(form, 'text').fill('Sent');
+    const release = await hold(page, `${PAGES}/${first.kind}`);
+    await save.click();
+    await editorOf(form, 'text').fill('Plain');
+    await editorOf(form, 'textFr').fill('Tapé');
+    await page.getByTestId(`legal-tab-${second.kind}`).click();
+    release();
+    await expect(save).not.toHaveAttribute('aria-busy');
+    await page.getByTestId(`legal-tab-${first.kind}`).click();
+    await expect(editorOf(form, 'text')).toHaveText('Plain');
+    await expect(editorOf(form, 'textFr')).toHaveText('Tapé');
+    await refuseToLeave(page);
+});
