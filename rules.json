@@ -11,6 +11,16 @@
             "assets/vue/i18n/*"
         ]
     },
+    "gate": {
+        "image": "mossyleaf-studio-dev",
+        "frontSpecs": ["e2e/tests/layout.spec.js"],
+        "journeys": {
+            "command": ".claude/skills/verify-website/scripts/verify journeys",
+            "scripts": ".claude/skills/verify-website/steps/*.mjs",
+            "folders": [".claude/skills/verify-website/scripts/*", ".claude/skills/verify-website/compose.verify.yaml"]
+        },
+        "testedBy": {}
+    },
     "fileLimits": {
         "src/Sales/Domain/Order.php": 411,
         "src/Content/Domain/SiteText.php": 362,

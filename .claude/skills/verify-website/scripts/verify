@@ -4,15 +4,22 @@ SKILL="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$SKILL/../../.."
 ROOT="$PWD"
 BASE="${VERIFY_PORT_BASE:-21030}"
-export COMPOSE_PROJECT_NAME=verify-website
-export HTTP_PORT=$BASE VITE_DEV_PORT=$((BASE+1)) OIDC_PORT=$((BASE+2)) MAILPIT_PORT=$((BASE+3)) DATABASE_PORT=$((BASE+4))
+PROJECT=verify-website
 export E2E_ASSETS_DIR=build-e2e
+if [ "${1:-}" = journeys ]; then
+  # Its own stack, files and lock: a stack someone is using is never reset nor stopped.
+  [ -n "${VERIFY_LOCKED:-}" ] || VERIFY_LOCKED=1 exec lockf -k -t 1800 "${TMPDIR:-/tmp}/verify-website-journeys.lock" "$SKILL/scripts/verify" "$@"
+  PROJECT=verify-website-journeys BASE=21040
+  export E2E_ASSETS_DIR=build-journeys VERIFY_SHARE_DIR=var/share/journeys VERIFY_CACHE_DIR=var/cache/journeys
+fi
+export COMPOSE_PROJECT_NAME=$PROJECT
+export HTTP_PORT=$BASE VITE_DEV_PORT=$((BASE+1)) OIDC_PORT=$((BASE+2)) MAILPIT_PORT=$((BASE+3)) DATABASE_PORT=$((BASE+4))
 EVIDENCE=.claude/verify-evidence
 dc() { docker compose --profile e2e -f compose.yaml -f "$SKILL/compose.verify.yaml" "$@"; }
 console() { dc exec -T php-e2e php bin/console "$@" --env=test; }
 
 reset() {
-  dc exec -T php-e2e rm -rf var/share/e2e
+  dc exec -T php-e2e rm -rf "${VERIFY_SHARE_DIR:-var/share/e2e}"
   console cache:clear
   console doctrine:database:drop --force --if-exists
   console doctrine:database:create
@@ -20,18 +27,57 @@ reset() {
   console doctrine:fixtures:load --no-interaction
 }
 
-case "${1:-}" in
-up)
+up() {
   docker image inspect verify-website-dev >/dev/null 2>&1 || dc build php-e2e
   dc up -d --wait database oidc mailpit
   [ -d vendor ] || dc run -T --rm --no-deps php-e2e composer install --no-interaction --no-progress
   [ -d node_modules ] || dc run -T --rm --no-deps node npm ci --no-audit --no-fund
   [ -d e2e/node_modules ] || dc run -T --rm --no-deps playwright npm ci --no-audit --no-fund
-  dc run -T --rm --no-deps -e ASSETS_DIR=build-e2e node npm run build
+  dc run -T --rm --no-deps -e ASSETS_DIR=$E2E_ASSETS_DIR node npm run build
   dc up -d --wait php-e2e
   reset
   mkdir -p "$EVIDENCE"
   echo "up: http://localhost:$HTTP_PORT (admin /admin, sign-in through the mock), Mailpit http://localhost:$MAILPIT_PORT, mock accounts http://localhost:$OIDC_PORT"
+}
+
+run_steps() {
+  local steps
+  steps=$(python3 -c 'import os,sys;print(os.path.relpath(sys.argv[1]))' "$1")
+  [ -f "$steps" ] || { echo "no such file: $1"; return 1; }
+  dc run -T --rm --no-deps -e RUN_ID="$(date +%Y%m%d-%H%M%S)" -w /app/e2e playwright node /app/.claude/skills/verify-website/scripts/drive.mjs "/app/$steps"
+}
+
+# A helper of steps/support/ stands for the journeys that import it.
+journeys() {
+  local file name files="" failed="" skipped=""
+  for file; do
+    [ -f "$file" ] || { echo "no such file: $file"; exit 1; }
+    case "$file" in
+    */support/*) files="$files $(grep -lF "support/$(basename "$file")" "$(dirname "$(dirname "$file")")"/*.mjs | tr '\n' ' ')" ;;
+    *) files="$files $file" ;;
+    esac
+  done
+  files=$(printf '%s\n' $files | awk 'NF && !seen[$0]++')
+  [ -n "$files" ] || { echo "no journey to replay"; return 0; }
+  trap 'dc down -v --remove-orphans' EXIT
+  up
+  for file in $files; do
+    if [ -n "${GATE_STOP:-}" ] && [ -e "$GATE_STOP" ]; then skipped="$skipped $file"; continue; fi
+    reset
+    run_steps "$file" || { failed="$failed $file"; echo "FAIL journey $(basename "$file" .mjs)"; }
+  done
+  [ -z "$failed" ] || echo "journeys failed:$failed"
+  [ -z "$skipped" ] || echo "journeys not replayed:$skipped"
+  [ -z "$failed" ] || return 1
+  [ -z "$skipped" ] || return 3
+}
+
+case "${1:-}" in
+up) up ;;
+journeys)
+  shift
+  [ $# -gt 0 ] || { echo "usage: verify journeys <steps files>"; exit 2; }
+  journeys "$@"
   ;;
 reset) reset ;;
 doctor)
@@ -48,11 +94,7 @@ doctor)
   [ $fail = 0 ] && echo "doctor: ok"
   exit $fail
   ;;
-run)
-  steps=$(python3 -c 'import os,sys;print(os.path.relpath(sys.argv[1]))' "${2:?usage: verify run <steps.mjs>}")
-  [ -f "$steps" ] || { echo "no such file: $2"; exit 1; }
-  dc run -T --rm --no-deps -e RUN_ID="$(date +%Y%m%d-%H%M%S)" -w /app/e2e playwright node /app/.claude/skills/verify-website/scripts/drive.mjs "/app/$steps"
-  ;;
+run) run_steps "${2:?usage: verify run <steps.mjs>}" ;;
 spec)
   shift
   dc run -T --rm --no-deps -w /app/e2e playwright ./node_modules/.bin/playwright test --project=desktop "$@"
@@ -64,6 +106,6 @@ down)
   dc down -v
   ;;
 *)
-  echo "usage: verify up | doctor | run <steps.mjs> | spec <spec files> | reset | sql <query> | down"; exit 2
+  echo "usage: verify up | doctor | run <steps.mjs> | journeys <steps files> | spec <spec files> | reset | sql <query> | down"; exit 2
   ;;
 esac

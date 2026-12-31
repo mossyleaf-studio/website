@@ -6,16 +6,16 @@ namespace App\Tests\Functional\Catalogue\Api;
 
 use App\Catalogue\Application\ReplaceCatalogue\PushedProduct;
 use App\Tests\Functional\Catalogue\PushesCatalogue;
+use App\Tests\Support\CountsStatements;
 use App\Tests\Support\Json;
 use App\Tests\Support\SignsInClient;
-use Doctrine\Bundle\DoctrineBundle\DataCollector\DoctrineDataCollector;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Symfony\Component\HttpKernel\Profiler\Profile;
 use Symfony\Component\Uid\Ulid;
 
 final class CollectionsApiTest extends WebTestCase
 {
+    use CountsStatements;
     use PushesCatalogue;
     use SignsInClient;
 
@@ -146,11 +146,7 @@ final class CollectionsApiTest extends WebTestCase
         $client->enableProfiler();
         $client->jsonRequest('GET', '/api/admin/collections');
         self::assertResponseIsSuccessful();
-        $profile = $client->getProfile();
-        self::assertInstanceOf(Profile::class, $profile);
-        $collector = $profile->getCollector('db');
-        self::assertInstanceOf(DoctrineDataCollector::class, $collector);
 
-        return $collector->getQueryCount();
+        return self::recordedStatements($client);
     }
 }

@@ -10,18 +10,18 @@ use App\Catalogue\Application\ReplaceCatalogue\PushedProduct;
 use App\Catalogue\Application\ReplaceCatalogue\PushedVariant;
 use App\Storefront\Presentation\Web\Shop\SiteLabels;
 use App\Tests\Functional\Catalogue\PushesCatalogue;
+use App\Tests\Support\CountsStatements;
 use App\Tests\Support\Json;
 use App\Tests\Support\SharedFiles;
 use App\Tests\Support\SignsInClient;
-use Doctrine\Bundle\DoctrineBundle\DataCollector\DoctrineDataCollector;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
-use Symfony\Component\HttpKernel\Profiler\Profile;
 use Symfony\Component\Uid\Ulid;
 
 final class ShopCataloguePagesTest extends WebTestCase
 {
+    use CountsStatements;
     use PushesCatalogue;
     use SignsInClient;
 
@@ -373,12 +373,8 @@ final class ShopCataloguePagesTest extends WebTestCase
         $client->enableProfiler();
         $client->request('GET', '/beta/en/');
         self::assertResponseIsSuccessful();
-        $profile = $client->getProfile();
-        self::assertInstanceOf(Profile::class, $profile);
-        $collector = $profile->getCollector('db');
-        self::assertInstanceOf(DoctrineDataCollector::class, $collector);
 
-        return $collector->getQueryCount();
+        return self::recordedStatements($client);
     }
 
     public function testThePrerenderOfACategoryShowsWhatThePropsCarry(): void

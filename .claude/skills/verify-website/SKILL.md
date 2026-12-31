@@ -50,6 +50,14 @@ Runnable journeys live in `steps/`, one per feature with a save or a visible flo
 
 Prefer `getByTestId`, role and label over CSS. The admin signs in with the mock: do not drive a real sign-in or open the stack from a browser on the Mac, because the login redirect points to `http://oidc:8080`, which only resolves inside the Docker network.
 
+## Replay journeys
+
+```bash
+.claude/skills/verify-website/scripts/verify journeys .claude/skills/verify-website/steps/contact.mjs
+```
+
+Replays each steps file from fresh fixtures and names the ones that fail; a file of `steps/support/` stands for the journeys that import it. It uses its own stack (project `verify-website-journeys`, ports 21040 to 21044, assets `public/build-journeys`, its own share and cache folders), removed at the end even after a failure, so a `verify-website` stack in use is left alone; a second replay waits for the first one. `make gate` runs it for the steps files a branch changed: it exits 3 when `GATE_STOP` appears and journeys were not replayed.
+
 ## Evidence
 
 Each `run` prints `shot <path> at <url>` lines and writes to `.claude/verify-evidence/<yyyymmdd-hhmmss>/` (gitignored, never deleted by `down`). On an exception it writes `failure.png` and exits 1; a page error or a 5xx response, on the editor's page or a visitor's, also fails the run and is listed at the end. A proof contains:
