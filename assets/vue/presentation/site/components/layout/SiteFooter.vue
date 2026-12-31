@@ -78,7 +78,6 @@ const pages = computed(() => props.navigation.filter((entry) => !entry.children 
 .site-footer__studio {
     display: grid;
     gap: var(--space-2);
-    max-width: 30rem;
 }
 
 .site-footer__name {
@@ -89,6 +88,7 @@ const pages = computed(() => props.navigation.filter((entry) => !entry.children 
 }
 
 .site-footer__intro {
+    max-width: 30rem;
     font-size: var(--font-size-sm);
     line-height: 1.4;
 }

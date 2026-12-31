@@ -47,6 +47,23 @@ watch(units, (count) => {
     font-variant-numeric: tabular-nums;
 }
 
+.cart-link .cart-link__link {
+    white-space: nowrap;
+}
+
+@media (max-width: 39.999rem) {
+    .cart-link .cart-link__link {
+        gap: var(--space-1);
+        padding-inline: var(--space-2);
+    }
+}
+
+@media (max-width: 30rem) {
+    .site-header__bar:not(.site-header__bar--wordmark) .cart-link__icon {
+        display: none;
+    }
+}
+
 @media (max-width: 24rem) {
     .cart-link__icon {
         display: none;

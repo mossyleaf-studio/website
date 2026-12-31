@@ -98,6 +98,7 @@ html[data-layout="shop"] .shop-prerender__cart {
     font-family: var(--font-ui);
     font-size: var(--font-size);
     line-height: 1.2;
+    white-space: nowrap;
     text-decoration: none;
     border: 0.0625rem solid var(--color-ink);
     border-radius: var(--radius-pill);
@@ -114,6 +115,19 @@ html[data-layout="shop"] .shop-prerender__cart[aria-current] {
 html[data-layout="shop"] .shop-prerender__cart-icon {
     width: 1.25rem;
     height: 1.25rem;
+}
+
+@media (max-width: 39.999rem) {
+    html[data-layout="shop"] .shop-prerender__cart {
+        gap: var(--space-1);
+        padding-inline: var(--space-2);
+    }
+}
+
+@media (max-width: 30rem) {
+    html[data-layout="shop"] .shop-prerender__bar:not(.shop-prerender__bar--wordmark) .shop-prerender__cart-icon {
+        display: none;
+    }
 }
 
 html[data-layout="shop"] .shop-prerender__home {
@@ -326,6 +340,10 @@ html[data-layout="shop"] .shop-prerender__languages li + li a {
 }
 
 @media (min-width: 40rem) {
+    html[data-layout="shop"] .shop-prerender__bar--wordmark {
+        grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
+    }
+
     html[data-layout="shop"] .shop-prerender__home img {
         max-width: 6rem;
         max-height: 6rem;
@@ -373,6 +391,10 @@ html[data-layout="shop"] .shop-prerender__languages li + li a {
         box-shadow: none;
     }
 
+    html[data-layout="shop"] .shop-prerender__dropdown:is(:hover, :focus-within) > a {
+        box-shadow: inset 0 0.25rem 0 var(--color-ink);
+    }
+
     html[data-layout="shop"] .shop-prerender__dropdown:is(:hover, :focus-within) .shop-prerender__chevron {
         rotate: 180deg;
     }
@@ -401,8 +423,11 @@ html[data-layout="shop"] .shop-prerender__columns {
 html[data-layout="shop"] .shop-prerender__studio {
     display: grid;
     gap: var(--space-2);
-    max-width: 30rem;
     line-height: 1.4;
+}
+
+html[data-layout="shop"] .shop-prerender__studio p {
+    max-width: 30rem;
 }
 
 html[data-layout="shop"] .shop-prerender__footer h2 {
@@ -442,6 +467,11 @@ html[data-layout="shop"] .shop-prerender__base {
     margin-top: var(--space-4);
     padding-top: var(--space-1);
     border-top: 0.0625rem solid color-mix(in oklch, var(--color-ink) 65%, var(--color-bark));
+}
+
+html[data-layout="shop"] .shop-prerender__base p {
+    padding-block: var(--space-2);
+    font-size: var(--font-size-xs);
 }
 
 html[data-layout="shop"] .shop-prerender__base ul {
