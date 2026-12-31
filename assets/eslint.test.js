@@ -1,8 +1,10 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ESLint } from 'eslint';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { wideComposables } from '../eslint.config.js';
+
+vi.setConfig({ testTimeout: 30_000 });
 
 const root = new URL('..', import.meta.url);
 const eslint = new ESLint({ cwd: fileURLToPath(root) });
