@@ -29,6 +29,7 @@ final class ProductNeighboursTest extends TestCase
         ];
 
         self::assertSame(['sticker', 'print', 'keychain'], self::slugs(ProductNeighbours::of($current, $shop)->formats));
+        self::assertSame(['sticker', 'print'], self::slugs(ProductNeighbours::of($current, [$current, $shop[4]])->formats));
     }
 
     public function testAProductAloneInItsNameOrWithoutACollectionHasNoFormat(): void
