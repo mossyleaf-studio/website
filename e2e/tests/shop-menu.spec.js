@@ -20,8 +20,7 @@ test('the categories entry opens its list and closes it again', async ({ page })
     await button(page).click();
     await expect(button(page)).toHaveAttribute('aria-expanded', 'true');
     await expect(button(page)).toBeFocused();
-    await expect(panel(page).getByRole('link')).toHaveText(['Prints', 'Stickers and tape', 'Paper goods']);
-    await expect(header(page).locator('#menu-categories').getByRole('heading')).toBeHidden();
+    await expect(panel(page).getByRole('link')).toHaveText(['The whole shop', 'Prints', 'Stickers and tape', 'Paper goods']);
     await expect(header(page).getByRole('menu')).toHaveCount(0);
 
     await button(page).click();
@@ -31,7 +30,7 @@ test('the categories entry opens its list and closes it again', async ({ page })
     await page.keyboard.press('Enter');
     await expect(panel(page)).toBeVisible();
     await page.keyboard.press('Tab');
-    await expect(panel(page).getByRole('link', { name: 'Prints' })).toBeFocused();
+    await expect(panel(page).getByRole('link', { name: 'The whole shop' })).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(panel(page)).toBeHidden();
     await expect(button(page)).toBeFocused();
@@ -93,21 +92,21 @@ test('the panel lies above the page and a category opens its page with the entry
     await expect(button(page)).toHaveAttribute('aria-expanded', 'false');
 });
 
-test('under 56rem the menu holds both groups under their headings in one sheet', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+test('under 56rem each list opens under its entry and one press is enough on the entries below', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 844 });
     await page.goto('/beta/fr/category/prints');
     await expect(button(page)).toBeHidden();
     await page.locator('#shop .site-header__menu').click();
-    await expect(button(page)).toBeHidden();
-    await expect(button(page, 'collections')).toBeHidden();
-    const links = panel(page).getByRole('link');
-    await expect(links).toHaveText(['Tirages', 'Stickers et masking tape', /^Papeterie/]);
+    await expect(panel(page)).toBeHidden();
+    await button(page).click();
+    await expect(panel(page).getByRole('link')).toHaveText(['Toute la boutique', 'Tirages', 'Stickers et masking tape', /^Papeterie/]);
     await expect(panel(page)).toHaveAccessibleName('Catégories');
-    await expect(collections(page)).toHaveAccessibleName('Collections');
-    const headings = header(page).getByRole('heading');
-    await expect(headings).toHaveText(['Catégories', 'Collections']);
-    await expect(header(page).locator('#site-navigation').getByRole('link', { name: 'Catégories', exact: true })).toHaveCount(0);
     await expect(panel(page).getByRole('link', { name: 'Tirages' })).toHaveAttribute('aria-current', 'page');
+    await button(page, 'collections').click();
+    await expect(collections(page)).toBeVisible();
+    await expect(panel(page)).toBeVisible();
+    await header(page).locator('#site-navigation').getByRole('link', { name: 'Conventions' }).click();
+    await expect(page).toHaveURL(/\/beta\/fr\/conventions$/);
 });
 
 test('without JavaScript each entry shows its panel on hover and on focus', async ({ browser, page }) => {
@@ -115,7 +114,8 @@ test('without JavaScript each entry shows its panel on hover and on focus', asyn
     const crawler = await context.newPage();
     await crawler.goto('/beta/en/');
     const nav = crawler.locator('.shop-prerender__navigation');
-    for (const [key, href, first] of [['categories', '/beta/en/shop', 'Prints'], ['collections', '/beta/en/collection/forest-critters', 'Forest critters']]) {
+    await expect(nav.locator('summary')).toBeHidden();
+    for (const [key, href, first] of [['categories', '/beta/en/shop', 'The whole shop'], ['collections', '/beta/en/collection/forest-critters', 'Forest critters']]) {
         const entry = nav.locator(`[data-menu="${key}"]`);
         const sheet = nav.locator(`#menu-${key}`);
         await expect(sheet.locator(`[data-${key}]`)).toHaveCount(1);
@@ -130,5 +130,12 @@ test('without JavaScript each entry shows its panel on hover and on focus', asyn
         await expect(sheet.getByRole('link', { name: first })).toBeFocused();
         await expect.poll(() => height(sheet)).toBeGreaterThan(80);
     }
+    await crawler.setViewportSize({ width: 360, height: 844 });
+    await expect(nav.getByRole('link', { name: 'Prints' })).toBeHidden();
+    await nav.locator('summary').click();
+    await expect(nav.getByRole('link', { name: 'Prints' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Forest critters' })).toBeVisible();
+    await nav.locator('summary').press('Enter');
+    await expect(nav.getByRole('link', { name: 'Prints' })).toBeHidden();
     await context.close();
 });

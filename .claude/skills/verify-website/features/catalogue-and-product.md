@@ -1,12 +1,14 @@
-# Category and collection pages, product page
+# Whole shop, category and collection pages, product page
 
-Browse products by category or collection (filter chips), then open a product: gallery, formats, options, stock, quantity, add to basket, related products.
+Browse all products, narrowed by category and collection together (pills and picker), then open a product: gallery, formats, options, stock, quantity, add to basket, related products.
 
 ## Sub-features
 
-- `cat-title` category or collection title (names set in admin Products).
+- `cat-title` "The whole shop", a category, a collection or "Category, Collection", with the "N creations" count and the breadcrumb Home / Shop / title.
+- `cat-empty` "Nothing here for now." when the two choices share no product.
 - `cat-hidden` "Hidden" tape on a collection visitors cannot see (preview only).
-- `cat-chips` filter chips "All" and one per collection or category, current one checked.
+- `cat-chips` category pills, "All" first, the chosen one checked.
+- `cat-picker` collection picker ("All collections" or the chosen name), a list of links; Escape or a click elsewhere closes it.
 - `cat-grid` product grid; cards with photo, title, price ("From €x" when the variants differ), "Sold out" (top right, photo faded) and "Hidden" tapes; a card lifts and tilts under the mouse.
 - `prod-breadcrumb` Home > category > product.
 - `prod-gallery` square cover and thumbnails under it (none for a single photo; without JavaScript a thumbnail is a link to the photo), "Sold out" tape on the photo when the whole product is sold out; a product without a photo (`/beta/en/shop/leaf-sticker-pack`) shows one meadow square instead, unannounced, also without JavaScript.
@@ -24,14 +26,14 @@ Browse products by category or collection (filter chips), then open a product: g
 
 ## How to get to it (user POV)
 
-- Header Categories or Collections menu, home tiles, product breadcrumb, format pills or "Collection" link, or the addresses `/en/category/<key>` (prints, stickers, cards), `/en/collection/<key>` (forest-critters), `/en/shop/<slug>` (leaf-sticker-pack, moss-print...). `/en/shop` redirects to the first category.
+- Header Categories or Collections menu, home tiles, product breadcrumb, format pills or "Collection" link, or the addresses `/en/category/<key>` (prints, stickers, cards), `/en/collection/<key>` (forest-critters), `/en/shop/<slug>` (leaf-sticker-pack, moss-print...). `/en/shop` lists everything; both filters: `/en/category/<key>?collection=<key>`.
 - A hidden collection (`autumn-market`) and hidden product (`dew-greeting-card`) answer 404 to visitors and show under `/beta`.
 
 ## Driving it with scripts/verify
 
 Preconditions: shop open or `/beta`.
 
-- **Browse.** `product-card` count; `[data-filters]` links; `/en/collection/autumn-market` is 404 for visitors, `[data-hidden]` in preview.
+- **Browse.** `product-card` count; `[data-filters]` pills, `[data-picker] summary` then its links, `[data-count]`; `/en/collection/autumn-market` is 404 for visitors, `[data-hidden]` in preview.
 - **Product.** `[data-breadcrumb]`, `buy-box`, `stock-state`, role spinbutton `Quantity`, buttons `One less`, `One more`, `Add to basket`; after adding, `cart-added`, `see-cart`, `in-cart`, `cart-count` text `1`. Last pieces taken by someone else and an unreachable shop: `verify spec reservation.spec.js`.
 - **Two pickers.** `/beta/en/shop/clover-sticky-notes` opens on 15x15 and Green; Red is "Sold out" and disables `add-to-cart`; then 8x8 reads "Not offered", choosing it goes to 8x8 Green, and `add-to-cart` adds STK-004-8-G (`verify spec shop-browse.spec.js`).
 - **Hidden note.** `/beta/en/shop/dew-greeting-card` shows `Visitors don’t see this product…`.

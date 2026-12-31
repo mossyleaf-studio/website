@@ -7,6 +7,7 @@
         "breadcrumb": "Fil d’Ariane"
     },
     "nav": {
+        "shop": "Toute la boutique",
         "home": "Accueil",
         "categories": "Catégories",
         "collections": "Collections",
@@ -67,6 +68,13 @@
         "gone": "Le stock est épuisé. Rien n’a été ajouté à votre panier.",
         "unreachable": "Rien n’a été ajouté : la boutique est injoignable. Vérifiez votre connexion, puis réessayez.",
         "tooMany": "Rien n’a été ajouté : trop de demandes depuis cette connexion. Réessayez plus tard."
+    },
+    "catalogue": {
+        "title": "Toute la boutique",
+        "crumb": "Boutique",
+        "count": "{count} création | {count} créations",
+        "empty": "Rien ici pour l'instant.",
+        "allCollections": "Toutes les collections"
     },
     "filter": {
         "all": "Tout",
@@ -152,6 +160,7 @@
         "home": "Retour à l’accueil"
     },
     "footer": {
+        "pages": "Pages",
         "links": "Retrouver le studio",
         "copyright": "© {year} {studio}"
     },

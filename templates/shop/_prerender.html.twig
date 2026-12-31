@@ -10,7 +10,7 @@
     {% endif %}
 
     <header class="shop-prerender__header{% if banner %} shop-prerender__header--flush{% endif %}">
-        <div class="shop-prerender__bar">
+        <div class="shop-prerender__bar{% if not layout.logo %} shop-prerender__bar--wordmark{% endif %}">
             {% include 'shop/prerender/_languages.html.twig' %}
             <a class="shop-prerender__home" href="{{ home }}" data-home>
                 {%- if layout.logo -%}
@@ -19,9 +19,10 @@
                     {{ layout.studioName }}
                 {%- endif -%}
             </a>
-            <a class="shop-prerender__cart" href="{{ layout.cartUrl }}"{% if data.page == 'cart' %} aria-current="page"{% endif %} data-cart><svg class="shop-prerender__cart-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/></svg><span class="shop-prerender__cart-word">{{ 'cart.link'|site_t }}</span></a>
+            <a class="shop-prerender__cart" href="{{ layout.cartUrl }}"{% if data.page == 'cart' %} aria-current="page"{% endif %} data-cart><svg class="shop-prerender__cart-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/></svg><span>{{ 'cart.link'|site_t }}</span></a>
         </div>
         <nav class="shop-prerender__navigation" aria-label="{{ 'layout.navigation'|site_t }}" data-navigation>
+            <details class="shop-prerender__menu"><summary>{{ 'layout.menu'|site_t }}<svg class="shop-prerender__chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary></details>
             <ul>
                 {% for entry in layout.navigation %}
                     <li{% if entry.children is defined %} class="shop-prerender__dropdown"{% endif %}>
@@ -29,6 +30,9 @@
                         {%- if entry.children is defined %}
                             <div class="shop-prerender__panel" id="menu-{{ entry.key }}">
                                 <ul class="shop-prerender__children" aria-label="{{ ('nav.' ~ entry.key)|site_t }}" data-{{ entry.key }}>
+                                    {% if entry.key == 'categories' %}
+                                        <li><a href="{{ entry.url }}">{{ 'nav.shop'|site_t }}</a></li>
+                                    {% endif %}
                                     {% for child in entry.children %}
                                         <li><a href="{{ child.url }}"{% if child.current %} aria-current="page"{% endif %}>
                                             {%- if entry.key == 'collections' -%}
@@ -57,20 +61,38 @@
     </main>
 
     <footer class="shop-prerender__footer">
-        <div>
-            <h2>{{ layout.studioName }}</h2>
-            <p>{{ layout.intro }}</p>
-        </div>
-        {% if layout.footer.links is not empty %}
-            <nav aria-label="{{ 'footer.links'|site_t }}" data-links>
-                <ul>
-                    {% for link in layout.footer.links %}
-                        <li><a href="{{ link.url }}"{% if link.url matches '{^https://(www\\.)?instagram\\.com(/|$)}' %} rel="me"{% endif %}>{{ link.title }}</a></li>
+        <div class="shop-prerender__columns">
+            <div class="shop-prerender__studio">
+                <h2>{{ layout.studioName }}</h2>
+                <p>{{ layout.intro }}</p>
+            </div>
+            {% for entry in layout.navigation|filter(entry => entry.children is defined) %}
+                <ul aria-label="{{ ('nav.' ~ entry.key)|site_t }}" data-footer-{{ entry.key }}>
+                    {% if entry.key == 'categories' %}
+                        <li><a href="{{ entry.url }}">{{ 'nav.shop'|site_t }}</a></li>
+                    {% endif %}
+                    {% for child in entry.children %}
+                        <li><a href="{{ child.url }}">{{ child.label }}{% if child.hidden ?? false %} <span class="shop-prerender__footer-hidden">{{ 'product.hidden'|site_t }}</span>{% endif %}</a></li>
                     {% endfor %}
                 </ul>
-            </nav>
-        {% endif %}
-        {% include 'shop/prerender/_languages.html.twig' with {landmark: false} %}
+            {% endfor %}
+            <div>
+                <ul aria-label="{{ 'footer.pages'|site_t }}" data-footer-pages>
+                    {% for entry in layout.navigation|filter(entry => entry.children is not defined and entry.key != 'home') %}
+                        <li><a href="{{ entry.url }}">{{ ('nav.' ~ entry.key)|site_t }}</a></li>
+                    {% endfor %}
+                </ul>
+                {% if layout.footer.links is not empty %}
+                    <nav aria-label="{{ 'footer.links'|site_t }}" data-links>
+                        <ul>
+                            {% for link in layout.footer.links %}
+                                <li><a href="{{ link.url }}"{% if link.url matches '{^https://(www\\.)?instagram\\.com(/|$)}' %} rel="me"{% endif %}>{{ link.title }}</a></li>
+                            {% endfor %}
+                        </ul>
+                    </nav>
+                {% endif %}
+            </div>
+        </div>
         <div class="shop-prerender__base">
             <p>{{ 'footer.copyright'|site_t({year: 'now'|date('Y'), studio: layout.studioName}) }}</p>
             {% if layout.footer.legal is not empty %}

@@ -39,7 +39,7 @@ const draft = computed(() => ({ region: t('draft.region'), title: t('draft.title
             </div>
             <slot />
         </main>
-        <SiteFooter :studio-name="layout.studioName" :intro="layout.intro" :links="layout.footer.links" :legal="layout.footer.legal" :languages="layout.languages" />
+        <SiteFooter :studio-name="layout.studioName" :intro="layout.intro" :links="layout.footer.links" :legal="layout.footer.legal" :navigation="layout.navigation" />
     </div>
 </template>
 

@@ -1,9 +1,21 @@
-{% if data.filters is defined %}
-    <nav class="shop-prerender__filters" aria-label="{{ ('filter.' ~ (data.filters.kind == 'collection' ? 'collections' : 'categories'))|site_t }}" data-filters>
+{% set check %}<svg class="catalogue__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>{% endset %}
+<div class="catalogue__filters" data-filters>
+    <nav aria-label="{{ 'filter.categories'|site_t }}">
         <ul>
-            {% for item in data.filters.items %}
-                <li><a href="{{ item.url }}"{% if item.current %} aria-current="true"{% endif %} data-filter>{% if item.current %}<svg class="shop-prerender__check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>{% endif %}<span data-filter-label>{{ item.label }}</span>{% if item.hidden ?? false %} <span class="shop-prerender__quiet" data-label>{{ 'product.hidden'|site_t }}</span>{% endif %}</a></li>
+            {% for item in data.filters.categories %}
+                <li><a class="shop-prerender__pill shop-prerender__pill--paper" href="{{ item.url }}"{% if item.current %} aria-current="true"{% endif %} data-filter>{% if item.current %}{{ check }}{% endif %}<span data-filter-label>{{ item.label }}</span></a></li>
             {% endfor %}
         </ul>
     </nav>
-{% endif %}
+    {% if data.filters.collections is not empty %}
+        {% set chosen = data.filters.collections|filter(item => item.current)|first %}
+        <details class="catalogue__picker" data-picker>
+            <summary class="shop-prerender__pill shop-prerender__pill--paper{% if chosen.key %} catalogue__chosen{% endif %}"><span class="visually-hidden">{{ 'filter.collections'|site_t }}: </span><span data-picked>{{ chosen.label }}</span><svg class="catalogue__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <ul class="catalogue__options">
+                {% for item in data.filters.collections %}
+                    <li><a href="{{ item.url }}"{% if item.current %} aria-current="true"{% endif %} data-filter><span data-filter-label>{{ item.label }}</span>{% if item.hidden ?? false %} <span class="catalogue__quiet" data-label>{{ 'product.hidden'|site_t }}</span>{% endif %}</a></li>
+                {% endfor %}
+            </ul>
+        </details>
+    {% endif %}
+</div>

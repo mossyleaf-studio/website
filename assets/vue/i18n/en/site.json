@@ -7,6 +7,7 @@
         "breadcrumb": "Breadcrumb"
     },
     "nav": {
+        "shop": "The whole shop",
         "home": "Home",
         "categories": "Categories",
         "collections": "Collections",
@@ -68,6 +69,13 @@
         "unreachable": "Nothing was added: the shop could not be reached. Check your connection, then try again.",
         "tooMany": "Nothing was added: too many requests from this connection. Try again later."
     },
+    "catalogue": {
+        "title": "The whole shop",
+        "crumb": "Shop",
+        "count": "{count} creation | {count} creations",
+        "empty": "Nothing here for now.",
+        "allCollections": "All collections"
+    },
     "filter": {
         "all": "All",
         "collections": "Filter by collection",
@@ -79,9 +87,9 @@
         "noscript": "The basket needs JavaScript to count your items and work out the shipping.",
         "backToShop": "Back to the shop",
         "seeShop": "See the shop",
-        "link": "Cart",
+        "link": "Basket",
         "units": "{count} item | {count} items",
-        "announce": "Your cart now holds {count} item | Your cart now holds {count} items",
+        "announce": "Your basket now holds {count} item | Your basket now holds {count} items",
         "lines": "Products in your basket",
         "each": "{price} each",
         "remove": "Remove",
@@ -152,6 +160,7 @@
         "home": "Back to the home page"
     },
     "footer": {
+        "pages": "Pages",
         "links": "Find the studio",
         "copyright": "© {year} {studio}"
     },
