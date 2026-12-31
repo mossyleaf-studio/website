@@ -1,13 +1,21 @@
 {% import '_markdown.html.twig' as md %}
 <article class="shop-prerender__ticket">
     {% if label is defined %}<p class="shop-prerender__tape">{{ label }}</p>{% endif %}
-    <h2>{{ convention.name }}</h2>
-    <p><time datetime="{{ convention.startsOn }}">{{ convention.startsOn|date_range(convention.endsOn) }}</time></p>
-    <p><strong>{{ convention.place }}</strong></p>
-    {% if convention.note is not empty %}
-        <div class="md" data-note>{{ md.nodes(convention.note) }}</div>
-    {% endif %}
-    {% if convention.url %}
-        <p class="shop-prerender__actions"><a class="shop-prerender__pill shop-prerender__pill--paper" href="{{ convention.url }}" rel="noopener">{{ 'conventions.website'|site_t }}</a></p>
-    {% endif %}
+    <div class="shop-prerender__ticket-body">
+        <h2>{{ convention.name }}</h2>
+        <p class="shop-prerender__ticket-place">{{ convention.place }}</p>
+        {% if convention.note is not empty %}
+            <div class="md" data-note>{{ md.nodes(convention.note) }}</div>
+        {% endif %}
+        {% if convention.url %}
+            <p class="shop-prerender__actions"><a class="shop-prerender__pill shop-prerender__pill--paper" href="{{ convention.url }}" rel="noopener">{{ 'conventions.website'|site_t }}</a></p>
+        {% endif %}
+    </div>
+    {% set stub = convention.startsOn|date_stub(convention.endsOn) %}
+    <time class="shop-prerender__ticket-stub" datetime="{{ convention.startsOn }}">
+        <span aria-hidden="true">{{ stub.days }}</span>
+        <span aria-hidden="true">{{ stub.month }}</span>
+        {% if stub.year %}<span aria-hidden="true">{{ stub.year }}</span>{% endif %}
+        <span class="visually-hidden">{{ convention.startsOn|date_range(convention.endsOn) }}</span>
+    </time>
 </article>

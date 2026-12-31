@@ -155,7 +155,6 @@ html[data-layout="shop"] .shop-prerender :is(h1, h2) {
 html[data-layout="shop"] .shop-prerender__main h1 {
     max-width: 20ch;
     font-size: var(--font-size-title);
-    overflow-wrap: anywhere;
 }
 
 html[data-layout="shop"] .shop-prerender__main h2:not(.md *) {
@@ -197,15 +196,124 @@ html[data-layout="shop"] .shop-prerender__sheet--centred {
 }
 
 html[data-layout="shop"] .shop-prerender__ticket {
+    --stub: 5.75rem;
+    --notch: 1.25rem;
+
     position: relative;
     display: grid;
-    gap: var(--space-2);
-    padding: var(--space-5) var(--space-5) var(--space-5) var(--space-6);
+    grid-template-columns: var(--stub) minmax(0, 1fr);
     background: var(--color-card);
     border: 0.0625rem solid var(--color-edge);
-    border-left: 0.5rem solid var(--color-wash-leaf);
     border-radius: var(--radius-sm);
     box-shadow: var(--shadow-sheet);
+}
+
+html[data-layout="shop"] .shop-prerender__ticket::before,
+html[data-layout="shop"] .shop-prerender__ticket::after {
+    content: '';
+    position: absolute;
+    left: var(--stub);
+    z-index: 1;
+    width: var(--notch);
+    height: var(--notch);
+    background: var(--color-paper);
+    border: 0.0625rem solid var(--color-edge);
+    border-radius: 50%;
+    translate: -50% 0;
+}
+
+html[data-layout="shop"] .shop-prerender__ticket::before {
+    top: calc(var(--notch) / -2 - 0.0625rem);
+    clip-path: inset(50% 0 0 0);
+}
+
+html[data-layout="shop"] .shop-prerender__ticket::after {
+    bottom: calc(var(--notch) / -2 - 0.0625rem);
+    clip-path: inset(0 0 50% 0);
+}
+
+html[data-layout="shop"] .shop-prerender__ticket-stub {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    padding: var(--space-5) var(--space-2);
+    text-align: center;
+    background: var(--color-wash-leaf);
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+
+html[data-layout="shop"] .shop-prerender__ticket-stub > :first-child {
+    font-family: var(--font-display);
+    font-weight: var(--font-display-weight);
+    font-size: var(--font-size-xl);
+    line-height: 1;
+    white-space: nowrap;
+}
+
+html[data-layout="shop"] .shop-prerender__ticket-stub > :nth-child(2) {
+    font-family: var(--font-ui);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+html[data-layout="shop"] .shop-prerender__ticket-stub > :nth-child(3):not(.visually-hidden) {
+    font-size: var(--font-size-xs);
+    line-height: 1.2;
+}
+
+html[data-layout="shop"] .shop-prerender__ticket-body {
+    position: relative;
+    grid-column: 2;
+    grid-row: 1;
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+    padding: var(--space-5);
+}
+
+html[data-layout="shop"] .shop-prerender__ticket-body::before {
+    content: '';
+    position: absolute;
+    inset-block: calc(var(--notch) / 2 + var(--space-1));
+    left: -0.3125rem;
+    width: 0.625rem;
+    background: radial-gradient(circle, var(--color-paper) 0 0.1875rem, var(--color-edge) 0.1875rem 0.25rem, transparent 0.27rem) center top / 0.625rem 0.875rem repeat-y;
+}
+
+html[data-layout="shop"] .shop-prerender__ticket-body h2 {
+    text-wrap: balance;
+}
+
+html[data-layout="shop"] .shop-prerender__ticket-place {
+    font-family: var(--font-ui);
+    font-weight: 600;
+}
+
+html[data-layout="shop"] .shop-prerender__ticket-body .md {
+    max-width: var(--measure);
+}
+
+html[data-layout="shop"] .shop-prerender__ticket-body .shop-prerender__actions {
+    padding-top: var(--space-3);
+}
+
+@media (min-width: 40rem) {
+    html[data-layout="shop"] .shop-prerender__ticket {
+        --stub: 9rem;
+    }
+
+    html[data-layout="shop"] .shop-prerender__ticket-stub > :first-child {
+        font-size: var(--font-size-2xl);
+    }
+
+    html[data-layout="shop"] .shop-prerender__ticket-body {
+        padding: var(--space-6) var(--space-6) var(--space-6) var(--space-7);
+    }
 }
 
 html[data-layout="shop"] .shop-prerender__ticket .shop-prerender__tape {
@@ -372,7 +480,6 @@ html[data-layout="shop"] .shop-prerender__breadcrumb li {
 
 html[data-layout="shop"] .shop-prerender__breadcrumb a {
     min-width: 0;
-    overflow-wrap: anywhere;
     text-underline-offset: 0.25em;
 }
 

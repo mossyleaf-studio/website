@@ -32,7 +32,6 @@ html[data-layout="shop"] .shop-prerender__filters a {
     max-width: 100%;
     min-height: var(--tap);
     padding: 0 var(--space-4);
-    overflow-wrap: anywhere;
     font-family: var(--font-ui);
     font-size: var(--font-size-sm);
     font-weight: 500;

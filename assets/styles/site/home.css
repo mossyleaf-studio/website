@@ -13,7 +13,6 @@ html[data-layout="shop"] .shop-prerender__hero {
 html[data-layout="shop"] .shop-prerender__hero h1 {
     max-width: none;
     line-height: 1.15;
-    overflow-wrap: anywhere;
     text-wrap: balance;
 }
 
@@ -47,7 +46,6 @@ html[data-layout="shop"] .shop-prerender__sheet[data-about] > div {
 html[data-layout="shop"] .shop-prerender__main :is([data-about], [aria-labelledby="collections-title"], [aria-labelledby="categories-title"]) h2 {
     font-size: var(--font-size-section);
     line-height: 1.15;
-    overflow-wrap: anywhere;
 }
 
 html[data-layout="shop"] .shop-prerender__collections {
@@ -86,7 +84,6 @@ html[data-layout="shop"] .shop-prerender__collections a > :first-child {
 html[data-layout="shop"] .shop-prerender__collections a > :nth-child(2) {
     font-size: var(--font-size-lg);
     line-height: 1.2;
-    overflow-wrap: anywhere;
 }
 
 html[data-layout="shop"] .shop-prerender__collections a > :nth-child(n + 3) {
@@ -118,10 +115,6 @@ html[data-layout="shop"] .shop-prerender__pills > li {
     display: flex;
     min-width: 0;
     max-width: 100%;
-}
-
-html[data-layout="shop"] .shop-prerender__pills a {
-    overflow-wrap: anywhere;
 }
 
 html[data-layout="shop"] .shop-prerender__main .shop-prerender__teaser {
