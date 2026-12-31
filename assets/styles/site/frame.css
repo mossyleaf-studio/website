@@ -180,7 +180,7 @@ html[data-layout="shop"] .shop-prerender__menu summary {
     font-size: 1rem;
     font-weight: 500;
     list-style: none;
-    border: var(--border-strong);
+    border: 0;
     border-radius: var(--radius-pill);
     cursor: pointer;
 }
