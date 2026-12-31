@@ -13,13 +13,13 @@
 - `cart-total` Products, Shipping, Total.
 - `cart-empty` "Your cart is empty" and "Back to the shop".
 - `cart-issues` red "Your cart changed" when lines were removed or lowered, also when a raised quantity is not granted (the quantity goes back).
-- `cart-stock-alert` the same red box at the top of any shop page, with "See the cart", when the hour is over and a line could not be reserved again; gone on the next page.
+- `cart-stock-alert` the same red box at the top of any shop page, with "See the basket", when the hour is over and a line could not be reserved again; gone on the next page.
 - `cart-failure` red box with "Try again" when the quote fails or a raised quantity cannot be reserved; grey placeholders while loading.
 - `cart-checkout` "Go to checkout" when the quote is deliverable.
 
 ## How to get to it (user POV)
 
-- Header "Cart", "See the cart" after adding a product, "Back to the cart" from checkout, or `/en/cart` (not indexed).
+- Header "Cart", "See the basket" after adding a product, "Back to the cart" from checkout, or `/en/cart` (not indexed).
 - `cart-checkout` hides when the chosen zone is off or the cart is not deliverable.
 
 ## Driving it with scripts/verify
@@ -33,7 +33,7 @@ Preconditions: shop open or `/beta`; start empty (a fresh `visitor()`).
 - **Stock alert.** two visitors with the two blue `washi-tape-set` (STK-003-B): `page.clock.install()` before the first adds them, `request.post('/_fake/reservations/expire')`, the second adds them, `page.clock.fastForward('01:00:01')`, then any menu link of the first shows `stock-alert` and `cart-count` 0 (`verify spec reservation.spec.js`).
 - **Reserved.** `scripts/verify sql "select sku, quantity, expires_at from shop_reservation"` has one row per line, none after Remove.
 - **Checkout.** `checkout` button opens `/en/checkout`.
-- **Proof.** `shot('02-cart', buyer)` (journey `steps/buy-a-product.mjs` reaches the cart with one line, entry point: "See the cart" after Add to cart); the cart is the browser's storage, so the stored result is the line count and `summary-total` on screen; `scripts/verify sql "select count(*) from shop_order"` stays 0 until payment.
+- **Proof.** `shot('02-cart', buyer)` (journey `steps/buy-a-product.mjs` reaches the cart with one line, entry point: "See the basket" after Add to basket); the cart is the browser's storage, so the stored result is the line count and `summary-total` on screen; `scripts/verify sql "select count(*) from shop_order"` stays 0 until payment.
 
 ## Gotchas
 

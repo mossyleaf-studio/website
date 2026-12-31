@@ -49,22 +49,21 @@ const chosen = defineModel<Value>({ required: true });
     gap: var(--space-2);
     min-height: var(--control-height);
     min-width: var(--tap);
-    padding: 0 var(--space-4);
+    padding: 0 var(--space-5);
     font-family: var(--font-ui);
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size);
     color: var(--color-ink);
-    background: var(--color-card);
+    background: var(--color-paper);
     border: 0.0625rem solid var(--color-ink);
     border-radius: var(--radius-pill);
     cursor: pointer;
 }
 
 .variant-picker__option:hover {
-    background: var(--color-wash-leaf);
+    background: var(--color-hover-paper);
 }
 
 .variant-picker__option--chosen {
-    font-weight: 600;
     background: var(--color-meadow);
 }
 

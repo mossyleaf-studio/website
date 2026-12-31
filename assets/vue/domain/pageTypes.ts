@@ -73,6 +73,15 @@ export interface CatalogueData {
     products: Card[];
 }
 
+export interface ProductFormat {
+    label: string;
+    url: string;
+    price: Cents;
+    priceVaries?: boolean;
+    soldOut: boolean;
+    current: boolean;
+}
+
 export interface ProductData {
     page: 'product';
     title: string;
@@ -86,6 +95,7 @@ export interface ProductData {
     variants: ShopVariant[];
     soldOut: boolean;
     hidden?: boolean;
+    formats?: ProductFormat[];
     related: Card[];
 }
 

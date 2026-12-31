@@ -36,8 +36,10 @@
         "next": "Produits suivants"
     },
     "product": {
-        "format": "Format",
+        "format": "Taille",
         "option": "Variante",
+        "formats": "Format",
+        "outOfStock": "Plus en stock pour le moment.",
         "missing": "Non proposé",
         "soldOut": "Épuisé",
         "inStock": "En stock",
@@ -59,7 +61,7 @@
         "quantityOf": "Quantité de {product}",
         "lessOf": "Un de moins : {product}",
         "moreOf": "Un de plus : {product}",
-        "collection": "Collection :",
+        "collection": "Collection",
         "inCart": "Dans votre panier : {count}",
         "partly": "Stock insuffisant : {count} seul article ajouté à votre panier. | Stock insuffisant : seulement {count} articles ajoutés à votre panier.",
         "gone": "Le stock est épuisé. Rien n’a été ajouté à votre panier.",

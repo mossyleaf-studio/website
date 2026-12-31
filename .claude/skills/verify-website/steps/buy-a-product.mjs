@@ -9,7 +9,7 @@ export default async (h) => {
 
     const buyer = await visitor();
     await buyer.goto('/en/shop/leaf-sticker-pack');
-    await buyer.getByRole('button', { name: 'Add to cart' }).click();
+    await buyer.getByRole('button', { name: 'Add to basket' }).click();
     await expect(buyer.getByTestId('cart-count')).toHaveText('1');
     await buyer.getByTestId('see-cart').click();
     await expect(buyer.getByTestId('cart-line')).toHaveCount(1);

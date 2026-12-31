@@ -261,7 +261,7 @@ export default async ({ expect, page, signIn, visitor, shot, mails, clearMails, 
     });
     await step('public-buy', async () => {
         await buyer.goto('/en/shop/leaf-sticker-pack');
-        await buyer.getByRole('button', { name: 'Add to cart' }).click();
+        await buyer.getByRole('button', { name: 'Add to basket' }).click();
         await expect(t(buyer, 'cart-added')).toBeVisible();
         await t(buyer, 'see-cart').click();
         await expect(t(buyer, 'cart-line')).toHaveCount(1);

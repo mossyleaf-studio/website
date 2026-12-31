@@ -45,7 +45,7 @@ Each feature file starts with an H1 and one paragraph on what the user sees. The
 - [public-frame.md](./public-frame.md): skip link, announcement bar, EN/FR language switch, logo, cart link, header menu with Categories and Collections panels, small-screen Menu button, footer (links, legal links, copyright), progress bar, draft preview banner, closed-shop door, "Page not found".
 - [growing-note.md](./growing-note.md): the note at `/` while the shop is closed, wordmark, featured drawing, note sheet, `/beta/note/` preview.
 - [shop-home.md](./shop-home.md): home page, "Visit the shop", Studio picks, New in the shop, carousel arrows, about sheet, Browse by category tiles, Next convention ticket.
-- [catalogue-and-product.md](./catalogue-and-product.md): category and collection pages, filter chips, product cards, Sold out and Hidden tapes, product page, breadcrumb, gallery, options, stock line, quantity, Add to cart, related products.
+- [catalogue-and-product.md](./catalogue-and-product.md): category and collection pages, filter chips, product cards, Sold out and Hidden tapes, product page, breadcrumb, gallery, options, stock line, quantity, Add to basket, related products.
 - [cart.md](./cart.md): cart page, lines, quantity, Remove, delivery country, shipping and free-shipping hint, total, empty cart, "Your cart changed", stock reserved for an hour, Go to checkout.
 - [buy-a-product.md](./buy-a-product.md): checkout form, terms checkbox, Pay, hosted payment page (Pay, Decline), order status page, tracking number, "Test order" tape, order mails, stock.
 - [public-info-pages.md](./public-info-pages.md): Conventions tickets, About text and gallery, legal pages (Terms of sale, Legal notice, Privacy policy).

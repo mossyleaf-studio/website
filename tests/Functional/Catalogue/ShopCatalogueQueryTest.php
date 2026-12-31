@@ -87,11 +87,11 @@ final class ShopCatalogueQueryTest extends WebTestCase
 
         $fox = $queries->shopProduct('prints-fox', false);
         self::assertNotNull($fox);
-        self::assertSame(['prints-owl', 'prints-fern1', 'prints-fern2', 'prints-fern3', 'prints-fern4'], array_column(self::slugs($queries->related($fox, false)), 0));
+        self::assertSame(['prints-owl', 'prints-fern1', 'prints-fern2', 'prints-fern3', 'prints-fern4'], array_column(self::slugs($queries->neighbours($fox, false)->related), 0));
 
         $moth = $queries->shopProduct('stickers-moth', true);
         self::assertNotNull($moth);
-        self::assertSame([], $queries->related($moth, true));
+        self::assertSame([], $queries->neighbours($moth, true)->related);
     }
 
     public function testOnlyTheCategoriesWithAShownProductAreOffered(): void
