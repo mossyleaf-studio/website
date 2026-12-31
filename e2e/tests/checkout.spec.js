@@ -208,7 +208,8 @@ for (const way of ['Try again', 'a return to the page']) {
     test(`${way} says what it corrected in the cart`, async ({ page }) => {
         await fillCart(page, [...sticker(1), { sku: 'GONE-1', quantity: 1 }]);
         await page.evaluate(() => localStorage.setItem('mossyleaf.reservation', JSON.stringify({ id: 'a'.repeat(32), until: Date.now() + 600000 })));
-        await page.route(QUOTE, (route) => route.fulfill({ status: 500 }), { times: 1 });
+        let quotes = 0;
+        await page.route(QUOTE, (route) => (++quotes === 1 ? route.fulfill({ status: 500 }) : route.continue()));
         await page.goto('/beta/en/checkout');
         const retry = page.getByRole('button', { name: 'Try again' });
         await expect(retry).toBeVisible();
