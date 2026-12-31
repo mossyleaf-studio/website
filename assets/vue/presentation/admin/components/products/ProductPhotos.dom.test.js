@@ -2,14 +2,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createApp, h } from 'vue';
 import { TooltipProvider } from 'reka-ui';
 import ProductPhotos from './ProductPhotos.vue';
-import { i18n } from '../../../../i18n/index.js';
-import { useProductPhotos } from '../../../../application/useProductPhotos.js';
-import { useProducts } from '../../../../application/useProducts.js';
-import { useToast, resetToastsForTests } from '../../../../application/useToast.js';
+import { i18n } from '../../../../i18n/index.ts';
+import { useProductPhotos } from '../../../../application/useProductPhotos.ts';
+import { useProducts } from '../../../../application/useProducts.ts';
+import { useToast, resetToastsForTests } from '../../../../application/useToast.ts';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
-const photo = (id) => ({ id, thumbUrl: `/${id}.png` });
-const product = (ids) => ({ id: 'p', title: 'Card', photos: ids.split('').map(photo) });
+const whole = { reference: 'R', name: 'Card', displayName: 'Card', slug: 'card', titleFr: '', description: '', descriptionFr: '', retired: false, visible: true, picked: true, price: 500, category: {}, variants: [] };
+const product = (ids) => ({ ...whole, id: 'p', title: 'Card', photos: ids.split('').map((id) => ({ id, thumbUrl: `/${id}.png` })) });
 const answer = (data) => new Response(JSON.stringify(data));
 
 async function open() {

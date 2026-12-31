@@ -2,12 +2,12 @@
 import { ChevronDown } from '@lucide/vue';
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { usePlaceOrder } from '../../../application/usePlaceOrder.js';
-import { usePricing } from '../../../application/usePricing.js';
-import { orderPayload } from '../../../domain/checkoutValidation.js';
-import { formatPrice } from '../../../i18n/money.js';
-import { focusAfterRetry } from '../../composables/focusAfterRetry.js';
-import { useCartCorrections } from '../../composables/useCartCorrections.js';
+import { usePlaceOrder } from '../../../application/usePlaceOrder.ts';
+import { usePricing } from '../../../application/usePricing.ts';
+import { orderPayload } from '../../../domain/checkoutValidation.ts';
+import { formatPrice } from '../../../i18n/money.ts';
+import { focusAfterRetry } from '../../composables/focusAfterRetry.ts';
+import { useCartCorrections } from '../../composables/useCartCorrections.ts';
 import CheckoutForm from '../components/orders/CheckoutForm.vue';
 import Notice from '../components/shared/Notice.vue';
 import OrderSummary from '../components/orders/OrderSummary.vue';

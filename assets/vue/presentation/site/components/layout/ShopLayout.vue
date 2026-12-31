@@ -1,7 +1,7 @@
 <script setup>
 import { computed, inject } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { issueNotices } from '../../../../i18n/cartNotices.js';
+import { issueNotices } from '../../../../i18n/cartNotices.ts';
 import AnnouncementBar from './AnnouncementBar.vue';
 import CartLink from './CartLink.vue';
 import DraftBanner from './DraftBanner.vue';

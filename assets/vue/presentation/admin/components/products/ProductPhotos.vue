@@ -1,5 +1,5 @@
 <script setup>
-import { describeError } from '../../../../application/describeError.js';
+import { describeError } from '../../../../application/describeError.ts';
 import { ArrowDown, ArrowUp, GripVertical, Image, ImagePlus, Star, Trash2 } from '@lucide/vue';
 import { nextTick, ref, watch } from 'vue';
 import { VueDraggable } from 'vue-draggable-plus';
@@ -8,9 +8,9 @@ import BaseCard from '../../../ui/BaseCard.vue';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import EmptyState from '../../../ui/EmptyState.vue';
 import IconButton from '../../../ui/IconButton.vue';
-import { useToast } from '../../../../application/useToast.js';
-import { ignoreUnavailable } from '../../../composables/unavailableClick.js';
-import { useProductPhotos } from '../../../../application/useProductPhotos.js';
+import { useToast } from '../../../../application/useToast.ts';
+import { ignoreUnavailable } from '../../../composables/unavailableClick.ts';
+import { useProductPhotos } from '../../../../application/useProductPhotos.ts';
 
 const props = defineProps({
     product: { type: Object, required: true },

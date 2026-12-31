@@ -1,5 +1,5 @@
 <script setup>
-import { describeError } from '../../../../application/describeError.js';
+import { describeError } from '../../../../application/describeError.ts';
 import { PackageCheck, RefreshCw } from '@lucide/vue';
 import { computed, ref, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -9,12 +9,12 @@ import BaseModal from '../../../ui/BaseModal.vue';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import FormActions from '../../../ui/FormActions.vue';
 import FormField from '../../../ui/FormField.vue';
-import { ApiError } from '../../../../domain/apiError.js';
-import { useFormDirty } from '../../../../application/useFormDirty.js';
-import { useToast } from '../../../../application/useToast.js';
-import { LIMITS } from '../../../../domain/limits.js';
-import { actionsFor } from '../../../../domain/orders.js';
-import { useOrders } from '../../../../application/useOrders.js';
+import { ApiError } from '../../../../domain/apiError.ts';
+import { useFormDirty } from '../../../../application/useFormDirty.ts';
+import { useToast } from '../../../../application/useToast.ts';
+import { LIMITS } from '../../../../domain/limits.ts';
+import { actionsFor } from '../../../../domain/orders.ts';
+import { useOrders } from '../../../../application/useOrders.ts';
 
 const props = defineProps({
     order: { type: Object, required: true },

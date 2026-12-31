@@ -5,10 +5,10 @@ import { useI18n } from 'vue-i18n';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import BaseCard from '../../../ui/BaseCard.vue';
 import FormSection from '../../../ui/FormSection.vue';
-import { useToast } from '../../../../application/useToast.js';
-import { ignoreUnavailable } from '../../../composables/unavailableClick.js';
-import { usePreview } from '../../../../application/usePublication.js';
-import { useTexts } from '../../../../application/useTexts.js';
+import { useToast } from '../../../../application/useToast.ts';
+import { ignoreUnavailable } from '../../../composables/unavailableClick.ts';
+import { usePreview } from '../../../../application/usePublication.ts';
+import { useTexts } from '../../../../application/useTexts.ts';
 
 defineProps({
     logo: { type: Object, default: null },

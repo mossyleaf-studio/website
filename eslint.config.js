@@ -1,6 +1,7 @@
 import js from '@eslint/js';
 import pluginVue from 'eslint-plugin-vue';
 import globals from 'globals';
+import tseslint from 'typescript-eslint';
 
 const networkGlobals = ['fetch', 'XMLHttpRequest'].map((name) => ({ name, message: 'Only infrastructure/ sends requests: go through useApi() in the admin and infrastructure/http.js in the shop.' }));
 const storageGlobals = ['localStorage', 'sessionStorage'].map((name) => ({ name, message: 'Only infrastructure/ touches browser storage: go through infrastructure/storage.js.' }));
@@ -22,7 +23,7 @@ const folder = (name) => ({ regex: `(^|/)${name}/`, message: `Nothing here impor
 const directions = {
     ...Object.fromEntries(['infrastructure', 'application', 'presentation', 'i18n', 'admin', 'site'].map((name) => [name, folder(name)])),
     outside: { regex: '^(?!\\./)', message: 'domain/ imports domain/ only.' },
-    adminClient: { regex: '(^|/)(useApi|responseCache)\\.js$', message: 'The shop sends its requests through infrastructure/http.js, never through the admin client.' },
+    adminClient: { regex: '(^|/)(useApi|responseCache)\\.(js|ts)$', message: 'The shop sends its requests through infrastructure/http.js, never through the admin client.' },
 };
 
 const zones = {
@@ -50,14 +51,27 @@ function imports(names, guards = [membersGuard]) {
 }
 
 const zoneBlocks = Object.entries(zones).map(([zone, names]) => ({
-    files: [`${zone}/**/*.{js,vue}`],
-    ignores: ['**/*.test.js'],
+    files: [`${zone}/**/*.{js,ts,vue}`],
+    ignores: ['**/*.test.{js,ts}'],
     rules: imports(names),
 }));
 
 const zoneOf = (file) => Object.keys(zones).filter((name) => file.startsWith(`${name}/`)).sort((a, b) => b.length - a.length)[0];
 
 const wideBlocks = Object.keys(wideComposables).map((file) => ({ files: [file], rules: imports(zones[zoneOf(file)], []) }));
+
+const strictTypedRules = Object.assign({}, ...tseslint.configs.strictTypeChecked.map(({ name, rules }) => (name === 'typescript-eslint/eslint-recommended'
+    ? Object.fromEntries(Object.entries(rules).filter(([, level]) => level !== 'off'))
+    : rules)));
+
+const doubleAssertion = {
+    create: (context) => ({
+        ':matches(TSAsExpression, TSTypeAssertion) > :matches(TSAsExpression, TSTypeAssertion)[typeAnnotation.type="TSUnknownKeyword"]': (node) => context.report({
+            node,
+            message: 'Never go through unknown to force a type: check the value with a guard (infrastructure/payloadGuards.ts) or fix the type.',
+        }),
+    }),
+};
 
 const inputLike = '^(input|select|textarea|Base(Select|MoneyField|Checkbox|Switch)|LocalizedField|RichTextField)$';
 const indexKeyedRow = "VElement:has(> VStartTag:has(VAttribute[key.name.name='for']):has(VAttribute[key.argument.name='key'][value.expression.name=/^(index|i|idx)$/]))";
@@ -67,7 +81,7 @@ export default [
     js.configs.recommended,
     ...pluginVue.configs['flat/recommended'],
     {
-        files: ['assets/**/*.{js,vue}', 'vite.config.js'],
+        files: ['assets/**/*.{js,ts,vue}', 'vite.config.js'],
         languageOptions: { globals: { ...globals.browser, ...globals.node } },
         rules: {
             'no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_', ignoreRestSiblings: true }],
@@ -91,14 +105,31 @@ export default [
             'no-restricted-globals': ['error', { globals: [...networkGlobals, ...storageGlobals], checkGlobalObject: true }],
         },
     },
+    {
+        files: ['assets/**/*.ts'],
+        languageOptions: { parser: tseslint.parser, parserOptions: { project: './eslint.tsconfig.json', tsconfigRootDir: import.meta.dirname, extraFileExtensions: ['.vue'] } },
+        plugins: { '@typescript-eslint': tseslint.plugin, app: { rules: { 'no-double-assertion': doubleAssertion } } },
+        rules: {
+            ...strictTypedRules,
+            'app/no-double-assertion': 'error',
+            'no-undef': 'off',
+            'no-unused-vars': 'off',
+            'no-redeclare': 'off',
+            '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_', ignoreRestSiblings: true }],
+            '@typescript-eslint/ban-ts-comment': ['error', { 'ts-expect-error': true, 'ts-ignore': true, 'ts-nocheck': true, 'ts-check': false }],
+            '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
+            '@typescript-eslint/no-confusing-void-expression': ['error', { ignoreArrowShorthand: true }],
+            '@typescript-eslint/no-unnecessary-type-parameters': 'off',
+        },
+    },
     ...zoneBlocks,
     ...wideBlocks,
     {
-        files: ['assets/vue/infrastructure/**/*.js'],
+        files: ['assets/vue/infrastructure/**/*.{js,ts}'],
         rules: { 'no-restricted-globals': 'off' },
     },
     {
-        files: ['assets/**/*.test.js'],
+        files: ['assets/**/*.test.{js,ts}'],
         rules: { 'vue/one-component-per-file': 'off', 'no-restricted-globals': 'off' },
     },
     {

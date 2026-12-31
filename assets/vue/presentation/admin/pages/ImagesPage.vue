@@ -1,5 +1,5 @@
 <script setup>
-import { describeError } from '../../../application/describeError.js';
+import { describeError } from '../../../application/describeError.ts';
 import { CircleAlert, Image, ImagePlus } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import { VueDraggable } from 'vue-draggable-plus';
@@ -8,18 +8,18 @@ import BaseButton from '../../ui/BaseButton.vue';
 import BaseCard from '../../ui/BaseCard.vue';
 import EmptyState from '../../ui/EmptyState.vue';
 import PageHeader from '../../ui/PageHeader.vue';
-import { reducedMotion } from '../../composables/slide.js';
-import { useDeletion } from '../../../application/useDeletion.js';
-import { useLoad } from '../../../application/useLoad.js';
-import { useRowMotion } from '../../composables/useRowMotion.js';
-import { useToast } from '../../../application/useToast.js';
-import { ignoreUnavailable } from '../../composables/unavailableClick.js';
+import { reducedMotion } from '../../composables/slide.ts';
+import { useDeletion } from '../../../application/useDeletion.ts';
+import { useLoad } from '../../../application/useLoad.ts';
+import { useRowMotion } from '../../composables/useRowMotion.ts';
+import { useToast } from '../../../application/useToast.ts';
+import { ignoreUnavailable } from '../../composables/unavailableClick.ts';
 import ArtworkCard from '../components/content/ArtworkCard.vue';
 import BulkBar from '../components/shared/BulkBar.vue';
 import SelectCheck from '../components/shared/SelectCheck.vue';
-import { useArtworks } from '../../../application/useArtworks.js';
-import { useReorder } from '../../composables/useReorder.js';
-import { useSelection } from '../../composables/useSelection.js';
+import { useArtworks } from '../../../application/useArtworks.ts';
+import { useReorder } from '../../composables/useReorder.ts';
+import { useSelection } from '../../composables/useSelection.ts';
 
 const { t } = useI18n();
 const toast = useToast();

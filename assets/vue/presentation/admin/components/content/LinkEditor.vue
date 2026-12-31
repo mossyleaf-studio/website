@@ -1,5 +1,5 @@
 <script setup>
-import { describeError } from '../../../../application/describeError.js';
+import { describeError } from '../../../../application/describeError.ts';
 import { RadioGroupItem, RadioGroupRoot } from 'reka-ui';
 import { reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -8,11 +8,11 @@ import BaseModal from '../../../ui/BaseModal.vue';
 import FormActions from '../../../ui/FormActions.vue';
 import FormField from '../../../ui/FormField.vue';
 import LocalizedField from '../../../ui/LocalizedField.vue';
-import { ApiError } from '../../../../domain/apiError.js';
-import { useFormDirty } from '../../../../application/useFormDirty.js';
-import { useToast } from '../../../../application/useToast.js';
-import { LIMITS } from '../../../../domain/limits.js';
-import { useLinks } from '../../../../application/useLinks.js';
+import { ApiError } from '../../../../domain/apiError.ts';
+import { useFormDirty } from '../../../../application/useFormDirty.ts';
+import { useToast } from '../../../../application/useToast.ts';
+import { LIMITS } from '../../../../domain/limits.ts';
+import { useLinks } from '../../../../application/useLinks.ts';
 
 const props = defineProps({
     link: { type: Object, default: null },

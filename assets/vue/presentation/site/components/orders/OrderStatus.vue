@@ -1,8 +1,8 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { formatPrice } from '../../../../i18n/money.js';
-import { statusView, trackingOf } from '../../../../domain/orderStatus.js';
+import { formatPrice } from '../../../../i18n/money.ts';
+import { statusView, trackingOf } from '../../../../domain/orderStatus.ts';
 import PaperSheet from '../shared/PaperSheet.vue';
 import PillButton from '../shared/PillButton.vue';
 import SummaryLines from './SummaryLines.vue';

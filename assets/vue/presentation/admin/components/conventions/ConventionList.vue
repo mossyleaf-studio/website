@@ -7,7 +7,7 @@ import BaseSwitch from '../../../ui/BaseSwitch.vue';
 import DataTable from '../../../ui/DataTable.vue';
 import RowActions from '../../../ui/RowActions.vue';
 import StatusBadge from '../../../ui/StatusBadge.vue';
-import { dateFormat } from '../../../../i18n/locale.js';
+import { dateFormat } from '../../../../i18n/locale.ts';
 import SelectCheck from '../shared/SelectCheck.vue';
 
 const props = defineProps({

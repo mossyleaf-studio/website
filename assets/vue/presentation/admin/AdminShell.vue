@@ -7,7 +7,7 @@ import { useI18n } from 'vue-i18n';
 import ToastHost from '../ui/ToastHost.vue';
 import AccountMenu from './components/layout/AccountMenu.vue';
 import PublishBar from './components/publication/PublishBar.vue';
-import { intlLocale } from '../../i18n/locale.js';
+import { intlLocale } from '../../i18n/locale.ts';
 
 const { t } = useI18n();
 

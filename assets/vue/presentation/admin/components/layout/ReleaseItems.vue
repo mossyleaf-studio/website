@@ -1,6 +1,6 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
-import { pullRequestUrl } from '../../../../domain/changelog.js';
+import { pullRequestUrl } from '../../../../domain/changelog.ts';
 
 defineProps({
     items: { type: Array, required: true },

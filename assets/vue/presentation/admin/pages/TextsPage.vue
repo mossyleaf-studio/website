@@ -9,10 +9,10 @@ import PageHeader from '../../ui/PageHeader.vue';
 import FontSection from '../components/content/FontSection.vue';
 import LogoSection from '../components/content/LogoSection.vue';
 import TextSection from '../components/content/TextSection.vue';
-import { LIMITS } from '../../../domain/limits.js';
-import { useLoad } from '../../../application/useLoad.js';
-import { usePreview } from '../../../application/usePublication.js';
-import { useTexts } from '../../../application/useTexts.js';
+import { LIMITS } from '../../../domain/limits.ts';
+import { useLoad } from '../../../application/useLoad.ts';
+import { usePreview } from '../../../application/usePublication.ts';
+import { useTexts } from '../../../application/useTexts.ts';
 
 const { t } = useI18n();
 const { texts, load } = useTexts();

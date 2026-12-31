@@ -1,7 +1,7 @@
 <script setup>
 import { ChevronLeft, ChevronRight } from '@lucide/vue';
 import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue';
-import { carouselState } from '../../../composables/carousel.js';
+import { carouselState } from '../../../composables/carousel.ts';
 import ProductCard from './ProductCard.vue';
 
 const props = defineProps({

@@ -1,6 +1,6 @@
 <script setup>
 import { inject } from 'vue';
-import { useFollowOrder } from '../../../application/useFollowOrder.js';
+import { useFollowOrder } from '../../../application/useFollowOrder.ts';
 import OrderStatus from '../components/orders/OrderStatus.vue';
 
 const props = defineProps({

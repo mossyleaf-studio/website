@@ -1,6 +1,6 @@
 <script setup>
 import { Minus, Plus } from '@lucide/vue';
-import { boundedQuantity } from '../../../../domain/buying.js';
+import { boundedQuantity } from '../../../../domain/buying.ts';
 
 const props = defineProps({
     max: { type: Number, required: true },

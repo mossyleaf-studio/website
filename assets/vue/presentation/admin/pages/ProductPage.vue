@@ -1,5 +1,5 @@
 <script setup>
-import { describeError } from '../../../application/describeError.js';
+import { describeError } from '../../../application/describeError.ts';
 import { ArrowLeft, CircleAlert, ExternalLink, PackageX } from '@lucide/vue';
 import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -14,18 +14,18 @@ import FormSection from '../../ui/FormSection.vue';
 import LocalizedField from '../../ui/LocalizedField.vue';
 import PageHeader from '../../ui/PageHeader.vue';
 import StatusBadge from '../../ui/StatusBadge.vue';
-import { ApiError } from '../../../domain/apiError.js';
-import { keepTyped } from '../../../domain/keepTyped.js';
-import { useSavedTick } from '../../composables/useSavedTick.js';
-import { useLoad } from '../../../application/useLoad.js';
-import { useFormDirty } from '../../../application/useFormDirty.js';
-import { useToast } from '../../../application/useToast.js';
-import { intlLocale } from '../../../i18n/locale.js';
+import { ApiError } from '../../../domain/apiError.ts';
+import { keepTyped } from '../../../domain/keepTyped.ts';
+import { useSavedTick } from '../../composables/useSavedTick.ts';
+import { useLoad } from '../../../application/useLoad.ts';
+import { useFormDirty } from '../../../application/useFormDirty.ts';
+import { useToast } from '../../../application/useToast.ts';
+import { intlLocale } from '../../../i18n/locale.ts';
 import ProductPhotos from '../components/products/ProductPhotos.vue';
-import { LIMITS } from '../../../domain/limits.js';
-import { formatPrice } from '../../../i18n/money.js';
-import { pickState } from '../../../domain/products.js';
-import { useProducts } from '../../../application/useProducts.js';
+import { LIMITS } from '../../../domain/limits.ts';
+import { formatPrice } from '../../../i18n/money.ts';
+import { pickState } from '../../../domain/products.ts';
+import { useProducts } from '../../../application/useProducts.ts';
 
 const props = defineProps({
     id: { type: String, required: true },

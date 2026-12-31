@@ -25,7 +25,7 @@ Left to CI: every other browser spec (also when `src/`, `config/`, `fixtures/`, 
 
 ## Size limits
 
-`make rules` holds `src/` to 300 lines a file, 120 an Application `*Handler.php`, 7 parameters a method (for a constructor, 7 injected services) and 5 public methods an Application class that is not a handler (`__construct` and `__invoke` aside). In `assets/` a `.vue` file holds 250 lines and a `.js` file 150, tests included. `tests/` has no size limit here: `bin/rules_local.py` replaces the shared `file-size` rule to leave it out. What is over is frozen at its value in `rules.json`: `fileLimits` (path), `paramLimits` (`path::method`), `publicMethodLimits` (path, `{"max": n}`). Never raise or add an entry, split instead. When the value drops, or the file or method is gone, the rule fails until the entry is lowered or removed (removed once within the limit).
+`make rules` holds `src/` to 300 lines a file, 120 an Application `*Handler.php`, 7 parameters a method (for a constructor, 7 injected services) and 5 public methods an Application class that is not a handler (`__construct` and `__invoke` aside). In `assets/` a `.vue` file holds 250 lines and a `.js` or `.ts` file 150, tests included. `tests/` has no size limit here: `bin/rules_local.py` replaces the shared `file-size` rule to leave it out. What is over is frozen at its value in `rules.json`: `fileLimits` (path), `paramLimits` (`path::method`), `publicMethodLimits` (path, `{"max": n}`). Never raise or add an entry, split instead. When the value drops, or the file or method is gone, the rule fails until the entry is lowered or removed (removed once within the limit).
 
 ## PHPUnit in parallel
 
@@ -36,6 +36,8 @@ Left to CI: every other browser spec (also when `src/`, `config/`, `fixtures/`, 
 Every pull request mutates the lines of `src` it adds or changes (`Exception` folders excluded) with Infection, against all PHPUnit tests but `timing`. `make gate` does it on the coverage of its own PHPUnit run; `make mutation-changed` does it alone, `FILES="src/Sales/Domain"` keeps only these files or folders. A new file must be known to git first (`git add`). `bin/mutation` then fails on a changed line no test runs, on a mutant its tests let through, and on one that timed out twice, each named with its diff. Add the missing assertion or write the line more simply. A mutant no test could see is accepted with its reason in `mutationEscapes` of `rules.json` (file, then the key the log prints), an endless loop in `mutationTimeouts` (file, then mutator).
 
 ## ESLint
+
+`make lint-js` runs ESLint, then `vue-tsc --noEmit` with the flags of `tsconfig.json`; on `.ts` files ESLint also applies the strict typed rules (no `any`, `!`, `as unknown as`, `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`).
 
 `make lint-js` (`eslint.config.js`) reads `assets/`, `e2e/` and `vite.config.js`. Beyond the recommended rules: only `infrastructure/` sends requests and touches browser storage, imports follow the [layers](frontend.md#layers), the shop never imports the admin client, an awaited `get()` is never written to a ref, and a row with inputs never has its index as `:key`.
 

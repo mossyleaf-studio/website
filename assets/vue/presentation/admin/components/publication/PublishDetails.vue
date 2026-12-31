@@ -2,8 +2,8 @@
 import { useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseModal from '../../../ui/BaseModal.vue';
-import { noteMessage, publishingMessage, stateOf } from '../../../../domain/publication.js';
-import { dateFormat } from '../../../../i18n/locale.js';
+import { noteMessage, publishingMessage, stateOf } from '../../../../domain/publication.ts';
+import { dateFormat } from '../../../../i18n/locale.ts';
 import OpeningList from './OpeningList.vue';
 
 defineProps({

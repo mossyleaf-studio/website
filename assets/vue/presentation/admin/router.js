@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import { anyFormDirty } from '../../application/useFormDirty.js';
-import { t } from '../../i18n/index.js';
+import { anyFormDirty } from '../../application/useFormDirty.ts';
+import { t } from '../../i18n/index.ts';
 import ImagesPage from './pages/ImagesPage.vue';
 import LinksPage from './pages/LinksPage.vue';
 import NotFoundPage from './pages/NotFoundPage.vue';

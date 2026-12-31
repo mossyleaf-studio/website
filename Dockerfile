@@ -23,7 +23,7 @@ FROM node:22-alpine AS assets
 WORKDIR /app
 COPY package.json package-lock.json .npmrc ./
 RUN npm ci --no-audit --no-fund
-COPY vite.config.js ./
+COPY vite.config.js tsconfig.json ./
 COPY assets assets
 COPY public public
 RUN npm run build

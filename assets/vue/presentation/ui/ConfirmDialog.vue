@@ -11,7 +11,7 @@ import {
 } from 'reka-ui';
 import { nextTick, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { holdFocus } from '../composables/holdFocus.js';
+import { holdFocus } from '../composables/holdFocus.ts';
 import BaseButton from './BaseButton.vue';
 
 const { t } = useI18n();

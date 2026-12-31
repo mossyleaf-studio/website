@@ -1,5 +1,5 @@
 <script setup>
-import { describeError } from '../../../../application/describeError.js';
+import { describeError } from '../../../../application/describeError.ts';
 import { computed, defineAsyncComponent, nextTick, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
@@ -7,12 +7,12 @@ import BaseCard from '../../../ui/BaseCard.vue';
 import FormSection from '../../../ui/FormSection.vue';
 import FormField from '../../../ui/FormField.vue';
 import LocalizedField from '../../../ui/LocalizedField.vue';
-import { ApiError } from '../../../../domain/apiError.js';
-import { keepTyped } from '../../../../domain/keepTyped.js';
-import { useSavedTick } from '../../../composables/useSavedTick.js';
-import { useFormDirty } from '../../../../application/useFormDirty.js';
-import { useToast } from '../../../../application/useToast.js';
-import { useTexts } from '../../../../application/useTexts.js';
+import { ApiError } from '../../../../domain/apiError.ts';
+import { keepTyped } from '../../../../domain/keepTyped.ts';
+import { useSavedTick } from '../../../composables/useSavedTick.ts';
+import { useFormDirty } from '../../../../application/useFormDirty.ts';
+import { useToast } from '../../../../application/useToast.ts';
+import { useTexts } from '../../../../application/useTexts.ts';
 
 const props = defineProps({
     title: { type: String, required: true },
