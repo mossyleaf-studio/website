@@ -12,18 +12,18 @@ use App\Sales\Application\PlaceOrder\PlaceOrderHandler;
 use App\Sales\Domain\Delivery;
 use App\Shared\Domain\Locale;
 use App\Tests\Functional\Sales\ShopsOnline;
+use App\Tests\Support\CountsStatements;
 use App\Tests\Support\FakeSumUp;
 use App\Tests\Support\Json;
-use Doctrine\Bundle\DoctrineBundle\DataCollector\DoctrineDataCollector;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use Symfony\Component\HttpKernel\Profiler\Profile;
 
 final class OrdersApiTest extends WebTestCase
 {
+    use CountsStatements;
     use ClockSensitiveTrait;
     use ShopsOnline;
 
@@ -257,12 +257,8 @@ final class OrdersApiTest extends WebTestCase
         self::getContainer()->get(EntityManagerInterface::class)->clear();
         $client->enableProfiler();
         self::orders($client);
-        $profile = $client->getProfile();
-        self::assertInstanceOf(Profile::class, $profile);
-        $database = $profile->getCollector('db');
-        self::assertInstanceOf(DoctrineDataCollector::class, $database);
 
-        return $database->getQueryCount();
+        return self::recordedStatements($client);
     }
 
     /** @param array{token: string, paymentId: string} $placed */

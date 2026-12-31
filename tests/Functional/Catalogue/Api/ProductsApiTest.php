@@ -9,18 +9,18 @@ use App\Catalogue\Application\ReplaceCatalogue\PushedProduct;
 use App\Catalogue\Application\ReplaceCatalogue\PushedVariant;
 use App\Catalogue\Application\ReplaceCatalogue\ReplaceCatalogue;
 use App\Catalogue\Application\ReplaceCatalogue\ReplaceCatalogueHandler;
+use App\Tests\Support\CountsStatements;
 use App\Tests\Support\Json;
 use App\Tests\Support\SharedFiles;
 use App\Tests\Support\SignsInClient;
-use Doctrine\Bundle\DoctrineBundle\DataCollector\DoctrineDataCollector;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Symfony\Component\HttpKernel\Profiler\Profile;
 use Symfony\Component\Uid\Ulid;
 
 final class ProductsApiTest extends WebTestCase
 {
+    use CountsStatements;
     use SignsInClient;
 
     private const string FOX = '01JD3K7Q0000000000000000F0';
@@ -316,12 +316,8 @@ final class ProductsApiTest extends WebTestCase
         $client->enableProfiler();
         $client->jsonRequest('GET', '/api/admin/products');
         self::assertResponseIsSuccessful();
-        $profile = $client->getProfile();
-        self::assertInstanceOf(Profile::class, $profile);
-        $collector = $profile->getCollector('db');
-        self::assertInstanceOf(DoctrineDataCollector::class, $collector);
 
-        return $collector->getQueryCount();
+        return self::recordedStatements($client);
     }
 
     /**

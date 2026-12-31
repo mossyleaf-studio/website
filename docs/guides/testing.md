@@ -4,11 +4,24 @@ Read it before touching a check, the gate, the mutation run, the profiler or the
 
 ## While you code: `make check`
 
-`bin/check.py` (tested by `tests/test_check.py`) looks only at what the branch changed since `origin/main`, uncommitted and new files included. PHP-CS-Fixer and ESLint fix the changed files in place, then the house rules and Deptrac run; when one is red, the slower steps wait. Then PHPStan reads the changed PHP files, PHPUnit runs the changed tests and those named after or importing a changed class, and Vitest the tests related to the changed modules. `BASE=<commit>` compares with another commit, `TESTS="tests/Functional/Sales"` adds PHPUnit files or folders.
+`bin/check.py` (shared by the toolchain and tested there) looks only at what the branch changed since `origin/main`, uncommitted and new files included. PHP-CS-Fixer and ESLint fix the changed files in place, then the house rules and Deptrac run; when one is red, the slower steps wait. Then PHPStan reads the changed PHP files, PHPUnit runs the changed tests and those named after or importing a changed class (the databases of the parallel processes are migrated first), and Vitest the tests related to the changed modules. `BASE=<commit>` compares with another commit, `TESTS="tests/Functional/Sales"` adds PHPUnit files or folders.
 
 ## Before the pull request: `make gate`
 
-`bin/gate.py` (tested by `tests/test_gate.py`) runs what the CI of the pull request will run for the changed files, picked with the same map (`READS` in `bin/ci_plan.py`, plus `ci` in `rules.json`); a file no tool is known to read runs everything. It installs the dependencies and starts the stack itself. `var/check/passed.json` keeps, for each step that passed, a hash of the files it reads, the Docker image and the day: the next gate runs only the steps whose hash changed. Nothing is kept from a failed step, or from a gate during which a file changed; delete that file to run everything. Each step has its whole output in `var/check/<step>.log`. `make qa` still runs every check and e2e, whatever changed.
+`bin/gate.py` (shared by the toolchain and tested there; this app's settings are the `gate` key of `rules.json`, checked by `tests/test_gate.py`) checks what the branch changed, on a copy of the checkout (files known to git or not ignored, in the `app_source` volume, `bin/qa-source`), in a Compose stack of its own (project `<folder>-<checksum>-gate`, random ports, `fsync` off, a new database, stopped at the end): the dev stack and its database are not touched. First it fixes the style of the changed files in the checkout: commit what it rewrote. Then:
+
+- always: `make rules`.
+- a PHP file or its tool settings changed: Deptrac and PHPStan on the whole project.
+- a file of `assets/` changed: the Vitest tests related to it.
+- PHPUnit (`APP_DEBUG=0`, `timing` excepted) on the changed tests, those that import a changed class of `src` or are named after it, the folders of `tests/Unit` and `tests/Functional` named after its context, and the paths `gate.testedBy` adds for that context. `templates/` or `translations/` run `tests/Functional`; a changed PHP file of `tests/` that is not a test runs all of `tests/`.
+- a class of `src` changed or deleted: CRAP ≤ 10 and `classCrap` on those classes, and the mutants of the changed lines.
+- a lock file changed: the audit.
+- browser: the specs the branch added or changed, `layout.spec.js` when `assets/` or `templates/` changed, and the specs that use a changed `e2e/tests/support/` file.
+- a steps file of `verify-website` added or changed: it is replayed from fresh fixtures (`verify journeys`), on a stack of its own, on the checkout; a changed helper of `steps/support/` replays the journeys that import it.
+
+Left to CI: every other browser spec (also when `src/`, `config/`, `fixtures/`, `.env.test` or a shared file of `e2e/` changed); PHPUnit when only `config/`, `migrations/`, `fixtures/`, `docker/`, `composer.lock`, `.env*`, `phpunit.dist.xml`, `assets/vue/i18n/` or `tests/Fixtures/` changed, and `MutationCheckTest` when only `bin/mutation` changed; PHP-CS-Fixer, ESLint and Vitest on the whole project, ESLint on `vite.config.js`; everything on a file no tool is known to read.
+
+`var/check/passed.json` keeps, for each step that passed, a hash of the files it reads, the Docker image and the day: the next gate runs only the steps whose hash changed. Nothing is kept from a failed step, or from a gate during which a file changed; delete that file to run everything. When the browser step ends with 1 to 5 failed tests, the gate runs those again alone, once. Each step has its whole output in `var/check/<step>.log`. `make qa` still runs every check and e2e, whatever changed.
 
 ## Size limits
 

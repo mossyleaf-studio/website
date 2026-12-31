@@ -10,6 +10,7 @@ use App\Catalogue\Application\ReplaceCatalogue\PushedProduct;
 use App\Identity\Infrastructure\Security\SecurityUser;
 use App\Tests\Functional\Catalogue\PushesCatalogue;
 use App\Tests\Functional\Content\OpensTheShop;
+use App\Tests\Support\CountsStatements;
 use App\Tests\Support\Json;
 use App\Tests\Support\SharedFiles;
 use App\Tests\Support\SignsInClient;
@@ -21,6 +22,7 @@ use Symfony\Component\HttpKernel\Profiler\Profile;
 
 final class ShopCollectionPagesTest extends WebTestCase
 {
+    use CountsStatements;
     use OpensTheShop;
     use PushesCatalogue;
     use SignsInClient;
@@ -388,6 +390,7 @@ final class ShopCollectionPagesTest extends WebTestCase
                 $sql .= "\n".Json::string($query, 'sql');
             }
         }
+        self::assertNotSame('', $sql, 'no statement was recorded');
         self::assertStringNotContainsString('.stock AS ', $sql);
         self::assertStringNotContainsString('product_photo', $sql);
     }
@@ -410,12 +413,8 @@ final class ShopCollectionPagesTest extends WebTestCase
         $client->enableProfiler();
         $client->request('GET', $url);
         self::assertResponseIsSuccessful($url);
-        $profile = $client->getProfile();
-        self::assertInstanceOf(Profile::class, $profile);
-        $collector = $profile->getCollector('db');
-        self::assertInstanceOf(DoctrineDataCollector::class, $collector);
 
-        return $collector->getQueryCount();
+        return self::recordedStatements($client);
     }
 
     /** @return array<string, string> */
