@@ -1,0 +1,62 @@
+html[data-layout="shop"] .shop-prerender__body {
+    display: grid;
+    gap: var(--space-6);
+    align-items: center;
+}
+
+html[data-layout="shop"] .shop-prerender__body [data-paragraphs] {
+    max-width: var(--measure);
+}
+
+html[data-layout="shop"] .shop-prerender__gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: var(--grid-gap);
+    margin-top: var(--space-4);
+}
+
+html[data-layout="shop"] .shop-prerender__gallery img {
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: var(--radius-photo);
+}
+
+html[data-layout="shop"] .shop-prerender__conventions {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 34rem), 1fr));
+    gap: var(--space-7) var(--grid-gap);
+}
+
+html[data-layout="shop"] .shop-prerender__legal {
+    justify-self: center;
+    gap: var(--space-5);
+}
+
+html[data-layout="shop"] .shop-prerender__legal h1 {
+    overflow-wrap: anywhere;
+    text-transform: uppercase;
+    font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
+}
+
+@media (min-width: 56rem) {
+    html[data-layout="shop"] .shop-prerender__body {
+        grid-template-columns: minmax(0, 38rem) minmax(0, 1fr);
+        align-items: start;
+    }
+}
+
+html[data-layout="shop"] .shop-prerender__links {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: var(--grid-gap);
+}
+
+html[data-layout="shop"] .shop-prerender__links li {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-5);
+    background: var(--color-card);
+    border: 0.0625rem solid var(--color-edge);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-sheet);
+}
