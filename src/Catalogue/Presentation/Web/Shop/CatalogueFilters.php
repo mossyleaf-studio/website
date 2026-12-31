@@ -39,7 +39,7 @@ final readonly class CatalogueFilters
         $chosenCollection = self::chosen($collections, $collection);
         $names = array_map(
             static fn (ShopCategoryView|ShopCollectionView $chosen): string => $chosen->label->in($locale),
-            array_values(array_filter([$chosenCategory, $chosenCollection])),
+            array_filter([$chosenCategory, $chosenCollection]),
         );
         $shown = array_values(array_filter($products, static fn (ShopProductView $product): bool => (null === $chosenCategory || $product->category->key === $chosenCategory->key)
             && (null === $chosenCollection || $product->collection?->key === $chosenCollection->key)));
