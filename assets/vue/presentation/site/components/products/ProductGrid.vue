@@ -1,10 +1,8 @@
-<script setup>
+<script setup lang="ts">
+import type { Card } from '../../../../domain/pageTypes.ts';
 import ProductCard from './ProductCard.vue';
 
-defineProps({
-    products: { type: Array, required: true },
-    eager: { type: Boolean, default: false },
-});
+withDefaults(defineProps<{ products: Card[]; eager?: boolean }>(), { eager: false });
 </script>
 
 <template>

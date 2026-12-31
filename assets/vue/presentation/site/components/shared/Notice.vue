@@ -1,11 +1,8 @@
-<script setup>
+<script setup lang="ts">
 import { CircleAlert, CircleCheck } from '@lucide/vue';
 import { computed } from 'vue';
 
-const props = defineProps({
-    tone: { type: String, required: true, validator: (tone) => ['success', 'error'].includes(tone) },
-    title: { type: String, default: null },
-});
+const props = withDefaults(defineProps<{ tone: 'success' | 'error'; title?: string | null }>(), { title: null });
 
 const icon = computed(() => ({ success: CircleCheck, error: CircleAlert })[props.tone]);
 </script>

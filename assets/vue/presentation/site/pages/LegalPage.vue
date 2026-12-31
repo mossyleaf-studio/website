@@ -1,13 +1,12 @@
-<script setup>
+<script setup lang="ts">
+import type { LegalData } from '../../../domain/pageTypes.ts';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatRange } from '../../../i18n/dates.ts';
 import PaperSheet from '../components/shared/PaperSheet.vue';
 import Markdown from '../components/shared/Markdown.vue';
 
-const props = defineProps({
-    data: { type: Object, required: true },
-});
+const props = defineProps<{ data: LegalData }>();
 
 const { locale } = useI18n();
 const updated = computed(() => (props.data.updatedAt ? formatRange(props.data.updatedAt, props.data.updatedAt, locale.value) : null));
@@ -17,7 +16,7 @@ const updated = computed(() => (props.data.updatedAt ? formatRange(props.data.up
     <PaperSheet tag="article" class="legal" data-test="legal-page">
         <header class="legal__header">
             <h1 class="legal__title">{{ data.title }}</h1>
-            <p v-if="updated" class="legal__updated"><time :datetime="data.updatedAt">{{ $t('legal.updated', { date: updated }) }}</time></p>
+            <p v-if="updated" class="legal__updated"><time :datetime="data.updatedAt ?? undefined">{{ $t('legal.updated', { date: updated }) }}</time></p>
         </header>
         <Markdown data-blocks :nodes="data.text" />
     </PaperSheet>

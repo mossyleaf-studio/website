@@ -129,7 +129,7 @@ export default [
         ...typed,
     },
     {
-        files: ['assets/vue/presentation/{ui,admin}/**/*.vue'],
+        files: ['assets/**/*.vue'],
         languageOptions: { parserOptions: { parser: { ts: tseslint.parser }, ...typedProject } },
         plugins: typed.plugins,
         rules: { ...typed.rules, 'vue/define-props-declaration': 'error', 'vue/require-typed-ref': 'error' },

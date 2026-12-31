@@ -1,4 +1,5 @@
-<script setup>
+<script setup lang="ts">
+import type { ShownConvention } from '../../../../domain/pageTypes.ts';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatRange, stubOf } from '../../../../i18n/dates.ts';
@@ -6,10 +7,7 @@ import Markdown from '../shared/Markdown.vue';
 import PillButton from '../shared/PillButton.vue';
 import TapeLabel from '../shared/TapeLabel.vue';
 
-const props = defineProps({
-    convention: { type: Object, required: true },
-    label: { type: String, default: null },
-});
+const props = withDefaults(defineProps<{ convention: ShownConvention; label?: string | null }>(), { label: null });
 
 const { locale } = useI18n();
 const range = computed(() => formatRange(props.convention.startsOn, props.convention.endsOn, locale.value));

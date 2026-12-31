@@ -1,18 +1,14 @@
-<script setup>
-defineProps({
-    current: { type: String, required: true },
-    links: { type: Object, required: true },
-    labels: {
-        type: Object,
-        default: () => ({
-            region: 'Draft preview',
-            title: 'Draft',
-            text: 'Only admins see this page. Texts, links, images and legal pages wait for “Publish”; products, conventions and shipping are already live.',
-            shop: 'Shop',
-            note: 'Growing note',
-            admin: 'Back to the admin',
-        }),
-    },
+<script setup lang="ts">
+import type { DraftLabels, DraftLinks } from '../../../../domain/pageTypes.ts';
+withDefaults(defineProps<{ current: string; links: DraftLinks; labels?: DraftLabels }>(), {
+    labels: () => ({
+        region: 'Draft preview',
+        title: 'Draft',
+        text: 'Only admins see this page. Texts, links, images and legal pages wait for “Publish”; products, conventions and shipping are already live.',
+        shop: 'Shop',
+        note: 'Growing note',
+        admin: 'Back to the admin',
+    }),
 });
 </script>
 

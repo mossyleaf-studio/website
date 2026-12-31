@@ -1,5 +1,8 @@
-<script setup>
-import { computed, inject, ref } from 'vue';
+<script setup lang="ts">
+import type { ProductData, ShopVariant } from '../../../domain/pageTypes.ts';
+import type { CartLine } from '../../../domain/salesTypes.ts';
+import { RESERVATION, provided } from '../injections.ts';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Breadcrumb from '../components/products/Breadcrumb.vue';
 import BuyBox from '../components/products/BuyBox.vue';
@@ -11,16 +14,12 @@ import TapeLabel from '../components/shared/TapeLabel.vue';
 import { preselectedVariant } from '../../../domain/buying.ts';
 import { formatPrice, priceLabel } from '../../../i18n/money.ts';
 
-const props = defineProps({
-    data: { type: Object, required: true },
-    home: { type: String, required: true },
-    cartUrl: { type: String, required: true },
-});
+const props = defineProps<{ data: ProductData; home: string; cartUrl: string }>();
 
-const reservation = inject('reservation');
-const added = ref(null);
+const reservation = provided(RESERVATION);
+const added = ref<Awaited<ReturnType<typeof reservation.add>> | null>(null);
 const busy = ref(false);
-const add = async (line) => {
+const add = async (line: CartLine) => {
     busy.value = true;
     added.value = await reservation.add(line);
     busy.value = false;
@@ -28,8 +27,8 @@ const add = async (line) => {
 
 const { t, locale } = useI18n();
 const trail = computed(() => [{ label: t('nav.home'), url: props.home }, { label: props.data.category.label, url: props.data.category.url }, { label: props.data.title }]);
-const picked = ref(preselectedVariant(props.data.variants));
-const price = computed(() => (picked.value ? formatPrice(picked.value.price, locale.value) : priceLabel(t, props.data.price, locale.value, props.data.priceVaries)));
+const picked = ref<ShopVariant | null>(preselectedVariant(props.data.variants));
+const price = computed(() => (picked.value ? formatPrice(picked.value.price, locale.value) : priceLabel(t, props.data.price, locale.value, props.data.priceVaries ?? false)));
 </script>
 
 <template>

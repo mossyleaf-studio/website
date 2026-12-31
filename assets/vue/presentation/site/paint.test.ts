@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 
-const files = (directory) =>
+const files = (directory: URL): URL[] =>
     readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
         const path = new URL(`${entry.name}${entry.isDirectory() ? '/' : ''}`, directory);
 
@@ -13,7 +13,7 @@ const painted = [new URL('./', import.meta.url), new URL('../../../styles/site/'
     .flatMap(files)
     .filter((file) => /\.(css|vue)$/.test(file.pathname));
 
-const offenders = (pattern) =>
+const offenders = (pattern: RegExp) =>
     painted.filter((file) => pattern.test(readFileSync(file, 'utf8'))).map((file) => fileURLToPath(file).replace(/^.*\/assets\//, 'assets/'));
 
 test('the paint checks read the components of the public site', () => {

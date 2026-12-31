@@ -1,22 +1,20 @@
-<script setup>
+<script setup lang="ts">
+import type { QuoteLine } from '../../../../domain/salesTypes.ts';
 import { X } from '@lucide/vue';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatPrice } from '../../../../i18n/money.ts';
 import QuantityStepper from '../shared/QuantityStepper.vue';
 
-const props = defineProps({
-    line: { type: Object, required: true },
-    id: { type: String, required: true },
-});
+const props = defineProps<{ line: QuoteLine; id: string }>();
 
-const emit = defineEmits(['quantity', 'remove']);
+const emit = defineEmits<{ quantity: [value: number]; remove: [] }>();
 
 const { locale } = useI18n();
 const product = computed(() => [props.line.title, props.line.variant].filter(Boolean).join(', '));
 const quantity = computed({
     get: () => props.line.quantity,
-    set: (value) => emit('quantity', value),
+    set: (value: number) => emit('quantity', value),
 });
 </script>
 

@@ -1,4 +1,6 @@
-<script setup>
+<script setup lang="ts">
+import type { Layout, PageData } from '../../domain/pageTypes.ts';
+import { NAVIGATION } from './injections.ts';
 import { computed, provide } from 'vue';
 import ShopLayout from './components/layout/ShopLayout.vue';
 import AboutPage from './pages/AboutPage.vue';
@@ -13,13 +15,10 @@ import NotFoundPage from './pages/NotFoundPage.vue';
 import OrderPage from './pages/OrderPage.vue';
 import ProductPage from './pages/ProductPage.vue';
 
-const props = defineProps({
-    layout: { type: Object, required: true },
-    data: { type: Object, required: true },
-});
+const props = defineProps<{ layout: Layout; data: PageData }>();
 
-provide('navigation', props.layout.navigation);
-const home = computed(() => props.layout.navigation.find((entry) => entry.key === 'home').url);
+provide(NAVIGATION, props.layout.navigation);
+const home = computed(() => props.layout.navigation.find((entry) => entry.key === 'home')?.url ?? '');
 </script>
 
 <template>

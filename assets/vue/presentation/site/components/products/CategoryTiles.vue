@@ -1,7 +1,6 @@
-<script setup>
-defineProps({
-    categories: { type: Array, required: true },
-});
+<script setup lang="ts">
+import type { CategoryTile } from '../../../../domain/pageTypes.ts';
+defineProps<{ categories: CategoryTile[] }>();
 </script>
 
 <template>

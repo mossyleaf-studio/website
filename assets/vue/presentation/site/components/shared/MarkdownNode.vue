@@ -1,10 +1,9 @@
-<script setup>
+<script setup lang="ts">
+import type { Tree } from '../../../../domain/pageTypes.ts';
 import { computed } from 'vue';
 import { elementOf } from '../../../composables/markdown.ts';
 
-const props = defineProps({
-    node: { type: Object, required: true },
-});
+const props = defineProps<{ node: Tree }>();
 
 const element = computed(() => elementOf(props.node));
 </script>

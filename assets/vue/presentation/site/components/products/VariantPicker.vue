@@ -1,18 +1,14 @@
-<script setup>
-defineProps({
-    legend: { type: String, required: true },
-    options: { type: Array, required: true },
-    name: { type: String, required: true },
-});
+<script setup lang="ts" generic="Value extends string | null">
+defineProps<{ legend: string; options: { value: Value; label: string | null; mark: string | null; disabled: boolean }[]; name: string }>();
 
-const chosen = defineModel({ type: String, required: true });
+const chosen = defineModel<Value>({ required: true });
 </script>
 
 <template>
     <fieldset class="variant-picker" data-test="variant-picker">
         <legend class="variant-picker__legend">{{ legend }}</legend>
         <div class="variant-picker__options">
-            <label v-for="option in options" :key="option.value" :class="['variant-picker__option', { 'variant-picker__option--sold-out': option.mark, 'variant-picker__option--disabled': option.disabled, 'variant-picker__option--chosen': chosen === option.value }]">
+            <label v-for="option in options" :key="option.value ?? ''" :class="['variant-picker__option', { 'variant-picker__option--sold-out': option.mark, 'variant-picker__option--disabled': option.disabled, 'variant-picker__option--chosen': chosen === option.value }]">
                 <input v-model="chosen" class="variant-picker__input" type="radio" :name="name" :value="option.value" :disabled="option.disabled" />
                 <span>{{ option.label }}</span>
                 <span v-if="option.mark" class="variant-picker__note">{{ $t(`product.${option.mark}`) }}</span>

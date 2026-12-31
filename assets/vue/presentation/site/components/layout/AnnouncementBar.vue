@@ -1,7 +1,5 @@
-<script setup>
-defineProps({
-    text: { type: String, required: true },
-});
+<script setup lang="ts">
+defineProps<{ text: string }>();
 </script>
 
 <template>

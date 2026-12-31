@@ -1,4 +1,7 @@
-<script setup>
+<script setup lang="ts">
+import type { ShopVariant } from '../../../../domain/pageTypes.ts';
+import type { CartLine } from '../../../../domain/salesTypes.ts';
+import { CART } from '../../injections.ts';
 import { computed, inject, ref, useId, watch } from 'vue';
 import { quantityOf } from '../../../../domain/cart.ts';
 import { PARTS, boundedQuantity, partOptions, preselectedVariant, variantAfterChoosing } from '../../../../domain/buying.ts';
@@ -6,14 +9,11 @@ import PillButton from '../shared/PillButton.vue';
 import QuantityStepper from '../shared/QuantityStepper.vue';
 import VariantPicker from './VariantPicker.vue';
 
-const props = defineProps({
-    variants: { type: Array, required: true },
-    busy: { type: Boolean, default: false },
-});
+const props = withDefaults(defineProps<{ variants: ShopVariant[]; busy?: boolean }>(), { busy: false });
 
-const emit = defineEmits(['add', 'pick']);
+const emit = defineEmits<{ add: [line: CartLine]; pick: [variant: ShopVariant | null] }>();
 
-const cart = inject('cart', null);
+const cart = inject(CART, null);
 const id = useId();
 const sku = ref(preselectedVariant(props.variants)?.sku ?? '');
 const quantity = ref(1);
@@ -25,8 +25,8 @@ const picking = computed(() => props.variants.length > 1 || Boolean(props.varian
 const split = computed(() => Boolean(props.variants[0]?.format));
 const options = computed(() => props.variants.map((entry) => ({ value: entry.sku, label: entry.name, mark: entry.soldOut ? 'soldOut' : null, disabled: entry.soldOut })));
 
-const choose = (part, value) => {
-    sku.value = variantAfterChoosing(props.variants, variant.value, part, value).sku;
+const choose = (part: (typeof PARTS)[number], value: string | null) => {
+    sku.value = variantAfterChoosing(props.variants, variant.value, part, value)?.sku ?? sku.value;
 };
 
 watch(variant, (value) => emit('pick', value));

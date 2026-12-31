@@ -1,11 +1,10 @@
-<script setup>
+<script setup lang="ts">
+import type { CatalogueData } from '../../../domain/pageTypes.ts';
 import FilterChips from '../components/products/FilterChips.vue';
 import ProductGrid from '../components/products/ProductGrid.vue';
 import TapeLabel from '../components/shared/TapeLabel.vue';
 
-defineProps({
-    data: { type: Object, required: true },
-});
+defineProps<{ data: CatalogueData }>();
 </script>
 
 <template>

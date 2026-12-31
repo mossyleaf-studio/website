@@ -1,14 +1,12 @@
-<script setup>
-import { inject } from 'vue';
+<script setup lang="ts">
+import type { OrderData } from '../../../domain/pageTypes.ts';
+import { PLACED_ORDER, provided } from '../injections.ts';
 import { useFollowOrder } from '../../../application/useFollowOrder.ts';
 import OrderStatus from '../components/orders/OrderStatus.vue';
 
-const props = defineProps({
-    data: { type: Object, required: true },
-    cartUrl: { type: String, required: true },
-});
+const props = defineProps<{ data: OrderData; cartUrl: string }>();
 
-const { order, stalled } = useFollowOrder(props.data.order, props.data.statusUrl, inject('placedOrder'));
+const { order, stalled } = useFollowOrder(props.data.order, props.data.statusUrl, provided(PLACED_ORDER));
 const pageUrl = window.location.pathname;
 </script>
 

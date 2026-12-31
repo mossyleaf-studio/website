@@ -9,12 +9,12 @@ type PlacedStore = { placedUrl: () => string | null };
 function refusal(error: unknown, placedOrder: PlacedStore) {
     const api = error as Partial<ApiError> | null;
     const fields = api?.status === 422 ? serverErrors(api.violations as ApiError['violations']) : {};
-    if (Object.keys(fields).length) return { outcome: 'fields', fields };
-    if (api?.code === 'sales.empty_cart') return { outcome: 'empty' };
-    if (api?.code === 'sales.order_awaiting_payment') return { outcome: 'waiting', statusUrl: placedOrder.placedUrl() };
-    if (api?.status === 409 || api?.status === 422) return { outcome: 'outdated' };
+    if (Object.keys(fields).length) return { outcome: 'fields' as const, fields };
+    if (api?.code === 'sales.empty_cart') return { outcome: 'empty' as const };
+    if (api?.code === 'sales.order_awaiting_payment') return { outcome: 'waiting' as const, statusUrl: placedOrder.placedUrl() };
+    if (api?.status === 409 || api?.status === 422) return { outcome: 'outdated' as const };
 
-    return { outcome: failureOf(error) === 'tooMany' ? 'tooMany' : 'payment' };
+    return { outcome: failureOf(error) === 'tooMany' ? 'tooMany' as const : 'payment' as const };
 }
 
 export function usePlaceOrder(placedOrder: PlacedStore & { placed: (reference: string, statusUrl: string) => unknown }, ordersUrl: string) {
@@ -27,7 +27,7 @@ export function usePlaceOrder(placedOrder: PlacedStore & { placed: (reference: s
             const { reference, statusUrl, paymentUrl } = await requestOrder(ordersUrl, order);
             placedOrder.placed(reference, statusUrl);
 
-            return { outcome: 'placed', statusUrl, paymentUrl };
+            return { outcome: 'placed' as const, statusUrl, paymentUrl };
         } catch (error) {
             sending.value = false;
 

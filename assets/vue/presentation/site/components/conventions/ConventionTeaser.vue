@@ -1,13 +1,13 @@
-<script setup>
+<script setup lang="ts">
+import type { ShownConvention } from '../../../../domain/pageTypes.ts';
+import { NAVIGATION } from '../../injections.ts';
 import { inject } from 'vue';
 import ConventionTicket from './ConventionTicket.vue';
 import PillButton from '../shared/PillButton.vue';
 
-defineProps({
-    convention: { type: Object, default: null },
-});
+withDefaults(defineProps<{ convention?: ShownConvention | undefined }>(), { convention: undefined });
 
-const url = inject('navigation', []).find((entry) => entry.key === 'conventions')?.url;
+const url = inject(NAVIGATION, []).find((entry) => entry.key === 'conventions')?.url;
 </script>
 
 <template>

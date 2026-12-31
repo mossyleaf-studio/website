@@ -1,11 +1,9 @@
-<script setup>
+<script setup lang="ts">
+import type { OrderedLine, QuoteLine } from '../../../../domain/salesTypes.ts';
 import { useI18n } from 'vue-i18n';
 import { formatPrice } from '../../../../i18n/money.ts';
 
-defineProps({
-    lines: { type: Array, required: true },
-    label: { type: String, required: true },
-});
+defineProps<{ lines: (QuoteLine | OrderedLine)[]; label: string }>();
 
 const { locale } = useI18n();
 </script>

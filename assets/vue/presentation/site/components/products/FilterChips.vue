@@ -1,9 +1,8 @@
-<script setup>
+<script setup lang="ts">
+import type { Filters } from '../../../../domain/pageTypes.ts';
 import { Check } from '@lucide/vue';
 
-defineProps({
-    filters: { type: Object, required: true },
-});
+defineProps<{ filters: Filters }>();
 </script>
 
 <template>
