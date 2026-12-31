@@ -325,7 +325,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', pressOutside))
 
 @media (min-width: 40rem) {
     .site-header__bar--wordmark {
-        grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
+        grid-template-columns: minmax(11rem, 1fr) minmax(0, auto) minmax(11rem, 1fr);
     }
 
     .site-header__logo {

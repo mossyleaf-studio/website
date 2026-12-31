@@ -341,7 +341,7 @@ html[data-layout="shop"] .shop-prerender__languages li + li a {
 
 @media (min-width: 40rem) {
     html[data-layout="shop"] .shop-prerender__bar--wordmark {
-        grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
+        grid-template-columns: minmax(11rem, 1fr) minmax(0, auto) minmax(11rem, 1fr);
     }
 
     html[data-layout="shop"] .shop-prerender__home img {
