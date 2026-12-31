@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { QuoteLine } from '../../../../domain/salesTypes.ts';
-import { X } from '@lucide/vue';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatPrice } from '../../../../i18n/money.ts';
@@ -31,8 +30,7 @@ const quantity = computed({
         <QuantityStepper :id="id" v-model="quantity" class="cart-line__quantity" :max="line.available" :product="product" />
         <p class="cart-line__total" data-test="line-total">{{ formatPrice(line.lineTotal, locale) }}</p>
         <button class="cart-line__remove" type="button" :aria-label="$t('cart.removeProduct', { product })" data-test="remove-line" @click="emit('remove')">
-            <X class="cart-line__remove-icon" aria-hidden="true" />
-            <span>{{ $t('cart.remove') }}</span>
+            {{ $t('cart.remove') }}
         </button>
     </li>
 </template>
@@ -43,10 +41,10 @@ const quantity = computed({
     grid-template-columns: 5rem minmax(0, 1fr) auto;
     grid-template-areas:
         'photo product total'
-        'photo quantity remove';
-    gap: var(--space-3) var(--space-4);
+        'photo quantity quantity';
+    gap: var(--space-3);
     align-items: center;
-    padding-block: var(--space-5);
+    padding-block: var(--space-4);
     border-bottom: 0.0625rem solid var(--color-edge);
 }
 
@@ -75,18 +73,10 @@ const quantity = computed({
 }
 
 .cart-line__title {
-    font-family: var(--font-display);
-    font-weight: var(--font-display-weight);
-    font-size: var(--font-size-lg);
-    line-height: 1.15;
-}
-
-.cart-line__title a {
-    text-decoration: none;
-}
-
-.cart-line__title a:hover {
-    text-decoration: underline;
+    font-family: var(--font-body);
+    font-weight: var(--font-body-weight);
+    font-size: var(--font-size);
+    line-height: 1.3;
 }
 
 .cart-line__variant,
@@ -102,6 +92,7 @@ const quantity = computed({
 
 .cart-line__quantity {
     grid-area: quantity;
+    justify-self: start;
 }
 
 .cart-line__total {
@@ -109,45 +100,58 @@ const quantity = computed({
     align-self: start;
     justify-self: end;
     font-family: var(--font-ui);
-    font-size: var(--font-size);
-    font-weight: 600;
+    font-size: 1.25rem;
     font-variant-numeric: tabular-nums;
 }
 
 .cart-line__remove {
-    grid-area: remove;
+    grid-area: quantity;
     justify-self: end;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
     min-height: var(--tap);
-    padding: 0 var(--space-3) 0 var(--space-2);
+    padding: 0 var(--space-1);
     font-family: var(--font-ui);
-    font-size: var(--font-size-xs);
-    font-weight: 600;
+    font-size: var(--font-size-sm);
     color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
     background: transparent;
-    border: 0.0625rem solid var(--color-edge);
-    border-radius: var(--radius-pill);
+    border: 0;
     cursor: pointer;
 }
 
 .cart-line__remove:hover {
-    border-color: var(--color-ink);
-    background: var(--color-fur);
+    text-decoration-thickness: 0.125rem;
 }
 
-.cart-line__remove-icon {
-    width: 1.125rem;
-    height: 1.125rem;
-    stroke-width: 2.25;
+@container (max-width: 19rem) {
+    .cart-line {
+        grid-template-columns: 5rem minmax(0, 1fr);
+        grid-template-areas:
+            'photo product'
+            'photo total'
+            'photo quantity'
+            'photo remove';
+    }
+
+    .cart-line__total,
+    .cart-line__remove {
+        justify-self: start;
+    }
+
+    .cart-line__remove {
+        grid-area: remove;
+    }
 }
 
 @container (min-width: 44rem) {
     .cart-line {
-        grid-template-columns: 6rem minmax(0, 1fr) auto 6rem auto;
+        grid-template-columns: 6rem minmax(0, 1fr) auto 8rem auto;
         grid-template-areas: 'photo product quantity total remove';
         gap: var(--space-5);
+    }
+
+    .cart-line__remove {
+        grid-area: remove;
     }
 
     .cart-line__total {

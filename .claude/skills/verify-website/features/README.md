@@ -46,7 +46,7 @@ Each feature file starts with an H1 and one paragraph on what the user sees. The
 - [growing-note.md](./growing-note.md): the note at `/` while the shop is closed, wordmark, featured drawing, note sheet, `/beta/note/` preview.
 - [shop-home.md](./shop-home.md): home page, "Visit the shop", Studio picks, New in the shop, carousel arrows, about sheet, Browse by category tiles, Next convention ticket.
 - [catalogue-and-product.md](./catalogue-and-product.md): category and collection pages, filter chips, product cards, Sold out and Hidden tapes, product page, breadcrumb, gallery, options, stock line, quantity, Add to cart, related products.
-- [cart.md](./cart.md): cart page, lines, quantity, Remove, delivery country, shipping and free-shipping hint, total, empty cart, "Your cart changed", stock reserved for an hour, Go to checkout.
+- [cart.md](./cart.md): cart page, lines, quantity, Remove, delivery country, shipping and free-shipping hint, total, empty cart, "Your basket has changed", stock reserved for an hour, Place the order.
 - [buy-a-product.md](./buy-a-product.md): checkout form, terms checkbox, Pay, hosted payment page (Pay, Decline), order status page, tracking number, "Test order" tape, order mails, stock.
 - [public-info-pages.md](./public-info-pages.md): Conventions tickets, About text and gallery, legal pages (Terms of sale, Legal notice, Privacy policy).
 - [contact.md](./contact.md): Contact page, Write to the studio form, spam trap, Message sent, rate limit, link cards, studio mail.
