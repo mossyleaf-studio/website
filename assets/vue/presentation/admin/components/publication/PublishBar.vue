@@ -183,6 +183,10 @@ function askToPublish() {
     .publish__send { display: none; }
 }
 
+@media (max-width: 63.9375rem) {
+    .publish__state { white-space: normal; }
+}
+
 @media (min-width: 90rem) {
     .publish__list { margin-left: var(--space-5); }
 }

@@ -176,6 +176,7 @@
     "moveUp": "Monter",
     "moveDown": "Descendre",
     "texts": {
+        "loadFailed": "Impossible de charger les textes",
         "title": "Textes",
         "subtitle": "Tout ce qui est écrit sur le site, section par section.",
         "seeHome": "Aperçu de la note",
@@ -497,6 +498,7 @@
         }
     },
     "legal": {
+        "loadFailed": "Impossible de charger les pages légales",
         "title": "Pages légales",
         "subtitle": "Conditions, mentions et politiques affichées en bas de la boutique. Elles attendent « Publier » comme les textes.",
         "pages": "Pages légales",
@@ -512,6 +514,7 @@
         "summary": "Conditions, mentions et politiques de la boutique."
     },
     "shipping": {
+        "loadFailed": "Impossible de charger les zones de livraison",
         "title": "Livraison",
         "subtitle": "Où l'atelier livre, et à quel prix.",
         "hint": "Une zone désactivée ne peut pas être choisie au paiement. Enregistrer une zone la met en ligne tout de suite, sans publier.",

@@ -1,9 +1,11 @@
 <script setup>
 import { describeError } from '../../../application/describeError.js';
-import { reactive, ref } from 'vue';
+import { CircleAlert } from '@lucide/vue';
+import { reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../ui/BaseButton.vue';
 import BaseCard from '../../ui/BaseCard.vue';
+import EmptyState from '../../ui/EmptyState.vue';
 import FormSection from '../../ui/FormSection.vue';
 import BaseMoneyField from '../../ui/BaseMoneyField.vue';
 import BaseSwitch from '../../ui/BaseSwitch.vue';
@@ -26,14 +28,16 @@ const errors = reactive({});
 const malformed = reactive({});
 const saving = ref(null);
 
-useLoad(async () => {
-    await load();
-    for (const zone of shippingZones.value) {
-        drafts[zone.code] = { price: zone.price, freeFrom: zone.freeFrom, enabled: zone.enabled };
-        errors[zone.code] = {};
-        malformed[zone.code] = { price: false, freeFrom: false };
+const { failed, loading, fetch } = useLoad(load);
+
+watch(shippingZones, (zones) => {
+    for (const { code, price, freeFrom, enabled } of zones) {
+        if (drafts[code]) continue;
+        drafts[code] = { price, freeFrom, enabled };
+        errors[code] = {};
+        malformed[code] = { price: false, freeFrom: false };
     }
-});
+}, { immediate: true });
 
 const { ticked, tick, untick } = useSavedTick();
 
@@ -72,7 +76,13 @@ const amountError = (code, field) => (malformed[code][field] ? t('admin.shipping
         <PageHeader :title="t('admin.shipping.title')" :subtitle="t('admin.shipping.subtitle')" />
         <p class="shipping-page__hint" data-test="shipping-hint">{{ t('admin.shipping.hint') }}</p>
 
-        <ul class="shipping-page__zones">
+        <BaseCard v-if="failed && !shippingZones.length">
+            <EmptyState :icon="CircleAlert" :title="t('admin.shipping.loadFailed')" :hint="t('common.error')">
+                <BaseButton variant="secondary" :loading="loading" data-focus-after="main" @click="fetch">{{ t('admin.retry') }}</BaseButton>
+            </EmptyState>
+        </BaseCard>
+
+        <ul v-else class="shipping-page__zones">
             <li v-for="zone in shippingZones" :key="zone.code">
                 <form v-if="drafts[zone.code]" :data-test="`zone-${zone.code}`" @submit.prevent="submit(zone.code)">
                     <BaseCard>

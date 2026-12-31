@@ -116,6 +116,7 @@ const tracking = computed(() => trackingOf(props.order));
 .order-status__tracking {
     font-family: var(--font-ui);
     font-size: var(--font-size-sm);
+    overflow-wrap: anywhere;
 }
 
 .order-status__tracking-number {

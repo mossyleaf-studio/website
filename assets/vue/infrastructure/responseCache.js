@@ -4,6 +4,7 @@ const cache = new Map();
 const targets = new Map();
 const holds = new Map();
 const fetching = new Map();
+const published = new Map();
 let generation = 0;
 let preloaded = null;
 
@@ -21,6 +22,7 @@ function takePreloaded(url) {
 
 export function publish(url, data) {
     if (holds.get(url)?.()) return;
+    published.set(url, generation);
     cache.set(url, data);
     targets.get(url)?.forEach(({ target }) => { target.value = data; });
 }
@@ -40,17 +42,16 @@ function follow(url, target) {
     });
 }
 
+async function latest(url, get) {
+    const startedAt = generation;
+    const data = await get(url);
+    if (startedAt === generation) publish(url, data);
+    else if (published.get(url) !== generation) return latest(url, get);
+    return cache.get(url) ?? data;
+}
+
 export function fresh(url, get) {
-    if (!fetching.has(url)) {
-        const startedAt = generation;
-        const request = get(url)
-            .then((data) => {
-                if (startedAt === generation) publish(url, data);
-                return cache.get(url) ?? data;
-            })
-            .finally(() => fetching.delete(url));
-        fetching.set(url, request);
-    }
+    if (!fetching.has(url)) fetching.set(url, latest(url, get).finally(() => fetching.delete(url)));
     return fetching.get(url);
 }
 

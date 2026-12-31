@@ -18,6 +18,7 @@ const failure = ref(null);
 const { sending, send } = useSendMessage(props.endpoint);
 const sentTo = ref(null);
 const sentNotice = ref(null);
+const failureNotice = ref(null);
 
 const id = (field) => `contact-${field}`;
 const errorText = (field) => {
@@ -47,8 +48,11 @@ async function submit() {
     const payload = contactPayload(form);
     const result = await send(payload);
     if (result.outcome === 'fields') await showErrors(result.fields);
-    else if (result.outcome === 'failure') failure.value = result.failure;
-    else {
+    else if (result.outcome === 'failure') {
+        failure.value = result.failure;
+        await nextTick();
+        failureNotice.value?.$el.focus();
+    } else {
         sentTo.value = payload.email;
         await nextTick();
         sentNotice.value?.$el.focus();
@@ -76,7 +80,7 @@ async function submit() {
                 <input :id="id('website')" v-model="form.website" type="text" name="website" tabindex="-1" autocomplete="off">
             </div>
             <div class="contact-form__actions">
-                <Notice v-if="failure" tone="error" role="alert" data-test="contact-failure">
+                <Notice v-if="failure" ref="failureNotice" tone="error" role="alert" tabindex="-1" data-test="contact-failure">
                     <p>{{ $t(`contact.failure.${failure}`) }}</p>
                 </Notice>
                 <PillButton type="submit" :disabled="sending" data-test="contact-send">

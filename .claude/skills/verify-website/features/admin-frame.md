@@ -20,7 +20,7 @@ The shell around every admin page.
 - `adm-menus` the account menu, select lists and the rich text link form open and close with a short scale and fade; a closing one takes no click or key, and the focus is back on what opened it. None of it under reduced motion.
 - `adm-localized` English and French fields side by side; "Empty: French pages show the English text."
 - `adm-unreachable` a request with no answer (connection lost) shows "The server could not be reached. Check your connection and try again." / « Impossible de joindre le serveur. Vérifiez votre connexion et réessayez. » where the error of that action shows.
-- `adm-retry` « Try again » of a failed load (orders, one order, products, one product, conventions, links, images, publication strip) spins while it loads; on success the keyboard focus goes to the page content, on a new failure it stays on the button.
+- `adm-retry` « Try again » of a failed load (orders, one order, products, one product, conventions, links, images, texts, legal pages, shipping, publication strip) spins while it loads; on success the keyboard focus goes to the page content, on a new failure it stays on the button.
 - `adm-not-found` "This page wandered off", "The link may be out of date.", "Back to the orders".
 
 ## How to get to it (user POV)
