@@ -35,7 +35,7 @@ final class GithubReleasesTest extends TestCase
 
         $first = $gateway->latest();
         $clock->sleep(3599);
-        self::assertEquals([0, 5, 10], $limits);
+        self::assertEquals([0, 2, 2], $limits);
         $second = $gateway->latest();
         self::assertSame(1, $client->getRequestsCount());
         self::assertEquals($first, $second);
@@ -60,14 +60,23 @@ final class GithubReleasesTest extends TestCase
     }
 
     #[DataProvider('failures')]
-    public function testAFailureIsUnavailableAndNotCached(MockResponse $failure): void
+    public function testAFailureIsUnavailableForAMinuteThenReadAgain(MockResponse $failure): void
     {
-        $gateway = new GithubReleases(new MockHttpClient([$failure, new JsonMockResponse([self::RELEASE])]), new ArrayAdapter());
+        $client = new MockHttpClient([$failure, new JsonMockResponse([self::RELEASE])]);
+        $clock = new MockClock();
+        $gateway = new GithubReleases($client, new ArrayAdapter(clock: $clock));
 
         $failed = $gateway->latest();
-        $retried = $gateway->latest();
+        $clock->sleep(50);
+        $remembered = $gateway->latest();
 
         self::assertNull($failed);
+        self::assertNull($remembered);
+        self::assertSame(1, $client->getRequestsCount());
+
+        $clock->sleep(20);
+        $retried = $gateway->latest();
+
         self::assertCount(1, $retried ?? []);
     }
 }
