@@ -40,12 +40,17 @@ function select(kind) {
     drafts[kind] ??= { en: chosen?.text ?? '', fr: chosen?.textFr ?? '' };
 }
 
-useFormDirty(() => legalPages.value.some(({ kind, text, textFr }) => Boolean(drafts[kind]) && (drafts[kind].en !== text || drafts[kind].fr !== textFr)));
+const edited = ({ kind, text, textFr }) => drafts[kind].en !== text || drafts[kind].fr !== textFr;
+
+useFormDirty(() => legalPages.value.some((candidate) => Boolean(drafts[candidate.kind]) && edited(candidate)));
 
 const { failed, loading, fetch } = useLoad(load);
 
-watch(legalPages, ([first]) => {
-    if (first && !current.value) select(first.kind);
+watch(legalPages, (pages, previous) => {
+    for (const { kind, text, textFr } of pages) {
+        if (drafts[kind] && !edited(previous.find((candidate) => candidate.kind === kind))) drafts[kind] = { en: text, fr: textFr };
+    }
+    if (pages[0] && !current.value) select(pages[0].kind);
 }, { immediate: true });
 
 function changedOn(value) {
