@@ -238,7 +238,7 @@ final class ShopCollectionPagesTest extends WebTestCase
         self::assertSame(['home', 'categories', 'collections', 'conventions', 'about', 'contact'], array_map(static fn (mixed $entry): string => Json::string($entry, 'key'), Json::array(self::props($crawler), 'layout', 'navigation')));
         self::assertSame(['key' => 'collections', 'url' => '/en/collection/forest-critters', 'current' => false, 'children' => [['key' => 'forest-critters', 'label' => 'Forest critters', 'url' => '/en/collection/forest-critters', 'current' => false]]], self::menuEntry($crawler, 'collections'));
         self::assertSame([['Forest critters', '/en/collection/forest-critters', '']], self::prerenderedCollections($crawler));
-        self::assertCount(\count(Json::array(self::menuEntry($crawler, 'categories'), 'children')), $crawler->filter('#shop nav[data-navigation] #menu-categories > ul[data-categories] > li'));
+        self::assertCount(\count(Json::array(self::menuEntry($crawler, 'categories'), 'children')) + 1, $crawler->filter('#shop nav[data-navigation] #menu-categories > ul[data-categories] > li'));
         self::assertCount(0, $crawler->filter('#shop nav[data-navigation] #menu-categories [data-collections]'));
         self::assertCount(0, $crawler->filter('#shop nav[data-navigation] #menu-collections [data-categories]'));
 

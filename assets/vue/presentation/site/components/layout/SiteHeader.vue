@@ -1,31 +1,36 @@
 <script setup lang="ts">
 import type { Image } from '../../../../domain/contentTypes.ts';
 import type { Language, NavigationEntry } from '../../../../domain/pageTypes.ts';
-import { ChevronDown, Menu } from '@lucide/vue';
+import { ChevronDown } from '@lucide/vue';
 import { onBeforeUnmount, onMounted, ref, type ComponentPublicInstance } from 'vue';
 import LanguageSwitch from './LanguageSwitch.vue';
 
 withDefaults(defineProps<{ home: string; studioName: string; logo?: Image | null; navigation: NavigationEntry[]; languages: Language[] }>(), { logo: null });
 
 const open = ref(false);
-const openMenu = ref<string | null>(null);
+const openMenus = ref<string[]>([]);
 const dropdowns: Partial<Record<string, Element>> = {};
 const hold = (key: string, element: Element | ComponentPublicInstance | null) => {
     dropdowns[key] = element instanceof Element ? element : undefined;
 };
+const wide = () => window.matchMedia('(min-width: 56rem)').matches;
+const shut = (key: string) => {
+    openMenus.value = openMenus.value.filter((other) => other !== key);
+};
 const toggle = (key: string) => {
-    openMenu.value = openMenu.value === key ? null : key;
+    if (openMenus.value.includes(key)) shut(key);
+    else openMenus.value = wide() ? [key] : [...openMenus.value, key];
 };
 const close = (key: string, { currentTarget }: Event) => {
-    if (openMenu.value !== key || !(currentTarget instanceof Element)) return;
-    openMenu.value = null;
+    if (!openMenus.value.includes(key) || !(currentTarget instanceof Element)) return;
+    shut(key);
     currentTarget.querySelector<HTMLElement>('[data-menu]')?.focus();
 };
 const leave = (key: string, { currentTarget, relatedTarget }: FocusEvent) => {
-    if (openMenu.value === key && relatedTarget instanceof Node && currentTarget instanceof Element && !currentTarget.contains(relatedTarget)) openMenu.value = null;
+    if (wide() && relatedTarget instanceof Node && currentTarget instanceof Element && !currentTarget.contains(relatedTarget)) shut(key);
 };
 const pressOutside = ({ target }: Event) => {
-    if (openMenu.value && !(target instanceof Node && dropdowns[openMenu.value]?.contains(target))) openMenu.value = null;
+    if (wide()) openMenus.value = openMenus.value.filter((key) => target instanceof Node && dropdowns[key]?.contains(target));
 };
 
 onMounted(() => document.addEventListener('pointerdown', pressOutside));
@@ -34,7 +39,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', pressOutside))
 
 <template>
     <header class="site-header">
-        <div class="site-header__bar">
+        <div :class="['site-header__bar', { 'site-header__bar--wordmark': !logo }]">
             <LanguageSwitch class="site-header__languages" :languages="languages" tone="band" />
             <a class="site-header__home" :href="home" data-home>
                 <template v-if="logo">
@@ -50,22 +55,22 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', pressOutside))
 
         <nav class="site-header__navigation" :aria-label="$t('layout.navigation')" data-navigation>
             <button class="site-header__menu" type="button" :aria-expanded="open" aria-controls="site-navigation" @click="open = !open">
-                <Menu class="site-header__menu-icon" aria-hidden="true" />
                 {{ $t('layout.menu') }}
+                <ChevronDown class="site-header__chevron" aria-hidden="true" />
             </button>
             <ul id="site-navigation" :class="['site-header__links', { 'site-header__links--open': open }]">
-                <template v-for="(entry, index) in navigation" :key="entry.key">
+                <template v-for="entry in navigation" :key="entry.key">
                     <li
                         v-if="entry.children"
                         :ref="(element) => hold(entry.key, element)"
-                        :class="['site-header__dropdown', { 'site-header__dropdown--joined': navigation[index + 1]?.children }]"
+                        class="site-header__dropdown"
                         @keydown.esc="close(entry.key, $event)"
                         @focusout="leave(entry.key, $event)"
                     >
                         <button
                             :class="['site-header__link', 'site-header__toggle', { 'site-header__link--current': entry.current }]"
                             type="button"
-                            :aria-expanded="openMenu === entry.key"
+                            :aria-expanded="openMenus.includes(entry.key)"
                             :aria-controls="`menu-${entry.key}`"
                             :aria-current="entry.current ? 'true' : undefined"
                             :data-menu="entry.key"
@@ -74,9 +79,11 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', pressOutside))
                             {{ $t(`nav.${entry.key}`) }}
                             <ChevronDown class="site-header__chevron" aria-hidden="true" />
                         </button>
-                        <div :id="`menu-${entry.key}`" :class="['site-header__panel', { 'site-header__panel--open': openMenu === entry.key }]">
-                            <h2 :id="`menu-${entry.key}-label`" :class="['site-header__group', { 'site-header__group--current': entry.current }]" :aria-current="entry.current ? 'true' : undefined">{{ $t(`nav.${entry.key}`) }}</h2>
-                            <ul :aria-labelledby="`menu-${entry.key}-label`" class="site-header__children" v-bind="{ ['data-' + entry.key]: '' }">
+                        <div :id="`menu-${entry.key}`" :class="['site-header__panel', { 'site-header__panel--open': openMenus.includes(entry.key) }]">
+                            <ul :aria-label="$t(`nav.${entry.key}`)" class="site-header__children" v-bind="{ ['data-' + entry.key]: '' }">
+                                <li v-if="entry.key === 'categories'">
+                                    <a class="site-header__child" :href="entry.url">{{ $t('nav.shop') }}</a>
+                                </li>
                                 <li v-for="child in entry.children" :key="child.key">
                                     <a :class="['site-header__child', { 'site-header__child--current': child.current }]" :href="child.url" :aria-current="child.current ? 'page' : undefined">
                                         <span v-if="entry.key === 'collections'" data-collection-label>{{ child.label }}</span>
@@ -120,12 +127,10 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', pressOutside))
 
 .site-header__bar {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-        'languages end'
-        'home home';
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas: 'languages home end';
     align-items: center;
-    gap: var(--space-3) var(--space-4);
+    gap: var(--space-3) var(--space-2);
     max-width: calc(var(--page) + 2 * var(--page-gutter));
     margin-inline: auto;
     padding: var(--space-4) var(--page-gutter) var(--space-2);
@@ -149,8 +154,8 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', pressOutside))
 .site-header__logo {
     width: auto;
     height: auto;
-    max-height: 4rem;
-    max-width: min(11rem, 50vw);
+    max-width: 5rem;
+    max-height: 5rem;
     object-fit: contain;
 }
 
@@ -161,6 +166,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', pressOutside))
     font-size: clamp(1.75rem, 1.25rem + 2.5vw, var(--font-size-3xl));
     line-height: 1;
     text-align: center;
+    overflow-wrap: anywhere;
 }
 
 .site-header__end {
@@ -182,10 +188,10 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', pressOutside))
     align-items: center;
     gap: var(--space-2);
     min-height: var(--control-height);
-    padding: 0 var(--space-5) 0 var(--space-4);
+    padding: 0 var(--space-5);
     font-family: var(--font-ui);
     font-size: 1rem;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--color-ink);
     background: transparent;
     border: var(--border-strong);
@@ -198,15 +204,9 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', pressOutside))
     background: color-mix(in oklch, var(--color-ink) 12%, transparent);
 }
 
-.site-header__menu-icon {
-    width: 1.125rem;
-    height: 1.125rem;
-}
-
 .site-header__links {
     display: none;
-    justify-items: center;
-    width: 100%;
+    justify-self: stretch;
 }
 
 .site-header__links--open {
@@ -216,36 +216,27 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', pressOutside))
 .site-header__link {
     display: flex;
     align-items: center;
-    justify-content: center;
+    gap: var(--space-1);
+    width: fit-content;
     min-height: var(--tap);
     padding: 0.25rem var(--space-4) 0;
     font-family: var(--font-ui);
     font-size: 1rem;
     font-weight: 500;
+    line-height: inherit;
     color: var(--color-ink);
     text-decoration: none;
-    transition: box-shadow var(--transition);
-}
-
-.site-header__link:hover,
-.site-header__link--current {
-    box-shadow: inset 0 0.25rem 0 var(--color-ink);
-}
-
-.site-header__dropdown {
-    justify-self: stretch;
-    display: grid;
-    justify-items: center;
-}
-
-.site-header__toggle {
-    display: none;
-    gap: var(--space-1);
-    line-height: inherit;
     background: none;
     border: 0;
     border-radius: 0;
     cursor: pointer;
+    transition: box-shadow var(--transition);
+}
+
+.site-header__link:hover,
+.site-header__link--current,
+.site-header__toggle[aria-expanded='true'] {
+    box-shadow: inset 0 0.25rem 0 var(--color-ink);
 }
 
 .site-header__chevron {
@@ -254,12 +245,12 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', pressOutside))
     transition: rotate var(--transition);
 }
 
-.site-header__toggle[aria-expanded='true'] .site-header__chevron {
+[aria-expanded='true'] > .site-header__chevron {
     rotate: 180deg;
 }
 
 .site-header__panel {
-    display: grid;
+    display: none;
     width: min(100%, 18rem);
     margin: var(--space-1) 0 var(--space-2);
     padding: var(--space-2) 0;
@@ -269,40 +260,8 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', pressOutside))
     box-shadow: var(--shadow-sheet);
 }
 
-.site-header__dropdown--joined .site-header__panel {
-    margin-bottom: 0;
-    padding-bottom: 0;
-    border-end-start-radius: 0;
-    border-end-end-radius: 0;
-    clip-path: inset(-2rem -2rem 0);
-}
-
-.site-header__dropdown + .site-header__dropdown .site-header__panel {
-    margin-top: -0.0625rem;
-    border-start-start-radius: 0;
-    border-start-end-radius: 0;
-    clip-path: inset(0 -2rem -2rem);
-}
-
-.site-header__group {
-    margin: 0 var(--space-5);
-    padding: var(--space-2) 0 var(--space-1);
-    font-family: var(--font-ui);
-    font-size: var(--font-size-xs);
-    font-weight: 600;
-    line-height: 1.3;
-    color: var(--color-muted);
-}
-
-.site-header__group--current {
-    font-weight: 700;
-    color: var(--color-ink);
-}
-
-.site-header__dropdown + .site-header__dropdown .site-header__group {
-    margin-top: var(--space-2);
-    padding-top: var(--space-3);
-    border-top: 0.0625rem solid var(--color-edge);
+.site-header__panel--open {
+    display: grid;
 }
 
 .site-header__children {
@@ -319,6 +278,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', pressOutside))
     font-size: 1rem;
     font-weight: 500;
     line-height: 1.3;
+    overflow-wrap: anywhere;
     color: var(--color-ink);
     text-decoration: none;
 }
@@ -360,10 +320,19 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', pressOutside))
     }
 }
 
+@media (max-width: 39.99rem) {
+    .site-header__bar--wordmark {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            'languages end'
+            'home home';
+    }
+}
+
 @media (min-width: 40rem) {
-    .site-header__bar {
-        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-        grid-template-areas: 'languages home end';
+    .site-header__logo {
+        max-width: 6rem;
+        max-height: 6rem;
     }
 }
 
@@ -372,60 +341,30 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', pressOutside))
         padding-top: var(--space-5);
     }
 
-    .site-header__logo {
-        max-height: 5.5rem;
-    }
-
     .site-header__menu {
         display: none;
     }
 
     .site-header__links {
         display: flex;
+        justify-self: center;
         justify-content: center;
         gap: var(--space-3);
     }
 
-    .site-header__link {
-        padding-inline: var(--space-4);
-    }
-
     .site-header__dropdown {
         position: relative;
-        display: block;
     }
 
-    .site-header__toggle {
-        display: flex;
-    }
-
-    .site-header__group {
-        display: none;
-    }
-
-    .site-header__panel,
-    .site-header__dropdown--joined .site-header__panel,
-    .site-header__dropdown + .site-header__dropdown .site-header__panel {
+    .site-header__panel {
         position: absolute;
         top: 100%;
-        left: 50%;
+        left: 0;
         z-index: 1;
         width: max-content;
         min-width: 13rem;
         max-width: min(22rem, 100vw - 2 * var(--page-gutter));
         margin: 0;
-        padding: var(--space-2) 0;
-        border-radius: var(--radius-sm);
-        clip-path: none;
-        translate: -50% 0;
-    }
-
-    .site-header__panel {
-        display: none;
-    }
-
-    .site-header__panel--open {
-        display: grid;
     }
 }
 </style>

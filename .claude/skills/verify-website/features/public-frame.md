@@ -1,18 +1,18 @@
 # Public frame: header, menu, language, footer, preview banner
 
-What surrounds every shop page (`/en/...`, `/fr/...`): language links, logo, cart link, menu, announcement bar, footer, and the draft banner an editor sees under `/beta`. Also the closed-shop door and the not-found page.
+What surrounds every shop page (`/en/...`, `/fr/...`): language links, logo, basket pill, menu, announcement bar, footer, and the draft banner an editor sees under `/beta`. Also the closed-shop door and the not-found page.
 
 ## Sub-features
 
 - `frame-skip` "Skip to content" link, hidden until focused.
 - `frame-announcement` announcement bar above the header; empty text hides it.
-- `frame-language` EN / FR links at the top left and again in the footer.
+- `frame-language` EN / FR links at the top left.
 - `frame-logo` studio logo (or name) links home.
-- `frame-cart-link` "Cart" with the item-count bubble.
-- `frame-menu` entries Home, Categories, Collections, Conventions, About, Contact; Categories and Collections open a panel listing them; Esc or a click outside closes it.
-- `frame-menu-small` "Menu" button on small screens.
+- `frame-cart-link` "Basket" pill with the item count.
+- `frame-menu` entries Home, Categories, Collections, Conventions, About, Contact; Categories and Collections open a panel listing them (Categories starts with "The whole shop"); Esc or, on wide screens, a click outside closes it.
+- `frame-menu-small` "Menu" button under 56rem; the lists open under their entries. Without JavaScript it is a `details`.
 - `frame-hidden-label` "Hidden" next to a menu entry visitors cannot see (preview only).
-- `frame-footer` studio name and introduction, "Find the studio" links, legal links (Terms of Sale, Legal Notice, Privacy Policy; only pages that have text), copyright.
+- `frame-footer` studio name and introduction, "The whole shop" and the categories, the collections, Conventions, About, Contact and the studio links, legal links (Terms of Sale, Legal Notice, Privacy Policy; only pages that have text), copyright.
 - `frame-progress` thin progress bar while a page loads; the new page title is announced to screen readers.
 - `frame-draft-banner` preview banner "Draft": links Shop, Growing note, Back to the admin (editors on `/beta` only).
 - `frame-door` while the shop is closed every public shop page answers 302 to `/`, the public shop API 404.
@@ -29,10 +29,10 @@ What surrounds every shop page (`/en/...`, `/fr/...`): language links, logo, car
 
 Preconditions: baseline, shop open for the public rows (`steps/tour.mjs` publishes first).
 
-- **Menu.** `#shop header.site-header [data-menu="categories"]` click, then `#shop header.site-header [data-categories] a` lists Prints, Stickers and tape, Paper goods; Esc closes. `[data-menu="collections"]` then `#shop [data-collections]` has `Forest critters` only.
+- **Menu.** `#shop header.site-header [data-menu="categories"]` click, then `#shop header.site-header [data-categories] a` lists The whole shop, Prints, Stickers and tape, Paper goods; Esc closes. `[data-menu="collections"]` then `#shop [data-collections]` has `Forest critters` only.
 - **Language.** `#shop [data-languages] a` with text `FR`: URL ends `/fr/`.
 - **Cart link.** `cart-link`; `cart-count` follows the cart.
-- **Footer.** `#shop footer [data-links]`, `#shop footer [data-legal]`.
+- **Footer.** `#shop footer [data-footer-categories]`, `[data-footer-collections]`, `[data-footer-pages]`, `#shop footer [data-links]`, `#shop footer [data-legal]`.
 - **Skip link.** role link `Skip to content` is attached.
 - **Banner.** `page.getByRole('complementary', { name: 'Draft preview' })` on `/beta/...`, absent for visitors.
 - **Door.** closed: `request.get('/en/', { maxRedirects: 0 })` is 302; `/api/shop/en/quote` is 404.

@@ -184,11 +184,11 @@ test('moving a category in the dialog reorders the Categories menu of the previe
         ]);
     };
     const before = await menu();
-    expect(before).toEqual(['Prints', 'Stickers and tape', 'Paper goods']);
+    expect(before).toEqual(['The whole shop', 'Prints', 'Stickers and tape', 'Paper goods']);
     await move('up', 1);
     try {
         await expect(page.getByTestId('category-move-down').nth(0)).toBeFocused();
-        expect(await menu()).toEqual(['Stickers and tape', 'Prints', 'Paper goods']);
+        expect(await menu()).toEqual(['The whole shop', 'Stickers and tape', 'Prints', 'Paper goods']);
         await page.goto('/beta/en/shop');
         await expect(page).toHaveURL(/\/beta\/en\/category\/stickers$/);
     } finally {

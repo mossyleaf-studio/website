@@ -19,7 +19,7 @@
 
 ## How to get to it (user POV)
 
-- Header "Cart", "See the cart" after adding a product, "Back to the cart" from checkout, or `/en/cart` (not indexed).
+- Header "Basket", "See the cart" after adding a product, "Back to the cart" from checkout, or `/en/cart` (not indexed).
 - `cart-checkout` hides when the chosen zone is off or the cart is not deliverable.
 
 ## Driving it with scripts/verify

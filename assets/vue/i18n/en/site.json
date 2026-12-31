@@ -7,6 +7,7 @@
         "breadcrumb": "Breadcrumb"
     },
     "nav": {
+        "shop": "The whole shop",
         "home": "Home",
         "categories": "Categories",
         "collections": "Collections",
@@ -76,9 +77,9 @@
         "sandboxMissing": "No checkout in the preview: the SumUp sandbox is not set up, and a test order is never paid with real money. Set SUMUP_SANDBOX_API_KEY and SUMUP_SANDBOX_MERCHANT_CODE on the server.",
         "noscript": "The cart needs JavaScript to count your items and work out the shipping.",
         "backToShop": "Back to the shop",
-        "link": "Cart",
+        "link": "Basket",
         "units": "{count} item | {count} items",
-        "announce": "Your cart now holds {count} item | Your cart now holds {count} items",
+        "announce": "Your basket now holds {count} item | Your basket now holds {count} items",
         "lines": "Products in your cart",
         "each": "{price} each",
         "remove": "Remove",
@@ -149,6 +150,7 @@
         "home": "Back to the home page"
     },
     "footer": {
+        "pages": "Pages",
         "links": "Find the studio",
         "copyright": "© {year} {studio}"
     },
