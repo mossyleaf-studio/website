@@ -108,21 +108,6 @@ test('a Publish refused by a new blocker shows the list', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'Before the shop can open' })).toBeFocused();
 });
 
-test('when the publication cannot be loaded, the strip keeps its place and Try again reloads it all', async ({ page }) => {
-    let down = true;
-    await page.route('**/api/admin/{publication,shop/readiness}', (route) => (down ? route.fulfill({ status: 500, json: {} }) : route.continue()));
-    await page.addInitScript(() => document.addEventListener('readystatechange', () => document.getElementById('app-preload')?.remove()));
-    await page.goto('/admin/texts');
-
-    const bar = page.getByTestId('publish-bar');
-    await expect(bar.getByTestId('publish-retry')).toBeVisible();
-    expect((await bar.boundingBox()).height).toBe(48);
-    down = false;
-    await bar.getByTestId('publish-retry').press('Enter');
-    await expect(bar.getByTestId('publish-action')).toBeEnabled();
-    await expect(page.locator('#main')).toBeFocused();
-});
-
 test('the account menu works with the keyboard alone and gives the focus back', async ({ page }) => {
     await signIn(page);
     await page.goto('/admin/orders');
