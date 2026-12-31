@@ -131,6 +131,9 @@ html[data-layout="shop"] .shop-prerender__cart-icon {
 }
 
 html[data-layout="shop"] .shop-prerender__home {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    text-align: center;
     grid-area: home;
     justify-self: center;
     font-family: var(--font-display);
