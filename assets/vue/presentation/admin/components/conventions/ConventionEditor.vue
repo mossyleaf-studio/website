@@ -1,5 +1,5 @@
 <script setup>
-import { describeError } from '../../../../application/describeError.js';
+import { describeError } from '../../../../application/describeError.ts';
 import { reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
@@ -7,12 +7,12 @@ import BaseModal from '../../../ui/BaseModal.vue';
 import FormActions from '../../../ui/FormActions.vue';
 import FormField from '../../../ui/FormField.vue';
 import LocalizedField from '../../../ui/LocalizedField.vue';
-import { ApiError } from '../../../../domain/apiError.js';
-import { useFormDirty } from '../../../../application/useFormDirty.js';
-import { useToast } from '../../../../application/useToast.js';
-import { conventionForm, conventionPayload } from '../../../../domain/conventions.js';
-import { LIMITS } from '../../../../domain/limits.js';
-import { useConventions } from '../../../../application/useConventions.js';
+import { ApiError } from '../../../../domain/apiError.ts';
+import { useFormDirty } from '../../../../application/useFormDirty.ts';
+import { useToast } from '../../../../application/useToast.ts';
+import { conventionForm, conventionPayload } from '../../../../domain/conventions.ts';
+import { LIMITS } from '../../../../domain/limits.ts';
+import { useConventions } from '../../../../application/useConventions.ts';
 
 const props = defineProps({
     convention: { type: Object, default: null },

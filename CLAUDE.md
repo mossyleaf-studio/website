@@ -26,7 +26,7 @@ make test / test-js / phpstan / deptrac / cs / cs-fix   # keep all at 0
 make e2e             # Playwright against php-e2e (APP_ENV=test), without shots.spec.js
 make check           # while you code: style, types and tests of what the branch changed (BASE=<commit> after a fix)
 make gate            # before the pull request: what its CI runs for what the branch changed, mutants included; a step that passed on the same files is not run again
-make lint-js         # ESLint on assets/ and e2e/
+make lint-js         # ESLint on assets/ and e2e/, then vue-tsc on the TypeScript
 make qa              # every check and e2e, whatever changed: the checks and e2e at the same time (php-e2e has its own cache dir, var/cache/e2e)
 make shots           # screenshots of the site and the admin in e2e/shots/ (shots.spec.js, outside qa and CI)
 make ci             # full suite from a fresh checkout, as GitHub Actions runs it
@@ -86,11 +86,11 @@ Read the guide before touching its area (plain links, not imports: open one only
 ## Frontend — `assets/`
 
 - Layers in `assets/vue/`: `domain/` (pure rules), `infrastructure/` (requests, storage, session), `application/` (state and use cases), `presentation/` (`site/` the public site, `admin/` the admin, `auth/` the sign-in page, `ui/` the shared UI with Reka UI and Lucide, `composables/`) and `i18n/` (texts and formatting); `vue/site/` still holds a few scripts. ESLint enforces the import directions. Details: [`docs/guides/frontend.md`](docs/guides/frontend.md).
-- The shop's cart, reservation, placed order, pricing and order placing are composables of `application/`; their requests are in `infrastructure/api/checkout.js`.
+- The shop's cart, reservation, placed order, pricing and order placing are composables of `application/`; their requests are in `infrastructure/api/checkout.ts`.
 - The sketchbook design is deliberate: keep it, no drawn animals or illustrations (images come from the studio's own artworks).
 - On the public site: no `background-blend-mode`, `mix-blend-mode` or `:has()`; never white text on the sage band.
 - The Twig prerender and Vue must show the same content.
-- The shop never imports `infrastructure/useApi.js`.
+- The shop never imports `infrastructure/useApi.ts`.
 - Never hardcode a user-visible admin string: `vue/i18n/<locale>/admin.json`.
 
 ## Exploring in one call

@@ -8,12 +8,12 @@ import BaseButton from '../../../ui/BaseButton.vue';
 import BaseCard from '../../../ui/BaseCard.vue';
 import FormSection from '../../../ui/FormSection.vue';
 import FormField from '../../../ui/FormField.vue';
-import { useSavedTick } from '../../../composables/useSavedTick.js';
-import { useFormDirty } from '../../../../application/useFormDirty.js';
-import { useToast } from '../../../../application/useToast.js';
-import { googleStylesheet } from '../../../../domain/fonts.js';
-import { usePreview } from '../../../../application/usePublication.js';
-import { useTexts } from '../../../../application/useTexts.js';
+import { useSavedTick } from '../../../composables/useSavedTick.ts';
+import { useFormDirty } from '../../../../application/useFormDirty.ts';
+import { useToast } from '../../../../application/useToast.ts';
+import { googleStylesheet } from '../../../../domain/fonts.ts';
+import { usePreview } from '../../../../application/usePublication.ts';
+import { useTexts } from '../../../../application/useTexts.ts';
 
 const props = defineProps({
     values: { type: Object, required: true },

@@ -5,10 +5,10 @@ import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import LocalizedField from '../../../ui/LocalizedField.vue';
 import RowActions from '../../../ui/RowActions.vue';
-import { useFormDirty } from '../../../../application/useFormDirty.js';
-import { useToast } from '../../../../application/useToast.js';
-import { LIMITS } from '../../../../domain/limits.js';
-import { useArtworks } from '../../../../application/useArtworks.js';
+import { useFormDirty } from '../../../../application/useFormDirty.ts';
+import { useToast } from '../../../../application/useToast.ts';
+import { LIMITS } from '../../../../domain/limits.ts';
+import { useArtworks } from '../../../../application/useArtworks.ts';
 
 const props = defineProps({
     artwork: { type: Object, required: true },

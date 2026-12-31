@@ -10,7 +10,7 @@ import rules_local
 
 PAGE = "assets/vue/presentation/admin/pages/APage.vue"
 SHARED = "assets/vue/presentation/ui/AThing.vue"
-SCRIPT = "assets/vue/application/useThing.js"
+SCRIPT = "assets/vue/application/useThing.ts"
 SITE = "assets/vue/presentation/site/pages/APage.vue"
 CONFIG = json.loads((ROOT / "rules.json").read_text(encoding="utf-8"))
 

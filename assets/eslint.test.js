@@ -104,3 +104,36 @@ test.each(Object.entries(wideComposables))('the wide composable %s has a reason,
     expect(await lint("import '../presentation/x.js';", file)).toHaveLength(1);
     expect(await lint("const a = {}; a.value = await api.get('/x');", file)).toHaveLength(1);
 }, 30000);
+
+const TYPED = 'assets/vue/application/useLoad.ts';
+const messagesOf = async (code, filePath) => (await eslint.lintText(code, { filePath })).at(0).messages.map((message) => message.ruleId);
+
+test.each([
+    ['export const a = (b: any) => b;', '@typescript-eslint/no-explicit-any'],
+    ['export const a = (b?: string) => b!;', '@typescript-eslint/no-non-null-assertion'],
+    ['export const a = (b: string) => b as unknown as number;', 'app/no-double-assertion'],
+    ['// @ts-ignore\nexport const a = 1;', '@typescript-eslint/ban-ts-comment'],
+    ['// @ts-expect-error a reason long enough\nexport const a = 1;', '@typescript-eslint/ban-ts-comment'],
+    ['// @ts-nocheck\nexport const a = 1;', '@typescript-eslint/ban-ts-comment'],
+    ['const a = 1;\nexport {};', '@typescript-eslint/no-unused-vars'],
+    ['export const a = () => fetch(\'/a\');', 'no-restricted-globals'],
+    ['export const a = () => localStorage.length;', 'no-restricted-globals'],
+    ['export async function a(b: { value: string }, api: { get: () => Promise<string> }) { b.value = await api.get(); }', 'no-restricted-syntax'],
+    ['export function useA() { return { a: 1, b: 2, c: 3, d: 4, e: 5, f: 6, g: 7, h: 8, i: 9, j: 10, k: 11 }; }', 'no-restricted-syntax'],
+])('refuses %s in TypeScript', async (code, rule) => {
+    expect(await messagesOf(`${code}\n`, TYPED)).toContain(rule);
+});
+
+test.each([
+    ['assets/vue/domain/cents.ts', '../infrastructure/storage.ts'],
+    ['assets/vue/infrastructure/storage.ts', '../application/useLoad.ts'],
+    ['assets/vue/application/useLoad.ts', '../presentation/composables/carousel.ts'],
+    ['assets/vue/i18n/plural.ts', '../application/useLoad.ts'],
+    ['assets/vue/presentation/composables/carousel.ts', '../../infrastructure/storage.ts'],
+])('%s does not import %s', async (filePath, specifier) => {
+    expect(await messagesOf(`export * from '${specifier}';\n`, filePath)).toContain('no-restricted-imports');
+});
+
+test('the shop does not import the admin client by its TypeScript name', async () => {
+    expect(await refused('../../infrastructure/useApi.ts', 'assets/vue/presentation/site/pages/A.vue')).not.toContain(false);
+});

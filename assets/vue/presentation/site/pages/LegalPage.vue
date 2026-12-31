@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { formatRange } from '../../../i18n/dates.js';
+import { formatRange } from '../../../i18n/dates.ts';
 import PaperSheet from '../components/shared/PaperSheet.vue';
 import Markdown from '../components/shared/Markdown.vue';
 

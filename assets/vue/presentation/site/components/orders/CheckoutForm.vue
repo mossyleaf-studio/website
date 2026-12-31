@@ -2,10 +2,10 @@
 import { CircleAlert, LockKeyhole } from '@lucide/vue';
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useAddressLookup } from '../../../../application/useAddressLookup.js';
-import { looksUp } from '../../../../domain/addresses.js';
-import { CHECKOUT_LIMITS, checkoutErrors, emptyDelivery, firstInvalid, needsRegion } from '../../../../domain/checkoutValidation.js';
-import { formatPrice } from '../../../../i18n/money.js';
+import { useAddressLookup } from '../../../../application/useAddressLookup.ts';
+import { looksUp } from '../../../../domain/addresses.ts';
+import { CHECKOUT_LIMITS, checkoutErrors, emptyDelivery, firstInvalid, needsRegion } from '../../../../domain/checkoutValidation.ts';
+import { formatPrice } from '../../../../i18n/money.ts';
 import AddressField from './AddressField.vue';
 import PillButton from '../shared/PillButton.vue';
 import SiteField from '../shared/SiteField.vue';

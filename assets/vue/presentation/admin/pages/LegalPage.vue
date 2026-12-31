@@ -1,5 +1,5 @@
 <script setup>
-import { describeError } from '../../../application/describeError.js';
+import { describeError } from '../../../application/describeError.ts';
 import { CircleAlert, ExternalLink, EyeOff } from '@lucide/vue';
 import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -10,14 +10,14 @@ import FormSection from '../../ui/FormSection.vue';
 import LocalizedField from '../../ui/LocalizedField.vue';
 import PageHeader from '../../ui/PageHeader.vue';
 import StatusBadge from '../../ui/StatusBadge.vue';
-import { ApiError } from '../../../domain/apiError.js';
-import { useFormDirty } from '../../../application/useFormDirty.js';
-import { useSavedTick } from '../../composables/useSavedTick.js';
-import { useToast } from '../../../application/useToast.js';
-import { dateFormat } from '../../../i18n/locale.js';
-import { LIMITS } from '../../../domain/limits.js';
-import { useLoad } from '../../../application/useLoad.js';
-import { useLegalPages } from '../../../application/useLegalPages.js';
+import { ApiError } from '../../../domain/apiError.ts';
+import { useFormDirty } from '../../../application/useFormDirty.ts';
+import { useSavedTick } from '../../composables/useSavedTick.ts';
+import { useToast } from '../../../application/useToast.ts';
+import { dateFormat } from '../../../i18n/locale.ts';
+import { LIMITS } from '../../../domain/limits.ts';
+import { useLoad } from '../../../application/useLoad.ts';
+import { useLegalPages } from '../../../application/useLegalPages.ts';
 
 const { t, locale } = useI18n();
 const toast = useToast();

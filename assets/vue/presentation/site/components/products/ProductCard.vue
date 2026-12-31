@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { priceLabel } from '../../../../i18n/money.js';
+import { priceLabel } from '../../../../i18n/money.ts';
 import TapeLabel from '../shared/TapeLabel.vue';
 
 const props = defineProps({

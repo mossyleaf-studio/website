@@ -2,7 +2,7 @@
 import { CircleAlert, TriangleAlert } from '@lucide/vue';
 import { computed, useId, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { blockingCount, fixOf, readyCount, shownItems } from '../../../../domain/publication.js';
+import { blockingCount, fixOf, readyCount, shownItems } from '../../../../domain/publication.ts';
 
 const props = defineProps({
     readiness: { type: Object, default: null },

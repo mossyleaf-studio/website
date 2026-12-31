@@ -3,7 +3,7 @@ import { onBeforeUnmount, onMounted, onUpdated, ref, toRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from './BaseButton.vue';
 import TablePagination from './TablePagination.vue';
-import { PAGE_SIZES, usePagination } from '../composables/usePagination.js';
+import { PAGE_SIZES, usePagination } from '../composables/usePagination.ts';
 
 const props = defineProps({
     items: { type: Array, required: true },

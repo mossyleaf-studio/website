@@ -15,8 +15,8 @@ import {
 import { ref, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
-import { useSignedInUser } from '../../../../application/useSignedInUser.js';
-import { LANGUAGES, chooseLanguage, currentLanguage } from '../../../../i18n/locale.js';
+import { useSignedInUser } from '../../../../application/useSignedInUser.ts';
+import { LANGUAGES, chooseLanguage, currentLanguage } from '../../../../i18n/locale.ts';
 
 const STUDIO = 'mossyleaf.studio';
 const INITIALS = 'MS';

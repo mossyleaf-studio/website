@@ -8,9 +8,9 @@ import EmptyState from '../../ui/EmptyState.vue';
 import FormDisclosure from '../../ui/FormDisclosure.vue';
 import PageHeader from '../../ui/PageHeader.vue';
 import ReleaseItems from '../components/layout/ReleaseItems.vue';
-import { useChangelog } from '../../../application/useChangelog.js';
-import { isUserSection } from '../../../domain/changelog.js';
-import { dateFormat } from '../../../i18n/locale.js';
+import { useChangelog } from '../../../application/useChangelog.ts';
+import { isUserSection } from '../../../domain/changelog.ts';
+import { dateFormat } from '../../../i18n/locale.ts';
 
 const { t } = useI18n();
 const { changelog, failed, reload } = useChangelog();

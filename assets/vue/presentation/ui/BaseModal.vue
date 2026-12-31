@@ -3,7 +3,7 @@ import { X } from '@lucide/vue';
 import { DialogClose, DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui';
 import { nextTick, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { holdFocus } from '../composables/holdFocus.js';
+import { holdFocus } from '../composables/holdFocus.ts';
 import ConfirmDialog from './ConfirmDialog.vue';
 
 const { t } = useI18n();

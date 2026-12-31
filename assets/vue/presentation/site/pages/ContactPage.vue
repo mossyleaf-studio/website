@@ -2,7 +2,7 @@
 import ContactForm from '../components/contact/ContactForm.vue';
 import LinkCard from '../components/content/LinkCard.vue';
 import PaperSheet from '../components/shared/PaperSheet.vue';
-import { relOf } from '../../../domain/links.js';
+import { relOf } from '../../../domain/links.ts';
 
 defineProps({
     data: { type: Object, required: true },

@@ -1,5 +1,5 @@
 <script setup>
-import { describeError } from '../../../../application/describeError.js';
+import { describeError } from '../../../../application/describeError.ts';
 import { ArrowDown, ArrowUp, Tags } from '@lucide/vue';
 import { nextTick, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -9,12 +9,12 @@ import EmptyState from '../../../ui/EmptyState.vue';
 import FormActions from '../../../ui/FormActions.vue';
 import IconButton from '../../../ui/IconButton.vue';
 import LocalizedField from '../../../ui/LocalizedField.vue';
-import { ApiError } from '../../../../domain/apiError.js';
-import { useFormDirty } from '../../../../application/useFormDirty.js';
-import { useToast } from '../../../../application/useToast.js';
-import { LIMITS } from '../../../../domain/limits.js';
-import { bulkProgress } from '../../../composables/useSelection.js';
-import { useCategories } from '../../../../application/useCategories.js';
+import { ApiError } from '../../../../domain/apiError.ts';
+import { useFormDirty } from '../../../../application/useFormDirty.ts';
+import { useToast } from '../../../../application/useToast.ts';
+import { LIMITS } from '../../../../domain/limits.ts';
+import { bulkProgress } from '../../../composables/useSelection.ts';
+import { useCategories } from '../../../../application/useCategories.ts';
 
 const open = defineModel('open', { type: Boolean, required: true });
 

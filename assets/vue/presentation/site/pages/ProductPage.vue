@@ -8,8 +8,8 @@ import Notice from '../components/shared/Notice.vue';
 import ProductGallery from '../components/products/ProductGallery.vue';
 import ProductGrid from '../components/products/ProductGrid.vue';
 import TapeLabel from '../components/shared/TapeLabel.vue';
-import { preselectedVariant } from '../../../domain/buying.js';
-import { formatPrice, priceLabel } from '../../../i18n/money.js';
+import { preselectedVariant } from '../../../domain/buying.ts';
+import { formatPrice, priceLabel } from '../../../i18n/money.ts';
 
 const props = defineProps({
     data: { type: Object, required: true },

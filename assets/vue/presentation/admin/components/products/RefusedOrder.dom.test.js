@@ -3,10 +3,10 @@ import { createApp, h, nextTick } from 'vue';
 import { TooltipProvider } from 'reka-ui';
 import CategoryNames from './CategoryNames.vue';
 import CollectionSettings from './CollectionSettings.vue';
-import { i18n } from '../../../../i18n/index.js';
-import { useCategories } from '../../../../application/useCategories.js';
-import { useCollections } from '../../../../application/useCollections.js';
-import { useToast, resetToastsForTests } from '../../../../application/useToast.js';
+import { i18n } from '../../../../i18n/index.ts';
+import { useCategories } from '../../../../application/useCategories.ts';
+import { useCollections } from '../../../../application/useCollections.ts';
+import { useToast, resetToastsForTests } from '../../../../application/useToast.ts';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 const entry = (id) => ({ id, name: id, label: '', labelFr: '', shown: true, onSale: 0 });

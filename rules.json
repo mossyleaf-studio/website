@@ -41,13 +41,13 @@
         "assets/vue/presentation/admin/components/products/ProductPhotos.dom.test.js": 168,
         "assets/vue/presentation/ui/RichTextField.vue": 254,
         "assets/vue/presentation/ui/markdownEditor.js": 229,
-        "assets/vue/application/useReservation.test.js": 431,
-        "assets/vue/application/checkout.test.js": 187,
-        "assets/vue/domain/products.test.js": 226,
-        "assets/vue/domain/publication.test.js": 191,
-        "assets/vue/domain/cart.test.js": 173,
-        "assets/vue/domain/orders.test.js": 170,
-        "assets/vue/domain/checkoutValidation.test.js": 165
+        "assets/vue/application/useReservation.test.ts": 431,
+        "assets/vue/application/checkout.test.ts": 187,
+        "assets/vue/domain/products.test.ts": 226,
+        "assets/vue/domain/publication.test.ts": 191,
+        "assets/vue/domain/cart.test.ts": 173,
+        "assets/vue/domain/orders.test.ts": 170,
+        "assets/vue/domain/checkoutValidation.test.ts": 165
     },
     "paramLimits": {
         "src/Sales/Domain/Order.php::place": 10,
@@ -71,6 +71,7 @@
     },
     "comments": {
         ".js": 0,
+        ".ts": 0,
         ".vue": 0,
         ".css": 0,
         ".php": 0
@@ -119,7 +120,7 @@
     },
     "formDirty": {
         "assets/vue/presentation/admin/components/layout/AccountMenu.vue": "the sign-out form holds no input",
-        "assets/vue/presentation/composables/unavailableClick.dom.test.js": "a test fixture, not a screen: the form only proves that a click submits nothing"
+        "assets/vue/presentation/composables/unavailableClick.dom.test.ts": "a test fixture, not a screen: the form only proves that a click submits nothing"
     },
     "restricted": [
         {
@@ -220,12 +221,12 @@
             "allow": [
                 "assets/vue/presentation/ui/BaseModal.vue",
                 "assets/vue/presentation/ui/ConfirmDialog.vue",
-                "assets/vue/presentation/composables/holdFocus.dom.test.js"
+                "assets/vue/presentation/composables/holdFocus.dom.test.ts"
             ],
             "allowReasons": {
                 "assets/vue/presentation/ui/BaseModal.vue": "the pop-in itself",
                 "assets/vue/presentation/ui/ConfirmDialog.vue": "the confirmation itself",
-                "assets/vue/presentation/composables/holdFocus.dom.test.js": "a test fixture, not a screen: the focus is handed back inside a pop-in"
+                "assets/vue/presentation/composables/holdFocus.dom.test.ts": "a test fixture, not a screen: the focus is handed back inside a pop-in"
             }
         },
         {

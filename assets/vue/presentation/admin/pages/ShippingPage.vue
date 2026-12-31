@@ -1,5 +1,5 @@
 <script setup>
-import { describeError } from '../../../application/describeError.js';
+import { describeError } from '../../../application/describeError.ts';
 import { CircleAlert } from '@lucide/vue';
 import { reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -11,13 +11,13 @@ import BaseMoneyField from '../../ui/BaseMoneyField.vue';
 import BaseSwitch from '../../ui/BaseSwitch.vue';
 import FormField from '../../ui/FormField.vue';
 import PageHeader from '../../ui/PageHeader.vue';
-import { ApiError } from '../../../domain/apiError.js';
-import { useFormDirty } from '../../../application/useFormDirty.js';
-import { useSavedTick } from '../../composables/useSavedTick.js';
-import { useToast } from '../../../application/useToast.js';
-import { LIMITS } from '../../../domain/limits.js';
-import { useLoad } from '../../../application/useLoad.js';
-import { useShippingZones } from '../../../application/useShippingZones.js';
+import { ApiError } from '../../../domain/apiError.ts';
+import { useFormDirty } from '../../../application/useFormDirty.ts';
+import { useSavedTick } from '../../composables/useSavedTick.ts';
+import { useToast } from '../../../application/useToast.ts';
+import { LIMITS } from '../../../domain/limits.ts';
+import { useLoad } from '../../../application/useLoad.ts';
+import { useShippingZones } from '../../../application/useShippingZones.ts';
 
 const { t } = useI18n();
 const toast = useToast();

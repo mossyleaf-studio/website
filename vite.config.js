@@ -19,17 +19,17 @@ export default defineConfig({
         emptyOutDir: true,
         rollupOptions: {
             input: {
-                site: './assets/site.js',
-                admin: './assets/admin.js',
-                auth: './assets/auth.js',
-                shop: './assets/shop.js',
+                site: './assets/site.ts',
+                admin: './assets/admin.ts',
+                auth: './assets/auth.ts',
+                shop: './assets/shop.ts',
             },
         },
     },
     test: {
         projects: [
-            { extends: true, test: { name: 'node', environment: 'node', include: ['assets/**/*.test.js'], exclude: ['assets/**/*.dom.test.js'] } },
-            { extends: true, test: { name: 'dom', environment: 'happy-dom', include: ['assets/**/*.dom.test.js'] } },
+            { extends: true, test: { name: 'node', environment: 'node', include: ['assets/**/*.test.{js,ts}'], exclude: ['assets/**/*.dom.test.{js,ts}'] } },
+            { extends: true, test: { name: 'dom', environment: 'happy-dom', include: ['assets/**/*.dom.test.{js,ts}'] } },
         ],
     },
 });

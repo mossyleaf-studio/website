@@ -9,15 +9,15 @@ import EmptyState from '../../ui/EmptyState.vue';
 import FactList from '../../ui/FactList.vue';
 import PageHeader from '../../ui/PageHeader.vue';
 import StatusBadge from '../../ui/StatusBadge.vue';
-import { useToast } from '../../../application/useToast.js';
-import { dateFormat, intlLocale, LANGUAGES } from '../../../i18n/locale.js';
+import { useToast } from '../../../application/useToast.ts';
+import { dateFormat, intlLocale, LANGUAGES } from '../../../i18n/locale.ts';
 import OrderActions from '../components/orders/OrderActions.vue';
 import OrderStatusBadge from '../components/orders/OrderStatusBadge.vue';
-import { formatPrice } from '../../../i18n/money.js';
-import { countryName } from '../../../i18n/countryName.js';
-import { actionsFor, addressLines, mailtoOf } from '../../../domain/orders.js';
-import { useLoad } from '../../../application/useLoad.js';
-import { useOrders } from '../../../application/useOrders.js';
+import { formatPrice } from '../../../i18n/money.ts';
+import { countryName } from '../../../i18n/countryName.ts';
+import { actionsFor, addressLines, mailtoOf } from '../../../domain/orders.ts';
+import { useLoad } from '../../../application/useLoad.ts';
+import { useOrders } from '../../../application/useOrders.ts';
 
 const props = defineProps({
     id: { type: String, required: true },

@@ -1,9 +1,9 @@
 <script setup>
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { usePricing } from '../../../application/usePricing.js';
-import { issueNotices } from '../../../i18n/cartNotices.js';
-import { focusAfterRetry } from '../../composables/focusAfterRetry.js';
+import { usePricing } from '../../../application/usePricing.ts';
+import { issueNotices } from '../../../i18n/cartNotices.ts';
+import { focusAfterRetry } from '../../composables/focusAfterRetry.ts';
 import CartLine from '../components/orders/CartLine.vue';
 import Notice from '../components/shared/Notice.vue';
 import OrderSummary from '../components/orders/OrderSummary.vue';

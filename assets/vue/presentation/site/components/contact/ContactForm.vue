@@ -1,8 +1,8 @@
 <script setup>
 import { computed, nextTick, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useSendMessage } from '../../../../application/useSendMessage.js';
-import { CONTACT_LIMITS, characters, contactErrors, contactPayload } from '../../../../domain/contactForm.js';
+import { useSendMessage } from '../../../../application/useSendMessage.ts';
+import { CONTACT_LIMITS, characters, contactErrors, contactPayload } from '../../../../domain/contactForm.ts';
 import Notice from '../shared/Notice.vue';
 import PillButton from '../shared/PillButton.vue';
 import SiteField from '../shared/SiteField.vue';
