@@ -32,6 +32,7 @@ final class ShopCartPageTest extends WebTestCase
         $data = Json::array($props, 'data');
         self::assertSame(['cart', '/beta/api/shop/fr/quote', 'FR', '/beta/fr/shop', '/beta/fr/checkout'], [$data['page'], $data['quoteUrl'], $data['defaultCountry'], $data['shopUrl'], $data['checkoutUrl']]);
         self::assertSame('/beta/fr/shop', $crawler->filter('#shop main a[data-shop]')->attr('href'));
+        self::assertStringStartsWith('/beta/fr', (string) $crawler->filter('#shop main nav[data-breadcrumb] a')->attr('href'));
         foreach ($crawler->filter('.shop-prerender > :not([data-draft]) a')->each(static fn (Crawler $link): string => (string) $link->attr('href')) as $href) {
             if (str_starts_with($href, '/')) {
                 self::assertStringStartsWith('/beta/', $href);
