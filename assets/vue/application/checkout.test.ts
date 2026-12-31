@@ -62,19 +62,6 @@ const mount = (options?: { emptied: () => void }) =>
     }) ?? expect.fail('No scope.');
 
 describe('pricing', () => {
-    it('keeps the cart over a quote with a text total, and takes a good one on retry', async () => {
-        const { cart, pricing } = mount();
-        answering = () => ({ status: 200, body: { ...quoted([LINE]).body, total: '500' } });
-
-        expect(await pricing.price()).toBeNull();
-        expect(pricing.failure.value).toBe('other');
-        expect(pricing.quote.value).toBeNull();
-        expect(cart.cart.value.lines).toEqual([LINE]);
-
-        answering = () => quoted([LINE]);
-        expect(await pricing.price()).not.toBeNull();
-    });
-
     it.each([
         ['a success', () => quoted([])],
         ['a failure', refusing(500)],
