@@ -39,7 +39,7 @@
                             <span class="shop-prerender__blank"></span>
                         {% endif %}
                         <span>{{ tile.label }}</span>
-                        <span>{{ 'home.creations'|site_t({count: tile.count}) }}</span>
+                        <span>{{ 'catalogue.count'|site_t({count: tile.count}) }}</span>
                         {% if tile.hidden ?? false %}
                             <span data-hidden>{{ 'product.hidden'|site_t }}</span>
                         {% endif %}

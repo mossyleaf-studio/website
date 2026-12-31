@@ -16,6 +16,7 @@ use App\Shared\Domain\Translation;
 use App\Storefront\Presentation\Web\Shop\ShopUrls;
 use App\Storefront\Presentation\Web\Shop\SiteLabels;
 use App\Tests\Support\Json;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -25,107 +26,97 @@ use Symfony\Component\Uid\Ulid;
 
 final class CatalogueFiltersTest extends TestCase
 {
-    public function testEveryProductIsShownWithAnAllChipFirstWhenNothingIsChosen(): void
+    public function testEveryProductIsListedUnderTheWholeShopWhenNothingIsChosen(): void
     {
-        $products = [self::product('fern', 'forest', 0), self::product('moss', 'meadow', 1), self::product('bark', null, 2)];
+        $data = self::view(self::products());
 
-        [$shown, $props] = self::filters()->apply(self::request('shop_category', ['category' => 'prints']), CatalogueFilters::COLLECTION, $products, false);
-
-        self::assertSame($products, $shown);
-        self::assertSame(
-            ['collection', [
-                ['key' => null, 'label' => 'All', 'url' => '/shop_category/en?category=prints', 'current' => true],
-                ['key' => 'forest', 'label' => 'Forest', 'url' => '/shop_category/en?category=prints&collection=forest', 'current' => false],
-                ['key' => 'meadow', 'label' => 'Meadow', 'url' => '/shop_category/en?category=prints&collection=meadow', 'current' => false],
-            ]],
-            [Json::string($props, 'filters', 'kind'), self::items($props)],
-        );
+        self::assertSame(['The whole shop', 4], [$data['title'], \count(Json::array($data, 'products'))]);
+        self::assertSame([
+            [null, '/shop_listing/en', true],
+            ['prints', '/shop_category/en?category=prints', false],
+            ['stickers', '/shop_category/en?category=stickers', false],
+        ], self::links($data, 'categories'));
+        self::assertSame([
+            [null, '/shop_listing/en', true],
+            ['forest', '/shop_collection/en?collection=forest', false],
+            ['meadow', '/shop_collection/en?collection=meadow', false],
+        ], self::links($data, 'collections'));
     }
 
-    public function testTheChosenOptionKeepsItsProductsAndIsTheCurrentChip(): void
+    public function testBothChoicesNarrowTheProductsAndEachLinkKeepsTheOtherOne(): void
     {
-        $fern = self::product('fern', 'forest', 0);
-        $products = [$fern, self::product('moss', 'meadow', 1), self::product('bark', null, 2)];
+        $data = self::view(self::products(), 'prints', 'forest');
 
-        [$shown, $props] = self::filters()->apply(self::request('shop_category', ['category' => 'prints'], ['collection' => 'forest']), CatalogueFilters::COLLECTION, $products, false);
-
-        self::assertSame([$fern], $shown);
-        self::assertSame([false, true, false], array_column(self::items($props), 'current'));
+        self::assertSame(['prints, Forest', 1], [$data['title'], \count(Json::array($data, 'products'))]);
+        self::assertSame([
+            [null, '/shop_collection/en?collection=forest', false],
+            ['prints', '/shop_category/en?category=prints&collection=forest', true],
+            ['stickers', '/shop_category/en?category=stickers&collection=forest', false],
+        ], self::links($data, 'categories'));
+        self::assertSame([
+            [null, '/shop_category/en?category=prints', false],
+            ['forest', '/shop_category/en?category=prints&collection=forest', true],
+            ['meadow', '/shop_category/en?category=prints&collection=meadow', false],
+        ], self::links($data, 'collections'));
     }
 
-    public function testTheCategoryKindFiltersOnTheCategoryOfTheProduct(): void
+    public function testAKnownPairWithNothingInCommonListsNothing(): void
     {
-        $fern = self::product('fern', null, 0, 'prints');
-        $products = [$fern, self::product('sticker', null, 1, 'stickers')];
+        $data = self::view(self::products(), 'stickers', 'meadow');
 
-        [$shown, $props] = self::filters()->apply(self::request('shop_collection', ['collection' => 'forest'], ['category' => 'prints']), CatalogueFilters::CATEGORY, $products, false);
-
-        self::assertSame([$fern], $shown);
-        self::assertSame(['category', [null, 'prints', 'stickers']], [Json::string($props, 'filters', 'kind'), array_column(self::items($props), 'key')]);
+        self::assertSame([], $data['products']);
+        self::assertArrayHasKey('filters', $data);
     }
 
-    public function testAnOptionNoProductCarriesIsNotFound(): void
+    /** @return iterable<string, array{mixed, mixed}> */
+    public static function unknownKeys(): iterable
+    {
+        yield 'unknown category' => ['desert', null];
+        yield 'unknown collection' => [null, 'desert'];
+        yield 'empty' => [null, ''];
+        yield 'not a plain value' => [null, ['forest']];
+    }
+
+    #[DataProvider('unknownKeys')]
+    public function testAnUnknownChoiceIsNotFound(mixed $category, mixed $collection): void
     {
         $this->expectException(NotFoundHttpException::class);
 
-        self::filters()->apply(self::request('shop_category', [], ['collection' => 'desert']), CatalogueFilters::COLLECTION, [self::product('fern', 'forest', 0), self::product('moss', 'meadow', 1)], false);
+        self::view(self::products(), $category, $collection);
     }
 
-    public function testAChoiceOnAPageWithoutOptionsIsNotFound(): void
+    public function testAnEmptyShopHasNoFiltersAndNoCollectionMeansNoPicker(): void
     {
-        $this->expectException(NotFoundHttpException::class);
-
-        self::filters()->apply(self::request('shop_category', [], ['collection' => 'forest']), CatalogueFilters::COLLECTION, [self::product('fern', null, 0)], false);
+        self::assertArrayNotHasKey('filters', self::view([]));
+        self::assertSame([], Json::array(self::view([self::product('fern', null, 0)]), 'filters', 'collections'));
     }
 
-    public function testNothingFiltersWithoutOptionOrWithASingleOptionEveryProductCarries(): void
+    /** @return list<ShopProductView> */
+    private static function products(): array
     {
-        $filters = self::filters();
-        $request = self::request('shop_category', ['category' => 'prints']);
-        $without = [self::product('fern', null, 0)];
-        $single = [self::product('fern', 'forest', 0), self::product('moss', 'forest', 1)];
-
-        self::assertSame([$without, []], $filters->apply($request, CatalogueFilters::COLLECTION, $without, false));
-        self::assertSame([$single, []], $filters->apply($request, CatalogueFilters::COLLECTION, $single, false));
-    }
-
-    public function testASingleOptionStillFiltersWhenAProductDoesNotCarryIt(): void
-    {
-        $products = [self::product('fern', 'forest', 0), self::product('moss', null, 1)];
-
-        [$shown, $props] = self::filters()->apply(self::request('shop_category', []), CatalogueFilters::COLLECTION, $products, false);
-
-        self::assertSame($products, $shown);
-        self::assertSame([null, 'forest'], array_column(self::items($props), 'key'));
-    }
-
-    public function testOptionsFollowTheirPositionAndThePreviewLinksStayInThePreview(): void
-    {
-        $products = [self::product('moss', 'meadow', 1), self::product('fern', 'forest', 0)];
-
-        [, $props] = self::filters()->apply(self::request('beta_shop_category', ['category' => 'prints']), CatalogueFilters::COLLECTION, $products, true);
-
-        self::assertSame([null, 'forest', 'meadow'], array_column(self::items($props), 'key'));
-        self::assertSame(['/beta_shop_category/en?category=prints', '/beta_shop_category/en?category=prints&collection=forest', '/beta_shop_category/en?category=prints&collection=meadow'], array_column(self::items($props), 'url'));
-    }
-
-    public function testTheLinksFollowThePageLanguage(): void
-    {
-        $products = [self::product('fern', 'forest', 0), self::product('moss', 'meadow', 1)];
-
-        [, $props] = self::filters()->apply(self::request('shop_category', [], [], 'fr'), CatalogueFilters::COLLECTION, $products, false);
-
-        self::assertSame(['Tout', '/shop_category/fr'], [Json::string($props, 'filters', 'items', 0, 'label'), Json::string($props, 'filters', 'items', 0, 'url')]);
+        return [self::product('fern', 'forest', 0), self::product('moss', 'meadow', 1), self::product('bark', null, 2), self::product('leaf', 'forest', 3, 'stickers')];
     }
 
     /**
-     * @param array<mixed> $props
+     * @param list<ShopProductView> $products
+     *
+     * @return array<string, mixed>
+     */
+    private static function view(array $products, mixed $category = null, mixed $collection = null): array
+    {
+        $request = new Request([], [], ['_route' => 'shop_listing', '_locale' => 'en', '_route_params' => ['_locale' => 'en']]);
+
+        return self::filters()->view($request, $products, false, $category, $collection);
+    }
+
+    /**
+     * @param array<mixed> $data
      *
      * @return list<array<mixed>>
      */
-    private static function items(array $props): array
+    private static function links(array $data, string $list): array
     {
-        return array_values(array_map(Json::array(...), Json::array($props, 'filters', 'items')));
+        return array_values(array_map(static fn (mixed $item): array => [Json::at($item, 'key'), Json::string($item, 'url'), Json::at($item, 'current')], Json::array($data, 'filters', $list)));
     }
 
     private static function filters(): CatalogueFilters
@@ -151,15 +142,6 @@ final class CatalogueFiltersTest extends TestCase
         });
 
         return new CatalogueFilters($urls, new CatalogueProps($urls), new SiteLabels(\dirname(__DIR__, 6).'/assets/vue/i18n'));
-    }
-
-    /**
-     * @param array<string, string> $routeParameters
-     * @param array<string, string> $query
-     */
-    private static function request(string $route, array $routeParameters, array $query = [], string $locale = 'en'): Request
-    {
-        return new Request($query, [], ['_route' => $route, '_locale' => $locale, '_route_params' => ['_locale' => $locale, ...$routeParameters]]);
     }
 
     private static function product(string $slug, ?string $collection, int $position, string $category = 'prints'): ShopProductView

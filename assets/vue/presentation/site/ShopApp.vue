@@ -25,9 +25,9 @@ const home = computed(() => props.layout.navigation.find((entry) => entry.key ==
 <template>
     <ShopLayout :layout="layout" :home="home" :cart-current="data.page === 'cart'" :banner="banner">
         <HomePage v-if="data.page === 'home'" :data="data" />
-        <CataloguePage v-else-if="data.page === 'category' || data.page === 'collection'" :data="data" />
+        <CataloguePage v-else-if="data.page === 'shop' || data.page === 'category' || data.page === 'collection'" :data="data" :home="home" />
         <ProductPage v-else-if="data.page === 'product'" :data="data" :home="home" :cart-url="layout.cartUrl" />
-        <CartPage v-else-if="data.page === 'cart'" :data="data" />
+        <CartPage v-else-if="data.page === 'cart'" :data="data" :home="home" />
         <CheckoutPage v-else-if="data.page === 'checkout'" :data="data" />
         <OrderPage v-else-if="data.page === 'order'" :data="data" :cart-url="layout.cartUrl" />
         <AboutPage v-else-if="data.page === 'about'" :data="data" />

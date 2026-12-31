@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Catalogue\Web;
 
 use App\Catalogue\Application\CatalogueQueries;
-use App\Catalogue\Application\CategoryView;
 use App\Catalogue\Application\ReplaceCatalogue\PushedProduct;
 use App\Catalogue\Application\ReplaceCatalogue\PushedVariant;
 use App\Storefront\Presentation\Web\Shop\SiteLabels;
@@ -84,21 +83,18 @@ final class ShopCataloguePagesTest extends WebTestCase
         self::assertStringContainsString('Hidden', $crawler->filter('#shop main [data-products] li')->text());
     }
 
-    public function testTheShopEntranceLeadsToTheFirstCategoryOfTheMenu(): void
+    public function testTheWholeShopListsEveryProductTheVisitorMaySee(): void
     {
         $client = self::signedInClient();
         self::stockTheDemo($client);
 
-        $client->request('GET', '/beta/en/shop');
-        self::assertResponseRedirects('/beta/en/category/prints', 302);
+        $crawler = $client->request('GET', '/beta/en/shop');
 
-        $ids = array_column(array_map(static fn (CategoryView $category): array => [$category->name, $category->id], self::getContainer()->get(CatalogueQueries::class)->categories()), 1, 0);
-        $client->jsonRequest('PUT', '/api/admin/categories/order', ['ids' => [$ids['Stickers'], $ids['Cards'], $ids['Prints']]]);
         self::assertResponseIsSuccessful();
-
-        $client->request('GET', '/beta/fr/shop');
-        self::assertResponseRedirects('/beta/fr/category/stickers', 302);
-        self::assertSame(['stickers', 'prints'], array_map(static fn (mixed $child): string => Json::string($child, 'key'), Json::array(self::categoriesEntry($client->request('GET', '/beta/fr/')), 'children')));
+        $data = self::data($crawler);
+        self::assertSame(['shop', 'The whole shop'], [$data['page'], $data['title']]);
+        self::assertCount(\count(self::getContainer()->get(CatalogueQueries::class)->shop(true)), Json::array($data, 'products'));
+        self::assertTrue(self::categoriesEntry($crawler)['current']);
     }
 
     public function testCategoryKeysAreTheSameInBothLanguagesUniqueAndNeverEmpty(): void
@@ -332,8 +328,8 @@ final class ShopCataloguePagesTest extends WebTestCase
         $ids = self::push([self::product(1, 'Prints', 'Hare', 0, 5)]);
         self::pick($client, $ids['prints-hare']);
 
-        $client->request('GET', '/beta/fr/shop');
-        self::assertResponseRedirects('/beta/fr/', 302);
+        $data = self::data($client->request('GET', '/beta/fr/shop'));
+        self::assertSame([[], false], [$data['products'], isset($data['filters'])]);
 
         $crawler = $client->request('GET', '/beta/fr/');
         $data = self::data($crawler);

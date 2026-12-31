@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Catalogue\Presentation\Web\Shop;
 
 use App\Catalogue\Application\CatalogueQueries;
+use App\Storefront\Application\StorefrontQueries;
 use App\Storefront\Presentation\Web\Shop\ShopDoor;
+use App\Storefront\Presentation\Web\Shop\ShopPage;
 use App\Storefront\Presentation\Web\Shop\ShopUrls;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -20,7 +22,10 @@ final readonly class ShopListingController
     public function __construct(
         private ShopDoor $door,
         private ShopUrls $urls,
+        private StorefrontQueries $content,
         private CatalogueQueries $catalogue,
+        private CatalogueFilters $filters,
+        private ShopPage $page,
     ) {
     }
 
@@ -30,9 +35,8 @@ final readonly class ShopListingController
             return new RedirectResponse($this->urls->closed());
         }
 
-        $locale = ShopUrls::locale($request);
-        $first = $this->catalogue->shopCategories($preview)[0] ?? null;
+        $data = $this->filters->view($request, $this->catalogue->shop($preview), $preview);
 
-        return new RedirectResponse(null === $first ? $this->urls->to('shop_home', $locale, $preview) : $this->urls->to('shop_category', $locale, $preview, ['category' => $first->key]));
+        return $this->page->render($request, $preview, $this->content->shop($preview), ['page' => 'shop', ...$data], $data['title']);
     }
 }

@@ -1,0 +1,29 @@
+{% set home = (layout.navigation|filter(entry => entry.key == 'home')|first).url %}
+<div class="catalogue">
+    <nav class="shop-prerender__breadcrumb" aria-label="{{ 'layout.breadcrumb'|site_t }}" data-breadcrumb>
+        <ol>
+            <li><a href="{{ home }}">{{ 'nav.home'|site_t }}</a></li>
+            {% if data.page == 'shop' %}
+                <li><span aria-current="page">{{ 'catalogue.crumb'|site_t }}</span></li>
+            {% else %}
+                <li><a href="{{ data.shopUrl }}">{{ 'catalogue.crumb'|site_t }}</a></li>
+                <li><span aria-current="page">{{ data.title }}</span></li>
+            {% endif %}
+        </ol>
+    </nav>
+    <div class="catalogue__head">
+        {% if data.collection.hidden ?? false %}
+            <p class="catalogue__hidden" data-hidden><span class="shop-prerender__tape" data-label>{{ 'product.hidden'|site_t }}</span></p>
+        {% endif %}
+        <h1 class="catalogue__title">{{ data.title }}</h1>
+        <p class="catalogue__count" data-count>{{ 'catalogue.count'|site_t({count: data.products|length}) }}</p>
+    </div>
+    {% if data.filters is defined %}
+        {% include 'shop/prerender/_filters.html.twig' %}
+    {% endif %}
+    {% if data.products is empty %}
+        <p data-empty>{{ 'catalogue.empty'|site_t }}</p>
+    {% else %}
+        {% include 'shop/prerender/_cards.html.twig' with {products: data.products, eager: true} %}
+    {% endif %}
+</div>

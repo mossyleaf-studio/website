@@ -113,7 +113,7 @@ test('the studio opens the shop, a visitor buys a postcard set, then the studio 
 
     await test.step('the public sees the shown collection only', async () => {
         await visitor.goto('/en/collection/forest-critters');
-        await expect(visitor.locator('#shop nav[data-filters] a[data-filter]').first()).toHaveText('All');
+        await expect(visitor.locator('#shop [data-filters] a[data-filter]').first()).toHaveText('All');
         await visitor.goto('/en/category/cards');
         await expect(visitor.locator('#shop main')).not.toContainText('Autumn market');
         await visitor.locator('#shop [data-menu="collections"]').click();

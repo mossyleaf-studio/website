@@ -20,7 +20,7 @@ defineProps<{ collections: CollectionTile[] }>();
                 />
                 <span v-else class="collection-tiles__photo" />
                 <span class="collection-tiles__name">{{ collection.label }}</span>
-                <span class="collection-tiles__count">{{ $t('home.creations', collection.count) }}</span>
+                <span class="collection-tiles__count">{{ $t('catalogue.count', { count: collection.count }, collection.count) }}</span>
                 <span v-if="collection.hidden" class="collection-tiles__count" data-hidden>{{ $t('product.hidden') }}</span>
             </a>
         </li>

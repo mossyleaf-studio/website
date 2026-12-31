@@ -190,7 +190,7 @@ test('moving a category in the dialog reorders the Categories menu of the previe
         await expect(page.getByTestId('category-move-down').nth(0)).toBeFocused();
         expect(await menu()).toEqual(['Stickers and tape', 'Prints', 'Paper goods']);
         await page.goto('/beta/en/shop');
-        await expect(page).toHaveURL(/\/beta\/en\/category\/stickers$/);
+        await expect(page.locator('#shop [data-filters] nav a[data-filter]').nth(1)).toHaveText('Stickers and tape');
     } finally {
         await move('down', 0);
     }

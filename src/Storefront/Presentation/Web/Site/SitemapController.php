@@ -55,7 +55,7 @@ final readonly class SitemapController
 
     private function shop(): string
     {
-        $pages = [['shop_home', []]];
+        $pages = [['shop_home', []], ['shop_listing', []]];
         foreach ($this->catalogue->shopCategories(false) as $category) {
             $pages[] = ['shop_category', ['category' => $category->key]];
         }
