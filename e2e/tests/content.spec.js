@@ -1,4 +1,5 @@
 import { expect, test } from './support/test.js';
+import { hold } from './support/hold.js';
 import { editorOf } from './support/rich.js';
 import { PNG, signIn, unique } from './support/session.js';
 
@@ -32,6 +33,51 @@ test('the introduction and the home note are edited from the texts page', async 
     await page.goto('/beta/note/');
     await expect(page.getByText(intro)).toBeVisible();
     await expect(page.getByRole('link', { name: 'shop', exact: true })).toHaveAttribute('href', 'https://www.etsy.com/shop/mossyleafstudio');
+});
+
+test('text typed while a text section is saved stays in the form and unsaved', async ({ page }) => {
+    const url = '/api/admin/texts/about';
+    const before = await (await page.request.get('/api/admin/texts')).json();
+    const about = page.getByTestId('section-about');
+    const english = about.locator('input[name="title"]');
+    const french = about.locator('input[name="titleFr"]');
+    const text = editorOf(about, 'text');
+    const other = page.getByTestId('section-gallery').locator('input[name="title"]');
+    const save = about.locator('button[type="submit"]');
+    try {
+        await english.fill('Sent');
+        await french.fill('Envoyé ');
+        await text.fill('Sent text');
+        const release = await hold(page, url);
+        await save.click();
+        await english.fill('Sent title and more');
+        await other.fill('Typed in another section');
+        await text.press('End');
+        await page.keyboard.type(' and more');
+        release();
+        await expect(save).not.toHaveAttribute('aria-busy');
+        await page.keyboard.type('!');
+        await expect(english).toHaveValue('Sent title and more');
+        await expect(french).toHaveValue('Envoyé');
+        await expect(text).toHaveText('Sent text and more!');
+        await expect(other).toHaveValue('Typed in another section');
+        await expect(save).toBeEnabled();
+
+        await saved(page, 'about', save.click());
+        await expect(save).toBeDisabled();
+
+        await english.fill('Cancelled');
+        const releaseAgain = await hold(page, url);
+        await save.click();
+        await about.getByRole('button', { name: 'Cancel' }).click();
+        releaseAgain();
+        await expect(save).not.toHaveAttribute('aria-busy');
+        await expect(english).toHaveValue('Sent title and more');
+        await expect(save).toBeEnabled();
+    } finally {
+        const { aboutTitle: title, aboutTitleFr: titleFr, aboutText: body, aboutTextFr: textFr } = before;
+        expect((await page.request.put(url, { data: { title, titleFr, text: body, textFr } })).ok()).toBe(true);
+    }
 });
 
 test('a French text is typed next to the English one, and its absence is flagged', async ({ page }) => {
