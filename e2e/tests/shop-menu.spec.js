@@ -139,3 +139,33 @@ test('without JavaScript each entry shows its panel on hover and on focus', asyn
     await expect(nav.getByRole('link', { name: 'Prints' })).toBeHidden();
     await context.close();
 });
+
+test('without a logo the studio name stays whole on one line beside the languages and the basket', async ({ browser, page }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false, storageState: await page.context().storageState() });
+    const crawler = await context.newPage();
+    for (const [visitor, root] of [[page, '#shop .site-header'], [crawler, '.shop-prerender__header']]) {
+        for (const language of ['fr', 'en']) {
+            await visitor.goto(`/beta/${language}/shop`);
+            for (const width of [360, 640, 680, 720, 1024, 1440]) {
+                await visitor.setViewportSize({ width, height: 844 });
+                const measured = await visitor.locator(root).evaluate((element) => {
+                    const home = element.querySelector('[data-home]');
+                    const text = document.createRange();
+                    text.selectNodeContents(home.querySelector('span') ?? home);
+                    const name = text.getBoundingClientRect();
+                    const others = [element.querySelector('[class*="languages"]'), element.querySelector('a[href$="/cart"]')];
+                    return {
+                        lines: new Set([...text.getClientRects()].filter((rect) => rect.width > 1).map((rect) => Math.round(rect.bottom))).size,
+                        inside: name.left >= 0 && name.right <= document.documentElement.clientWidth,
+                        overlaps: others.filter((other) => {
+                            const box = other.getBoundingClientRect();
+                            return box.left < name.right && box.right > name.left && box.top < name.bottom && box.bottom > name.top;
+                        }).length,
+                    };
+                });
+                expect(measured, `${language} at ${width} px`).toEqual({ lines: 1, inside: true, overlaps: 0 });
+            }
+        }
+    }
+    await context.close();
+});

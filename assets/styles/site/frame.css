@@ -132,7 +132,7 @@ html[data-layout="shop"] .shop-prerender__cart-icon {
 
 html[data-layout="shop"] .shop-prerender__home {
     max-width: 100%;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     text-align: center;
     grid-area: home;
     justify-self: center;
@@ -327,13 +327,11 @@ html[data-layout="shop"] .shop-prerender__languages li + li a {
     }
 }
 
-@media (max-width: 39.99rem) {
-    html[data-layout="shop"] .shop-prerender__bar--wordmark {
-        grid-template-columns: minmax(0, 1fr) auto;
-        grid-template-areas:
-            'languages cart'
-            'home home';
-    }
+html[data-layout="shop"] .shop-prerender__bar--wordmark {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        'languages cart'
+        'home home';
 }
 
 @media (max-width: 55.99rem) {
@@ -343,10 +341,6 @@ html[data-layout="shop"] .shop-prerender__languages li + li a {
 }
 
 @media (min-width: 40rem) {
-    html[data-layout="shop"] .shop-prerender__bar--wordmark {
-        grid-template-columns: minmax(11rem, 1fr) minmax(0, auto) minmax(11rem, 1fr);
-    }
-
     html[data-layout="shop"] .shop-prerender__home img {
         max-width: 6rem;
         max-height: 6rem;
@@ -406,7 +400,7 @@ html[data-layout="shop"] .shop-prerender__languages li + li a {
 html[data-layout="shop"] .shop-prerender__footer {
     overflow-wrap: anywhere;
     padding: var(--space-6) var(--page-gutter) var(--space-2);
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size);
     background: url("./paper/tooth.svg") 0 0 / 20rem 20rem, var(--color-bark);
 }
 
@@ -426,11 +420,11 @@ html[data-layout="shop"] .shop-prerender__columns {
 html[data-layout="shop"] .shop-prerender__studio {
     display: grid;
     gap: var(--space-2);
-    line-height: 1.4;
+    line-height: 1.65;
 }
 
 html[data-layout="shop"] .shop-prerender__studio p {
-    max-width: 30rem;
+    max-width: 22rem;
 }
 
 html[data-layout="shop"] .shop-prerender__footer h2 {
@@ -474,10 +468,15 @@ html[data-layout="shop"] .shop-prerender__base {
 
 html[data-layout="shop"] .shop-prerender__base p {
     padding-block: var(--space-2);
-    font-size: var(--font-size-xs);
+    font-size: var(--font-size-sm);
+}
+
+html[data-layout="shop"] .shop-prerender__base a {
+    text-decoration: underline;
 }
 
 html[data-layout="shop"] .shop-prerender__base ul {
+    font-size: var(--font-size-sm);
     display: flex;
     flex-wrap: wrap;
     column-gap: var(--space-5);

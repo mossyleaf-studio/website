@@ -166,7 +166,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', pressOutside))
     font-size: clamp(1.75rem, 1.25rem + 2.5vw, var(--font-size-3xl));
     line-height: 1;
     text-align: center;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
 }
 
 .site-header__end {
@@ -314,20 +314,14 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', pressOutside))
     }
 }
 
-@media (max-width: 39.99rem) {
-    .site-header__bar--wordmark {
-        grid-template-columns: minmax(0, 1fr) auto;
-        grid-template-areas:
-            'languages end'
-            'home home';
-    }
+.site-header__bar--wordmark {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        'languages end'
+        'home home';
 }
 
 @media (min-width: 40rem) {
-    .site-header__bar--wordmark {
-        grid-template-columns: minmax(11rem, 1fr) minmax(0, auto) minmax(11rem, 1fr);
-    }
-
     .site-header__logo {
         max-width: 6rem;
         max-height: 6rem;

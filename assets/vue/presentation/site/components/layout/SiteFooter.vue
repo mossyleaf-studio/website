@@ -88,13 +88,8 @@ const pages = computed(() => props.navigation.filter((entry) => !entry.children 
 }
 
 .site-footer__intro {
-    max-width: 30rem;
-    font-size: var(--font-size-sm);
-    line-height: 1.4;
-}
-
-.site-footer__list {
-    font-size: var(--font-size-sm);
+    max-width: 22rem;
+    line-height: 1.65;
 }
 
 .site-footer__link {
@@ -139,9 +134,13 @@ const pages = computed(() => props.navigation.filter((entry) => !entry.children 
     font-size: var(--font-size-sm);
 }
 
+.site-footer__legal .site-footer__link {
+    text-decoration: underline;
+}
+
 .site-footer__copyright {
     padding-block: var(--space-2);
-    font-size: var(--font-size-xs);
+    font-size: var(--font-size-sm);
 }
 
 @media (min-width: 40rem) {
