@@ -4,10 +4,10 @@ import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref } from 'vue
 import { useI18n } from 'vue-i18n';
 import { usePlaceOrder } from '../../../application/usePlaceOrder.js';
 import { usePricing } from '../../../application/usePricing.js';
-import { issueNotices } from '../../../i18n/cartNotices.js';
 import { orderPayload } from '../../../domain/checkoutValidation.js';
 import { formatPrice } from '../../../i18n/money.js';
 import { focusAfterRetry } from '../../composables/focusAfterRetry.js';
+import { useCartCorrections } from '../../composables/useCartCorrections.js';
 import CheckoutForm from '../components/orders/CheckoutForm.vue';
 import Notice from '../components/shared/Notice.vue';
 import OrderSummary from '../components/orders/OrderSummary.vue';
@@ -18,7 +18,7 @@ const props = defineProps({
     data: { type: Object, required: true },
 });
 
-const { t, locale } = useI18n();
+const { locale } = useI18n();
 const cart = inject('cart');
 const reservation = inject('reservation');
 const placedOrder = inject('placedOrder');
@@ -33,7 +33,6 @@ const leaveForTheCart = () => {
 const { country, request, quote, lines, pending, failure: quoteFailure, price } = usePricing(cart, reservation, props.data, { emptied: leaveForTheCart, changed: renew });
 const { sending, place: send, reopen } = usePlaceOrder(placedOrder, props.data.ordersUrl);
 const failure = ref(null);
-const outdated = ref(null);
 const open = ref(false);
 const form = ref(null);
 const notice = ref(null);
@@ -47,6 +46,7 @@ const waitingUrl = ref(null);
 const zone = computed(() => quote.value?.shipping?.zone ?? null);
 const payable = computed(() => quote.value !== null && quote.value.deliverable && !pending.value && quoteFailure.value === null);
 const total = computed(() => (quote.value ? formatPrice(quote.value.total, locale.value) : ''));
+const { texts: outdated, forget, heed, refuse } = useCartCorrections([cart.reloads, country], total);
 
 async function priceLatest() {
     pending.value = true;
@@ -57,6 +57,7 @@ async function priceLatest() {
 
     const sent = request.value;
     const answer = await price();
+    heed(answer);
 
     return !answer && sent !== request.value ? priceLatest() : answer;
 }
@@ -88,9 +89,7 @@ onBeforeUnmount(() => {
 
 async function renew() {
     const retrying = document.activeElement === retryButton.value?.$el;
-    outdated.value = null;
-    const answer = await ask();
-    if (answer?.issues.length) outdated.value = issueNotices(answer.issues, t, locale.value);
+    await ask();
     if (retrying) await focusAfterRetry(retryButton, heading);
 }
 
@@ -105,16 +104,15 @@ async function showNotice() {
 }
 
 async function refresh() {
-    const answer = await ask();
-    if (!answer) return;
-    outdated.value = [t('checkout.failure.outdated', { amount: formatPrice(answer.total, locale.value) }), ...issueNotices(answer.issues, t, locale.value)];
+    if (!(await ask())) return;
+    refuse();
     await showNotice();
 }
 
 async function place(delivery) {
     if (!payable.value || sending.value) return;
     failure.value = null;
-    outdated.value = null;
+    forget();
     returned.value = false;
     waitingUrl.value = null;
     const result = await send(orderPayload(delivery, { lines: cart.cart.value.lines, country: country.value, expectedTotal: quote.value.total, zone: zone.value, cart: reservation.id.value }));
@@ -170,7 +168,7 @@ async function place(delivery) {
                         <p>{{ $t('checkout.placed.text') }}</p>
                         <p><a :href="placedUrl" data-turbo="false">{{ $t('checkout.placed.link') }}</a></p>
                     </Notice>
-                    <Notice v-if="outdated" ref="notice" tone="error" :title="$t('cart.issues.title')" tabindex="-1" role="alert" data-test="checkout-outdated">
+                    <Notice v-if="outdated.length" ref="notice" tone="error" :title="$t('cart.issues.title')" tabindex="-1" role="alert" data-test="checkout-outdated">
                         <p v-for="text in outdated" :key="text">{{ text }}</p>
                     </Notice>
                     <Notice v-else-if="failure" ref="notice" tone="error" tabindex="-1" role="alert" data-test="checkout-failure">
