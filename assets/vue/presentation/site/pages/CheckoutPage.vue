@@ -1,6 +1,6 @@
 <script setup>
 import { ChevronDown } from '@lucide/vue';
-import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { usePlaceOrder } from '../../../application/usePlaceOrder.ts';
 import { usePricing } from '../../../application/usePricing.ts';
@@ -30,7 +30,7 @@ const leaveForTheCart = () => {
     window.Turbo ? window.Turbo.visit(props.data.cartUrl, { action: 'replace' }) : window.location.replace(props.data.cartUrl);
 };
 
-const { country, request, quote, lines, pending, failure: quoteFailure, price } = usePricing(cart, reservation, props.data, { emptied: leaveForTheCart });
+const { country, request, quote, lines, pending, failure: quoteFailure, price } = usePricing(cart, reservation, props.data, { emptied: leaveForTheCart, changed: renew });
 const { sending, place: send, reopen } = usePlaceOrder(placedOrder, props.data.ordersUrl);
 const failure = ref(null);
 const outdated = ref(null);
@@ -74,13 +74,6 @@ async function retry() {
     await focusAfterRetry(retryButton, heading);
 }
 
-watch(request, (current, previous) => {
-    if (JSON.parse(current).country !== JSON.parse(previous).country) {
-        outdated.value = null;
-        ask();
-    }
-});
-
 function restored(event) {
     if (!event.persisted) return;
     reopen();
@@ -93,10 +86,17 @@ onBeforeUnmount(() => {
     window.removeEventListener('pageshow', restored);
 });
 
-onMounted(async () => {
-    window.addEventListener('pageshow', restored);
+async function renew() {
+    const retrying = document.activeElement === retryButton.value?.$el;
+    outdated.value = null;
     const answer = await ask();
     if (answer?.issues.length) outdated.value = issueNotices(answer.issues, t, locale.value);
+    if (retrying) await focusAfterRetry(retryButton, heading);
+}
+
+onMounted(() => {
+    window.addEventListener('pageshow', restored);
+    renew();
 });
 
 async function showNotice() {

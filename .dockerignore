@@ -19,3 +19,17 @@ Dockerfile
 compose*.yaml
 public/build-e2e
 public/build-journeys
+.claude
+.deploy.env
+config/secrets/prod/prod.decrypt.private.php
+phpstan.neon
+.php-cs-fixer.php
+.php-cs-fixer.cache
+phpunit.xml
+graft
+.ignore
+.impeccable
+.kelta
+.wt-ports
+**/.DS_Store
+**/__pycache__
