@@ -1,4 +1,5 @@
 import { expect, test } from './support/test.js';
+import { hold } from './support/hold.js';
 import { addProducts, removeAddedProducts } from './support/orders.js';
 import { editorOf } from './support/rich.js';
 import { PNG, signIn, unique } from './support/session.js';
@@ -50,6 +51,51 @@ test('a hidden product gets a photo and its texts, then goes live', async ({ pag
         await expect(row(page, 'CRD-002').getByTestId('product-chip')).toHaveCount(0);
     } finally {
         await page.request.delete(`/api/admin/products/${id}/visibility`);
+    }
+});
+
+test('text typed while a product is saved stays in the form and unsaved', async ({ page }) => {
+    await addProducts(page.request, 1);
+    try {
+        const { id } = (await (await page.request.get('/api/admin/products')).json()).find((product) => product.reference.startsWith('FAKE-PAGE-'));
+        const url = `/api/admin/products/${id}`;
+        await page.goto(`/admin/products/${id}`);
+        const form = page.getByTestId('product-form');
+        const english = form.locator('input[name="title"]');
+        const french = form.locator('input[name="titleFr"]');
+        const description = editorOf(form, 'description');
+        const save = page.getByTestId('product-save');
+        await english.fill('Sent');
+        await french.fill('Envoyé ');
+        await description.fill('Sent text');
+        const release = await hold(page, url);
+        await save.click();
+        await english.fill('Sent title and more');
+        await page.getByTestId('product-pick').click();
+        await expect(page.getByTestId('product-pick')).toBeChecked();
+        await description.press('End');
+        await page.keyboard.type(' and more');
+        release();
+        await expect(save).not.toHaveAttribute('aria-busy');
+        await page.keyboard.type('!');
+        await expect(english).toHaveValue('Sent title and more');
+        await expect(french).toHaveValue('Envoyé');
+        await expect(description).toHaveText('Sent text and more!');
+        await expect(save).toBeEnabled();
+
+        await Promise.all([page.waitForResponse((response) => response.url().endsWith(url) && response.ok()), save.click()]);
+        await expect(save).toBeDisabled();
+
+        await english.fill('Changed');
+        const releaseAgain = await hold(page, url);
+        await save.click();
+        await english.fill('Sent title and more');
+        releaseAgain();
+        await expect(save).not.toHaveAttribute('aria-busy');
+        await expect(english).toHaveValue('Sent title and more');
+        await expect(save).toBeEnabled();
+    } finally {
+        await removeAddedProducts(page.request);
     }
 });
 

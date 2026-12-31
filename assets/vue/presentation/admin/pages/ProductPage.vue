@@ -15,6 +15,7 @@ import LocalizedField from '../../ui/LocalizedField.vue';
 import PageHeader from '../../ui/PageHeader.vue';
 import StatusBadge from '../../ui/StatusBadge.vue';
 import { ApiError } from '../../../domain/apiError.ts';
+import { keepTyped } from '../../../domain/keepTyped.ts';
 import { useSavedTick } from '../../composables/useSavedTick.ts';
 import { useLoad } from '../../../application/useLoad.ts';
 import { useFormDirty } from '../../../application/useFormDirty.ts';
@@ -58,7 +59,7 @@ function differs(current) {
 watch(
     product,
     (current, previous) => {
-        if (current && (previous?.id !== current.id || !differs(previous))) Object.assign(form, snapshot(current));
+        if (current && (previous?.id !== current.id || (!saving.value && !differs(previous)))) Object.assign(form, snapshot(current));
     },
     { immediate: true },
 );
@@ -74,8 +75,9 @@ async function submit() {
     errors.value = {};
     untick();
     try {
-        await describe(props.id, { title: form.title.en, titleFr: form.title.fr, description: form.description.en, descriptionFr: form.description.fr, slug: form.slug });
-        Object.assign(form, snapshot(product.value));
+        const sent = { ...form };
+        await describe(props.id, { title: sent.title.en, titleFr: sent.title.fr, description: sent.description.en, descriptionFr: sent.description.fr, slug: sent.slug });
+        Object.assign(form, keepTyped(form, sent, snapshot(product.value)));
         tick(props.id);
         toast.success(t('admin.saved'));
     } catch (error) {

@@ -11,6 +11,7 @@ import LocalizedField from '../../ui/LocalizedField.vue';
 import PageHeader from '../../ui/PageHeader.vue';
 import StatusBadge from '../../ui/StatusBadge.vue';
 import { ApiError } from '../../../domain/apiError.ts';
+import { keepTyped } from '../../../domain/keepTyped.ts';
 import { useFormDirty } from '../../../application/useFormDirty.ts';
 import { useSavedTick } from '../../composables/useSavedTick.ts';
 import { useToast } from '../../../application/useToast.ts';
@@ -65,8 +66,7 @@ async function submit() {
     untick();
     try {
         const stored = await save(kind, { text: sent.en, textFr: sent.fr });
-        const { en, fr } = drafts[kind];
-        drafts[kind] = { en: en === sent.en ? stored.text : en, fr: fr === sent.fr ? stored.textFr : fr };
+        drafts[kind] = keepTyped(drafts[kind], sent, { en: stored.text, fr: stored.textFr });
         tick(kind);
         toast.success(t('admin.saved'));
     } catch (error) {
