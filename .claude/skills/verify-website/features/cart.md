@@ -4,6 +4,7 @@
 
 ## Sub-features
 
+- `cart-breadcrumb` "Home / Basket" above the title, "Home" to the shop's home.
 - `cart-count-line` title and "{count} items".
 - `cart-line` photo, title, option, "{price} each", quantity, line total.
 - `cart-quantity` quantity stepper per line.
@@ -11,11 +12,11 @@
 - `cart-country` "Delivery country" select; shipping follows the zone (France 4.50, EU 9.00, world 15.00).
 - `cart-shipping` Shipping amount, "Free" from the threshold, "{amount} more for free shipping."
 - `cart-total` Products, Shipping, Total.
-- `cart-empty` "Your cart is empty" and "Back to the shop".
-- `cart-issues` red "Your cart changed" when lines were removed or lowered, also when a raised quantity is not granted (the quantity goes back).
+- `cart-empty` "Your basket is empty." and the pill "See the shop". Without JavaScript: breadcrumb, title, a note and "See the shop". With lines, "Back to the shop" follows them.
+- `cart-issues` red "Your basket has changed" when lines were removed or lowered, also when a raised quantity is not granted (the quantity goes back).
 - `cart-stock-alert` the same red box at the top of any shop page, with "See the cart", when the hour is over and a line could not be reserved again; gone on the next page.
 - `cart-failure` red box with "Try again" when the quote fails or a raised quantity cannot be reserved; grey placeholders while loading.
-- `cart-checkout` "Go to checkout" when the quote is deliverable.
+- `cart-checkout` "Place the order" when the quote is deliverable.
 
 ## How to get to it (user POV)
 

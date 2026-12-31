@@ -1,6 +1,6 @@
 # Checkout, payment and order page
 
-From "Go to checkout" to the paid order: contact and address form, terms, the hosted payment page (a fake SumUp page in this stack), the order status page, and the mails.
+From "Place the order" to the paid order: contact and address form, terms, the hosted payment page (a fake SumUp page in this stack), the order status page, and the mails.
 
 ## Sub-features
 
@@ -13,7 +13,7 @@ From "Go to checkout" to the paid order: contact and address form, terms, the ho
 - `co-terms` checkbox "I have read and accept the terms of sale." with a link to the terms page; `checkout-no-terms` note while the terms have no text.
 - `co-pay` "Pay {amount}" and the lock note; disabled "Pay" when the first quote failed (no total yet).
 - `co-placed` green "An order is waiting for its payment" with "Follow this order".
-- `co-test-card` preview only: green note that no money is taken, with the SumUp sandbox test card. Without the sandbox variables the preview cart has no "Go to checkout" and says why (`cart-sandbox-missing`), and `/beta/en/checkout` is a 404.
+- `co-test-card` preview only: green note that no money is taken, with the SumUp sandbox test card. Without the sandbox variables the preview cart has no "Place the order" and says why (`cart-sandbox-missing`), and `/beta/en/checkout` is a 404.
 - `co-failure` red boxes: total changed (`checkout-outdated`), payment page failed, too many tries, an order of the same cart already waiting for its payment and holding the last pieces (with a link to it).
 - A cart changed or emptied in another tab: the checkout prices it again by itself (new total, `checkout-outdated` when the quote corrects it) or goes back to the cart. `checkout-outdated` also shows when "Try again" or a return from the back/forward cache corrects the cart, and stays until Pay or until the cart or the country changes.
 - `pay-page` hosted page `/_fake/sumup/<id>`: Pay, Decline, Back to the shop.
@@ -24,7 +24,7 @@ From "Go to checkout" to the paid order: contact and address form, terms, the ho
 
 ## How to get to it (user POV)
 
-- Cart "Go to checkout", or `/en/checkout`; payment page by "Pay"; the order page by the return from the payment page, "Follow this order", or the link in the confirmation mail (works while the shop is closed).
+- Cart "Place the order", or `/en/checkout`; payment page by "Pay"; the order page by the return from the payment page, "Follow this order", or the link in the confirmation mail (works while the shop is closed).
 - Editor: the same under `/beta/en/...`; those orders are test orders, paid on the SumUp sandbox account.
 
 ## Driving it with scripts/verify

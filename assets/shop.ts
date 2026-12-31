@@ -9,6 +9,7 @@ import './styles/site/frame.css';
 import './styles/site/home.css';
 import './styles/site/listing.css';
 import './styles/site/product.css';
+import './styles/site/cart.css';
 import './styles/site/pages.css';
 import './styles/site/markdown.css';
 import './vue/presentation/composables/progressBar.ts';

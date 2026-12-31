@@ -79,27 +79,28 @@
         "categories": "Filter by category"
     },
     "cart": {
-        "title": "Cart",
+        "title": "Basket",
         "sandboxMissing": "No checkout in the preview: the SumUp sandbox is not set up, and a test order is never paid with real money. Set SUMUP_SANDBOX_API_KEY and SUMUP_SANDBOX_MERCHANT_CODE on the server.",
-        "noscript": "The cart needs JavaScript to count your items and work out the shipping.",
+        "noscript": "The basket needs JavaScript to count your items and work out the shipping.",
         "backToShop": "Back to the shop",
+        "seeShop": "See the shop",
         "link": "Cart",
         "units": "{count} item | {count} items",
         "announce": "Your cart now holds {count} item | Your cart now holds {count} items",
-        "lines": "Products in your cart",
+        "lines": "Products in your basket",
         "each": "{price} each",
         "remove": "Remove",
         "removeProduct": "Remove {product}",
-        "empty": "Your cart is empty. The products you add in the shop wait for you here.",
-        "loading": "Loading your cart…",
+        "empty": "Your basket is empty.",
+        "loading": "Loading your basket…",
         "issues": {
-            "title": "Your cart changed",
-            "removed": "Out of stock, removed from your cart: {products}.",
+            "title": "Your basket has changed",
+            "removed": "Out of stock, removed from your basket: {products}.",
             "reduced": "Not enough stock left, quantity lowered: {products}.",
             "unnamed": "{count} product no longer sold | {count} products no longer sold"
         },
         "failure": {
-            "other": "The cart could not be updated. Check your connection, then try again.",
+            "other": "The basket could not be updated. Check your connection, then try again.",
             "tooMany": "Too many updates in a short time. Wait a minute, then try again.",
             "retry": "Try again"
         },
@@ -115,7 +116,7 @@
             "nowhere": "The shop does not deliver yet.",
             "missing": "{amount} more for free shipping.",
             "total": "Total",
-            "checkout": "Go to checkout"
+            "checkout": "Place the order"
         }
     },
     "contact": {
