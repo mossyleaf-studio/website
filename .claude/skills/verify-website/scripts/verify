@@ -7,7 +7,6 @@ BASE="${VERIFY_PORT_BASE:-21030}"
 PROJECT=verify-website
 export E2E_ASSETS_DIR=build-e2e
 if [ "${1:-}" = journeys ]; then
-  # Its own stack, files and lock: a stack someone is using is never reset nor stopped.
   [ -n "${VERIFY_LOCKED:-}" ] || VERIFY_LOCKED=1 exec lockf -k -t 1800 "${TMPDIR:-/tmp}/verify-website-journeys.lock" "$SKILL/scripts/verify" "$@"
   PROJECT=verify-website-journeys BASE=21040
   export E2E_ASSETS_DIR=build-journeys VERIFY_SHARE_DIR=var/share/journeys VERIFY_CACHE_DIR=var/cache/journeys
@@ -47,7 +46,6 @@ run_steps() {
   dc run -T --rm --no-deps -e RUN_ID="$(date +%Y%m%d-%H%M%S)" -w /app/e2e playwright node /app/.claude/skills/verify-website/scripts/drive.mjs "/app/$steps"
 }
 
-# A helper of steps/support/ stands for the journeys that import it.
 journeys() {
   local file name files="" failed="" skipped=""
   for file; do
