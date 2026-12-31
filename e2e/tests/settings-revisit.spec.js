@@ -100,6 +100,7 @@ test('an edited legal page is kept when newer data arrives, and a page opened be
     const [first, second] = pages;
     const form = page.getByTestId('legal-form');
     const text = unique('Newer');
+    for (const { kind } of [first, second]) await put(page, `${PAGES}/${kind}`, { text: 'Plain', textFr: 'Simple' });
     await menu(page, 'Legal pages');
     await expect(editorOf(form, 'text')).toBeVisible();
     await leave(page);
