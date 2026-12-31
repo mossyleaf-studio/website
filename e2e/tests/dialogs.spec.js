@@ -103,6 +103,28 @@ test('leaving a page form with unsaved text asks first', async ({ page }) => {
     expect(await reloading).toBe('beforeunload');
 });
 
+test('opening What\'s new with unsaved text asks first', async ({ page }) => {
+    await page.goto('/admin/settings');
+    const price = page.locator('input[name="price"]').first();
+    await price.fill('123');
+    const account = page.getByRole('button', { name: 'Account mossyleaf.studio' });
+    const openIt = async () => {
+        await account.click();
+        await page.getByRole('menuitem', { name: "What's new" }).click();
+    };
+
+    const refused = page.waitForEvent('dialog').then((dialog) => dialog.dismiss());
+    await openIt();
+    await refused;
+    await expect(account).toBeFocused();
+    await expect(page).toHaveURL(/\/admin\/settings$/);
+    await expect(price).toHaveValue('123');
+
+    page.once('dialog', (dialog) => dialog.accept());
+    await openIt();
+    await expect(page.getByRole('heading', { name: "What's new" })).toBeVisible();
+});
+
 test('a click on a message over a dialog leaves it open with what was typed', async ({ page }) => {
     const form = await addConventionThatFails(page);
     const toast = page.getByTestId('toast');

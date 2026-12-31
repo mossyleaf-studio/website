@@ -127,6 +127,25 @@ test('the account menu works with the keyboard alone and gives the focus back', 
     await expect(account).toBeFocused();
 });
 
+test('What\'s new opens from the account menu with the keyboard and takes the focus', async ({ page }) => {
+    await signIn(page);
+    await page.goto('/admin/orders');
+    await page.getByRole('button', { name: 'Account mossyleaf.studio' }).press('Enter');
+    await expect(page.getByRole('menuitemradio', { name: 'English' })).toBeFocused();
+    const item = page.getByRole('menuitem', { name: "What's new" });
+    for (let step = 0; step < 3 && !(await item.evaluate((element) => element === document.activeElement)); step += 1) await page.keyboard.press('ArrowDown');
+    await item.press('Enter');
+
+    await expect(page).toHaveURL(/\/admin\/changelog$/);
+    await expect(page.getByRole('main')).toBeFocused();
+    await expect(page.getByRole('navigation').locator('[aria-current="page"]')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /v2030\.01\.15\.0900.*15 Jan 2030/ })).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByRole('button', { name: /v2030\.01\.08\.1000/ })).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.getByRole('button', { name: /^Chores/ })).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.getByText('Ship the order check')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Pull request #12' })).toHaveAttribute('href', 'https://github.com/mossyleaf-studio/website/pull/12');
+});
+
 test('on a phone the current section is in view and the page does not scroll sideways', async ({ page }) => {
     await signIn(page);
     await page.setViewportSize({ width: 390, height: 844 });

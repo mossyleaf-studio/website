@@ -40,7 +40,7 @@ const OPEN_SHOP = {
     'not-found': 'no-such-page',
 };
 const ZONES = { france: { price: 450, freeFrom: 4000, enabled: true }, eu: { price: 900, freeFrom: null, enabled: true }, world: { price: 1500, freeFrom: null, enabled: true } };
-const ADMIN = { texts: '/admin/texts', links: '/admin/links', images: '/admin/images', products: '/admin/products', conventions: '/admin/conventions', legal: '/admin/legal', settings: '/admin/settings' };
+const ADMIN = { texts: '/admin/texts', links: '/admin/links', images: '/admin/images', products: '/admin/products', conventions: '/admin/conventions', legal: '/admin/legal', settings: '/admin/settings', changelog: '/admin/changelog' };
 
 async function send(request, method, url, data) {
     const response = await request.fetch(url, { method, data });

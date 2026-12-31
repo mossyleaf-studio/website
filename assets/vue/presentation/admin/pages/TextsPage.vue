@@ -1,11 +1,16 @@
 <script setup>
+import { CircleAlert } from '@lucide/vue';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import BaseButton from '../../ui/BaseButton.vue';
+import BaseCard from '../../ui/BaseCard.vue';
+import EmptyState from '../../ui/EmptyState.vue';
 import PageHeader from '../../ui/PageHeader.vue';
 import FontSection from '../components/content/FontSection.vue';
 import LogoSection from '../components/content/LogoSection.vue';
 import TextSection from '../components/content/TextSection.vue';
 import { LIMITS } from '../../../domain/limits.js';
+import { useLoad } from '../../../application/useLoad.js';
 import { usePreview } from '../../../application/usePublication.js';
 import { useTexts } from '../../../application/useTexts.js';
 
@@ -13,7 +18,7 @@ const { t } = useI18n();
 const { texts, load } = useTexts();
 const { shop, about, note } = usePreview();
 const previewOf = (href, label) => (href.value ? { href: href.value, label: t(label) } : null);
-load();
+const { failed, loading, fetch } = useLoad(load);
 
 const sections = computed(() => [
     {
@@ -67,7 +72,12 @@ const sections = computed(() => [
 <template>
     <div class="texts-page">
         <PageHeader :title="t('admin.texts.title')" :subtitle="t('admin.texts.subtitle')" />
-        <template v-if="texts">
+        <BaseCard v-if="failed && !texts">
+            <EmptyState :icon="CircleAlert" :title="t('admin.texts.loadFailed')" :hint="t('common.error')">
+                <BaseButton variant="secondary" :loading="loading" data-focus-after="main" @click="fetch">{{ t('admin.retry') }}</BaseButton>
+            </EmptyState>
+        </BaseCard>
+        <template v-else-if="texts">
             <LogoSection :logo="texts.logo" />
             <FontSection :values="texts" />
             <TextSection v-for="section in sections" :key="section.section" v-bind="section" :values="texts" />

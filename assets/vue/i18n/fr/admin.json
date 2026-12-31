@@ -17,7 +17,8 @@
         "conventions": "Conventions",
         "legal": "Pages légales",
         "settings": "Livraison",
-        "orders": "Commandes"
+        "orders": "Commandes",
+        "changelog": "Nouveautés"
     },
     "count": "{count} / {max}",
     "saved": "Enregistré.",
@@ -175,6 +176,7 @@
     "moveUp": "Monter",
     "moveDown": "Descendre",
     "texts": {
+        "loadFailed": "Impossible de charger les textes",
         "title": "Textes",
         "subtitle": "Tout ce qui est écrit sur le site, section par section.",
         "seeHome": "Aperçu de la note",
@@ -496,6 +498,7 @@
         }
     },
     "legal": {
+        "loadFailed": "Impossible de charger les pages légales",
         "title": "Pages légales",
         "subtitle": "Conditions, mentions et politiques affichées en bas de la boutique. Elles attendent « Publier » comme les textes.",
         "pages": "Pages légales",
@@ -511,6 +514,7 @@
         "summary": "Conditions, mentions et politiques de la boutique."
     },
     "shipping": {
+        "loadFailed": "Impossible de charger les zones de livraison",
         "title": "Livraison",
         "subtitle": "Où l'atelier livre, et à quel prix.",
         "hint": "Une zone désactivée ne peut pas être choisie au paiement. Enregistrer une zone la met en ligne tout de suite, sans publier.",
@@ -673,5 +677,14 @@
             "checkoutOpen": "{count} ignorée : paiement encore attendu. | {count} ignorées : paiement encore attendu."
         },
         "failed": "{count} refus : {reason} | {count} refus, le premier : {reason}"
+    },
+    "changelog": {
+        "title": "Nouveautés",
+        "intro": "Ce que chaque mise en ligne a changé. Notes en anglais.",
+        "loading": "Chargement des notes de version…",
+        "unavailable": "Les notes de version sont indisponibles.",
+        "empty": "Aucune version n’est encore publiée.",
+        "noNotes": "Cette version n’a pas de notes.",
+        "pullRequest": "Demande de fusion n° {number}"
     }
 }

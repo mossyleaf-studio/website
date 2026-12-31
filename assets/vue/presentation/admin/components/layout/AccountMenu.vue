@@ -1,5 +1,5 @@
 <script setup>
-import { ChevronsUpDown, LogOut } from '@lucide/vue';
+import { ChevronsUpDown, History, LogOut } from '@lucide/vue';
 import {
     DropdownMenuArrow,
     DropdownMenuContent,
@@ -14,6 +14,7 @@ import {
 } from 'reka-ui';
 import { ref, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRouter } from 'vue-router';
 import { useSignedInUser } from '../../../../application/useSignedInUser.js';
 import { LANGUAGES, chooseLanguage, currentLanguage } from '../../../../i18n/locale.js';
 
@@ -22,11 +23,18 @@ const INITIALS = 'MS';
 
 const { t } = useI18n();
 const session = useSignedInUser();
+const router = useRouter();
+let opening = false;
 const open = ref(false);
 const logoutForm = useTemplateRef('logoutForm');
 
 function onLanguage(language) {
     if (language !== currentLanguage()) chooseLanguage(language);
+}
+
+function onMenuClosed() {
+    if (opening) router.push({ name: 'changelog' });
+    opening = false;
 }
 
 const signOut = () => logoutForm.value.requestSubmit();
@@ -47,7 +55,7 @@ const signOut = () => logoutForm.value.requestSubmit();
                 <ChevronsUpDown class="account-menu__chevron" size="1rem" aria-hidden="true" />
             </DropdownMenuTrigger>
             <DropdownMenuPortal>
-                <DropdownMenuContent class="popover account-menu__content" side="top" align="start" :side-offset="4">
+                <DropdownMenuContent class="popover account-menu__content" side="top" align="start" :side-offset="4" @close-auto-focus="onMenuClosed">
                     <DropdownMenuLabel class="account-menu__label">
                         <span class="account-menu__label-studio">{{ STUDIO }}</span>
                         <span class="account-menu__label-email" :title="session?.email">{{ session?.email }}</span>
@@ -67,7 +75,10 @@ const signOut = () => logoutForm.value.requestSubmit();
                         </DropdownMenuRadioItem>
                     </DropdownMenuRadioGroup>
                     <DropdownMenuSeparator class="account-menu__separator" />
-                    <DropdownMenuItem class="popover__item account-menu__sign-out" @select="signOut">
+                    <DropdownMenuItem class="popover__item account-menu__action" @select="opening = true">
+                        <History size="1rem" :stroke-width="1.75" aria-hidden="true" /> {{ t('admin.nav.changelog') }}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem class="popover__item account-menu__action" @select="signOut">
                         <LogOut size="1rem" :stroke-width="1.75" aria-hidden="true" /> {{ t('admin.nav.signOut') }}
                     </DropdownMenuItem>
                     <DropdownMenuArrow :width="0" :height="0" />
@@ -133,7 +144,7 @@ const signOut = () => logoutForm.value.requestSubmit();
 .account-menu__label-studio { overflow: hidden; color: var(--color-ink); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .account-menu__label-email { overflow: hidden; color: var(--color-muted); text-overflow: ellipsis; white-space: nowrap; }
 .account-menu__group { padding: var(--space-1) var(--space-3); color: var(--color-subtle); font-size: var(--font-size-xs); font-weight: 600; letter-spacing: var(--tracking-caps); text-transform: uppercase; }
-.account-menu__content .account-menu__sign-out { justify-content: flex-start; gap: var(--space-2); }
+.account-menu__content .account-menu__action { justify-content: flex-start; gap: var(--space-2); }
 .account-menu__separator { height: 0.0625rem; margin: var(--space-1) 0; background: var(--color-border); }
 .account-menu__content .popover__item[data-state="checked"]::after { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--color-accent); }
 </style>

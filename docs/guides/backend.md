@@ -19,3 +19,14 @@ Contexts: `Identity` (accounts), `Sales` (`ShippingZone`: `france`, `eu`, `world
 - Text limits live on the entities (`SiteText::MAX_*`, `Link::MAX_*`, `Artwork::MAX_ALT`, `Product::MAX_*`, `Category::MAX_LABEL`, `Collection::MAX_NAME`, `Collection::MAX_LABEL`) and are mirrored in `assets/vue/domain/limits.js`.
 - Fonts: the admin types any Google Fonts family per `FontRole` (heading, body); empty means the bundled Quicksand Variable 300 (headings) / Huninn 400 (text). `ChooseFont` asks `FontLibrary` (`GoogleFontLibrary`: CSS2 API for the faces, `fonts.google.com/metadata/fonts` cached a day for the names and autocomplete) for the closest weight in latin + latin-ext, and `LocalFontStorage` self-hosts it (`var/share/fonts`, `/media/fonts/{ulid}.css` + woff2, swept like the images): visitors never contact Google. `site.html.twig` links the stylesheets and sets `--font-display(-weight)` / `--font-body(-weight)` on `<html>`. Tests fake Google with `Tests\Support\FakeGoogleFonts`.
 - **Favicon**: `GET /favicon` (`site_favicon`, `FaviconController`, stateless, `public, max-age=3600`) answers a 180 x 180 opaque PNG of the logo the public sees (`StorefrontQueries::publicLogoFile()`: published snapshot, else draft) fitted on the cream `#fffdf4` (mirrors `--color-paper`), painted once per logo file by `FaviconPainter` (`GdFaviconPainter`) and kept in `cache.app` under a key made of the logo file and `GdFaviconPainter::DRAWING` (change it whenever the drawing changes: the pool lives on the share volume and survives deploys), with an `ETag` from the PNG bytes and 304; no logo, or a file that is missing or unreadable, is a 404. `base.html.twig` links it as `icon` (`image/png`) and `apple-touch-icon` for every page.
+
+## What's new (release notes)
+
+`/admin/changelog`, opened from the account menu, never from the sidebar. `GET /api/admin/changelog` → `{available, releases: [{tag, publishedAt, sections: [{title, items: [{scope, subject, pullRequest}]}]}]}`, in `Shared` since no context owns it.
+
+- Source: the 30 latest GitHub releases of `mossyleaf-studio/website` (no token), read by `GithubReleases` and kept one hour in the `app` cache. A failed read is not cached. The cache survives deploys: change the cache key when `Release` changes shape.
+- Unreachable, too slow, another status than 200 or a body that is not a list of releases: `available: false`, never GitHub's message.
+- `ReleaseNotesParser` reads the notes `cliff.toml` writes (`### Title`, `- **scope:** Subject (#12) (**BREAKING**)`); an unknown line stays plain text. The page renders text only and builds each pull request link from its number.
+- Only the newest release is open, and in a release only Features, Bug Fixes and Performance Improvements. Notes stay in English.
+- The page reads with `api.get` and is not preloaded, so a slow GitHub never slows « Publish » or the admin shell.
+- In tests `Tests\Support\FakeGithub` answers instead of GitHub.
