@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { ArrowLeft, CircleAlert, Copy, ExternalLink, PackageX, FlaskConical } from '@lucide/vue';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -18,10 +18,9 @@ import { countryName } from '../../../i18n/countryName.ts';
 import { actionsFor, addressLines, mailtoOf } from '../../../domain/orders.ts';
 import { useLoad } from '../../../application/useLoad.ts';
 import { useOrders } from '../../../application/useOrders.ts';
+import type { Cents } from '../../../domain/cents.ts';
 
-const props = defineProps({
-    id: { type: String, required: true },
-});
+const props = defineProps<{ id: string }>();
 
 const { t } = useI18n();
 const toast = useToast();
@@ -29,21 +28,21 @@ const { orders, isWhole, load } = useOrders();
 const { loaded, failed, loading, fetch: reload } = useLoad(load);
 
 const row = computed(() => orders.value.find((candidate) => candidate.id === props.id));
-const order = computed(() => (isWhole(row.value) ? row.value : null));
+const order = computed(() => (row.value && isWhole(row.value) ? row.value : null));
 
 const locale = intlLocale();
 const moment = dateFormat({ dateStyle: 'medium', timeStyle: 'short' });
-const money = (cents) => formatPrice(cents, locale);
+const money = (cents: Cents) => formatPrice(cents, locale);
 
 const actions = computed(() => (order.value ? actionsFor(order.value) : []));
-const address = computed(() => addressLines(order.value, countryName(order.value.country, locale)));
-const language = computed(() => LANGUAGES.find((known) => known.value === order.value.locale)?.label ?? order.value.locale);
+const address = computed(() => (order.value ? addressLines(order.value, countryName(order.value.country, locale)) : []));
+const language = computed(() => LANGUAGES.find((known) => known.value === order.value?.locale)?.label ?? order.value?.locale);
 const dates = computed(() => [
-    ['placed', order.value.placedAt],
-    ['paid', order.value.paidAt],
-    ['shipped', order.value.shippedAt],
-    ['cancelled', order.value.cancelledAt],
-].filter(([, value]) => value !== null));
+    { name: 'placed', value: order.value?.placedAt },
+    { name: 'paid', value: order.value?.paidAt },
+    { name: 'shipped', value: order.value?.shippedAt },
+    { name: 'cancelled', value: order.value?.cancelledAt },
+].flatMap(({ name, value }) => (value ? [{ name, value }] : [])));
 
 async function copyAddress() {
     try {
@@ -103,7 +102,7 @@ async function copyAddress() {
 
                 <BaseCard :title="t('admin.order.dates.title')" data-test="order-history">
                     <FactList>
-                        <div v-for="[name, value] in dates" :key="name"><dt>{{ t(`admin.order.dates.${name}`) }}</dt><dd>{{ moment.format(new Date(value)) }}</dd></div>
+                        <div v-for="{ name, value } in dates" :key="name"><dt>{{ t(`admin.order.dates.${name}`) }}</dt><dd>{{ moment.format(new Date(value)) }}</dd></div>
                         <div v-if="order.transactionCode"><dt>{{ t('admin.order.dates.transaction') }}</dt><dd>{{ order.transactionCode }}</dd></div>
                         <div v-if="order.trackingNumber"><dt>{{ t('admin.order.dates.tracking') }}</dt><dd data-test="order-tracking">{{ order.trackingNumber }}</dd></div>
                     </FactList>

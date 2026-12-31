@@ -1,8 +1,7 @@
-<script setup>
+<script setup lang="ts">
 import { describeError } from '../../../../application/describeError.ts';
 import { ArrowDown, ArrowUp, GripVertical, Image, ImagePlus, Star, Trash2 } from '@lucide/vue';
 import { nextTick, ref, watch } from 'vue';
-import { VueDraggable } from 'vue-draggable-plus';
 import { useI18n } from 'vue-i18n';
 import BaseCard from '../../../ui/BaseCard.vue';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
@@ -11,38 +10,39 @@ import IconButton from '../../../ui/IconButton.vue';
 import { useToast } from '../../../../application/useToast.ts';
 import { ignoreUnavailable } from '../../../composables/unavailableClick.ts';
 import { useProductPhotos } from '../../../../application/useProductPhotos.ts';
+import { SortableList } from '../../SortableList.ts';
+import type { Photo, Product } from '../../../../domain/catalogueTypes.ts';
 
-const props = defineProps({
-    product: { type: Object, required: true },
-});
+const props = defineProps<{ product: Product }>();
 
 const { t } = useI18n();
 const toast = useToast();
 const { uploadPhoto, deletePhoto, reorderPhotos, shownPhotos } = useProductPhotos();
 
-const photos = ref([]);
+const photos = ref<Photo[]>([]);
 const sending = ref(0);
 
-function focusUsable(pressed) {
-    const [up, down] = pressed.parentElement.querySelectorAll('button');
+function focusUsable(pressed: HTMLElement) {
+    const [up, down] = pressed.parentElement?.querySelectorAll('button') ?? [];
     const other = pressed === up ? down : pressed === down ? up : pressed;
-    (pressed.getAttribute('aria-disabled') === 'true' ? other : pressed).focus();
+    (pressed.getAttribute('aria-disabled') === 'true' ? other : pressed)?.focus();
 }
 
 watch(() => shownPhotos(props.product), async (list) => {
     const focused = document.activeElement;
     photos.value = list;
     await nextTick();
-    if (focused?.isConnected && focused.closest('.product-photos__actions')) focusUsable(focused);
+    if (focused instanceof HTMLElement && focused.isConnected && focused.closest('.product-photos__actions')) focusUsable(focused);
 }, { immediate: true });
 
 const animation = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 160;
 
 const heading = () => props.product.title || props.product.displayName;
 
-async function send(event) {
-    const files = [...event.target.files];
-    event.target.value = '';
+async function send({ target }: Event) {
+    if (!(target instanceof HTMLInputElement)) return;
+    const files = [...(target.files ?? [])];
+    target.value = '';
     if (!files.length) return;
 
     sending.value = files.length;
@@ -57,13 +57,14 @@ async function send(event) {
     }
 }
 
-function saveOrder(message = null) {
-    toast.attempt(() => reorderPhotos(props.product.id, photos.value.map((photo) => photo.id)), message);
+function saveOrder(message: string | null = null) {
+    void toast.attempt(() => reorderPhotos(props.product.id, photos.value.map((photo) => photo.id)), message);
 }
 
-async function move(index, offset, pressed) {
+async function move(index: number, offset: number, pressed: EventTarget | null) {
     const list = [...photos.value];
     const [photo] = list.splice(index, 1);
+    if (!photo || !(pressed instanceof HTMLElement)) return;
     list.splice(index + offset, 0, photo);
     photos.value = list;
     saveOrder(t('admin.product.photos.moved', { position: index + offset + 1 }));
@@ -71,8 +72,8 @@ async function move(index, offset, pressed) {
     focusUsable(pressed);
 }
 
-function remove(photo) {
-    toast.attempt(() => deletePhoto(props.product.id, photo.id), t('admin.product.photos.deleted'));
+function remove(photo: Photo) {
+    void toast.attempt(() => deletePhoto(props.product.id, photo.id), t('admin.product.photos.deleted'));
 }
 </script>
 
@@ -101,7 +102,7 @@ function remove(photo) {
 
             <EmptyState v-if="!photos.length && !sending" :icon="Image" :title="t('admin.product.photos.empty')" :hint="t('admin.product.photos.emptyHint')" />
 
-            <VueDraggable
+            <SortableList
                 v-else
                 v-model="photos"
                 class="product-photos__grid"
@@ -123,7 +124,7 @@ function remove(photo) {
                         <ConfirmButton destructive :icon="Trash2" :label="t('admin.product.photos.delete', { position: index + 1 })" :message="t('admin.product.photos.deleteMessage')" :disabled="sending > 0" @confirm="remove(photo)" />
                     </footer>
                 </article>
-            </VueDraggable>
+            </SortableList>
         </div>
     </BaseCard>
 </template>

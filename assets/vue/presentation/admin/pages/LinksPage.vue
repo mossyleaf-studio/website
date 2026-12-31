@@ -1,7 +1,6 @@
-<script setup>
+<script setup lang="ts">
 import { ArrowDown, ArrowUp, CircleAlert, GripVertical, Link2, Pencil, Plus, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
-import { VueDraggable } from 'vue-draggable-plus';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../ui/BaseButton.vue';
 import BaseCard from '../../ui/BaseCard.vue';
@@ -22,19 +21,22 @@ import { placePage } from '../../../domain/products.ts';
 import { useLinks } from '../../../application/useLinks.ts';
 import { useReorder } from '../../composables/useReorder.ts';
 import { useSelection } from '../../composables/useSelection.ts';
+import { SortableList } from '../SortableList.ts';
+import type { Link } from '../../../domain/contentTypes.ts';
+import type { BulkAction } from '../bulkAction.ts';
 
 const { t } = useI18n();
 const toast = useToast();
 const { links, load, remove, reorder } = useLinks();
 const { loaded, failed, loading, fetch } = useLoad(load);
 const deletion = useDeletion(toast);
-const root = ref(null);
+const root = ref<HTMLElement | null>(null);
 const animation = reducedMotion() ? 0 : 160;
 
-const editing = ref(null);
+const editing = ref<Link | null>(null);
 const editorOpen = ref(false);
 
-function openEditor(link = null) {
+function openEditor(link: Link | null = null) {
     editing.value = link;
     editorOpen.value = true;
 }
@@ -43,7 +45,7 @@ const pager = usePagination(links);
 const pageRows = pager.pageItems;
 const selection = useSelection(pageRows);
 const locked = computed(() => selection.locked.value);
-const titleOf = (id) => links.value.find((link) => link.id === id)?.title;
+const titleOf = (id: string) => links.value.find((link) => link.id === id)?.title;
 const { move, persist } = useReorder({
     list: links,
     pager,
@@ -59,7 +61,7 @@ const shown = useRowMotion({
     root: () => root.value,
 });
 
-const actions = [{
+const actions: BulkAction<Link>[] = [{
     key: 'delete',
     tone: 'danger',
     label: (count) => t('admin.links.bulk.delete', { count }, count),
@@ -68,7 +70,7 @@ const actions = [{
     done: 'admin.links.bulk.deleted',
 }];
 
-function menuOf(link) {
+function menuOf(link: Link) {
     const at = links.value.findIndex((candidate) => candidate.id === link.id);
     return [
         { label: t('admin.moveUp'), icon: ArrowUp, disabled: locked.value || at === 0, run: () => move(link.id, -1, '.row-actions__trigger') },
@@ -76,7 +78,7 @@ function menuOf(link) {
         {
             label: t('admin.links.delete'),
             icon: Trash2,
-            destructive: true,
+            destructive: true as const,
             disabled: locked.value,
             message: t('admin.links.deleteMessage', { title: link.title }),
             run: () => deletion.run(() => remove(link.id), t('admin.links.deleted')),
@@ -100,7 +102,7 @@ function menuOf(link) {
         <EmptyState v-else-if="loaded && !shown.length" :icon="Link2" :title="t('admin.links.empty')" :hint="t('admin.links.emptyHint')" />
 
         <BaseCard v-else-if="shown.length">
-            <VueDraggable
+            <SortableList
                 :model-value="pageRows"
                 target="tbody"
                 class="links-page__list"
@@ -152,7 +154,7 @@ function menuOf(link) {
                         </td>
                     </tr>
                 </DataTable>
-            </VueDraggable>
+            </SortableList>
         </BaseCard>
 
         <BulkBar :selection="selection" :actions="actions" noun="admin.links.bulk.count" />

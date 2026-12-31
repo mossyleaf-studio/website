@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { computed, reactive, ref, watch, watchEffect } from 'vue';
 import { useI18n } from 'vue-i18n';
 import '@fontsource/huninn/latin-ext-400.css';
@@ -14,47 +14,54 @@ import { useToast } from '../../../../application/useToast.ts';
 import { googleStylesheet } from '../../../../domain/fonts.ts';
 import { usePreview } from '../../../../application/usePublication.ts';
 import { useTexts } from '../../../../application/useTexts.ts';
+import type { Texts, Typeface } from '../../../../domain/contentTypes.ts';
 
-const props = defineProps({
-    values: { type: Object, required: true },
-});
+const props = defineProps<{ values: Texts }>();
 
 const { t } = useI18n();
 const { shop: href } = usePreview();
 const toast = useToast();
 const { chooseFont, fontFamilies, loadFontFamilies } = useTexts();
 
+type Role = 'heading' | 'body';
+
 const ROLES = {
     heading: { source: 'headingFont', site: 'Quicksand Variable', siteWeight: 300, weight: 700 },
     body: { source: 'bodyFont', site: 'Huninn', siteWeight: 400, weight: 400 },
-};
+} as const;
+const NAMES: Role[] = ['heading', 'body'];
 
-const form = reactive({ heading: '', body: '' });
+const form = reactive<Record<Role, string>>({ heading: '', body: '' });
 const saving = ref(false);
 const { ticked, tick, untick } = useSavedTick();
 
-loadFontFamilies().catch(() => {});
+loadFontFamilies().catch(() => undefined);
 
-const saved = (role) => props.values[ROLES[role].source]?.family ?? '';
+const saved = (role: Role) => props.values[ROLES[role].source]?.family ?? '';
 
 function reset() {
-    Object.keys(ROLES).forEach((role) => { form[role] = saved(role); });
+    NAMES.forEach((role) => { form[role] = saved(role); });
 }
 
-Object.keys(ROLES).forEach((role) => {
+NAMES.forEach((role) => {
     watch(() => saved(role), (family) => { form[role] = family; }, { immediate: true });
 });
 
-const changedRoles = computed(() => Object.keys(ROLES).filter((role) => form[role].trim() !== saved(role)));
+const changedRoles = computed(() => NAMES.filter((role) => form[role].trim() !== saved(role)));
 useFormDirty(() => changedRoles.value.length > 0);
 
-const samples = computed(() => Object.fromEntries(Object.entries(ROLES).map(([role, settings]) => {
+type Sample = Omit<Typeface, 'stylesheet'> & { stylesheet: string | null };
+
+function sampleOf(role: Role): Sample {
+    const settings = ROLES[role];
     const family = form[role].trim();
     const current = props.values[settings.source];
-    if (family === '') return [role, { family: settings.site, weight: settings.siteWeight, stylesheet: null }];
-    if (current && current.family === family) return [role, current];
-    return [role, { family, weight: settings.weight, stylesheet: googleStylesheet(family) }];
-})));
+    if (family === '') return { family: settings.site, weight: settings.siteWeight, stylesheet: null };
+    if (current?.family === family) return current;
+    return { family, weight: settings.weight, stylesheet: googleStylesheet(family) };
+}
+
+const samples = computed(() => ({ heading: sampleOf('heading'), body: sampleOf('body') }));
 
 watchEffect(() => {
     Object.values(samples.value).forEach(({ stylesheet }) => {
@@ -66,13 +73,13 @@ watchEffect(() => {
     });
 });
 
-const sampleStyle = (role) => ({ fontFamily: `'${samples.value[role].family}', cursive`, fontWeight: samples.value[role].weight });
+const sampleStyle = (role: Role) => ({ fontFamily: `'${samples.value[role].family}', cursive`, fontWeight: samples.value[role].weight });
 
 async function submit() {
     saving.value = true;
     untick();
     let done = true;
-    for (const [role, family] of changedRoles.value.map((changed) => [changed, form[changed].trim()])) {
+    for (const [role, family] of changedRoles.value.map((changed) => [changed, form[changed].trim()] as const)) {
         done = await toast.attempt(() => chooseFont(role, family));
         if (!done) break;
     }

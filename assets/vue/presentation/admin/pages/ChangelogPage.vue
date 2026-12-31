@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { CircleAlert, History } from '@lucide/vue';
 import { computed, nextTick, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -16,11 +16,11 @@ const { t } = useI18n();
 const { changelog, failed, reload } = useChangelog();
 const date = dateFormat({ dateStyle: 'medium' });
 const unavailable = computed(() => failed.value || changelog.value?.available === false);
-const root = useTemplateRef('root');
+const root = useTemplateRef<HTMLElement>('root');
 
 async function retry() {
-    const main = root.value.closest('main');
-    main.focus({ preventScroll: true });
+    const main = root.value?.closest('main');
+    main?.focus({ preventScroll: true });
     await reload();
     await nextTick();
     if (document.activeElement === main) root.value?.querySelector('button')?.focus();

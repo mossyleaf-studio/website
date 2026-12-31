@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { describeError } from '../../../../application/describeError.ts';
 import { reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -13,19 +13,18 @@ import { useToast } from '../../../../application/useToast.ts';
 import { conventionForm, conventionPayload } from '../../../../domain/conventions.ts';
 import { LIMITS } from '../../../../domain/limits.ts';
 import { useConventions } from '../../../../application/useConventions.ts';
+import type { Convention } from '../../../../domain/contentTypes.ts';
 
-const props = defineProps({
-    convention: { type: Object, default: null },
-});
+const props = withDefaults(defineProps<{ convention?: Convention | null }>(), { convention: null });
 
-const open = defineModel('open', { type: Boolean, required: true });
+const open = defineModel<boolean>('open', { required: true });
 
 const { t } = useI18n();
 const toast = useToast();
 const conventions = useConventions();
 
 const form = reactive(conventionForm());
-const errors = ref({});
+const errors = ref<Partial<Record<'name' | 'place' | 'startsOn' | 'endsOn' | 'url' | 'note' | 'noteFr', string>>>({});
 const saving = ref(false);
 const { dirty, settle } = useFormDirty(() => form);
 
@@ -80,7 +79,7 @@ async function submit() {
                     <input v-model="form.startsOn" type="date" :readonly="convention?.sourced" name="startsOn" required />
                 </FormField>
                 <FormField :label="t('admin.conventions.fields.endsOn')" :error="errors.endsOn">
-                    <input v-model="form.endsOn" type="date" :readonly="convention?.sourced" name="endsOn" :min="form.startsOn || null" required />
+                    <input v-model="form.endsOn" type="date" :readonly="convention?.sourced" name="endsOn" :min="form.startsOn || undefined" required />
                 </FormField>
             </div>
             <FormField v-slot="{ describedBy }" :label="t('admin.conventions.fields.url')" :hint="t('admin.conventions.urlHint')" :error="errors.url">

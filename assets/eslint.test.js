@@ -44,8 +44,8 @@ test.each([
     ['assets/vue/presentation/ui/Notice.vue', '../../site/x.js'],
     ['assets/vue/presentation/site/pages/A.vue', '../../admin/AdminShell.vue'],
     ['assets/vue/presentation/site/pages/A.vue', '../../../admin/x.js'],
-    ['assets/vue/presentation/admin/pages/A.vue', '../../site/ShopApp.vue'],
-    ['assets/vue/presentation/admin/pages/A.vue', '../../../site/x.js'],
+    ['assets/vue/presentation/admin/pages/NotFoundPage.vue', '../../site/ShopApp.vue'],
+    ['assets/vue/presentation/admin/pages/NotFoundPage.vue', '../../../site/x.js'],
     ['assets/vue/presentation/site/a.js', '../../infrastructure/useApi.js'],
 ])('%s never imports %s', async (filePath, specifier) => {
     expect(await refused(specifier, filePath)).not.toContain(false);
@@ -55,7 +55,7 @@ test.each([
     ['assets/vue/domain/a.js', './x.js'],
     ['assets/vue/infrastructure/a.js', '../domain/x.js'],
     ['assets/vue/application/a.js', '../infrastructure/x.js'],
-    ['assets/vue/presentation/admin/pages/A.vue', '../../../application/x.js'],
+    ['assets/vue/presentation/admin/pages/NotFoundPage.vue', '../../../application/x.js'],
     ['assets/vue/i18n/a.js', '../domain/x.js'],
 ])('%s imports %s', async (filePath, specifier) => {
     expect(await refused(specifier, filePath)).not.toContain(true);
@@ -71,7 +71,7 @@ test('the rules on awaited get(), index keys and v-html hold next to the import 
     const template = '<template>\n<div v-html="x" />\n<div v-for="(row, index) in rows" :key="index"><input></div>\n</template>\n';
     const code = `<script setup lang="ts">\nconst a = ref(); a.value = await api.get('/x');\n</script>\n${template}`;
 
-    for (const filePath of ['assets/vue/presentation/admin/pages/A.vue', 'assets/vue/presentation/site/pages/CartPage.vue', 'assets/vue/presentation/ui/Notice.vue']) {
+    for (const filePath of ['assets/vue/presentation/admin/pages/NotFoundPage.vue', 'assets/vue/presentation/site/pages/CartPage.vue', 'assets/vue/presentation/ui/Notice.vue']) {
         expect((await lint(code, filePath)).map((message) => message.ruleId).sort()).toEqual(['no-restricted-syntax', 'vue/no-restricted-syntax', 'vue/no-v-html']);
     }
 }, 30000);
@@ -124,7 +124,8 @@ test.each([
     ['export function useA() { return { a: 1, b: 2, c: 3, d: 4, e: 5, f: 6, g: 7, h: 8, i: 9, j: 10, k: 11 }; }', 'no-restricted-syntax'],
 ])('refuses %s in TypeScript', async (code, rule) => {
     expect(await messagesOf(`${code}\n`, TYPED)).toContain(rule);
-    expect(await messagesOf(`<script setup lang="ts">\n${code.replaceAll('export {};', '').replaceAll('export ', '')}\n</script>\n`, 'assets/vue/presentation/ui/Notice.vue')).toContain(rule);
+    const component = `<script setup lang="ts">\n${code.replaceAll('export {};', '').replaceAll('export ', '')}\n</script>\n`;
+    for (const file of ['ui/Notice.vue', 'admin/pages/NotFoundPage.vue']) expect(await messagesOf(component, `assets/vue/presentation/${file}`)).toContain(rule);
 });
 
 test.each([
@@ -141,6 +142,8 @@ test('the shop does not import the admin client by its TypeScript name', async (
     expect(await refused('../../infrastructure/useApi.ts', 'assets/vue/presentation/site/pages/A.vue')).not.toContain(false);
 });
 
-test('a shared component declares its props as types', async () => {
-    expect(await messagesOf('<script setup lang="ts">\ndefineProps({ a: String });\n</script>\n', 'assets/vue/presentation/ui/Notice.vue')).toContain('vue/define-props-declaration');
+test.each(['ui/Notice.vue', 'admin/pages/NotFoundPage.vue'])('%s declares its props as types and types its refs', async (file) => {
+    const messages = await messagesOf('<script setup lang="ts">\nimport { ref } from \'vue\';\ndefineProps({ a: String });\nref(null);\n</script>\n', `assets/vue/presentation/${file}`);
+    expect(messages).toContain('vue/define-props-declaration');
+    expect(messages).toContain('vue/require-typed-ref');
 });

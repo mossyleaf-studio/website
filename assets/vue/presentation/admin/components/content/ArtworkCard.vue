@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { ArrowDown, ArrowUp, GripVertical, Star, StarOff, Trash2 } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -9,17 +9,18 @@ import { useFormDirty } from '../../../../application/useFormDirty.ts';
 import { useToast } from '../../../../application/useToast.ts';
 import { LIMITS } from '../../../../domain/limits.ts';
 import { useArtworks } from '../../../../application/useArtworks.ts';
+import type { Artwork } from '../../../../domain/contentTypes.ts';
 
-const props = defineProps({
-    artwork: { type: Object, required: true },
-    first: { type: Boolean, default: false },
-    last: { type: Boolean, default: false },
-    selected: { type: Boolean, default: false },
-    locked: { type: Boolean, default: false },
-    name: { type: String, required: true },
-});
+const props = withDefaults(defineProps<{
+    artwork: Artwork;
+    first?: boolean;
+    last?: boolean;
+    selected?: boolean;
+    locked?: boolean;
+    name: string;
+}>(), { first: false, last: false, selected: false, locked: false });
 
-const emit = defineEmits(['move', 'remove']);
+const emit = defineEmits<{ move: [offset: number, control: string]; remove: [] }>();
 
 const { t } = useI18n();
 const toast = useToast();
@@ -42,7 +43,7 @@ async function saveAlt() {
 }
 
 function toggleFeatured() {
-    toast.attempt(() => (props.artwork.featured ? artworks.unfeature(props.artwork.id) : artworks.feature(props.artwork.id)));
+    void toast.attempt(() => (props.artwork.featured ? artworks.unfeature(props.artwork.id) : artworks.feature(props.artwork.id)));
 }
 
 const menu = computed(() => [

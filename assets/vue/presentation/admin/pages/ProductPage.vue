@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { describeError } from '../../../application/describeError.ts';
 import { ArrowLeft, CircleAlert, ExternalLink, PackageX } from '@lucide/vue';
 import { computed, reactive, ref, watch } from 'vue';
@@ -26,10 +26,9 @@ import { LIMITS } from '../../../domain/limits.ts';
 import { formatPrice } from '../../../i18n/money.ts';
 import { pickState } from '../../../domain/products.ts';
 import { useProducts } from '../../../application/useProducts.ts';
+import type { Product } from '../../../domain/catalogueTypes.ts';
 
-const props = defineProps({
-    id: { type: String, required: true },
-});
+const props = defineProps<{ id: string }>();
 
 const { t, locale } = useI18n();
 const previewLocale = computed(() => (locale.value === 'fr' ? 'fr' : 'en'));
@@ -42,15 +41,15 @@ const { loaded, failed, loading, fetch: fetchProducts } = useLoad(load);
 const product = computed(() => products.value.find((candidate) => candidate.id === props.id) ?? null);
 
 const form = reactive({ title: { en: '', fr: '' }, description: { en: '', fr: '' }, slug: '' });
-const errors = ref({});
+const errors = ref<Partial<Record<'title' | 'titleFr' | 'description' | 'descriptionFr' | 'slug', string | undefined>>>({});
 const saving = ref(false);
 const { ticked, tick, untick } = useSavedTick();
 
-function snapshot(current) {
+function snapshot(current: Product) {
     return { title: { en: current.title, fr: current.titleFr }, description: { en: current.description, fr: current.descriptionFr }, slug: current.slug };
 }
 
-function differs(current) {
+function differs(current: Product) {
     return form.title.en !== current.title || form.title.fr !== current.titleFr
         || form.description.en !== current.description || form.description.fr !== current.descriptionFr
         || form.slug !== current.slug;
@@ -68,7 +67,7 @@ const changed = computed(() => product.value !== null && differs(product.value))
 
 useFormDirty(() => changed.value);
 
-const heading = computed(() => product.value.title || product.value.displayName);
+const heading = computed(() => product.value?.title || product.value?.displayName || '');
 
 async function submit() {
     saving.value = true;
@@ -77,7 +76,7 @@ async function submit() {
     try {
         const sent = { ...form };
         await describe(props.id, { title: sent.title.en, titleFr: sent.title.fr, description: sent.description.en, descriptionFr: sent.description.fr, slug: sent.slug });
-        Object.assign(form, keepTyped(form, sent, snapshot(product.value)));
+        if (product.value) Object.assign(form, keepTyped(form, sent, snapshot(product.value)));
         tick(props.id);
         toast.success(t('admin.saved'));
     } catch (error) {
@@ -89,12 +88,12 @@ async function submit() {
     }
 }
 
-function toggle(visible) {
-    toast.attempt(() => (visible ? show(props.id) : hide(props.id)));
+function toggle(visible: boolean) {
+    void toast.attempt(() => (visible ? show(props.id) : hide(props.id)));
 }
 
-function togglePick(picked) {
-    toast.attempt(() => (picked ? pick(props.id) : unpick(props.id)));
+function togglePick(picked: boolean) {
+    void toast.attempt(() => (picked ? pick(props.id) : unpick(props.id)));
 }
 </script>
 

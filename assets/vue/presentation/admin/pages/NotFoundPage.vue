@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { Compass } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../ui/BaseButton.vue';

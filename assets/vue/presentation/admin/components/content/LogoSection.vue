@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { ImagePlus, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -9,10 +9,9 @@ import { useToast } from '../../../../application/useToast.ts';
 import { ignoreUnavailable } from '../../../composables/unavailableClick.ts';
 import { usePreview } from '../../../../application/usePublication.ts';
 import { useTexts } from '../../../../application/useTexts.ts';
+import type { Image } from '../../../../domain/contentTypes.ts';
 
-defineProps({
-    logo: { type: Object, default: null },
-});
+withDefaults(defineProps<{ logo?: Image | null }>(), { logo: null });
 
 const { t } = useI18n();
 const { shop: href } = usePreview();
@@ -21,9 +20,10 @@ const { uploadLogo, removeLogo } = useTexts();
 
 const sending = ref(false);
 
-async function send(event) {
-    const [file] = event.target.files;
-    event.target.value = '';
+async function send({ target }: Event) {
+    if (!(target instanceof HTMLInputElement)) return;
+    const file = target.files?.[0];
+    target.value = '';
     if (!file) return;
 
     sending.value = true;
@@ -32,7 +32,7 @@ async function send(event) {
 }
 
 function remove() {
-    toast.attempt(() => removeLogo(), t('admin.texts.logo.removed'));
+    void toast.attempt(() => removeLogo(), t('admin.texts.logo.removed'));
 }
 </script>
 

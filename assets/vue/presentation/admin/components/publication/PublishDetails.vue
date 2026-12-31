@@ -1,27 +1,28 @@
-<script setup>
+<script setup lang="ts">
 import { useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseModal from '../../../ui/BaseModal.vue';
 import { noteMessage, publishingMessage, stateOf } from '../../../../domain/publication.ts';
 import { dateFormat } from '../../../../i18n/locale.ts';
 import OpeningList from './OpeningList.vue';
+import type { Publication, Readiness } from '../../../../domain/contentTypes.ts';
 
-defineProps({
-    publication: { type: Object, required: true },
-    readiness: { type: Object, default: null },
-    failed: { type: Boolean, default: false },
-    listed: { type: Boolean, default: false },
-    toList: { type: Boolean, default: false },
-});
-const open = defineModel('open', { type: Boolean, required: true });
+withDefaults(defineProps<{
+    publication: Publication;
+    readiness?: Readiness | null | undefined;
+    failed?: boolean;
+    listed?: boolean;
+    toList?: boolean;
+}>(), { readiness: null, failed: false, listed: false, toList: false });
+const open = defineModel<boolean>('open', { required: true });
 const { t } = useI18n();
-const modal = useTemplateRef('modal');
+const modal = useTemplateRef<{ handFocusTo: (focus: () => void) => void }>('modal');
 const dateFormatter = dateFormat({ dateStyle: 'medium', timeStyle: 'short' });
-const state = (publication) => stateOf(publication, (iso) => dateFormatter.format(new Date(iso)));
+const state = (publication: Publication) => stateOf(publication, (iso) => (iso === null ? null : dateFormatter.format(new Date(iso))));
 
-function leaveForLink(event) {
-    if (!event.defaultPrevented || !event.target.closest('a')) return;
-    modal.value.handFocusTo(() => document.getElementById('main').focus({ preventScroll: true }));
+function leaveForLink(event: Event) {
+    if (!event.defaultPrevented || !(event.target instanceof Element) || !event.target.closest('a')) return;
+    modal.value?.handFocusTo(() => document.getElementById('main')?.focus({ preventScroll: true }));
     open.value = false;
 }
 </script>

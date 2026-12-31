@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { describeError } from '../../../application/describeError.ts';
 import { CircleAlert, ExternalLink, EyeOff } from '@lucide/vue';
 import { computed, reactive, ref, watch } from 'vue';
@@ -19,29 +19,34 @@ import { dateFormat } from '../../../i18n/locale.ts';
 import { LIMITS } from '../../../domain/limits.ts';
 import { useLoad } from '../../../application/useLoad.ts';
 import { useLegalPages } from '../../../application/useLegalPages.ts';
+import type { LegalPage } from '../../../domain/contentTypes.ts';
 
 const { t, locale } = useI18n();
 const toast = useToast();
 const { legalPages, load, save } = useLegalPages();
 
-const current = ref(null);
-const drafts = reactive({});
-const errors = ref({});
-const saving = ref(null);
+const current = ref('');
+const drafts = reactive<Partial<Record<string, Record<'en' | 'fr', string>>>>({});
+const errors = ref<Partial<Record<'text' | 'textFr', string>>>({});
+const saving = ref<string | null>(null);
 const { ticked, tick, untick } = useSavedTick();
 
 const page = computed(() => legalPages.value.find((candidate) => candidate.kind === current.value));
-const empty = computed(() => page.value.text.trim() === '' && page.value.textFr.trim() === '');
+const empty = computed(() => page.value?.text.trim() === '' && page.value.textFr.trim() === '');
+const draft = computed({
+    get: () => drafts[current.value],
+    set: (value) => { drafts[current.value] = value; },
+});
 const previewLocale = computed(() => (locale.value === 'fr' ? 'fr' : 'en'));
 
-function select(kind) {
+function select(kind: string) {
     current.value = kind;
     errors.value = {};
     const chosen = legalPages.value.find((candidate) => candidate.kind === kind);
     drafts[kind] ??= { en: chosen?.text ?? '', fr: chosen?.textFr ?? '' };
 }
 
-const edited = ({ kind, text, textFr }) => drafts[kind].en !== text || drafts[kind].fr !== textFr;
+const edited = ({ kind, text, textFr }: LegalPage) => drafts[kind]?.en !== text || drafts[kind].fr !== textFr;
 
 useFormDirty(() => legalPages.value.some((candidate) => Boolean(drafts[candidate.kind]) && edited(candidate)));
 
@@ -49,24 +54,26 @@ const { failed, loading, fetch } = useLoad(load);
 
 watch(legalPages, (pages, previous) => {
     for (const { kind, text, textFr } of pages) {
-        if (kind !== saving.value && drafts[kind] && !edited(previous.find((candidate) => candidate.kind === kind))) drafts[kind] = { en: text, fr: textFr };
+        const before = previous?.find((candidate) => candidate.kind === kind);
+        if (kind !== saving.value && drafts[kind] && !(before && edited(before))) drafts[kind] = { en: text, fr: textFr };
     }
     if (pages[0] && !current.value) select(pages[0].kind);
 }, { immediate: true });
 
-function changedOn(value) {
+function changedOn(value: string) {
     return dateFormat({ dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
 }
 
 async function submit() {
     const kind = current.value;
-    const sent = drafts[kind];
+    const sent = draft.value;
+    if (!sent) return;
     saving.value = kind;
     errors.value = {};
     untick();
     try {
         const stored = await save(kind, { text: sent.en, textFr: sent.fr });
-        drafts[kind] = keepTyped(drafts[kind], sent, { en: stored.text, fr: stored.textFr });
+        drafts[kind] = keepTyped(drafts[kind] ?? sent, sent, { en: stored.text, fr: stored.textFr });
         tick(kind);
         toast.success(t('admin.saved'));
     } catch (error) {
@@ -104,7 +111,7 @@ async function submit() {
                 >{{ t(`admin.legal.kinds.${item.kind}`) }}</button>
             </div>
 
-            <form v-if="page && drafts[current]" data-test="legal-form" @submit.prevent="submit">
+            <form v-if="page && draft" data-test="legal-form" @submit.prevent="submit">
                 <FormSection :title="t(`admin.legal.kinds.${current}`)" :level="2">
                     <template #aside>
                         <StatusBadge v-if="empty" tone="warning" :icon="EyeOff" data-test="legal-hidden">{{ t('admin.legal.hidden') }}</StatusBadge>
@@ -114,7 +121,7 @@ async function submit() {
                         </a>
                     </template>
                     <LocalizedField
-                        v-model="drafts[current]"
+                        v-model="draft"
                         :label="t(`admin.legal.kinds.${current}`)"
                         name="text"
                         :max="LIMITS.legalText"

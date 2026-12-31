@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, assert, describe, expect, it, vi } from 'vitest';
 import { createApp, h } from 'vue';
 import { TooltipProvider } from 'reka-ui';
 import ProductPhotos from './ProductPhotos.vue';
@@ -6,50 +6,51 @@ import { i18n } from '../../../../i18n/index.ts';
 import { useProductPhotos } from '../../../../application/useProductPhotos.ts';
 import { useProducts } from '../../../../application/useProducts.ts';
 import { useToast, resetToastsForTests } from '../../../../application/useToast.ts';
+import { toCents } from '../../../../domain/cents.ts';
+import type { Product } from '../../../../domain/catalogueTypes.ts';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
-const whole = { reference: 'R', name: 'Card', displayName: 'Card', slug: 'card', titleFr: '', description: '', descriptionFr: '', retired: false, visible: true, picked: true, price: 500, category: {}, variants: [] };
-const product = (ids) => ({ ...whole, id: 'p', title: 'Card', photos: ids.split('').map((id) => ({ id, thumbUrl: `/${id}.png` })) });
-const answer = (data) => new Response(JSON.stringify(data));
+const need = <T>(value: T | null | undefined): T => value ?? assert.fail('missing');
+const whole = { reference: 'R', name: 'Card', displayName: 'Card', slug: 'card', titleFr: '', description: '', descriptionFr: '', retired: false, visible: true, picked: true, price: toCents(500), category: { id: 'c', name: 'c', label: '', labelFr: '' }, collection: null, variants: [], position: 0, onSale: true, preview: null };
+const product = (ids: string): Product => ({ ...whole, id: 'p', title: 'Card', photos: ids.split('').map((id) => ({ id, url: `/${id}.png`, width: 1, height: 1, thumbUrl: `/${id}.png`, thumbWidth: 1, thumbHeight: 1 })) });
+const answer = (data: unknown) => new Response(JSON.stringify(data));
 
 async function open() {
-    const writes = [];
+    const writes: { ids: string; accept: (ids: string) => void; refuse: () => void }[] = [];
     let saved = 'abc';
     let online = true;
-    vi.stubGlobal('fetch', (url, { method, body }) => {
+    vi.stubGlobal('fetch', (_url: string, { method, body }: RequestInit) => {
         if (method === 'GET') return online ? Promise.resolve(answer([product(saved)])) : Promise.reject(new Error('offline'));
-        return new Promise((resolve, reject) => {
+        return new Promise<Response>((resolve, reject) => {
             writes.push({
-                ids: typeof body === 'string' ? JSON.parse(body).ids.join('') : method,
+                ids: typeof body === 'string' ? (JSON.parse(body) as { ids: string[] }).ids.join('') : String(method),
                 accept: (ids) => { saved = ids; resolve(answer(product(ids))); },
                 refuse: () => { online = false; reject(new Error('refused')); },
             });
         });
     });
-    window.matchMedia = () => ({ matches: true });
-    const { products, load } = useProducts();
-    const { deletePhoto } = useProductPhotos();
+    vi.spyOn(window, 'matchMedia').mockReturnValue(Object.assign(new EventTarget(), { matches: true, media: '', onchange: null, addListener: () => undefined, removeListener: () => undefined }));
+    const [{ products, load }, { deletePhoto }] = [useProducts(), useProductPhotos()];
     products.value = [];
     await load();
     products.value = [product('abc')];
     const root = document.body.appendChild(document.createElement('div'));
     const mount = () => {
-        const app = createApp({ render: () => h(TooltipProvider, () => h(ProductPhotos, { product: products.value[0] })) });
+        const app = createApp({ render: () => h(TooltipProvider, () => h(ProductPhotos, { product: need(products.value[0]) })) });
         app.use(i18n).mount(root);
         return app;
     };
     let app = mount();
-    const leave = () => app.unmount();
-    const comeBack = () => { app = mount(); };
-    const upload = async (...names) => {
-        const input = root.querySelector('input[type="file"]');
+    const leave = () => app.unmount(), comeBack = () => { app = mount(); };
+    const upload = async (...names: string[]) => {
+        const input = need(root.querySelector('input[type="file"]'));
         Object.defineProperty(input, 'files', { configurable: true, value: names.map((name) => new File(['x'], name)) });
         input.dispatchEvent(new Event('change'));
         await settle();
     };
-    const shown = () => [...root.querySelectorAll('img')].map((image) => image.getAttribute('src')[1]).join('');
-    const press = async (label) => {
-        const button = root.querySelector(`button[aria-label="${label}"]`);
+    const shown = () => [...root.querySelectorAll('img')].map((image) => image.getAttribute('src')?.[1]).join('');
+    const press = async (label: string) => {
+        const button = need(root.querySelector<HTMLElement>(`button[aria-label="${label}"]`));
         button.focus();
         button.click();
         await settle();
@@ -58,8 +59,7 @@ async function open() {
 }
 
 describe('the order of the photos of a product', () => {
-    let view;
-
+    let view: Awaited<ReturnType<typeof open>>;
     afterEach(() => {
         view.leave();
         view.root.remove();
@@ -72,13 +72,13 @@ describe('the order of the photos of a product', () => {
         await view.press('Move photo 1 down');
         expect(view.shown()).toBe('bac');
 
-        view.writes[0].refuse();
+        need(view.writes[0]).refuse();
         await settle();
 
         expect(view.shown()).toBe('abc');
         expect(useToast().toasts.map((toast) => toast.type)).toEqual(['error']);
         expect(view.root.contains(document.activeElement)).toBe(true);
-        expect(document.activeElement.getAttribute('aria-disabled')).toBeNull();
+        expect(need(document.activeElement).getAttribute('aria-disabled')).toBeNull();
     });
 
     it('keeps the latest order on screen while saves are sent one after the other', async () => {
@@ -87,11 +87,11 @@ describe('the order of the photos of a product', () => {
         await view.press('Move photo 2 down');
         expect(view.writes.map((write) => write.ids)).toEqual(['bac']);
 
-        view.writes[0].accept('bac');
+        need(view.writes[0]).accept('bac');
         await settle();
         expect(view.shown()).toBe('bca');
 
-        view.writes[1].refuse();
+        need(view.writes[1]).refuse();
         await settle();
         expect(view.shown()).toBe('bac');
     });
@@ -99,13 +99,13 @@ describe('the order of the photos of a product', () => {
     it('sends a deletion after the pending order and ends on what is saved', async () => {
         view = await open();
         await view.press('Move photo 1 down');
-        view.deletePhoto('p', 'a');
+        void view.deletePhoto('p', 'a');
         await settle();
         expect(view.writes).toHaveLength(1);
 
-        view.writes[0].accept('bac');
+        need(view.writes[0]).accept('bac');
         await settle();
-        view.writes[1].accept('bc');
+        need(view.writes[1]).accept('bc');
         await settle();
 
         expect(view.shown()).toBe('bc');
@@ -116,10 +116,10 @@ describe('the order of the photos of a product', () => {
         await view.press('Move photo 1 down');
         await view.press('Move photo 2 down');
 
-        view.writes[0].accept('bac');
+        need(view.writes[0]).accept('bac');
         await settle();
-        expect(view.writes[1].ids).toBe('bca');
-        view.writes[1].accept('bca');
+        expect(need(view.writes[1]).ids).toBe('bca');
+        need(view.writes[1]).accept('bca');
         await settle();
 
         expect(view.shown()).toBe('bca');
@@ -130,20 +130,20 @@ describe('the order of the photos of a product', () => {
         await view.press('Move photo 1 down');
         await view.upload('d.png', 'e.png');
         expect(view.writes).toHaveLength(1);
-        const remove = view.root.querySelector('button[aria-label="Delete photo 1"]');
+        const remove = need(view.root.querySelector<HTMLElement>('button[aria-label="Delete photo 1"]'));
         remove.focus();
 
-        view.writes[0].accept('bac');
+        need(view.writes[0]).accept('bac');
         await settle();
-        view.writes[1].accept('bacd');
+        need(view.writes[1]).accept('bacd');
         await settle();
         expect(view.shown()).toBe('bacd');
         expect(document.activeElement).toBe(remove);
 
-        view.writes[2].accept('bacde');
+        need(view.writes[2]).accept('bacde');
         await settle();
         await view.press('Move photo 1 down');
-        view.writes[3].accept('abcde');
+        need(view.writes[3]).accept('abcde');
         await settle();
 
         expect(view.shown()).toBe('abcde');
@@ -159,7 +159,7 @@ describe('the order of the photos of a product', () => {
         view.comeBack();
         expect(view.shown()).toBe('bac');
 
-        view.writes[0][outcome]('bac');
+        need(view.writes[0])[outcome === 'accept' ? 'accept' : 'refuse']('bac');
         await settle();
 
         expect(view.shown()).toBe(saved);

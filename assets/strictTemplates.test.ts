@@ -10,6 +10,7 @@ const shared = (name: string) => `import ${name} from '../../assets/vue/presenta
 const BUTTON = `${shared('BaseButton')}\nconst run = () => 1;`;
 const SELECT = `${shared('BaseSelect')}\nimport { ref } from 'vue';\nconst options = [{ value: 1, label: 'One' }];`;
 const TABLE = `${shared('DataTable')}\nconst items = [1];`;
+const BADGE = "import OrderStatusBadge from '../../assets/vue/presentation/admin/components/orders/OrderStatusBadge.vue';";
 const rows = (member: string) => `<DataTable :items="items"><template #default="{ rows }"><tr v-for="row in rows" :key="row"><td>{{ row.${member} }}</td></tr></template></DataTable>`;
 
 test('vue-tsc refuses unknown props and events and wrong types on a shared component, and takes ordinary attributes', () => {
@@ -24,6 +25,9 @@ test('vue-tsc refuses unknown props and events and wrong types on a shared compo
         WrongType: component(BUTTON, '<BaseButton :loading="run" />'),
         TextChoice: component(`${SELECT}\nconst chosen = ref('a');`, '<BaseSelect v-model="chosen" :options="options" />'),
         WrongRows: component(TABLE, rows('length')),
+        AdminUnknownProp: component(BADGE, '<OrderStatusBadge status="paid" colour="red" />'),
+        AdminUnknownEvent: component(BADGE, '<OrderStatusBadge status="paid" @toggled="String" />'),
+        AdminWrongType: component(BADGE, '<OrderStatusBadge :status="1" />'),
     };
     const folder = new URL('var/strict-templates/', root);
     rmSync(folder, { recursive: true, force: true });

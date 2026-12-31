@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { CalendarDays, ExternalLink, Image, Scale, Link2, Package, ShoppingBag, Truck, Type } from '@lucide/vue';
 import { ConfigProvider, TooltipProvider } from 'reka-ui';
 import { nextTick, useTemplateRef, watch } from 'vue';
@@ -11,19 +11,19 @@ import { intlLocale } from '../../i18n/locale.ts';
 
 const { t } = useI18n();
 
-const menu = useTemplateRef('menu');
-const main = useTemplateRef('main');
+const menu = useTemplateRef<HTMLElement>('menu');
+const main = useTemplateRef<HTMLElement>('main');
 const route = useRoute();
 
 function revealActiveLink() {
     const active = menu.value?.querySelector('.router-link-active');
-    if (!active || menu.value.scrollWidth <= menu.value.clientWidth) return;
+    if (!menu.value || !active || menu.value.scrollWidth <= menu.value.clientWidth) return;
     const link = active.getBoundingClientRect();
     menu.value.scrollLeft += link.left - menu.value.getBoundingClientRect().left - (menu.value.clientWidth - link.width) / 2;
 }
 
-function revealFocusedLink({ target }) {
-    if (target.matches(':focus-visible')) target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+function revealFocusedLink({ target }: Event) {
+    if (target instanceof Element && target.matches(':focus-visible')) target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
 watch(
@@ -38,7 +38,7 @@ watch(
 useRouter().afterEach(async (to, from) => {
     if (!from.matched.length || to.path === from.path) return;
     await nextTick();
-    if (!menu.value.contains(document.activeElement)) main.value.focus({ preventScroll: true });
+    if (!menu.value?.contains(document.activeElement)) main.value?.focus({ preventScroll: true });
 });
 
 const GROUPS = [

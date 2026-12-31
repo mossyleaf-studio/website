@@ -6,5 +6,7 @@ declare module 'vue' {
         onFocusin?: HTMLAttributes['onFocusin'];
         onMousedown?: HTMLAttributes['onMousedown'];
         onPointerdown?: HTMLAttributes['onPointerdown'];
+        onKeydown?: HTMLAttributes['onKeydown'];
+        lang?: HTMLAttributes['lang'];
     }
 }

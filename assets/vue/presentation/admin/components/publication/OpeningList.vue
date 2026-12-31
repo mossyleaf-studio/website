@@ -1,26 +1,27 @@
-<script setup>
+<script setup lang="ts">
 import { CircleAlert, TriangleAlert } from '@lucide/vue';
-import { computed, useId, useTemplateRef } from 'vue';
+import { computed, useId, useTemplateRef, type Component } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { blockingCount, fixOf, readyCount, shownItems } from '../../../../domain/publication.ts';
+import type { Readiness } from '../../../../domain/contentTypes.ts';
 
-const props = defineProps({
-    readiness: { type: Object, default: null },
-    failed: { type: Boolean, default: false },
-    shopOpen: { type: Boolean, required: true },
-    autofocus: { type: Boolean, default: false },
-});
+const props = withDefaults(defineProps<{
+    readiness?: Readiness | null | undefined;
+    failed?: boolean;
+    shopOpen: boolean;
+    autofocus?: boolean;
+}>(), { readiness: null, failed: false, autofocus: false });
 
 const { t } = useI18n();
 const bodyId = useId();
-const root = useTemplateRef('root');
-const heading = useTemplateRef('heading');
+const root = useTemplateRef<HTMLElement>('root');
+const heading = useTemplateRef<HTMLElement>('heading');
 
 const items = computed(() => shownItems(props.readiness));
 const count = computed(() => readyCount(props.readiness));
 const blocking = computed(() => blockingCount(props.readiness));
 const title = computed(() => t(props.shopOpen ? 'admin.publish.attention' : 'admin.publish.beforeOpening'));
-const MARKS = { blocker: CircleAlert, warning: TriangleAlert };
+const MARKS: Partial<Record<string, Component>> = { blocker: CircleAlert, warning: TriangleAlert };
 
 function reveal() {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -49,7 +50,7 @@ defineExpose({ reveal });
                             <span class="visually-hidden">({{ t(`admin.publish.states.${item.state}`) }})</span>
                         </p>
                         <p class="opening-list__problem">{{ t(`admin.publish.items.${item.key}.problem`, { count: item.count ?? 0 }, item.count ?? 0) }}</p>
-                        <RouterLink v-if="fixOf(item.key).to" class="opening-list__fix" :to="{ name: fixOf(item.key).to }">{{ t(`admin.publish.items.${item.key}.fix`) }}</RouterLink>
+                        <RouterLink v-if="fixOf(item.key).to" class="opening-list__fix" :to="{ name: fixOf(item.key).to ?? undefined }">{{ t(`admin.publish.items.${item.key}.fix`) }}</RouterLink>
                         <p v-else class="opening-list__server">{{ t(`admin.publish.items.${item.key}.server`) }}</p>
                     </div>
                 </li>
