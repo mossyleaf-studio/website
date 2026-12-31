@@ -26,7 +26,7 @@ const { legalPages, load, save } = useLegalPages();
 const current = ref(null);
 const drafts = reactive({});
 const errors = ref({});
-const saving = ref(false);
+const saving = ref(null);
 const { ticked, tick, untick } = useSavedTick();
 
 const page = computed(() => legalPages.value.find((candidate) => candidate.kind === current.value));
@@ -48,7 +48,7 @@ const { failed, loading, fetch } = useLoad(load);
 
 watch(legalPages, (pages, previous) => {
     for (const { kind, text, textFr } of pages) {
-        if (drafts[kind] && !edited(previous.find((candidate) => candidate.kind === kind))) drafts[kind] = { en: text, fr: textFr };
+        if (kind !== saving.value && drafts[kind] && !edited(previous.find((candidate) => candidate.kind === kind))) drafts[kind] = { en: text, fr: textFr };
     }
     if (pages[0] && !current.value) select(pages[0].kind);
 }, { immediate: true });
@@ -59,13 +59,14 @@ function changedOn(value) {
 
 async function submit() {
     const kind = current.value;
-    saving.value = true;
+    const sent = drafts[kind];
+    saving.value = kind;
     errors.value = {};
     untick();
     try {
-        await save(kind, { text: drafts[kind].en, textFr: drafts[kind].fr });
-        const stored = legalPages.value.find((candidate) => candidate.kind === kind);
-        drafts[kind] = { en: stored.text, fr: stored.textFr };
+        const stored = await save(kind, { text: sent.en, textFr: sent.fr });
+        const { en, fr } = drafts[kind];
+        drafts[kind] = { en: en === sent.en ? stored.text : en, fr: fr === sent.fr ? stored.textFr : fr };
         tick(kind);
         toast.success(t('admin.saved'));
     } catch (error) {
@@ -75,7 +76,7 @@ async function submit() {
             toast.error(describeError(error));
         }
     } finally {
-        saving.value = false;
+        saving.value = null;
     }
 }
 </script>
@@ -122,7 +123,7 @@ async function submit() {
                         :errors="{ en: errors.text, fr: errors.textFr }"
                     />
                     <div class="actions-row">
-                        <BaseButton type="submit" :loading="saving" :saved="ticked === current">{{ t('common.save') }}</BaseButton>
+                        <BaseButton type="submit" :loading="saving !== null" :saved="ticked === current">{{ t('common.save') }}</BaseButton>
                     </div>
                 </FormSection>
             </form>

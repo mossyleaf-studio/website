@@ -24,7 +24,7 @@ Contexts: `Identity` (accounts), `Sales` (`ShippingZone`: `france`, `eu`, `world
 
 `/admin/changelog`, opened from the account menu, never from the sidebar. `GET /api/admin/changelog` → `{available, releases: [{tag, publishedAt, sections: [{title, items: [{scope, subject, pullRequest}]}]}]}`, in `Shared` since no context owns it.
 
-- Source: the 30 latest GitHub releases of `mossyleaf-studio/website` (no token), read by `GithubReleases` and kept one hour in the `app` cache. A failed read is not cached. The cache survives deploys: change the cache key when `Release` changes shape.
+- Source: the 30 latest GitHub releases of `mossyleaf-studio/website` (no token), read by `GithubReleases` and kept one hour in the `app` cache. A read gives up after 2 seconds in all, connection included; a failed read is remembered for 60 seconds, during which GitHub is not asked again. The cache survives deploys: change the cache key when `Release` changes shape.
 - Unreachable, too slow, another status than 200 or a body that is not a list of releases: `available: false`, never GitHub's message.
 - `ReleaseNotesParser` reads the notes `cliff.toml` writes (`### Title`, `- **scope:** Subject (#12) (**BREAKING**)`); an unknown line stays plain text. The page renders text only and builds each pull request link from its number.
 - Only the newest release is open, and in a release only Features, Bug Fixes and Performance Improvements. Notes stay in English.
