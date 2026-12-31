@@ -29,8 +29,13 @@ class StubServer:
         stub = self
 
         class Handler(BaseHTTPRequestHandler):
+            def parse_request(self):
+                parsed = super().parse_request()
+                if parsed:
+                    stub.requests.append((self.command, self.path))
+                return parsed
+
             def do_GET(self):
-                stub.requests.append(("GET", self.path))
                 status, location, body = stub.routes.get(self.path, (404, None, ""))
                 self.send_response(status)
                 if location:
