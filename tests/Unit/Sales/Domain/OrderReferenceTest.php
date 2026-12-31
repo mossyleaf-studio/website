@@ -40,6 +40,7 @@ final class OrderReferenceTest extends TestCase
     public function testDrawingStopsAfterTenCollisions(): void
     {
         $asked = 0;
+        $message = null;
 
         try {
             OrderReference::unused(static function () use (&$asked): bool {
@@ -47,9 +48,11 @@ final class OrderReferenceTest extends TestCase
 
                 return true;
             });
-            self::fail('No reference should be found.');
-        } catch (\RuntimeException) {
-            self::assertSame(10, $asked);
+        } catch (\RuntimeException $exception) {
+            $message = $exception->getMessage();
         }
+
+        self::assertSame('No free order reference after 10 attempts.', $message);
+        self::assertSame(10, $asked);
     }
 }

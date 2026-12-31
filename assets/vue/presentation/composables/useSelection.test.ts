@@ -54,8 +54,10 @@ describe('useSelection', () => {
     it('keeps the selection when Escape closes a list box or leaves a field', () => {
         const selection = selectionOf(ref([{ id: 'a' }]));
         selection.set('a', true);
-        escape({ closest: (selector: string) => (selector.includes('[role="listbox"]') ? {} : null) });
-        expect(selection.count.value).toBe(1);
+        for (const kept of ['input', 'textarea', 'select', '[role="listbox"]']) {
+            escape({ closest: (selector: string) => (selector.split(', ').includes(kept) ? {} : null) });
+            expect(selection.count.value, kept).toBe(1);
+        }
     });
 
     it('stops listening once its page is gone', () => {
