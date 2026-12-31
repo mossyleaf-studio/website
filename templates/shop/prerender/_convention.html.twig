@@ -3,7 +3,7 @@
     {% if label is defined %}<p class="shop-prerender__tape">{{ label }}</p>{% endif %}
     <div class="shop-prerender__ticket-body">
         <h2>{{ convention.name }}</h2>
-        <p class="shop-prerender__ticket-place">{{ convention.place }}</p>
+        <p><strong class="shop-prerender__ticket-place">{{ convention.place }}</strong></p>
         {% if convention.note is not empty %}
             <div class="md" data-note>{{ md.nodes(convention.note) }}</div>
         {% endif %}
