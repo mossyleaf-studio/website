@@ -240,7 +240,7 @@ final class CatalogueIntegrationTest extends WebTestCase
         $client = self::createClient();
         self::push($client, [self::fox(), self::owl()]);
         $fox = self::product(self::FOX);
-        $fox->describe(Translation::of('Fox print', 'Affiche renard'), Translation::of('A fox among ferns.', 'Un renard dans les fougères.'));
+        $fox->describe(Translation::of('Fox print', 'Affiche renard'), Translation::of('A fox among ferns.', 'Un renard dans les fougères.'), Translation::of('Finish: matte', 'Finition : mate'));
         $fox->show();
         $fox->pick();
         $fox->moveTo(5);
@@ -263,6 +263,7 @@ final class CatalogueIntegrationTest extends WebTestCase
         self::assertSame(['STK-FOX', 'Sleeping fox', 'Stickers Sleeping fox', 400, 'Stickers'], [$fox->reference(), $fox->name(), $fox->displayName(), $fox->price(), $fox->category()->name()]);
         self::assertSame([['PRT-FOX-A5', 'A5', 7], ['STK-FOX-A3', 'A3', 2]], self::variants($fox));
         self::assertSame(['fox-print', 'Affiche renard', 'A fox among ferns.', 5], [$fox->slug(), $fox->title()->in(Locale::Fr), $fox->description()->in(Locale::En), $fox->position()]);
+        self::assertSame(['Finish: matte', 'Finition : mate'], [$fox->facts()->en, $fox->facts()->fr]);
         self::assertTrue($fox->isVisible());
         self::assertTrue($fox->isPicked());
         self::assertFalse(self::product(self::OWL)->isPicked());
@@ -447,7 +448,7 @@ final class CatalogueIntegrationTest extends WebTestCase
     {
         $client = self::createClient();
         self::push($client, [self::fox()]);
-        self::product(self::FOX)->describe(Translation::none(), Translation::of('', 'Écrit par le studio.'));
+        self::product(self::FOX)->describe(Translation::none(), Translation::of('', 'Écrit par le studio.'), Translation::none());
         self::entityManager()->flush();
 
         self::push($client, [

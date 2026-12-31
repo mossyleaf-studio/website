@@ -56,12 +56,18 @@ const pick = (variant: ShopVariant | null) => {
                 <FormatPills v-if="data.formats" :formats="data.formats" />
                 <BuyBox :variants="data.variants" :cart-url="cartUrl" :outcome="added" :busy="busy" @add="add" @pick="pick" />
                 <Markdown v-if="data.description.length" class="product__description" data-description :nodes="data.description" />
-                <dl v-if="data.collection" class="product__facts" data-product-collection>
-                    <dt>{{ $t('product.collection') }}</dt>
-                    <dd>
-                        <a class="product__collection-link" :href="data.collection.url">{{ data.collection.label }}</a>
-                        <template v-if="data.collection.hidden">{{ ' ' }}<span class="product__collection-hidden" data-label>{{ $t('product.hidden') }}</span></template>
-                    </dd>
+                <dl v-if="data.collection || data.facts" class="product__facts">
+                    <div v-if="data.collection" class="product__fact" data-product-collection>
+                        <dt>{{ $t('product.collection') }}</dt>
+                        <dd>
+                            <a class="product__collection-link" :href="data.collection.url">{{ data.collection.label }}</a>
+                            <template v-if="data.collection.hidden">{{ ' ' }}<span class="product__collection-hidden" data-label>{{ $t('product.hidden') }}</span></template>
+                        </dd>
+                    </div>
+                    <div v-for="(fact, index) in data.facts" :key="index" class="product__fact" data-fact>
+                        <dt>{{ fact.label }}</dt>
+                        <dd>{{ fact.value }}</dd>
+                    </div>
                 </dl>
             </PaperSheet>
         </div>
@@ -144,17 +150,21 @@ const pick = (variant: ShopVariant | null) => {
 }
 
 .product__facts {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.product__fact {
     display: grid;
     grid-template-columns: 7.5rem minmax(0, 1fr);
     align-items: baseline;
-    gap: var(--space-2) var(--space-4);
-    margin: 0;
-    padding-top: var(--space-3);
-    overflow-wrap: anywhere;
+    gap: var(--space-4);
+    padding-block: 0.625rem;
     border-top: 0.0625rem solid var(--color-edge);
 }
 
 .product__facts dt {
+    min-width: 0;
     color: var(--color-muted);
 }
 

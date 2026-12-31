@@ -10,10 +10,10 @@ const blank = (text: string) => text.trim() === '';
 
 const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
-export function completeness(product: Pick<Product, 'titleFr' | 'description' | 'descriptionFr'> & { photos: unknown[] }) {
+export function completeness(product: Pick<Product, 'titleFr' | 'description' | 'descriptionFr' | 'facts' | 'factsFr'> & { photos: unknown[] }) {
     const gaps: string[] = [];
     if (product.photos.length === 0) gaps.push('noPhoto');
-    if (blank(product.titleFr) || (!blank(product.description) && blank(product.descriptionFr))) gaps.push('frenchMissing');
+    if (blank(product.titleFr) || (!blank(product.description) && blank(product.descriptionFr)) || (!blank(product.facts) && blank(product.factsFr))) gaps.push('frenchMissing');
     return gaps;
 }
 

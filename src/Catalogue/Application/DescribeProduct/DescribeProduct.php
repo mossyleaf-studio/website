@@ -15,6 +15,8 @@ final readonly class DescribeProduct
         public string $description,
         public string $descriptionFr,
         public string $slug,
+        public string $facts = '',
+        public string $factsFr = '',
     ) {
     }
 }

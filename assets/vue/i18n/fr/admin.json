@@ -407,6 +407,8 @@
             "name": "Titre",
             "nameHint": "Vide : la boutique affiche le nom de mossytrunk, « {name} ».",
             "description": "Description",
+            "facts": "Caractéristiques",
+            "factsHint": "Une caractéristique par ligne, au format « Libellé : valeur », par exemple « Finition : givrée ».",
             "slug": "Adresse",
             "slugHint": "Lettres minuscules, chiffres et tirets, par exemple renard-print. Termine l’adresse de la page du produit.",
             "save": "Enregistrer"

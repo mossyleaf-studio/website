@@ -18,6 +18,6 @@ final class DescribeProductController extends AbstractController
 {
     public function __invoke(Ulid $id, #[MapRequestPayload] ProductPayload $payload, DescribeProductHandler $describeProduct, AdminProducts $products): JsonResponse
     {
-        return $this->json($products->one($describeProduct(new DescribeProduct($id, $payload->title, $payload->titleFr, $payload->description, $payload->descriptionFr, $payload->slug))));
+        return $this->json($products->one($describeProduct(new DescribeProduct($id, $payload->title, $payload->titleFr, $payload->description, $payload->descriptionFr, $payload->slug, $payload->facts, $payload->factsFr))));
     }
 }

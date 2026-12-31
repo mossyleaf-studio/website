@@ -83,6 +83,7 @@ export interface ProductData {
     page: 'product';
     title: string;
     description: Tree[];
+    facts?: { label: string; value: string }[];
     price: Cents;
     priceVaries?: boolean;
     priceNote: string;

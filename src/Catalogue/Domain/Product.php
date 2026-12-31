@@ -24,12 +24,15 @@ use Symfony\Component\Uid\Ulid;
 #[ORM\Table(name: 'product')]
 class Product implements Orderable
 {
+    use ProductTexts;
+
     public const int MAX_REFERENCE = 64;
     public const int MAX_NAME = 255;
     public const int MAX_PRICE = 2_147_483_647;
     public const int MAX_SLUG = 80;
     public const int MAX_TITLE = 120;
     public const int MAX_DESCRIPTION = 4000;
+    public const int MAX_FACTS = 1000;
     private const string SLUG_PATTERN = '/^[a-z0-9]+(?:-[a-z0-9]+)*$/';
 
     #[ORM\Id]
@@ -65,12 +68,6 @@ class Product implements Orderable
     #[ORM\Column(length: self::MAX_SLUG, unique: true)]
     private string $slug;
 
-    #[ORM\Embedded(class: Translation::class, columnPrefix: 'title_')]
-    private Translation $title;
-
-    #[ORM\Embedded(class: Translation::class, columnPrefix: 'description_')]
-    private Translation $description;
-
     #[ORM\Column]
     private bool $visible = false;
 
@@ -95,6 +92,7 @@ class Product implements Orderable
         $this->slug = self::text('product_slug', $slug, self::MAX_SLUG);
         $this->title = Translation::none();
         $this->description = Translation::none();
+        $this->facts = Translation::none();
         $this->position = $position;
         $this->variants = new ArrayCollection();
         $this->photos = new ArrayCollection();
@@ -157,19 +155,6 @@ class Product implements Orderable
     {
         $this->retiredAt ??= $at;
         $this->keepVariants([]);
-    }
-
-    public function describe(Translation $title, Translation $description): void
-    {
-        if ($title->exceeds(self::MAX_TITLE)) {
-            throw new TextTooLong('product_title', self::MAX_TITLE);
-        }
-        if ($description->exceeds(self::MAX_DESCRIPTION)) {
-            throw new TextTooLong('product_description', self::MAX_DESCRIPTION);
-        }
-
-        $this->title = $title;
-        $this->description = $description;
     }
 
     public function useSlug(string $slug): void
@@ -293,16 +278,6 @@ class Product implements Orderable
     public function slug(): string
     {
         return $this->slug;
-    }
-
-    public function title(): Translation
-    {
-        return $this->title;
-    }
-
-    public function description(): Translation
-    {
-        return $this->description;
     }
 
     public function isVisible(): bool

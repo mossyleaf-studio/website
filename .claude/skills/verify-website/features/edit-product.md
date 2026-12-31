@@ -17,7 +17,8 @@ Products come from mossytrunk (reference, name, category, price, stock, variants
 - `colls-dialog` "Collections": names, switch "Shown on the site" / "Hidden from the site", "{count} products on sale", move arrows, "Save the names".
 - `prod-back` "All products", title, reference, "Retired" badge (soft, with a circle).
 - `prod-preview` "Preview in the shop" (`/beta/en/shop/<slug>`).
-- `prod-texts` "Shop texts": Title and Description (rich text editor saved as Markdown) in EN and FR, Address (slug), Save.
+- `prod-texts` "Shop texts": Title and Description (rich text editor saved as Markdown) in EN and FR, Facts (plain textarea per language, one `Label: value` per line), Address (slug), Save.
+- `prod-facts` a line without a label or a value refuses the save; the message under that language gives the line number and text, and what was typed stays. English-only facts give "French missing".
 - `prod-photos` main column, under the texts: "Photos" with their number, "Add photos" on the title line, grid with "Cover" badge (bottom of the photo), move arrows, delete.
 - `prod-visible` first card of the side column, "Visibility" row: its state and the switch "Show in the shop".
 - `prod-pick` same card, "Studio pick" row: its state and the switch "Pick for the shop home".
@@ -35,7 +36,7 @@ Preconditions: baseline; `CRD-002` hidden with no photo.
 
 - **List.** `[data-test="product-row"][data-reference="CRD-002"]`; `product-search`, `product-category-filter`, `product-collection-filter`, `product-picked`, `product-retired`, `product-chip`, `product-visibility`, `products-no-match`, `products-pagination`; `select-row` then `selection-bar`.
 - **Dialogs.** `category-names-open` > `category-names`, `category-move-up` / `-down`, `category-names-save`; `collections-open` > `collection-settings`, `collection-shown`, `collections-save`.
-- **Edit.** the row's `Actions: {title}` button, then `product-edit`; `product-form` fields `input[name="title"]`, `titleFr`, the description editors `[data-name="description"]` and `[data-name="descriptionFr"]` (`role=textbox`, see `admin-legal.md`); `product-slug`, `product-save`; `photo-upload` with `/app/e2e/tests/fixtures/fern.png` then `photo-card`, `photo-cover`; `product-visibility`, `product-pick`; `product-mossytrunk`, `product-variant`; `product-preview` href `/beta/en/shop/...`.
+- **Edit.** the row's `Actions: {title}` button, then `product-edit`; `product-form` fields `input[name="title"]`, `titleFr`, the description editors `[data-name="description"]` and `[data-name="descriptionFr"]` (`role=textbox`, see `admin-legal.md`), `textarea[name="facts"]` and `factsFr`; `product-slug`, `product-save`; `photo-upload` with `/app/e2e/tests/fixtures/fern.png` then `photo-card`, `photo-cover`; `product-visibility`, `product-pick`; `product-mossytrunk`, `product-variant`; `product-preview` href `/beta/en/shop/...`.
 - **Stored.** `scripts/verify sql "select reference, visible, picked from product where reference='CRD-002'"`.
 - **Public.** visitor `/en/shop/<slug>` is 200 once shown, 404 before.
 - **Proof.** `shot('02-title-saved')` and `shot('04-after-reload')` (journey `steps/edit-product.mjs`, entry point: Products list, « … » > Edit); `scripts/verify sql "select reference, visible, picked from product where reference='CRD-002'"` returns `CRD-002 | t | t` (it was `f | f`), and a visitor on `/en/shop/dew-greeting-card` is answered 302 while the shop is closed.
@@ -43,5 +44,6 @@ Preconditions: baseline; `CRD-002` hidden with no photo.
 ## Gotchas
 
 - The tour drives the list, filters, selection, both dialogs and a photo upload; drag-and-drop reorder, bulk actions, save of texts and the pick switch were not driven (`e2e/tests/admin-products.spec.js` covers texts, visibility, and the order and deletion of photos).
+- A catalogue push leaves title, description and facts alone.
 - Price, stock and variants are read only here: mossytrunk pushes the catalogue to `PUT /integrations/catalogue`.
 - Photo upload changes the draft database; `scripts/verify reset` restores it.

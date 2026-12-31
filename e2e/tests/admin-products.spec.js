@@ -34,6 +34,13 @@ test('a hidden product gets a photo and its texts, then goes live', async ({ pag
         await form.locator('input[name="titleFr"]').fill(french);
         await editorOf(form, 'description').fill('A greeting card with a dewdrop.');
         await editorOf(form, 'descriptionFr').fill('Une carte de voeux avec une goutte de rosée.');
+        await form.locator('textarea[name="facts"]').fill('Size: A6\nMatte');
+        await page.getByTestId('product-save').click();
+        await expect(form.getByText(/Line 2, .Matte./)).toBeVisible();
+        await expect(form.locator('input[name="title"]')).toHaveValue(english);
+        await expect(form.locator('textarea[name="facts"]')).toHaveValue('Size: A6\nMatte');
+        await form.locator('textarea[name="facts"]').fill('Size: A6\nFinish: matte');
+        await form.locator('textarea[name="factsFr"]').fill('Taille : A6\nFinition : mate');
         await Promise.all([page.waitForResponse((response) => response.url().includes('/api/admin/products/') && response.request().method() === 'PUT' && response.ok()), page.getByTestId('product-save').click()]);
         await expect(page.getByTestId('product-save')).toBeDisabled();
 
@@ -43,6 +50,7 @@ test('a hidden product gets a photo and its texts, then goes live', async ({ pag
         await page.reload();
         await expect(form.locator('input[name="title"]')).toHaveValue(english);
         await expect(form.locator('input[name="titleFr"]')).toHaveValue(french);
+        await expect(form.locator('textarea[name="facts"]')).toHaveValue('Size: A6\nFinish: matte');
         await expect(page.getByTestId('photo-card')).toHaveCount(1);
         await expect(page.getByTestId('product-visibility')).toBeChecked();
 

@@ -26,3 +26,16 @@ test.each([['the same option', 'A', true], ['another option', 'B', false]])('an 
     app.unmount();
     root.remove();
 });
+
+test('each fact is a row after the collection, as plain text', () => {
+    const facts = [{ label: 'Size', value: '<b>10:15</b>' }, { label: 'Finish', value: 'matte' }];
+    const app = createApp({ render: () => h(ProductPage, { data: { ...data, collection: { ...data.category, label: 'Critters' }, facts }, home: '/', cartUrl: '/cart' }) });
+    app.provide(CART, { cart: ref({ lines: [], country: null }) } as never);
+    app.provide(RESERVATION, {} as never);
+    const root = document.body.appendChild(document.createElement('div'));
+    app.use(createSiteI18n('en')).mount(root);
+
+    expect([...root.querySelectorAll('.product__facts dd')].map((value) => value.textContent.trim())).toEqual(['Critters', '<b>10:15</b>', 'matte']);
+    app.unmount();
+    root.remove();
+});
