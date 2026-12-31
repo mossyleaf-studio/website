@@ -17,6 +17,7 @@ const props = defineProps({
     zone: { type: String, default: null },
     total: { type: Number, default: null },
     busy: { type: Boolean, default: false },
+    failed: { type: Boolean, default: false },
     sending: { type: Boolean, default: false },
 });
 
@@ -36,9 +37,7 @@ watch(
         const changed = Object.keys(current).filter((field) => current[field] !== previous[field] && field in errors.value);
         if (changed.length) errors.value = Object.fromEntries(Object.entries(errors.value).filter(([field]) => !changed.includes(field)));
         if (current.country !== previous.country) recheck('postalCode');
-        if ([...ADDRESS, 'country'].some((field) => current[field] !== previous[field])) {
-            forget();
-        }
+        if ([...ADDRESS, 'country'].some((field) => current[field] !== previous[field])) forget();
     },
 );
 
@@ -71,7 +70,7 @@ const errorText = (field) => {
 };
 const payLabel = computed(() => {
     if (props.sending) return t('checkout.paying');
-    if (props.total === null) return t('checkout.loading');
+    if (props.total === null) return t(props.failed ? 'checkout.payUnpriced' : 'checkout.loading');
     return t('checkout.pay', { amount: formatPrice(props.total, locale.value) });
 });
 

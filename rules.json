@@ -36,7 +36,7 @@
         "src/Catalogue/Domain/Product.php": 357,
         "assets/vue/presentation/site/components/layout/SiteHeader.vue": 432,
         "assets/vue/presentation/site/pages/CheckoutPage.vue": 337,
-        "assets/vue/presentation/site/components/orders/CheckoutForm.vue": 330,
+        "assets/vue/presentation/site/components/orders/CheckoutForm.vue": 329,
         "assets/vue/presentation/admin/pages/ProductsPage.vue": 278,
         "assets/vue/presentation/admin/components/products/ProductPhotos.dom.test.js": 168,
         "assets/vue/presentation/ui/RichTextField.vue": 254,
