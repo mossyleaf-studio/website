@@ -4,7 +4,7 @@ Read it before touching a check, the gate, the mutation run, the profiler or the
 
 ## While you code: `make check`
 
-`bin/check.py` (shared by the toolchain and tested there) looks only at what the branch changed since `origin/main`, uncommitted and new files included. PHP-CS-Fixer and ESLint fix the changed files in place, then the house rules and Deptrac run; when one is red, the slower steps wait. Then PHPStan reads the changed PHP files, `vue-tsc` runs when a script of `assets/` or `e2e/` changed, PHPUnit runs the changed tests and those named after or importing a changed class (the databases of the parallel processes are migrated first), and Vitest the tests related to the changed modules. `BASE=<commit>` compares with another commit, `TESTS="tests/Functional/Sales"` adds PHPUnit files or folders.
+`bin/check.py` (shared by the toolchain and tested there) looks only at what the branch changed since `origin/main`, uncommitted and new files included. PHP-CS-Fixer and ESLint fix the changed files in place, then the house rules and Deptrac run; when one is red, the slower steps wait. Then PHPStan reads the changed PHP files, PHPUnit runs the changed tests and those named after or importing a changed class (the databases of the parallel processes are migrated first), and Vitest the tests related to the changed modules. `BASE=<commit>` compares with another commit, `TESTS="tests/Functional/Sales"` adds PHPUnit files or folders.
 
 ## Before the pull request: `make gate`
 
@@ -12,7 +12,7 @@ Read it before touching a check, the gate, the mutation run, the profiler or the
 
 - always: `make rules`.
 - a PHP file or its tool settings changed: Deptrac and PHPStan on the whole project.
-- a script of `assets/` or `e2e/` changed: `vue-tsc`; a file of `assets/`: the Vitest tests related to it.
+- a file of `assets/` changed: the Vitest tests related to it.
 - PHPUnit (`APP_DEBUG=0`, `timing` excepted) on the changed tests, those that import a changed class of `src` or are named after it, the folders of `tests/Unit` and `tests/Functional` named after its context, and the paths `gate.testedBy` adds for that context. `templates/` or `translations/` run `tests/Functional`; a changed PHP file of `tests/` that is not a test runs all of `tests/`.
 - a class of `src` changed or deleted: CRAP ≤ 10 and `classCrap` on those classes, and the mutants of the changed lines.
 - a lock file changed: the audit.

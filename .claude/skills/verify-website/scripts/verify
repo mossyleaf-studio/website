@@ -51,7 +51,7 @@ journeys() {
   for file; do
     [ -f "$file" ] || { echo "no such file: $file"; exit 1; }
     case "$file" in
-    */support/*) files="$files $(grep -lF "support/$(basename "$file")" "$(dirname "$(dirname "$file")")"/*.mjs | tr '\n' ' ')" ;;
+    */support/*) files="$files $({ grep -lF "support/$(basename "$file")" "$(dirname "$(dirname "$file")")"/*.mjs || true; } | tr '\n' ' ')" ;;
     *) files="$files $file" ;;
     esac
   done
