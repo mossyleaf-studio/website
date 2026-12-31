@@ -30,7 +30,7 @@ const leaveForTheCart = () => {
     window.Turbo ? window.Turbo.visit(props.data.cartUrl, { action: 'replace' }) : window.location.replace(props.data.cartUrl);
 };
 
-const { country, request, quote, lines, pending, failure: quoteFailure, price } = usePricing(cart, reservation, props.data, { emptied: leaveForTheCart });
+const { country, request, quote, lines, pending, failure: quoteFailure, price } = usePricing(cart, reservation, props.data, { emptied: leaveForTheCart, changed: renew });
 const { sending, place: send, reopen } = usePlaceOrder(placedOrder, props.data.ordersUrl);
 const failure = ref(null);
 const outdated = ref(null);
@@ -40,18 +40,12 @@ const notice = ref(null);
 const heading = ref(null);
 const retryButton = ref(null);
 let asking = null;
-let priced = null;
 const placedUrl = ref(null);
 const returned = ref(false);
 const waitingUrl = ref(null);
 
 const zone = computed(() => quote.value?.shipping?.zone ?? null);
 const payable = computed(() => quote.value !== null && quote.value.deliverable && !pending.value && quoteFailure.value === null);
-const basis = computed(() => {
-    const { lines, country } = JSON.parse(request.value);
-
-    return JSON.stringify({ lines, country });
-});
 const total = computed(() => (quote.value ? formatPrice(quote.value.total, locale.value) : ''));
 
 async function priceLatest() {
@@ -62,10 +56,7 @@ async function priceLatest() {
     if (cart.cart.value.lines.length === 0) return leaveForTheCart();
 
     const sent = request.value;
-    priced = basis.value;
-    const answer = await price(() => {
-        priced = basis.value;
-    });
+    const answer = await price();
 
     return !answer && sent !== request.value ? priceLatest() : answer;
 }
@@ -83,18 +74,6 @@ async function retry() {
     await focusAfterRetry(retryButton, heading);
 }
 
-function showIssues(answer) {
-    if (answer?.issues.length) outdated.value = issueNotices(answer.issues, t, locale.value);
-}
-
-watch(basis, async (current) => {
-    if (current === priced) return;
-    const retrying = document.activeElement === retryButton.value?.$el;
-    outdated.value = null;
-    showIssues(await ask());
-    if (retrying) await focusAfterRetry(retryButton, heading);
-});
-
 function restored(event) {
     if (!event.persisted) return;
     reopen();
@@ -107,9 +86,17 @@ onBeforeUnmount(() => {
     window.removeEventListener('pageshow', restored);
 });
 
-onMounted(async () => {
+async function renew() {
+    const retrying = document.activeElement === retryButton.value?.$el;
+    outdated.value = null;
+    const answer = await ask();
+    if (answer?.issues.length) outdated.value = issueNotices(answer.issues, t, locale.value);
+    if (retrying) await focusAfterRetry(retryButton, heading);
+}
+
+onMounted(() => {
     window.addEventListener('pageshow', restored);
-    showIssues(await ask());
+    renew();
 });
 
 async function showNotice() {
