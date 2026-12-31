@@ -77,7 +77,7 @@ watch(available, (max) => {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-4);
+    gap: var(--space-3);
 }
 
 .buy-box__add {
@@ -100,7 +100,7 @@ watch(available, (max) => {
     left: var(--space-1);
     width: 0.625rem;
     height: 0.625rem;
-    background: var(--color-leaf);
+    background: var(--color-in-stock);
     border-radius: 50%;
 }
 

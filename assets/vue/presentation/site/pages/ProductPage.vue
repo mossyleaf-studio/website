@@ -22,7 +22,8 @@ const added = ref<Awaited<ReturnType<typeof reservation.add>> | null>(null);
 const busy = ref(false);
 const add = async (line: CartLine) => {
     busy.value = true;
-    added.value = await reservation.add(line);
+    const outcome = await reservation.add(line);
+    if (picked.value?.sku === line.sku) added.value = outcome;
     busy.value = false;
 };
 
@@ -86,6 +87,8 @@ const pick = (variant: ShopVariant | null) => {
 }
 
 .product__panel {
+    --sheet-padding: 2.25rem 1.25rem var(--space-4);
+
     min-width: 0;
 }
 
@@ -141,18 +144,20 @@ const pick = (variant: ShopVariant | null) => {
 }
 
 .product__facts {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
     align-items: baseline;
-    gap: var(--space-1) var(--space-4);
+    gap: var(--space-2) var(--space-4);
     margin: 0;
-    padding-top: var(--space-4);
+    padding-top: var(--space-3);
     overflow-wrap: anywhere;
-    font-size: var(--font-size-sm);
     border-top: 0.0625rem solid var(--color-edge);
 }
 
-.product__facts dt,
+.product__facts dt {
+    color: var(--color-muted);
+}
+
 .product__collection-hidden {
     font-size: var(--font-size-xs);
     color: var(--color-muted);
@@ -164,7 +169,6 @@ const pick = (variant: ShopVariant | null) => {
 }
 
 .product__collection-link {
-    font-weight: 600;
     color: var(--color-ink);
     text-decoration-thickness: 0.0625rem;
     text-underline-offset: 0.2em;
@@ -190,6 +194,8 @@ const pick = (variant: ShopVariant | null) => {
     }
 
     .product__panel {
+        --sheet-padding: 2.5rem 2.5rem var(--space-5);
+
         margin-top: var(--space-7);
         margin-left: -3.5rem;
     }

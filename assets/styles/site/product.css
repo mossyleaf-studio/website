@@ -67,7 +67,7 @@ html[data-layout="shop"] .shop-prerender__details {
     gap: var(--space-4);
     align-content: start;
     min-width: 0;
-    padding: var(--space-6) 1.25rem 1.25rem;
+    padding: 2.25rem 1.25rem var(--space-4);
     background: var(--color-card);
     border: 0.0625rem solid var(--color-edge);
     border-radius: var(--radius-sm);
@@ -168,7 +168,7 @@ html[data-layout="shop"] .shop-prerender__stock::before {
     left: var(--space-1);
     width: 0.625rem;
     height: 0.625rem;
-    background: var(--color-leaf);
+    background: var(--color-in-stock);
     border-radius: 50%;
 }
 
@@ -184,18 +184,17 @@ html[data-layout="shop"] .shop-prerender__description {
 }
 
 html[data-layout="shop"] .shop-prerender__facts {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
     align-items: baseline;
-    gap: var(--space-1) var(--space-4);
+    gap: var(--space-2) var(--space-4);
     margin: 0;
-    padding-top: var(--space-4);
-    font-size: var(--font-size-sm);
+    padding-top: var(--space-3);
+    overflow-wrap: anywhere;
     border-top: 0.0625rem solid var(--color-edge);
 }
 
 html[data-layout="shop"] .shop-prerender__facts dt {
-    font-size: var(--font-size-xs);
     color: var(--color-muted);
 }
 
@@ -205,16 +204,9 @@ html[data-layout="shop"] .shop-prerender__facts dd {
 }
 
 html[data-layout="shop"] .shop-prerender__facts a {
-    font-weight: 600;
     color: var(--color-ink);
     text-decoration-thickness: 0.0625rem;
     text-underline-offset: 0.2em;
-}
-
-@media (min-width: 40rem) {
-    html[data-layout="shop"] .shop-prerender__details {
-        padding: var(--space-6);
-    }
 }
 
 @media (min-width: 56rem) {
@@ -228,6 +220,7 @@ html[data-layout="shop"] .shop-prerender__facts a {
     }
 
     html[data-layout="shop"] .shop-prerender__details {
+        padding: 2.5rem 2.5rem var(--space-5);
         margin-top: var(--space-7);
         margin-left: -3.5rem;
     }

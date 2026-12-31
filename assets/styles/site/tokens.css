@@ -6,6 +6,7 @@
     --color-ink: #583e2f;
     --color-leaf: #c2da5a;
     --color-star: #b54a1d;
+    --color-in-stock: #6f9430;
 
     --color-card: color-mix(in oklch, var(--color-paper) 55%, white);
     --color-text: var(--color-ink);
