@@ -40,12 +40,18 @@ const notice = ref(null);
 const heading = ref(null);
 const retryButton = ref(null);
 let asking = null;
+let priced = null;
 const placedUrl = ref(null);
 const returned = ref(false);
 const waitingUrl = ref(null);
 
 const zone = computed(() => quote.value?.shipping?.zone ?? null);
 const payable = computed(() => quote.value !== null && quote.value.deliverable && !pending.value && quoteFailure.value === null);
+const basis = computed(() => {
+    const { lines, country } = JSON.parse(request.value);
+
+    return JSON.stringify({ lines, country });
+});
 const total = computed(() => (quote.value ? formatPrice(quote.value.total, locale.value) : ''));
 
 async function priceLatest() {
@@ -56,7 +62,10 @@ async function priceLatest() {
     if (cart.cart.value.lines.length === 0) return leaveForTheCart();
 
     const sent = request.value;
-    const answer = await price();
+    priced = basis.value;
+    const answer = await price(() => {
+        priced = basis.value;
+    });
 
     return !answer && sent !== request.value ? priceLatest() : answer;
 }
@@ -74,11 +83,16 @@ async function retry() {
     await focusAfterRetry(retryButton, heading);
 }
 
-watch(request, (current, previous) => {
-    if (JSON.parse(current).country !== JSON.parse(previous).country) {
-        outdated.value = null;
-        ask();
-    }
+function showIssues(answer) {
+    if (answer?.issues.length) outdated.value = issueNotices(answer.issues, t, locale.value);
+}
+
+watch(basis, async (current) => {
+    if (current === priced) return;
+    const retrying = document.activeElement === retryButton.value?.$el;
+    outdated.value = null;
+    showIssues(await ask());
+    if (retrying) await focusAfterRetry(retryButton, heading);
 });
 
 function restored(event) {
@@ -95,8 +109,7 @@ onBeforeUnmount(() => {
 
 onMounted(async () => {
     window.addEventListener('pageshow', restored);
-    const answer = await ask();
-    if (answer?.issues.length) outdated.value = issueNotices(answer.issues, t, locale.value);
+    showIssues(await ask());
 });
 
 async function showNotice() {
