@@ -18,7 +18,7 @@ const props = defineProps({
     data: { type: Object, required: true },
 });
 
-const { t, locale } = useI18n();
+const { locale } = useI18n();
 const cart = inject('cart');
 const reservation = inject('reservation');
 const placedOrder = inject('placedOrder');
