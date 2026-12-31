@@ -103,7 +103,7 @@ const price = computed(() => (picked.value ? formatPrice(picked.value.price, loc
     overflow-wrap: anywhere;
     font-family: var(--font-display);
     font-weight: var(--font-display-weight);
-    font-size: clamp(2rem, 1.5rem + 2vw, var(--font-size-3xl));
+    font-size: var(--font-size-title);
     line-height: 1.08;
     text-wrap: balance;
 }
@@ -182,7 +182,7 @@ const price = computed(() => (picked.value ? formatPrice(picked.value.price, loc
 .product__related-title {
     font-family: var(--font-display);
     font-weight: var(--font-display-weight);
-    font-size: var(--font-size-xl);
+    font-size: var(--font-size-section);
     line-height: 1.15;
 }
 

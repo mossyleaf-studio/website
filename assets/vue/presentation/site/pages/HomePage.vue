@@ -2,7 +2,6 @@
 import type { HomeData } from '../../../domain/pageTypes.ts';
 import CategoryTiles from '../components/products/CategoryTiles.vue';
 import ConventionTeaser from '../components/conventions/ConventionTeaser.vue';
-import FeaturedArt from '../components/content/FeaturedArt.vue';
 import Markdown from '../components/shared/Markdown.vue';
 import PaperSheet from '../components/shared/PaperSheet.vue';
 import PillButton from '../components/shared/PillButton.vue';
@@ -20,7 +19,6 @@ defineProps<{ data: HomeData }>();
                     <PillButton :href="data.shopUrl" data-shop>{{ $t('home.shopLink') }}</PillButton>
                 </p>
             </div>
-            <FeaturedArt v-if="data.featured" class="home__art" :artwork="data.featured" />
         </div>
 
         <section v-if="data.picks" aria-labelledby="picks-title" data-picks>
@@ -60,15 +58,14 @@ defineProps<{ data: HomeData }>();
 
 .home__hero {
     display: grid;
-    gap: var(--space-7);
-    align-items: center;
 }
 
 .home__title {
-    max-width: 20ch;
+    max-width: 22ch;
+    text-align: center;
     font-family: var(--font-display);
     font-weight: var(--font-display-weight);
-    font-size: clamp(2rem, 1.25rem + 2.75vw, 3.375rem);
+    font-size: var(--font-size-title);
     line-height: 1.08;
     letter-spacing: -0.01em;
     text-wrap: balance;
@@ -77,16 +74,7 @@ defineProps<{ data: HomeData }>();
 .home__lead {
     display: grid;
     gap: var(--space-6);
-    justify-items: start;
-}
-
-.home__hero--solo .home__lead {
     justify-items: center;
-}
-
-.home__hero--solo .home__title {
-    max-width: 22ch;
-    text-align: center;
 }
 
 .home__shelf {
@@ -97,14 +85,8 @@ defineProps<{ data: HomeData }>();
 .home__heading {
     font-family: var(--font-display);
     font-weight: var(--font-display-weight);
-    font-size: var(--font-size-2xl);
+    font-size: var(--font-size-section);
     line-height: 1.15;
-}
-
-.home__art {
-    width: min(100%, 40rem);
-    justify-self: center;
-    rotate: 1.5deg;
 }
 
 .home__about {
@@ -115,7 +97,7 @@ defineProps<{ data: HomeData }>();
 .home__about-title {
     font-family: var(--font-display);
     font-weight: var(--font-display-weight);
-    font-size: var(--font-size-2xl);
+    font-size: var(--font-size-section);
     line-height: 1.15;
 }
 
@@ -123,18 +105,8 @@ defineProps<{ data: HomeData }>();
     max-width: var(--measure);
 }
 
-.home__art :deep(img) {
-    border-radius: var(--radius-photo);
-}
-
 @media (min-width: 56rem) {
-    .home__hero {
-        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-        gap: var(--space-8);
-    }
-
     .home__hero--solo {
-        grid-template-columns: none;
         padding-block: var(--space-8);
     }
 }

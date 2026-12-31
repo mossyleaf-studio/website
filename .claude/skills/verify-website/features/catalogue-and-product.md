@@ -7,7 +7,7 @@ Browse products by category or collection (filter chips), then open a product: g
 - `cat-title` category or collection title (names set in admin Products).
 - `cat-hidden` "Hidden" tape on a collection visitors cannot see (preview only).
 - `cat-chips` filter chips "All" and one per collection or category, current one checked.
-- `cat-grid` product grid; cards with photo, title, price ("From €x" when the variants differ), "Sold out" and "Hidden" tapes.
+- `cat-grid` product grid; cards with photo, title, price ("From €x" when the variants differ), "Sold out" (top right, photo faded) and "Hidden" tapes; a card lifts and tilts under the mouse.
 - `prod-breadcrumb` Home > category > product.
 - `prod-gallery` cover and thumbnails; a product without a photo (`/beta/en/shop/leaf-sticker-pack`) shows one meadow square instead, unannounced, also without JavaScript.
 - `prod-hidden-note` note on a product not shown yet (preview only).

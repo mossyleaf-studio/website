@@ -14,13 +14,20 @@ defineProps<{ items: { label: string; url?: string }[] }>();
 </template>
 
 <style scoped>
+.breadcrumb {
+    --crumb-pad: calc((var(--tap) - 1lh) / 2);
+    min-width: 0;
+    margin-top: var(--crumb-top, calc(1.25rem - var(--space-7) - var(--crumb-pad)));
+    margin-bottom: calc(1.25rem - var(--space-5) - var(--crumb-pad));
+    font-size: var(--font-size-sm);
+}
+
 .breadcrumb__list {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     margin: 0;
     padding: 0;
-    font-size: var(--font-size-sm);
     list-style: none;
 }
 

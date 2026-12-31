@@ -22,7 +22,7 @@ defineProps<{ site: NoteData }>();
 
         <FeaturedArt v-if="site.featured" :artwork="site.featured" />
 
-        <PaperSheet tag="section" tape="blossom" aria-labelledby="note-title">
+        <PaperSheet tag="section" tape="blossom" class="note__sheet" aria-labelledby="note-title">
             <h2 id="note-title" class="note__title">{{ site.homeNote.title }}</h2>
             <Markdown class="note__text" :nodes="site.homeNote.blocks" />
         </PaperSheet>
@@ -50,6 +50,10 @@ defineProps<{ site: NoteData }>();
     line-height: 1.45;
 }
 
+.note__sheet {
+    --sheet-padding: var(--space-6) var(--space-5) var(--space-5);
+}
+
 .note__title {
     font-family: var(--font-display);
     font-weight: var(--font-display-weight);
@@ -62,6 +66,10 @@ defineProps<{ site: NoteData }>();
 }
 
 @media (min-width: 40rem) {
+    .note__sheet {
+        --sheet-padding: var(--space-7) var(--space-6) var(--space-6);
+    }
+
     .note__intro--with-logo {
         grid-template-columns: auto minmax(0, 1fr);
         align-items: center;

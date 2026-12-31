@@ -6,7 +6,7 @@
 
 - `home-intro` big introduction (the page title).
 - `home-visit` "Visit the shop" button.
-- `home-art` featured drawing beside the introduction (needs a featured image).
+- `home-art` full-width banner under the header (the featured image); the header then has a straight edge. Without a featured image there is no banner and the header edge is torn.
 - `home-picks` "Studio picks" carousel (products picked in admin).
 - `home-latest` "New in the shop" carousel.
 - `home-arrows` carousel arrows "Previous products" / "Next products".

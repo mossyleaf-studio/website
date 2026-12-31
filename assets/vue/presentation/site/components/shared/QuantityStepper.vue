@@ -19,7 +19,7 @@ const typed = ({ target }: Event) => {
 
 <template>
     <div class="quantity-stepper" data-test="quantity-stepper">
-        <label class="quantity-stepper__label" :for="id">{{ product ? $t('product.quantityOf', { product }) : $t('product.quantity') }}</label>
+        <label class="visually-hidden" :for="id">{{ product ? $t('product.quantityOf', { product }) : $t('product.quantity') }}</label>
         <div class="quantity-stepper__controls">
             <button class="quantity-stepper__step" type="button" :aria-label="product ? $t('product.lessOf', { product }) : $t('product.less')" :aria-controls="id" :aria-disabled="quantity <= 1" @click="set(quantity - 1)">
                 <Minus :size="18" aria-hidden="true" />
@@ -33,22 +33,10 @@ const typed = ({ target }: Event) => {
 </template>
 
 <style scoped>
-.quantity-stepper {
-    display: grid;
-    gap: var(--space-2);
-    justify-items: start;
-}
-
-.quantity-stepper__label {
-    font-family: var(--font-ui);
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-}
-
 .quantity-stepper__controls {
     display: inline-flex;
     align-items: stretch;
-    border: var(--border-strong);
+    border: 0.0625rem solid var(--color-ink);
     border-radius: var(--radius-pill);
     background: var(--color-card);
 }
@@ -57,7 +45,7 @@ const typed = ({ target }: Event) => {
     display: grid;
     place-items: center;
     width: var(--tap);
-    min-height: var(--control-height);
+    min-height: calc(var(--control-height) - 0.125rem);
     padding: 0;
     color: var(--color-ink);
     background: transparent;
@@ -67,16 +55,16 @@ const typed = ({ target }: Event) => {
 }
 
 .quantity-stepper__step:hover:not([aria-disabled='true']) {
-    background: var(--color-wash-leaf);
+    background: var(--color-hover-paper);
 }
 
 .quantity-stepper__step[aria-disabled='true'] {
-    color: var(--color-edge);
+    opacity: 0.4;
     cursor: not-allowed;
 }
 
 .quantity-stepper__input {
-    width: 3rem;
+    width: 2rem;
     padding: 0;
     font-family: var(--font-ui);
     font-size: var(--font-size);
@@ -86,7 +74,6 @@ const typed = ({ target }: Event) => {
     text-align: center;
     background: transparent;
     border: 0;
-    border-inline: 0.0625rem solid var(--color-edge);
     appearance: textfield;
 }
 

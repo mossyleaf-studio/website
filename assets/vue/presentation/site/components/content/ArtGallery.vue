@@ -26,7 +26,7 @@ defineProps<{ title: string; artworks: Art[] }>();
 .gallery__title {
     font-family: var(--font-display);
     font-weight: var(--font-display-weight);
-    font-size: var(--font-size-xl);
+    font-size: var(--font-size-section);
     color: var(--color-ink);
 }
 

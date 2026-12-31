@@ -82,10 +82,6 @@ html[data-layout="shop"] .shop-prerender__photos img {
     border-radius: var(--radius-photo);
 }
 
-html[data-layout="shop"] .shop-prerender__details h1 {
-    font-size: clamp(2rem, 1.5rem + 2vw, var(--font-size-3xl));
-}
-
 html[data-layout="shop"] .shop-prerender__price {
     font-family: var(--font-ui);
     font-weight: 600;

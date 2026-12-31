@@ -123,7 +123,7 @@ onBeforeUnmount(close);
     overflow: hidden;
     background: var(--color-card);
     border: var(--border-strong);
-    border-radius: var(--radius-photo);
+    border-radius: var(--radius-field);
     box-shadow: var(--shadow-sheet);
 }
 

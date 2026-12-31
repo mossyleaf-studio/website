@@ -1,16 +1,11 @@
 {% import '_markdown.html.twig' as md %}
-<div class="shop-prerender__hero">
+<div class="shop-prerender__hero{% if not data.featured %} shop-prerender__hero--solo{% endif %}">
     <div class="shop-prerender__lead">
         <h1>{{ data.intro }}</h1>
         {% if data.shopUrl %}
             <p><a class="shop-prerender__pill" href="{{ data.shopUrl }}" data-shop>{{ 'home.shopLink'|site_t }}</a></p>
         {% endif %}
     </div>
-    {% if data.featured %}
-        <figure>
-            <img src="{{ data.featured.url }}" alt="{{ data.featured.alt }}" width="{{ data.featured.width }}" height="{{ data.featured.height }}" fetchpriority="high">
-        </figure>
-    {% endif %}
 </div>
 {% if data.picks is defined %}
     <section aria-labelledby="picks-title" data-picks>

@@ -11,8 +11,8 @@ withDefaults(defineProps<{ tone?: string }>(), { tone: 'leaf' });
     display: inline-block;
     padding: var(--space-1) var(--space-4);
     font-family: var(--font-ui);
-    font-size: var(--font-size-sm);
-    font-weight: 600;
+    font-size: var(--font-size);
+    font-weight: 400;
     line-height: 1.5;
     color: var(--color-ink);
     white-space: nowrap;
@@ -22,15 +22,14 @@ withDefaults(defineProps<{ tone?: string }>(), { tone: 'leaf' });
 }
 
 .tape-label--leaf {
-    background: color-mix(in oklch, var(--color-tape-leaf) 85%, white);
+    background: var(--color-tape-label);
 }
 
 .tape-label--blossom {
     padding: 0.375rem 1.25rem;
-    font-size: var(--font-size);
     rotate: -4deg;
     color: var(--color-paper);
-    background: color-mix(in oklch, var(--color-tape-blossom) 85%, white);
+    background: var(--color-tape-blossom);
 }
 
 .tape-label--star {

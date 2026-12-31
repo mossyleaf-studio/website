@@ -17,7 +17,7 @@ withDefaults(defineProps<{ products: Card[]; eager?: boolean }>(), { eager: fals
 .product-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-5) 0.9375rem;
+    gap: 1.75rem var(--space-4);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -31,13 +31,13 @@ withDefaults(defineProps<{ products: Card[]; eager?: boolean }>(), { eager: fals
 @media (min-width: 40rem) {
     .product-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 2.25rem var(--space-5);
     }
 }
 
 @media (min-width: 56rem) {
     .product-grid {
         grid-template-columns: repeat(5, minmax(0, 1fr));
-        row-gap: var(--space-6);
     }
 }
 </style>

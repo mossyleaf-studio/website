@@ -81,11 +81,4 @@ watch(available, (max) => {
     align-items: end;
     gap: var(--space-4);
 }
-
-.buy-box__add:disabled {
-    color: var(--color-muted);
-    background: var(--color-paper);
-    border-style: dashed;
-    cursor: not-allowed;
-}
 </style>
