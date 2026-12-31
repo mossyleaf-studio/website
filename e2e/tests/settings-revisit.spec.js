@@ -26,14 +26,14 @@ async function put(page, url, data) {
     expect((await page.request.put(url, { data })).ok()).toBe(true);
 }
 
-async function hold(page, url) {
+async function hold(page, url, answer = (route) => route.continue()) {
     let release;
     const held = new Promise((resolve) => {
         release = resolve;
     });
     await page.route(`**${url}`, async (route) => {
         await held;
-        await route.continue();
+        await answer(route);
     });
     return release;
 }
@@ -127,6 +127,7 @@ test('text typed while a legal page is saved stays in the form and unsaved', asy
     await put(page, `${PAGES}/${first.kind}`, { text: 'Plain', textFr: 'Simple' });
     await menu(page, 'Legal pages');
     await english.fill('Sent');
+    await editorOf(form, 'textFr').fill('Simple ');
     const release = await hold(page, `${PAGES}/${first.kind}`);
     await save.click();
     await english.press('End');
@@ -141,6 +142,15 @@ test('text typed while a legal page is saved stays in the form and unsaved', asy
     await save.click();
     await expect(save).not.toHaveAttribute('aria-busy');
     await leave(page);
+
+    await menu(page, 'Legal pages');
+    const releaseAgain = await hold(page, `${PAGES}/${first.kind}`);
+    await save.click();
+    await editorOf(form, 'textFr').fill('Tapé');
+    releaseAgain();
+    await expect(save).not.toHaveAttribute('aria-busy');
+    await expect(editorOf(form, 'textFr')).toHaveText('Tapé');
+    await refuseToLeave(page);
 });
 
 test('a legal text put back during a save is kept and unsaved, after a visit to another page too', async ({ page }) => {
@@ -153,12 +163,28 @@ test('a legal text put back during a save is kept and unsaved, after a visit to 
     const release = await hold(page, `${PAGES}/${first.kind}`);
     await save.click();
     await editorOf(form, 'text').fill('Plain');
-    await editorOf(form, 'textFr').fill('Tapé');
     await page.getByTestId(`legal-tab-${second.kind}`).click();
     release();
     await expect(save).not.toHaveAttribute('aria-busy');
     await page.getByTestId(`legal-tab-${first.kind}`).click();
     await expect(editorOf(form, 'text')).toHaveText('Plain');
-    await expect(editorOf(form, 'textFr')).toHaveText('Tapé');
+    await expect(editorOf(form, 'textFr')).toHaveText('Simple');
+    await refuseToLeave(page);
+});
+
+test('text typed around a failed legal page save stays in the form and unsaved', async ({ page }) => {
+    const [first] = pages;
+    const form = page.getByTestId('legal-form');
+    const english = editorOf(form, 'text');
+    const save = form.locator('button[type="submit"]');
+    await menu(page, 'Legal pages');
+    await english.fill('Before');
+    const release = await hold(page, `${PAGES}/${first.kind}`, (route) => route.fulfill({ status: 500, json: { detail: 'Refused here' } }));
+    await save.click();
+    await english.press('End');
+    await page.keyboard.type(' and during');
+    release();
+    await expect(page.getByTestId('toast')).toContainText('Refused here');
+    await expect(english).toHaveText('Before and during');
     await refuseToLeave(page);
 });
