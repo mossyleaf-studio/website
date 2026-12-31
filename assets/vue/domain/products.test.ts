@@ -10,8 +10,8 @@ const product = (overrides = {}) => ({
     variants: [{ sku: 'PRINT-01-A5', name: 'A5', stock: 3 }, { sku: 'PRINT-01-A4', name: 'A4', stock: 2 }],
     title: 'Fox',
     titleFr: 'Renard',
-    description: '',
-    descriptionFr: '',
+    description: '', facts: '',
+    descriptionFr: '', factsFr: '',
     retired: false,
     picked: false,
     visible: false,
@@ -32,8 +32,8 @@ describe('completeness', () => {
         expect(completeness(product({ titleFr: '  ' }))).toEqual(['frenchMissing']);
     });
 
-    it('flags an English description left untranslated', () => {
-        expect(completeness(product({ description: 'Hand-drawn', descriptionFr: '' }))).toEqual(['frenchMissing']);
+    it.each([{ description: 'Hand-drawn' }, { facts: 'Size: 6 cm' }])('flags an English text left untranslated: %o', (texts) => {
+        expect(completeness(product(texts))).toEqual(['frenchMissing']);
     });
 
     it('does not ask for a French description when there is none', () => {

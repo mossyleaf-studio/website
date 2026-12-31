@@ -7,6 +7,7 @@ namespace App\Catalogue\Presentation\Web\Shop;
 use App\Catalogue\Application\CatalogueQueries;
 use App\Catalogue\Application\PhotoView;
 use App\Catalogue\Application\ShopProductView;
+use App\Catalogue\Domain\ProductFacts;
 use App\Shared\Application\Markdown;
 use App\Shared\Domain\Locale;
 use App\Storefront\Application\StorefrontQueries;
@@ -47,6 +48,7 @@ final readonly class ShopProductController
         $content = $this->content->shop($preview);
         $title = $product->title->in($locale);
         $neighbours = $this->catalogue->neighbours($product, $preview);
+        $facts = ProductFacts::rows($product->facts->in($locale));
 
         return $this->page->render($request, $preview, $content, [
             'page' => 'product',
@@ -57,6 +59,7 @@ final readonly class ShopProductController
             'priceNote' => $content->priceNote->in($locale),
             'category' => $this->props->category($product->category, $locale, $preview),
             ...(null === $product->collection ? [] : ['collection' => $this->props->collection($product->collection, $locale, $preview)]),
+            ...([] === $facts ? [] : ['facts' => $facts]),
             'photos' => array_map(static fn (PhotoView $photo): array => CatalogueProps::image($photo, $title), $product->photos),
             'variants' => $product->variants,
             'soldOut' => $product->soldOut,

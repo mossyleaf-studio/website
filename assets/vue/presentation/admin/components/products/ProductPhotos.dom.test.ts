@@ -11,7 +11,7 @@ import type { Product } from '../../../../domain/catalogueTypes.ts';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 const need = <T>(value: T | null | undefined): T => value ?? assert.fail('missing');
-const whole = { reference: 'R', name: 'Card', displayName: 'Card', slug: 'card', titleFr: '', description: '', descriptionFr: '', retired: false, visible: true, picked: true, price: toCents(500), category: { id: 'c', name: 'c', label: '', labelFr: '' }, collection: null, variants: [], position: 0, onSale: true, preview: null };
+const whole = { reference: 'R', name: 'Card', displayName: 'Card', slug: 'card', titleFr: '', description: '', descriptionFr: '', facts: '', factsFr: '', retired: false, visible: true, picked: true, price: toCents(500), category: { id: 'c', name: 'c', label: '', labelFr: '' }, collection: null, variants: [], position: 0, onSale: true, preview: null };
 const product = (ids: string): Product => ({ ...whole, id: 'p', title: 'Card', photos: ids.split('').map((id) => ({ id, url: `/${id}.png`, width: 1, height: 1, thumbUrl: `/${id}.png`, thumbWidth: 1, thumbHeight: 1 })) });
 const answer = (data: unknown) => new Response(JSON.stringify(data));
 

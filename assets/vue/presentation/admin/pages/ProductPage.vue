@@ -40,18 +40,19 @@ const { loaded, failed, loading, fetch: fetchProducts } = useLoad(load);
 
 const product = computed(() => products.value.find((candidate) => candidate.id === props.id) ?? null);
 
-const form = reactive({ title: { en: '', fr: '' }, description: { en: '', fr: '' }, slug: '' });
-const errors = ref<Partial<Record<'title' | 'titleFr' | 'description' | 'descriptionFr' | 'slug', string | undefined>>>({});
+const form = reactive({ title: { en: '', fr: '' }, description: { en: '', fr: '' }, facts: { en: '', fr: '' }, slug: '' });
+const errors = ref<Partial<Record<'title' | 'titleFr' | 'description' | 'descriptionFr' | 'facts' | 'factsFr' | 'slug', string | undefined>>>({});
 const saving = ref(false);
 const { ticked, tick, untick } = useSavedTick();
 
 function snapshot(current: Product) {
-    return { title: { en: current.title, fr: current.titleFr }, description: { en: current.description, fr: current.descriptionFr }, slug: current.slug };
+    return { title: { en: current.title, fr: current.titleFr }, description: { en: current.description, fr: current.descriptionFr }, facts: { en: current.facts, fr: current.factsFr }, slug: current.slug };
 }
 
 function differs(current: Product) {
     return form.title.en !== current.title || form.title.fr !== current.titleFr
         || form.description.en !== current.description || form.description.fr !== current.descriptionFr
+        || form.facts.en !== current.facts || form.facts.fr !== current.factsFr
         || form.slug !== current.slug;
 }
 
@@ -75,7 +76,7 @@ async function submit() {
     untick();
     try {
         const sent = { ...form };
-        await describe(props.id, { title: sent.title.en, titleFr: sent.title.fr, description: sent.description.en, descriptionFr: sent.description.fr, slug: sent.slug });
+        await describe(props.id, { title: sent.title.en, titleFr: sent.title.fr, description: sent.description.en, descriptionFr: sent.description.fr, facts: sent.facts.en, factsFr: sent.facts.fr, slug: sent.slug });
         if (product.value) Object.assign(form, keepTyped(form, sent, snapshot(product.value)));
         tick(props.id);
         toast.success(t('admin.saved'));
@@ -139,6 +140,9 @@ function togglePick(picked: boolean) {
                                 markdown
                                 :errors="{ en: errors.description, fr: errors.descriptionFr }"
                             />
+                        </FormSection>
+                        <FormSection>
+                            <LocalizedField v-model="form.facts" :label="t('admin.product.texts.facts')" :hint="t('admin.product.texts.factsHint')" name="facts" :max="LIMITS.productFacts" :rows="4" :errors="{ en: errors.facts, fr: errors.factsFr }" />
                         </FormSection>
                         <FormSection>
                             <FormField class="product-page__slug" :label="t('admin.product.texts.slug')" :hint="t('admin.product.texts.slugHint')" :error="errors.slug">

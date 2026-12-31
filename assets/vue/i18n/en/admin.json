@@ -407,6 +407,8 @@
             "name": "Title",
             "nameHint": "Empty: the shop shows the name from mossytrunk, “{name}”.",
             "description": "Description",
+            "facts": "Facts",
+            "factsHint": "One fact per line, as “Label: value”, for example “Finish: frosted”.",
             "slug": "Address",
             "slugHint": "Lowercase letters, digits and hyphens, e.g. fox-print. It ends the address of the product page.",
             "save": "Save"

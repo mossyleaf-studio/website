@@ -6,7 +6,7 @@ import { toCents } from '../domain/cents.ts';
 const ORDER = '/api/admin/products/order';
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 const product = (id: string) => ({
-    id, reference: id, name: id, displayName: id, slug: id, title: id, titleFr: '', description: '', descriptionFr: '',
+    id, reference: id, name: id, displayName: id, slug: id, title: id, titleFr: '', description: '', descriptionFr: '', facts: '', factsFr: '',
     retired: false, visible: false, picked: false, price: toCents(500), category: { id: 'c', name: 'c', label: '', labelFr: '' }, variants: [], photos: [], collection: null, position: 0, onSale: false, preview: null,
 });
 const listOf = (ids: string[]) => ids.map(product);

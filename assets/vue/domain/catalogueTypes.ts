@@ -23,6 +23,8 @@ export interface Product {
     titleFr: string;
     description: string;
     descriptionFr: string;
+    facts: string;
+    factsFr: string;
     visible: boolean;
     picked: boolean;
     position: number;

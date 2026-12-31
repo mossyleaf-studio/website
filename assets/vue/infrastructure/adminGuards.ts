@@ -14,7 +14,7 @@ export const isOrder: Guard<Order> = (data): data is Order => isOrderRow(data) &
     && itemsOf(data, 'lines', (line) => hasTexts(line, ['sku', 'title']) && hasAmounts(line, ['quantity', 'unitPrice', 'lineTotal']));
 
 export const isProduct: Guard<Product> = (data): data is Product => isFields(data)
-    && hasTexts(data, ['id', 'reference', 'name', 'displayName', 'slug', 'title', 'titleFr', 'description', 'descriptionFr'])
+    && hasTexts(data, ['id', 'reference', 'name', 'displayName', 'slug', 'title', 'titleFr', 'description', 'descriptionFr', 'facts', 'factsFr'])
     && hasFlags(data, ['retired', 'visible', 'picked'])
     && hasAmounts(data, ['price'])
     && isFields(data['category'])

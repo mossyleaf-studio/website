@@ -36,7 +36,7 @@ final readonly class DescribeProductHandler
         }
 
         $product->useSlug($slug);
-        $product->describe(Translation::of($command->title, $command->titleFr), Translation::of($command->description, $command->descriptionFr));
+        $product->describe(Translation::of($command->title, $command->titleFr), Translation::of($command->description, $command->descriptionFr), Translation::of(mb_trim($command->facts), mb_trim($command->factsFr)));
         $this->transaction->commit();
 
         return ProductView::of($product);

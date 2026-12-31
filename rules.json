@@ -33,7 +33,7 @@
     "fileLimits": {
         "src/Sales/Domain/Order.php": 411,
         "src/Content/Domain/SiteText.php": 362,
-        "src/Catalogue/Domain/Product.php": 357,
+        "src/Catalogue/Domain/Product.php": 332,
         "assets/vue/presentation/site/components/layout/SiteHeader.vue": 368,
         "assets/vue/presentation/site/pages/CheckoutPage.vue": 337,
         "assets/vue/presentation/site/components/orders/CheckoutForm.vue": 325,

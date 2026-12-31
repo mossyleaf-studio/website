@@ -58,6 +58,8 @@ final class CatalogueFixtures extends Fixture
             'title' => 'Moss print', 'titleFr' => 'Tirage Mousse',
             'description' => 'A watercolour of moss and fallen leaves, printed on cotton paper.',
             'descriptionFr' => 'Une aquarelle de mousse et de feuilles tombées, imprimée sur papier coton.',
+            'facts' => "Size: A4 or A3\nPaper: 300 g cotton\nFinish: matte\nShipping: within 3 days",
+            'factsFr' => "Taille : A4 ou A3\nPapier : coton 300 g\nFinition : mate\nExpédition : sous 3 jours",
             'photos' => ['c2da5a', 'e0e3be'], 'visible' => true,
         ],
         'PRT-002' => [
@@ -198,7 +200,7 @@ final class CatalogueFixtures extends Fixture
     private function enrich(Product $product): void
     {
         $data = self::PRODUCTS[$product->reference()];
-        $this->describe->__invoke(new DescribeProduct($product->id(), $data['title'], $data['titleFr'], $data['description'], $data['descriptionFr'], $product->slug()));
+        $this->describe->__invoke(new DescribeProduct($product->id(), $data['title'], $data['titleFr'], $data['description'], $data['descriptionFr'], $product->slug(), $data['facts'] ?? '', $data['factsFr'] ?? ''));
         foreach ($data['photos'] as $index => $colour) {
             $path = self::swatch($colour, 0 === $index % 2 ? [1200, 900] : [900, 1200]);
             $this->upload->__invoke(new UploadProductPhoto($product->id(), $path));

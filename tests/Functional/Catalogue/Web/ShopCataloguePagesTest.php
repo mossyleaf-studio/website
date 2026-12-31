@@ -135,7 +135,7 @@ final class ShopCataloguePagesTest extends WebTestCase
     {
         $client = self::signedInClient();
         $ids = self::stockTheDemo($client);
-        self::describe($client, $ids['prints-fox'], 'prints-fox', ['title' => 'Fox print', 'titleFr' => 'Affiche renard', 'descriptionFr' => "Un renard.\n\nImprimé sur [papier](https://example.com/papier)."]);
+        self::describe($client, $ids['prints-fox'], 'prints-fox', ['title' => 'Fox print', 'titleFr' => 'Affiche renard', 'descriptionFr' => "Un renard.\n\nImprimé sur [papier](https://example.com/papier).", 'facts' => "Taille\u{a0}: <b>6 cm</b>\nFinition : **mate**"]);
         self::label($client, 'Prints', 'Art prints', 'Affiches');
         $client->jsonRequest('PUT', '/api/admin/texts/shop-notes', ['announcement' => '', 'announcementFr' => '', 'priceNote' => 'VAT not applicable', 'priceNoteFr' => 'TVA non applicable']);
         self::photo($client, $ids['prints-fox']);
@@ -161,6 +161,8 @@ final class ShopCataloguePagesTest extends WebTestCase
         self::assertSame('TVA non applicable', $main->filter('[data-price-note]')->text());
         self::assertSame(['Un renard.', 'Imprimé sur papier.'], $main->filter('[data-description] p')->each(static fn (Crawler $paragraph): string => $paragraph->text()));
         self::assertSame('https://example.com/papier', $main->filter('[data-description] a')->attr('href'));
+        self::assertSame([['label' => 'Taille', 'value' => '<b>6 cm</b>'], ['label' => 'Finition', 'value' => '**mate**']], $data['facts']);
+        self::assertSame(['<b>6 cm</b>', '**mate**'], $main->filter('[data-fact] dd')->each(static fn (Crawler $value): string => $value->text()));
         self::assertCount(2, $main->filter('[data-photos] img'));
         self::assertSame(['A4', 'A5'], $main->filter('[data-variants] [data-variant]')->each(static fn (Crawler $variant): string => $variant->text()));
         self::assertSame(['/beta/fr/shop/prints-owl'], $main->filter('[data-related] [data-products] a')->each(static fn (Crawler $link): string => (string) $link->attr('href')));

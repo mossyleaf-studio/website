@@ -6,7 +6,7 @@ const order = {
     test: false, hasCheckout: true, goods: 500, shipping: 0, total: 500, units: 1, trackingNumber: null, lines: [{ sku: 'A', title: 'Moss', variant: null, quantity: 1, unitPrice: 500, lineTotal: 500 }],
 };
 const product = {
-    id: 'p1', reference: 'R', name: 'Fox', displayName: 'Fox', slug: 'fox', title: 'Fox', titleFr: '', description: '', descriptionFr: '', retired: false, visible: true, picked: true,
+    id: 'p1', reference: 'R', name: 'Fox', displayName: 'Fox', slug: 'fox', title: 'Fox', titleFr: '', description: '', descriptionFr: '', facts: '', factsFr: '', retired: false, visible: true, picked: true,
     price: 500, category: { id: 'c' }, collection: null, variants: [{ sku: 'A', name: null, stock: 1 }], photos: [],
 };
 const zone = { code: 'france', price: 450, freeFrom: null, enabled: true };

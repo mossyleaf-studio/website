@@ -112,6 +112,25 @@ final class ProductsApiTest extends WebTestCase
         self::assertSame('Affiche renard', Json::string(Json::decode((string) $client->getResponse()->getContent()), 0, 'titleFr'));
     }
 
+    public function testFactsAreSavedAsWrittenAndAWrongLineStoresNothing(): void
+    {
+        $client = self::signedInClient();
+        $id = self::push([self::fox()])[0];
+
+        $client->jsonRequest('PUT', "/api/admin/products/{$id}", self::description(['facts' => "Size: 6 cm\n\nFinish: frosted", 'factsFr' => 'Taille : 6 cm']));
+        self::assertResponseIsSuccessful();
+
+        $client->jsonRequest('PUT', "/api/admin/products/{$id}", self::description(['title' => 'Other', 'facts' => "Size: 6 cm\n\nFrosted"]), ['HTTP_ACCEPT_LANGUAGE' => 'en']);
+        self::assertResponseStatusCodeSame(422);
+        $refusal = (string) $client->getResponse()->getContent();
+        self::assertStringContainsString('Line 3', $refusal);
+        self::assertStringContainsString('Frosted', $refusal);
+
+        $client->jsonRequest('GET', '/api/admin/products');
+        $fox = Json::array(Json::decode((string) $client->getResponse()->getContent()), 0);
+        self::assertSame(['Fox print', "Size: 6 cm\n\nFinish: frosted", 'Taille : 6 cm'], [$fox['title'], $fox['facts'], $fox['factsFr']]);
+    }
+
     public function testASlugTakenByAnotherProductIsRefusedAndItsOwnIsKept(): void
     {
         $client = self::signedInClient();

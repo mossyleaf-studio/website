@@ -38,7 +38,7 @@ final class ProductTest extends TestCase
     public function testAPushOverwritesMossytrunkFieldsAndKeepsTheWebsiteOnes(): void
     {
         $product = self::product();
-        $product->describe(Translation::of('Fox print', 'Affiche renard'), Translation::of('A fox among ferns.', ''));
+        $product->describe(Translation::of('Fox print', 'Affiche renard'), Translation::of('A fox among ferns.', ''), Translation::of('', 'Finition : mate'));
         $product->show();
         $product->pick();
         $product->moveTo(7);
@@ -134,7 +134,7 @@ final class ProductTest extends TestCase
     {
         $this->expectException(TextTooLong::class);
 
-        self::product()->describe(Translation::of('Fox', str_repeat('é', Product::MAX_TITLE + 1)), Translation::none());
+        self::product()->describe(Translation::of('Fox', str_repeat('é', Product::MAX_TITLE + 1)), Translation::none(), Translation::none());
     }
 
     public function testARetiredProductCannotBeShown(): void
@@ -207,7 +207,14 @@ final class ProductTest extends TestCase
     {
         $this->expectException(TextTooLong::class);
 
-        self::product()->describe(Translation::none(), Translation::of(str_repeat('a', Product::MAX_DESCRIPTION + 1), ''));
+        self::product()->describe(Translation::none(), Translation::of(str_repeat('a', Product::MAX_DESCRIPTION + 1), ''), Translation::none());
+    }
+
+    public function testFactsLongerThanTheirLimitAreRefused(): void
+    {
+        $this->expectException(TextTooLong::class);
+
+        self::product()->describe(Translation::none(), Translation::none(), Translation::of('', str_repeat('a', Product::MAX_FACTS + 1)));
     }
 
     public function testPhotosAreAddedAfterTheLastOne(): void

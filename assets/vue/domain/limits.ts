@@ -14,6 +14,7 @@ export const LIMITS = {
     alt: 200,
     productTitle: 120,
     productDescription: 4000,
+    productFacts: 1000,
     productSlug: 80,
     categoryLabel: 60,
     collectionLabel: 60,

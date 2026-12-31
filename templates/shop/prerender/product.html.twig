@@ -91,10 +91,20 @@
             {% if data.description is not empty %}
                 <div class="shop-prerender__description md" data-description>{{ md.nodes(data.description) }}</div>
             {% endif %}
-            {% if data.collection is defined %}
-                <dl class="shop-prerender__facts" data-product-collection>
-                    <dt>{{ 'product.collection'|site_t }}</dt>
-                    <dd><a href="{{ data.collection.url }}">{{ data.collection.label }}</a>{% if data.collection.hidden ?? false %} <span class="shop-prerender__quiet" data-label>{{ 'product.hidden'|site_t }}</span>{% endif %}</dd>
+            {% if data.collection is defined or data.facts is defined %}
+                <dl class="shop-prerender__facts">
+                    {% if data.collection is defined %}
+                        <div class="shop-prerender__fact" data-product-collection>
+                            <dt>{{ 'product.collection'|site_t }}</dt>
+                            <dd><a href="{{ data.collection.url }}">{{ data.collection.label }}</a>{% if data.collection.hidden ?? false %} <span class="shop-prerender__quiet" data-label>{{ 'product.hidden'|site_t }}</span>{% endif %}</dd>
+                        </div>
+                    {% endif %}
+                    {% for fact in data.facts ?? [] %}
+                        <div class="shop-prerender__fact" data-fact>
+                            <dt>{{ fact.label }}</dt>
+                            <dd>{{ fact.value }}</dd>
+                        </div>
+                    {% endfor %}
                 </dl>
             {% endif %}
         </div>

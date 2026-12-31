@@ -24,7 +24,7 @@ export async function addWorstCase(request) {
     await addProducts(request, 1, LONG_NAME);
     const products = await (await send(request, 'GET', '/api/admin/products')).json();
     const { id, slug, variants } = products.find((product) => product.name === LONG_NAME);
-    await send(request, 'PUT', `/api/admin/products/${id}`, { data: { title: LONG_NAME, titleFr: LONG_NAME, description: LONG_NAME, descriptionFr: LONG_NAME, slug } });
+    await send(request, 'PUT', `/api/admin/products/${id}`, { data: { title: LONG_NAME, titleFr: LONG_NAME, description: LONG_NAME, descriptionFr: LONG_NAME, facts: `${LONG_NAME}: ${LONG_NAME}`, factsFr: `${LONG_NAME}: ${LONG_NAME}`, slug } });
     await send(request, 'PUT', `/api/admin/products/${id}/pick`);
     const link = await (await send(request, 'POST', '/api/admin/links', { data: { title: LONG_NAME.slice(0, 60), description: LONG_NAME, url: `https://example.com/${LONG_NAME}`, tape: 'leaf' } })).json();
     const convention = await (await send(request, 'POST', '/api/admin/conventions', { data: { name: LONG_NAME, place: LONG_NAME, startsOn: inDays(5), endsOn: inDays(6), url: `https://example.com/${LONG_NAME}`, note: LONG_NAME, noteFr: LONG_NAME } })).json();

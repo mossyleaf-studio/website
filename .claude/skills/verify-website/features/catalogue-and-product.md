@@ -13,7 +13,7 @@ Browse all products, narrowed by category and collection together (pills and pic
 - `prod-breadcrumb` Home > category > product.
 - `prod-gallery` square cover and thumbnails under it (none for a single photo; without JavaScript a thumbnail is a link to the photo), "Sold out" tape on the photo when the whole product is sold out; a product without a photo (`/beta/en/shop/leaf-sticker-pack`) shows one meadow square instead, unannounced, also without JavaScript.
 - `prod-hidden-note` note on a product not shown yet (preview only).
-- `prod-title` collection name on a tape (plain text), title, and at the bottom of the panel the "Collection" fact with its link.
+- `prod-title` collection name on a tape (plain text), title, and at the bottom of the panel the facts table: "Collection" with its link, then the studio's facts (moss-print has four), one row each; no table without either.
 - `prod-formats` "Format" pills to the same drawing (same name and collection) in other categories: "Print | €5.00", "from" when prices vary, "Keychain | sold out" dashed; the current category is meadow. No fixture has one: rename two fixture products alike in the database, or push a catalogue.
 - `prod-price` price of the chosen option (`moss-print`: A4 €18.00, A3 €28.00) and the line under it ("Line under the prices" in admin Texts).
 - `prod-options` "Options" radio buttons when there is more than one variant; when every variant has a format and an option, two groups, "Size" and "Variant", each value marked "Sold out" or "Not offered" against the other chosen part (both stay selectable).
@@ -37,7 +37,7 @@ Preconditions: shop open or `/beta`.
 - **Product.** `[data-breadcrumb]`, `buy-box`, `stock-state`, role spinbutton `Quantity`, buttons `One less`, `One more`, `Add to basket`; after adding, `cart-added`, `see-cart`, `in-cart`, `cart-count` text `1`. Last pieces taken by someone else and an unreachable shop: `verify spec reservation.spec.js`.
 - **Two pickers.** `/beta/en/shop/clover-sticky-notes` opens on 15x15 and Green; Red is "Sold out" and disables `add-to-cart`; then 8x8 reads "Not offered", choosing it goes to 8x8 Green, and `add-to-cart` adds STK-004-8-G (`verify spec shop-browse.spec.js`).
 - **Hidden note.** `/beta/en/shop/dew-greeting-card` shows `Visitors don’t see this product…`.
-- **Price.** `[data-price]`, `[data-price-note]`; on `/beta/en/shop/moss-print` check the radio `A3` and `[data-price]` goes from `€18.00` to `€28.00` (its card reads `From €18.00`; `verify spec shop-browse.spec.js`); description `[data-description]`; collection link `[data-product-collection]`.
+- **Price.** `[data-price]`, `[data-price-note]`; on `/beta/en/shop/moss-print` check the radio `A3` and `[data-price]` goes from `€18.00` to `€28.00` (its card reads `From €18.00`; `verify spec shop-browse.spec.js`); description `[data-description]`; collection link `[data-product-collection]`; fact rows `[data-fact]`.
 - **Proof.** `27-public-en-category-stickers.png` and `18-preview-product.png` from `steps/tour.mjs`, and `02-cart` of `steps/buy-a-product.mjs` after Add to basket (`cart-count` reads 1); `scripts/verify sql "select sku, quantity from shop_reservation"` has the added line; name the entry point (category tile, header menu or `/en/shop/<slug>`) next to each screenshot.
 
 ## Gotchas
