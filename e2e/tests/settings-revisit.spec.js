@@ -1,4 +1,5 @@
 import { expect, test } from './support/test.js';
+import { hold } from './support/hold.js';
 import { editorOf } from './support/rich.js';
 import { signIn, unique } from './support/session.js';
 
@@ -24,18 +25,6 @@ async function refuseToLeave(page) {
 
 async function put(page, url, data) {
     expect((await page.request.put(url, { data })).ok()).toBe(true);
-}
-
-async function hold(page, url, answer = (route) => route.continue()) {
-    let release;
-    const held = new Promise((resolve) => {
-        release = resolve;
-    });
-    await page.route(`**${url}`, async (route) => {
-        await held;
-        await answer(route);
-    });
-    return release;
 }
 
 test.beforeEach(async ({ page }) => {

@@ -8,6 +8,7 @@ import FormSection from '../../../ui/FormSection.vue';
 import FormField from '../../../ui/FormField.vue';
 import LocalizedField from '../../../ui/LocalizedField.vue';
 import { ApiError } from '../../../../domain/apiError.js';
+import { keepTyped } from '../../../../domain/keepTyped.js';
 import { useSavedTick } from '../../../composables/useSavedTick.js';
 import { useFormDirty } from '../../../../application/useFormDirty.js';
 import { useToast } from '../../../../application/useToast.js';
@@ -37,13 +38,19 @@ function stored(field) {
     return field.localized ? { en: english, fr: props.values[`${field.source}Fr`] ?? '' } : english;
 }
 
+function storedForm() {
+    return Object.fromEntries(props.fields.map((field) => [field.name, stored(field)]));
+}
+
 function reset() {
-    props.fields.forEach((field) => { form[field.name] = stored(field); });
+    Object.assign(form, storedForm());
 }
 
 const saved = computed(() => JSON.stringify(props.fields.map(stored)));
 
-watch(saved, reset, { immediate: true });
+watch(saved, () => {
+    if (!saving.value) reset();
+}, { immediate: true });
 
 const changed = computed(() => JSON.stringify(props.fields.map((field) => form[field.name])) !== saved.value);
 useFormDirty(() => changed.value);
@@ -59,9 +66,10 @@ async function submit() {
     errors.value = {};
     untick();
     try {
+        const sent = { ...form };
         await save(props.section, payload());
         await nextTick();
-        reset();
+        Object.assign(form, keepTyped(form, sent, storedForm()));
         tick();
         toast.success(t('admin.saved'));
     } catch (error) {
