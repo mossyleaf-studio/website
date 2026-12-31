@@ -1,5 +1,5 @@
 {% set home = (layout.navigation|filter(entry => entry.key == 'home')|first).url %}
-<div class="shop-prerender__cart">
+<div class="shop-prerender__basket">
     <nav class="shop-prerender__breadcrumb" aria-label="{{ 'layout.breadcrumb'|site_t }}" data-breadcrumb>
         <ol>
             <li><a href="{{ home }}">{{ 'nav.home'|site_t }}</a></li>

@@ -135,3 +135,15 @@ test('Try again leaves the focus on the button when it fails and on the title wh
         await expect(title).toBeFocused();
     }
 });
+
+test('without JavaScript, the basket title sits at the same left edge as with it', async ({ page, browser }) => {
+    await page.goto('/beta/en/cart');
+    await expect(page.getByTestId('cart-empty')).toBeVisible();
+    const withScript = await page.getByRole('heading', { level: 1 }).boundingBox();
+    const context = await browser.newContext({ javaScriptEnabled: false, storageState: await page.context().storageState(), viewport: page.viewportSize() });
+    const plain = await context.newPage();
+    await plain.goto(page.url());
+    const withoutScript = await plain.getByRole('heading', { level: 1 }).boundingBox();
+    await context.close();
+    expect(Math.abs(withoutScript.x - withScript.x)).toBeLessThan(1);
+});
