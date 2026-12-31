@@ -48,6 +48,8 @@ defineProps<{ items: { label: string; url?: string }[] }>();
     display: inline-flex;
     align-items: center;
     min-height: var(--tap);
+    min-width: 0;
+    overflow-wrap: anywhere;
     color: var(--color-ink);
     text-underline-offset: 0.25em;
 }

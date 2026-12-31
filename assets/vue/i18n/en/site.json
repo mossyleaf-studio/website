@@ -27,9 +27,10 @@
     },
     "home": {
         "aboutLink": "More about the studio",
-        "shopLink": "Visit the shop",
+        "shopLink": "See the shop",
         "picks": "Studio picks",
         "latest": "New in the shop",
+        "collections": "Collections",
         "categories": "Browse by category"
     },
     "carousel": {

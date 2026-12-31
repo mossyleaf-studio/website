@@ -43,7 +43,7 @@ final class ShopLegalAndConventionPagesTest extends WebTestCase
         $shop = $crawler->filter('#shop main');
         self::assertSame('Conventions', $shop->filter('h1')->text());
         self::assertSame(['Ends today', 'Later'], $shop->filter('[data-conventions] h2')->each(static fn (Crawler $name): string => $name->text()));
-        self::assertSame(['9–11 juillet 2027', '1–2 septembre 2027'], $shop->filter('[data-conventions] time')->each(static fn (Crawler $time): string => $time->text()));
+        self::assertSame(['9–11 juillet 2027', '1–2 septembre 2027'], $shop->filter('[data-conventions] time .visually-hidden')->each(static fn (Crawler $time): string => $time->text()));
         self::assertSame(['2027-07-09', '2027-09-01'], $shop->filter('[data-conventions] time')->each(static fn (Crawler $time): string => (string) $time->attr('datetime')));
         self::assertSame([[self::label('fr', 'conventions.website'), 'https://later.example/']], $shop->filter('[data-conventions] a')->each(static fn (Crawler $link): array => [$link->text(), (string) $link->attr('href')]));
         self::assertEveryInternalLinkStaysInThePreview($crawler);
@@ -109,7 +109,7 @@ final class ShopLegalAndConventionPagesTest extends WebTestCase
         $teaser = $crawler->filter('#shop main [data-next-convention]');
         self::assertSame(self::label('fr', 'conventions.next'), $teaser->attr('aria-label'));
         self::assertSame('Next', $teaser->filter('h2')->text());
-        self::assertSame('10–12 juillet 2027', $teaser->filter('time')->text());
+        self::assertSame('10–12 juillet 2027', $teaser->filter('time .visually-hidden')->text());
         self::assertSame([[self::label('fr', 'conventions.all'), '/beta/fr/conventions']], $teaser->filter('a')->each(static fn (Crawler $link): array => [$link->text(), (string) $link->attr('href')]));
     }
 

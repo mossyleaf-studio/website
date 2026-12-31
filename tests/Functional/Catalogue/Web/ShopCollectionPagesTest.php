@@ -115,6 +115,23 @@ final class ShopCollectionPagesTest extends WebTestCase
         self::assertResponseStatusCodeSame(404);
     }
 
+    public function testTheHomeTilesCountAndPictureWhatTheCollectionPageLists(): void
+    {
+        $client = self::signedInClient();
+        $client->jsonRequest('PUT', '/api/admin/texts/identity', ['studioName' => 'mossyleaf.studio', 'intro' => 'Little critters.', 'metaDescription' => 'Drawings.']);
+        $ids = self::stockCollections($client);
+        self::photo($client, $ids['stickers-moth']);
+        self::photo($client, $ids['stickers-newt']);
+
+        self::assertTilesMatchTheirPages($client, '/beta/en/', [['/beta/en/collection/forest-critters', 4, false], ['/beta/en/collection/autumn-market', 1, true], ['/beta/en/collection/moonlight', 1, false]]);
+        self::assertSame(['Bestioles de la forêt 4 créations', 'Autumn market 1 création Masqué', 'Moonlight 1 création'], $client->request('GET', '/beta/fr/')->filter('#shop main [data-collection-tiles] a')->each(static fn (Crawler $link): string => $link->text()));
+
+        self::openTheShop($client);
+        $client->getCookieJar()->clear();
+
+        self::assertTilesMatchTheirPages($client, '/en/', [['/en/collection/forest-critters', 3, false]]);
+    }
+
     public function testEveryPageOffersEveryCategoryAndCollectionTheVisitorMaySee(): void
     {
         $client = self::signedInClient();
@@ -423,6 +440,20 @@ final class ShopCollectionPagesTest extends WebTestCase
         $client->getCookieJar()->clear();
 
         return $client;
+    }
+
+    /** @param list<array{string, int, bool}> $expected */
+    private static function assertTilesMatchTheirPages(KernelBrowser $client, string $home, array $expected): void
+    {
+        $tiles = Json::array(self::data($client->request('GET', $home)), 'collections');
+
+        self::assertSame($expected, array_values(array_map(static fn (mixed $tile): array => [Json::string($tile, 'url'), Json::at($tile, 'count'), true === (Json::array($tile)['hidden'] ?? false)], $tiles)));
+        foreach ($tiles as $tile) {
+            $listed = Json::array(self::data($client->request('GET', Json::string($tile, 'url'))), 'products');
+            self::assertCount(Json::int($tile, 'count'), $listed);
+            $pictured = array_find($listed, static fn (mixed $card): bool => null !== Json::at($card, 'image'));
+            self::assertSame(null === $pictured ? null : Json::at($pictured, 'image'), Json::at($tile, 'image'));
+        }
     }
 
     /** @return array<string, string> */

@@ -47,7 +47,6 @@ final readonly class ShopHomeController
         $content = $this->queries->shop($preview);
         $products = $this->catalogue->shop($preview);
         $nextConvention = $this->conventions->upcoming()[0] ?? null;
-        $tiles = $this->props->tiles($products, $locale, $preview);
         $picks = \array_slice(array_values(array_filter($products, static fn (ShopProductView $product): bool => $product->picked)), 0, self::SHOWN);
         $latest = $products;
         usort($latest, static fn (ShopProductView $a, ShopProductView $b): int => strcmp($b->id, $a->id));
@@ -56,7 +55,7 @@ final readonly class ShopHomeController
             'page' => 'home',
             'intro' => $content->intro->in($locale),
             'featured' => LocalizedArtwork::featured($content, $locale),
-            'shopUrl' => $tiles[0]['url'] ?? null,
+            'shopUrl' => [] === $products ? null : $this->urls->to('shop_listing', $locale, $preview),
             ...([] === $picks ? [] : ['picks' => $this->props->cards($picks, $locale, $preview)]),
             ...([] === $latest ? [] : ['latest' => $this->props->cards(\array_slice($latest, 0, self::SHOWN), $locale, $preview)]),
             'about' => [
@@ -64,7 +63,10 @@ final readonly class ShopHomeController
                 'text' => $this->markdown->firstParagraph($content->aboutText->in($locale)),
                 'url' => $this->urls->to('shop_about', $locale, $preview),
             ],
-            ...([] === $tiles ? [] : ['categories' => $tiles]),
+            ...array_filter([
+                'collections' => $this->props->collectionTiles($products, $locale, $preview),
+                'categories' => $this->props->categoryPills($products, $locale, $preview),
+            ]),
             ...(null === $nextConvention ? [] : ['nextConvention' => LocalizedConvention::of($nextConvention, $locale, $this->markdown)]),
         ], seo: $preview ? [] : $this->seo->of($content, $locale, $request));
     }
