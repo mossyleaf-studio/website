@@ -73,7 +73,7 @@ test('on a narrow phone, a long line keeps its name, stepper, amount and Remove 
     await page.route('**/api/shop/*/quote', async (route) => {
         const response = await route.fetch();
         const quote = await response.json();
-        const lines = quote.lines.map((line) => ({ ...line, title: 'Extraordinairement-longue-planche-botanique '.repeat(2), variant: 'Très grand format sur papier aquarelle', lineTotal: 123400 }));
+        const lines = quote.lines.map((line) => ({ ...line, title: 'Extraordinairement-longue-planche-botanique '.repeat(2), variant: 'Très grand format sur papier aquarelle', unitPrice: 123400, lineTotal: 123400 }));
         await route.fulfill({ response, json: { ...quote, lines } });
     });
     await page.evaluate(() => localStorage.setItem('mossyleaf.cart', JSON.stringify({ lines: [{ sku: 'STK-002', quantity: 1 }], country: 'FR' })));

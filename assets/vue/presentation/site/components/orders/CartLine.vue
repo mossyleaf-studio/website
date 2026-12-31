@@ -38,10 +38,10 @@ const quantity = computed({
 <style scoped>
 .cart-line {
     display: grid;
-    grid-template-columns: 5rem auto minmax(0, 1fr) auto;
+    grid-template-columns: 5rem minmax(0, 1fr) auto;
     grid-template-areas:
-        'photo product product total'
-        'photo quantity remove remove';
+        'photo product total'
+        'photo quantity quantity';
     gap: var(--space-3);
     align-items: center;
     padding-block: var(--space-4);
@@ -92,6 +92,7 @@ const quantity = computed({
 
 .cart-line__quantity {
     grid-area: quantity;
+    justify-self: start;
 }
 
 .cart-line__total {
@@ -104,7 +105,7 @@ const quantity = computed({
 }
 
 .cart-line__remove {
-    grid-area: remove;
+    grid-area: quantity;
     justify-self: end;
     min-height: var(--tap);
     padding: 0 var(--space-1);
@@ -136,6 +137,10 @@ const quantity = computed({
     .cart-line__remove {
         justify-self: start;
     }
+
+    .cart-line__remove {
+        grid-area: remove;
+    }
 }
 
 @container (min-width: 44rem) {
@@ -143,6 +148,10 @@ const quantity = computed({
         grid-template-columns: 6rem minmax(0, 1fr) auto 8rem auto;
         grid-template-areas: 'photo product quantity total remove';
         gap: var(--space-5);
+    }
+
+    .cart-line__remove {
+        grid-area: remove;
     }
 
     .cart-line__total {
