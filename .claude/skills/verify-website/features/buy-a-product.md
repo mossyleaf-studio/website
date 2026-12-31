@@ -11,7 +11,7 @@ From "Go to checkout" to the paid order: contact and address form, terms, the ho
 - `co-format` a wrong email, phone or postal code (France, Monaco) is told when the field is left.
 - `co-address` France only: a list of addresses under Address while typing (mouse, arrows and Enter, Escape) fills the street, the postal code and the city; an address typed by hand gets "Did you mean this address?" with "Use this address", or "We could not find this address". The order is never blocked.
 - `co-terms` checkbox "I have read and accept the terms of sale." with a link to the terms page; `checkout-no-terms` note while the terms have no text.
-- `co-pay` "Pay {amount}" and the lock note.
+- `co-pay` "Pay {amount}" and the lock note; disabled "Pay" when the first quote failed (no total yet).
 - `co-placed` green "An order is waiting for its payment" with "Follow this order".
 - `co-test-card` preview only: green note that no money is taken, with the SumUp sandbox test card. Without the sandbox variables the preview cart has no "Go to checkout" and says why (`cart-sandbox-missing`), and `/beta/en/checkout` is a 404.
 - `co-failure` red boxes: total changed (`checkout-outdated`), payment page failed, too many tries, an order of the same cart already waiting for its payment and holding the last pieces (with a link to it).

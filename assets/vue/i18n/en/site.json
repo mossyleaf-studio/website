@@ -200,6 +200,7 @@
         "termsLink": "terms of sale",
         "termsMissing": "The payment opens once the terms of sale have a text.",
         "pay": "Pay {amount}",
+        "payUnpriced": "Pay",
         "paying": "Opening the payment…",
         "payNote": "You pay on the secure page of SumUp, then come back here to follow your order.",
         "showSummary": "Show the summary",
