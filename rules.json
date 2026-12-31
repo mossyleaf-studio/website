@@ -19,7 +19,16 @@
             "scripts": ".claude/skills/verify-website/steps/*.mjs",
             "folders": [".claude/skills/verify-website/scripts/*", ".claude/skills/verify-website/compose.verify.yaml"]
         },
-        "testedBy": {}
+        "testedBy": {
+            "Catalogue": ["tests/Functional/Sales/ReserveCartTest.php", "tests/Functional/Storefront/Web/ShopDoorTest.php"],
+            "Contact": ["tests/Functional/Storefront/Web/ShopDoorTest.php"],
+            "Content": ["tests/Functional/Storefront/Web/ShopDoorTest.php", "tests/Functional/Storefront/Web/ShopPagesTest.php"],
+            "Convention": ["tests/Functional/Catalogue/Integration/CatalogueIntegrationTest.php", "tests/Functional/Content/Web/ShopLegalAndConventionPagesTest.php", "tests/Functional/Storefront/Web/ShopDoorTest.php"],
+            "Identity": ["tests/Functional/Catalogue/ProductPhotoSweepTest.php"],
+            "Sales": ["tests/Functional/Storefront/Web/ShopDoorTest.php"],
+            "Shared": ["tests/Functional/Sales/Api/ShippingZonesApiTest.php", "tests/Functional/Content/Api/TextsApiTest.php", "tests/Functional/Catalogue/Api/ProductsApiTest.php", "tests/Functional/Catalogue/Integration/CatalogueIntegrationTest.php", "tests/Functional/Content/Api/ArtworksApiTest.php", "tests/Unit/Content/Domain/LinkTest.php"],
+            "Storefront": ["tests/Functional/Catalogue/Web/ShopCollectionPagesTest.php", "tests/Functional/Contact/Api/ShopContactApiTest.php"]
+        }
     },
     "fileLimits": {
         "src/Sales/Domain/Order.php": 411,
