@@ -1,14 +1,14 @@
-<script setup>
-defineProps({
-    href: { type: String, default: null },
-    tone: { type: String, default: 'meadow' },
-});
+<script setup lang="ts">
+withDefaults(defineProps<{ href?: string | null; tone?: string }>(), { href: null, tone: 'meadow' });
 </script>
 
 <template>
-    <component :is="href ? 'a' : 'button'" :class="['pill', `pill--${tone}`]" :href="href ?? undefined" :type="href ? undefined : 'button'">
+    <a v-if="href" :class="['pill', `pill--${tone}`]" :href="href">
         <slot />
-    </component>
+    </a>
+    <button v-else :class="['pill', `pill--${tone}`]" type="button">
+        <slot />
+    </button>
 </template>
 
 <style scoped>

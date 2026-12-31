@@ -12,7 +12,6 @@
         "noImplicitReturns": true,
         "noFallthroughCasesInSwitch": true,
         "noPropertyAccessFromIndexSignature": true,
-        "allowJs": true,
         "noEmit": true,
         "allowImportingTsExtensions": true,
         "resolveJsonModule": true,

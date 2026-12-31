@@ -1,22 +1,19 @@
-<script setup>
+<script setup lang="ts">
 import { Minus, Plus } from '@lucide/vue';
 import { boundedQuantity } from '../../../../domain/buying.ts';
 
-const props = defineProps({
-    max: { type: Number, required: true },
-    id: { type: String, required: true },
-    product: { type: String, default: null },
-});
+const props = withDefaults(defineProps<{ max: number; id: string; product?: string | null }>(), { product: null });
 
-const quantity = defineModel({ type: Number, required: true });
+const quantity = defineModel<number>({ required: true });
 
-const set = (value) => {
+const set = (value: number) => {
     quantity.value = boundedQuantity(value, props.max);
 };
 
-const typed = (event) => {
-    set(Number(event.target.value));
-    event.target.value = quantity.value;
+const typed = ({ target }: Event) => {
+    if (!(target instanceof HTMLInputElement)) return;
+    set(Number(target.value));
+    target.value = String(quantity.value);
 };
 </script>
 

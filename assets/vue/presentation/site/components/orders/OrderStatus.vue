@@ -1,4 +1,6 @@
-<script setup>
+<script setup lang="ts">
+import type { Cents } from '../../../../domain/cents.ts';
+import type { OrderStatus as Status } from '../../../../domain/salesTypes.ts';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatPrice } from '../../../../i18n/money.ts';
@@ -8,15 +10,10 @@ import PillButton from '../shared/PillButton.vue';
 import SummaryLines from './SummaryLines.vue';
 import TapeLabel from '../shared/TapeLabel.vue';
 
-const props = defineProps({
-    order: { type: Object, required: true },
-    stalled: { type: Boolean, default: false },
-    cartUrl: { type: String, required: true },
-    pageUrl: { type: String, required: true },
-});
+const props = withDefaults(defineProps<{ order: Status; stalled?: boolean; cartUrl: string; pageUrl: string }>(), { stalled: false });
 
 const { locale } = useI18n();
-const price = (cents) => formatPrice(cents, locale.value);
+const price = (cents: Cents) => formatPrice(cents, locale.value);
 const view = computed(() => statusView(props.order, { stalled: props.stalled }));
 const tracking = computed(() => trackingOf(props.order));
 </script>

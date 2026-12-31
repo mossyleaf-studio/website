@@ -1,10 +1,8 @@
-<script setup>
+<script setup lang="ts">
+import type { Art } from '../../../../domain/pageTypes.ts';
 import WashiTape from '../shared/WashiTape.vue';
 
-defineProps({
-    title: { type: String, required: true },
-    artworks: { type: Array, required: true },
-});
+defineProps<{ title: string; artworks: Art[] }>();
 </script>
 
 <template>

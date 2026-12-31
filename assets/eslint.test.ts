@@ -10,14 +10,14 @@ const root = new URL('..', import.meta.url);
 const eslint = new ESLint({ cwd: fileURLToPath(root) });
 const RULES = ['no-restricted-imports', 'no-restricted-syntax', 'no-restricted-globals', 'vue/no-restricted-syntax', 'vue/no-v-html'];
 
-async function lint(code, filePath) {
+async function lint(code: string, filePath: string) {
     const [result] = await eslint.lintText(code, { filePath });
 
-    return result.messages.filter((message) => RULES.includes(message.ruleId));
+    return (result?.messages ?? []).filter((message) => RULES.includes(message.ruleId ?? ''));
 }
 
-const script = (statement, filePath) => (filePath.endsWith('.vue') ? `<script setup lang="ts">\n${statement}\n</script>\n` : `${statement}\n`);
-const refused = async (specifier, filePath) => {
+const script = (statement: string, filePath: string) => (filePath.endsWith('.vue') ? `<script setup lang="ts">\n${statement}\n</script>\n` : `${statement}\n`);
+const refused = async (specifier: string, filePath: string) => {
     const statements = [`import '${specifier}';`, `export * from '${specifier}';`, `import('${specifier}');`];
     const found = await Promise.all(statements.map((statement) => lint(script(statement, filePath.replace('.vue', '.js')), filePath.replace('.vue', '.js'))));
     if (filePath.endsWith('.vue')) found.push(await lint(script(`import '${specifier}';`, filePath), filePath), await lint(script(`import('${specifier}');`, filePath), filePath));
@@ -42,8 +42,8 @@ test.each([
     ['assets/vue/presentation/composables/a.js', '../../infrastructure/x.js'],
     ['assets/vue/presentation/ui/Notice.vue', '../admin/x.js'],
     ['assets/vue/presentation/ui/Notice.vue', '../../site/x.js'],
-    ['assets/vue/presentation/site/pages/A.vue', '../../admin/AdminShell.vue'],
-    ['assets/vue/presentation/site/pages/A.vue', '../../../admin/x.js'],
+    ['assets/vue/presentation/site/pages/CartPage.vue', '../../admin/AdminShell.vue'],
+    ['assets/vue/presentation/site/pages/CartPage.vue', '../../../admin/x.js'],
     ['assets/vue/presentation/admin/pages/NotFoundPage.vue', '../../site/ShopApp.vue'],
     ['assets/vue/presentation/admin/pages/NotFoundPage.vue', '../../../site/x.js'],
     ['assets/vue/presentation/site/a.js', '../../infrastructure/useApi.js'],
@@ -81,11 +81,11 @@ test.each(['window.localStorage.clear();', 'sessionStorage.clear();', "window.fe
     expect(await lint(statement, 'assets/vue/infrastructure/a.js')).toEqual([]);
 }, 30000);
 
-const returning = (count) => `{ ${Array.from({ length: count }, (_, index) => `m${index}: 1`).join(', ')} }`;
+const returning = (count: number) => `{ ${Array.from({ length: count }, (_, index) => `m${index}: 1`).join(', ')} }`;
 const shapes = [
-    (members) => `export function useX() { return ${members}; }`,
-    (members) => `export const useX = () => (${members});`,
-    (members) => `export const useX = () => { return ${members}; };`,
+    (members: string) => `export function useX() { return ${members}; }`,
+    (members: string) => `export const useX = () => (${members});`,
+    (members: string) => `export const useX = () => { return ${members}; };`,
 ];
 
 test.each(['application', 'infrastructure', 'presentation/composables', 'presentation/admin', 'presentation/site'])('a composable of %s/ returns at most 10 members', async (folder) => {
@@ -108,7 +108,7 @@ test.each(Object.entries(wideComposables))('the wide composable %s has a reason,
 }, 30000);
 
 const TYPED = 'assets/vue/application/useLoad.ts';
-const messagesOf = async (code, filePath) => (await eslint.lintText(code, { filePath })).at(0).messages.map((message) => message.ruleId);
+const messagesOf = async (code: string, filePath: string) => ((await eslint.lintText(code, { filePath })).at(0)?.messages ?? []).map((message) => message.ruleId);
 
 test.each([
     ['export const a = (b: any) => b;', '@typescript-eslint/no-explicit-any'],
@@ -125,7 +125,7 @@ test.each([
 ])('refuses %s in TypeScript', async (code, rule) => {
     expect(await messagesOf(`${code}\n`, TYPED)).toContain(rule);
     const component = `<script setup lang="ts">\n${code.replaceAll('export {};', '').replaceAll('export ', '')}\n</script>\n`;
-    for (const file of ['ui/Notice.vue', 'admin/pages/NotFoundPage.vue']) expect(await messagesOf(component, `assets/vue/presentation/${file}`)).toContain(rule);
+    for (const file of ['ui/Notice.vue', 'admin/pages/NotFoundPage.vue', 'site/pages/CartPage.vue', 'auth/LoginPage.vue']) expect(await messagesOf(component, `assets/vue/presentation/${file}`)).toContain(rule);
 });
 
 test.each([
@@ -139,10 +139,10 @@ test.each([
 });
 
 test('the shop does not import the admin client by its TypeScript name', async () => {
-    expect(await refused('../../infrastructure/useApi.ts', 'assets/vue/presentation/site/pages/A.vue')).not.toContain(false);
+    expect(await refused('../../infrastructure/useApi.ts', 'assets/vue/presentation/site/pages/CartPage.vue')).not.toContain(false);
 });
 
-test.each(['ui/Notice.vue', 'admin/pages/NotFoundPage.vue'])('%s declares its props as types and types its refs', async (file) => {
+test.each(['ui/Notice.vue', 'admin/pages/NotFoundPage.vue', 'site/pages/CartPage.vue', 'auth/LoginPage.vue'])('%s declares its props as types and types its refs', async (file) => {
     const messages = await messagesOf('<script setup lang="ts">\nimport { ref } from \'vue\';\ndefineProps({ a: String });\nref(null);\n</script>\n', `assets/vue/presentation/${file}`);
     expect(messages).toContain('vue/define-props-declaration');
     expect(messages).toContain('vue/require-typed-ref');

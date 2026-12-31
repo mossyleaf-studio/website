@@ -59,7 +59,7 @@ export const pricedLines = (cart: Cart, quote: { lines: QuoteLine[] }): QuoteLin
         return line ? [{ ...line, quantity, lineTotal: lineTotalOf(line.unitPrice, quantity) }] : [];
     });
 
-export function issueNames(issues: { type: string; title: string | null }[], type: string) {
+export function issueNames(issues: readonly { type: string; title: string | null }[], type: string) {
     const mine = issues.filter((issue) => issue.type === type);
 
     return { titles: [...new Set(mine.map((issue) => issue.title).filter(Boolean) as string[])], unnamed: mine.filter((issue) => !issue.title).length };

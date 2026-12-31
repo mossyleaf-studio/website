@@ -1,7 +1,5 @@
-<script setup>
-defineProps({
-    studioName: { type: String, required: true },
-});
+<script setup lang="ts">
+defineProps<{ studioName: string }>();
 
 const year = new Date().getFullYear();
 </script>

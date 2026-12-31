@@ -1,11 +1,10 @@
-<script setup>
+<script setup lang="ts">
+import type { AboutData } from '../../../domain/pageTypes.ts';
 import ArtGallery from '../components/content/ArtGallery.vue';
 import FeaturedArt from '../components/content/FeaturedArt.vue';
 import Markdown from '../components/shared/Markdown.vue';
 
-defineProps({
-    data: { type: Object, required: true },
-});
+defineProps<{ data: AboutData }>();
 </script>
 
 <template>

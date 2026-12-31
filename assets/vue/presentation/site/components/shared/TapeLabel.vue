@@ -1,7 +1,5 @@
-<script setup>
-defineProps({
-    tone: { type: String, default: 'leaf' },
-});
+<script setup lang="ts">
+withDefaults(defineProps<{ tone?: string }>(), { tone: 'leaf' });
 </script>
 
 <template>

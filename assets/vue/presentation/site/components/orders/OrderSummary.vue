@@ -1,4 +1,7 @@
-<script setup>
+<script setup lang="ts">
+import type { Cents } from '../../../../domain/cents.ts';
+import type { Country } from '../../../../domain/pageTypes.ts';
+import type { Quote } from '../../../../domain/salesTypes.ts';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatPrice } from '../../../../i18n/money.ts';
@@ -7,18 +10,12 @@ import PaperSheet from '../shared/PaperSheet.vue';
 import PillButton from '../shared/PillButton.vue';
 import SiteField from '../shared/SiteField.vue';
 
-const props = defineProps({
-    quote: { type: Object, required: true },
-    countries: { type: Array, required: true },
-    checkoutUrl: { type: String, default: null },
-    busy: { type: Boolean, default: false },
-    chooseCountry: { type: Boolean, default: true },
-});
+const props = withDefaults(defineProps<{ quote: Quote; countries: Country[]; checkoutUrl?: string | null; busy?: boolean; chooseCountry?: boolean }>(), { checkoutUrl: null, busy: false, chooseCountry: true });
 
-const country = defineModel('country', { type: String, default: null });
+const country = defineModel<string | null>('country', { default: null });
 
 const { locale } = useI18n();
-const price = (cents) => formatPrice(cents, locale.value);
+const price = (cents: Cents) => formatPrice(cents, locale.value);
 const state = computed(() => shippingState(props.quote));
 const missing = computed(() => missingForFree(props.quote));
 const note = computed(() => {
@@ -45,7 +42,7 @@ const note = computed(() => {
             </div>
             <div class="order-summary__row" data-test="summary-shipping">
                 <dt>{{ $t('cart.summary.shipping') }}</dt>
-                <dd v-if="state === 'priced'">{{ price(quote.shipping.price) }}</dd>
+                <dd v-if="state === 'priced' && quote.shipping">{{ price(quote.shipping.price) }}</dd>
                 <dd v-else-if="state === 'free'">{{ $t('cart.summary.free') }}</dd>
                 <dd v-else class="order-summary__note" data-test="shipping-note">{{ $t(`cart.summary.${note}`) }}</dd>
                 <dd v-if="missing !== null" class="order-summary__missing" data-test="missing-for-free">{{ $t('cart.summary.missing', { amount: price(missing) }) }}</dd>

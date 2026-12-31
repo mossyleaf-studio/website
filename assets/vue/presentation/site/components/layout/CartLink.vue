@@ -1,15 +1,13 @@
-<script setup>
+<script setup lang="ts">
+import { CART, provided } from '../../injections.ts';
 import { ShoppingBag } from '@lucide/vue';
-import { inject, ref, watch } from 'vue';
+import { ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-defineProps({
-    url: { type: String, required: true },
-    current: { type: Boolean, default: false },
-});
+withDefaults(defineProps<{ url: string; current?: boolean }>(), { current: false });
 
 const { t } = useI18n();
-const { units } = inject('cart');
+const { units } = provided(CART);
 const announcement = ref('');
 
 watch(units, (count) => {

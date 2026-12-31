@@ -1,7 +1,5 @@
-<script setup>
-defineProps({
-    items: { type: Array, required: true },
-});
+<script setup lang="ts">
+defineProps<{ items: { label: string; url?: string }[] }>();
 </script>
 
 <template>

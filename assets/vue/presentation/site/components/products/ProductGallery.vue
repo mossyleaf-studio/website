@@ -1,9 +1,8 @@
-<script setup>
+<script setup lang="ts">
+import type { Picture } from '../../../../domain/salesTypes.ts';
 import { computed, ref } from 'vue';
 
-const props = defineProps({
-    photos: { type: Array, required: true },
-});
+const props = defineProps<{ photos: Picture[] }>();
 
 const shown = ref(0);
 const cover = computed(() => props.photos[shown.value] ?? null);

@@ -1,9 +1,8 @@
-<script setup>
+<script setup lang="ts">
+import type { Tree } from '../../../../domain/pageTypes.ts';
 import MarkdownNode from './MarkdownNode.vue';
 
-defineProps({
-    nodes: { type: Array, required: true },
-});
+defineProps<{ nodes: Tree[] }>();
 </script>
 
 <template>

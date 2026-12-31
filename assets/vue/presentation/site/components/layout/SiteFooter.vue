@@ -1,14 +1,9 @@
-<script setup>
+<script setup lang="ts">
+import type { FooterLink, Language, LegalRef } from '../../../../domain/pageTypes.ts';
 import { relOf } from '../../../../domain/links.ts';
 import LanguageSwitch from './LanguageSwitch.vue';
 
-defineProps({
-    studioName: { type: String, required: true },
-    intro: { type: String, required: true },
-    links: { type: Array, required: true },
-    legal: { type: Array, default: () => [] },
-    languages: { type: Array, required: true },
-});
+withDefaults(defineProps<{ studioName: string; intro: string; links: FooterLink[]; legal?: LegalRef[]; languages: Language[] }>(), { legal: () => [] });
 
 const year = new Date().getFullYear();
 </script>

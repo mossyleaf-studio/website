@@ -1,13 +1,7 @@
-<script setup>
+<script setup lang="ts">
 import WashiTape from '../shared/WashiTape.vue';
 
-defineProps({
-    href: { type: String, required: true },
-    title: { type: String, required: true },
-    description: { type: String, required: true },
-    tape: { type: String, default: 'leaf' },
-    rel: { type: String, default: null },
-});
+withDefaults(defineProps<{ href: string; title: string; description: string; tape?: string; rel?: string | undefined }>(), { tape: 'leaf', rel: undefined });
 </script>
 
 <template>
