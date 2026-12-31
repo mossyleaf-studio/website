@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isOrder, isProduct, isShippingZone } from './adminGuards.ts';
+import { isOrder, isOrders, isProduct, isShippingZone } from './adminGuards.ts';
 
 const order = {
     id: 'o1', reference: 'ML-1', status: 'paid', placedAt: '2026-11-20T10:00:00+00:00', name: 'Ada', email: 'ada@example.com', line1: '1 rue', postalCode: '75001', city: 'Paris', country: 'FR', statusUrl: '/o',
@@ -14,6 +14,11 @@ const zone = { code: 'france', price: 450, freeFrom: null, enabled: true };
 describe('the admin guards', () => {
     it('accept what the server sends', () => {
         expect([isOrder(order), isProduct(product), isShippingZone(zone)]).toEqual([true, true, true]);
+    });
+
+    it('accept a list row with only what the list shows, and no text amount', () => {
+        const { lines, goods, shipping, ...row } = order;
+        expect([isOrders([row]), isOrders([{ ...row, total: '500' }]), isOrder(row)]).toEqual([true, false, false]);
     });
 
     it('refuse an amount that is missing, in text or with decimals', () => {

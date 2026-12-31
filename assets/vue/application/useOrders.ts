@@ -1,4 +1,5 @@
 import { ref } from 'vue';
+import { isOrder } from '../infrastructure/adminGuards.ts';
 import { cancelOrder, checkOrderPayment, deleteOrder, loadOrders, shipOrder } from '../infrastructure/api/orders.ts';
 import type { Order } from '../domain/salesTypes.ts';
 
@@ -12,6 +13,7 @@ function replaceOrder(saved: Order) {
 export function useOrders() {
     return {
         orders,
+        isWhole: isOrder,
         load: () => loadOrders(orders),
         ship: async (id: string, trackingNumber: string) => replaceOrder(await shipOrder(id, trackingNumber)),
         cancel: async (id: string) => replaceOrder(await cancelOrder(id)),

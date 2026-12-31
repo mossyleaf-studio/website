@@ -25,10 +25,11 @@ const props = defineProps({
 
 const { t } = useI18n();
 const toast = useToast();
-const { orders, load } = useOrders();
+const { orders, isWhole, load } = useOrders();
 const { loaded, failed, loading, fetch: reload } = useLoad(load);
 
-const order = computed(() => orders.value.find((candidate) => candidate.id === props.id) ?? null);
+const row = computed(() => orders.value.find((candidate) => candidate.id === props.id));
+const order = computed(() => (isWhole(row.value) ? row.value : null));
 
 const locale = intlLocale();
 const moment = dateFormat({ dateStyle: 'medium', timeStyle: 'short' });
@@ -66,7 +67,7 @@ async function copyAddress() {
         </PageHeader>
         <RouterLink v-else class="order-page__back" :to="{ name: 'orders' }"><ArrowLeft size="0.875rem" aria-hidden="true" />{{ t('admin.order.back') }}</RouterLink>
 
-        <EmptyState v-if="failed && !order" :icon="CircleAlert" :title="t('admin.order.loadFailed')" :hint="t('common.error')" data-test="order-failed">
+        <EmptyState v-if="(failed || row) && !order" :icon="CircleAlert" :title="t('admin.order.loadFailed')" :hint="t('common.error')" data-test="order-failed">
             <BaseButton variant="secondary" :loading="loading" data-focus-after="main" @click="reload">{{ t('admin.retry') }}</BaseButton>
         </EmptyState>
 
