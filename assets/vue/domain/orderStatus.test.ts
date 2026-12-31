@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { POLL_WINDOW, keepAsking, statusView, trackingOf } from './orderStatus.ts';
+import { keepAsking, statusView, trackingOf } from './orderStatus.ts';
 
 const order = (overrides: { status?: string; trackingNumber?: string | null; paymentUrl?: string | null } = {}) => ({ reference: 'ML-ABCD-EFGH', status: 'pending', test: false, paymentUrl: '/_fake/sumup/fake-1', lines: [], goods: 3000, shipping: 450, total: 3450, placedAt: '2026-11-20T10:00:00+00:00', trackingNumber: null as string | null, ...overrides });
 
@@ -52,8 +52,8 @@ describe('keepAsking', () => {
 
     it('asks again while the order is pending, for ten minutes at most', () => {
         expect(keepAsking('pending', start, start)).toBe(true);
-        expect(keepAsking('pending', start, start + POLL_WINDOW - 1)).toBe(true);
-        expect(keepAsking('pending', start, start + POLL_WINDOW)).toBe(false);
+        expect(keepAsking('pending', start, start + 599_999)).toBe(true);
+        expect(keepAsking('pending', start, start + 600_000)).toBe(false);
     });
 
     it('stops on any other state', () => {

@@ -168,7 +168,7 @@ final class ReserveCartTest extends WebTestCase
         try {
             $this->placeOrder([['STI-MOTH', 2]], 1250, cart: self::ANNE);
             self::fail();
-        } catch (\Throwable) {
+        } catch (PaymentUnavailable) {
         }
 
         self::assertSame(1, self::rows('STI-MOTH'));
