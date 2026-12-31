@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { EyeOff, Pencil, Trash2 } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
@@ -9,28 +9,31 @@ import RowActions from '../../../ui/RowActions.vue';
 import StatusBadge from '../../../ui/StatusBadge.vue';
 import { dateFormat } from '../../../../i18n/locale.ts';
 import SelectCheck from '../shared/SelectCheck.vue';
+import type { usePagination } from '../../../composables/usePagination.ts';
+import type { useSelection } from '../../../composables/useSelection.ts';
+import type { Convention } from '../../../../domain/contentTypes.ts';
 
-const props = defineProps({
-    group: { type: String, required: true },
-    items: { type: Array, required: true },
-    pager: { type: Object, required: true },
-    selection: { type: Object, required: true },
-    shown: { type: Array, required: true },
-    failed: { type: Boolean, default: false },
-});
-const emit = defineEmits(['edit', 'toggle', 'remove', 'retry']);
+const props = withDefaults(defineProps<{
+    group: string;
+    items: Convention[];
+    pager: ReturnType<typeof usePagination<Convention>>;
+    selection: ReturnType<typeof useSelection<Convention>>;
+    shown: { item: Convention; leaving: boolean }[];
+    failed?: boolean;
+}>(), { failed: false });
+const emit = defineEmits<{ edit: [convention: Convention]; toggle: [convention: Convention, shown: boolean]; remove: [convention: Convention]; retry: [] }>();
 
 const { t } = useI18n();
-const day = (value) => new Date(`${value}T00:00:00`);
-const days = (convention) => dateFormat({ dateStyle: 'medium' }).formatRange(day(convention.startsOn), day(convention.endsOn));
-const menuOf = (convention) => [{
+const day = (value: string) => new Date(`${value}T00:00:00`);
+const days = (convention: Convention) => dateFormat({ dateStyle: 'medium' }).formatRange(day(convention.startsOn), day(convention.endsOn));
+const menuOf = (convention: Convention) => [{
     label: t('admin.links.delete'),
     title: t('admin.conventions.delete', { name: convention.name }),
     icon: Trash2,
-    destructive: true,
+    destructive: true as const,
     disabled: props.selection.locked.value,
     message: t('admin.conventions.deleteMessage', { name: convention.name }),
-    run: () => emit('remove', convention),
+    run: () => { emit('remove', convention); },
 }];
 </script>
 

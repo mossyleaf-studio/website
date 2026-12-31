@@ -1,6 +1,6 @@
-<script setup>
+<script setup lang="ts">
 import { CircleAlert } from '@lucide/vue';
-import { computed } from 'vue';
+import { computed, type Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../ui/BaseButton.vue';
 import BaseCard from '../../ui/BaseCard.vue';
@@ -13,14 +13,15 @@ import { LIMITS } from '../../../domain/limits.ts';
 import { useLoad } from '../../../application/useLoad.ts';
 import { usePreview } from '../../../application/usePublication.ts';
 import { useTexts } from '../../../application/useTexts.ts';
+import type { TextSectionData } from '../textSection.ts';
 
 const { t } = useI18n();
 const { texts, load } = useTexts();
 const { shop, about, note } = usePreview();
-const previewOf = (href, label) => (href.value ? { href: href.value, label: t(label) } : null);
+const previewOf = (href: Ref<string | null | undefined>, label: string) => (href.value ? { href: href.value, label: t(label) } : null);
 const { failed, loading, fetch } = useLoad(load);
 
-const sections = computed(() => [
+const sections = computed((): TextSectionData[] => [
     {
         section: 'identity',
         title: t('admin.texts.identity.title'),

@@ -5,7 +5,7 @@ const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toL
 type Tab = 'toShip' | 'shipped' | 'other';
 
 const TAB_OF: Partial<Record<string, Tab>> = { paid: 'toShip', shipped: 'shipped' };
-const TONE_OF: Partial<Record<string, string>> = { paid: 'warning', shipped: 'success', failed: 'danger', cancelled: 'danger' };
+const TONE_OF: Partial<Record<string, 'warning' | 'success' | 'danger'>> = { paid: 'warning', shipped: 'success', failed: 'danger', cancelled: 'danger' };
 const UNPAID = ['pending', 'failed', 'expired'];
 
 export const TABS: Tab[] = ['toShip', 'shipped', 'other'];

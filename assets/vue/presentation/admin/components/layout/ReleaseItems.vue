@@ -1,10 +1,9 @@
-<script setup>
+<script setup lang="ts">
 import { useI18n } from 'vue-i18n';
+import type { Release } from '../../../../domain/contentTypes.ts';
 import { pullRequestUrl } from '../../../../domain/changelog.ts';
 
-defineProps({
-    items: { type: Array, required: true },
-});
+defineProps<{ items: Release['sections'][number]['items'] }>();
 
 const { t } = useI18n();
 </script>

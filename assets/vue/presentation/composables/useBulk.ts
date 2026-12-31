@@ -6,15 +6,15 @@ import { bulkMessage } from '../../i18n/bulkMessage.ts';
 import { bulkProgress } from './useSelection.ts';
 import type { Ref } from 'vue';
 
-type Action<T> = { done: string; skip?: (item: T) => string | null; perform: (item: T) => unknown };
+export type BulkAction<T> = { done: string; skip?: (item: T) => string | null; perform: (item: T) => unknown };
 
 export function useBulk<T extends { id: string }>(selection: { items: Ref<T[]>; ids: Ref<string[]> }) {
     const { t } = useI18n();
     const toast = useToast();
 
-    const targets = (action: Action<T>) => planBulk(selection.items.value, action.skip).targets.length;
+    const targets = (action: BulkAction<T>) => planBulk(selection.items.value, action.skip).targets.length;
 
-    async function run(action: Action<T>) {
+    async function run(action: BulkAction<T>) {
         if (bulkProgress.value) return;
         const items = selection.items.value;
         bulkProgress.value = { done: 0, total: targets(action) };

@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { CircleAlert, SearchX, ShoppingBag, FlaskConical } from '@lucide/vue';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -21,12 +21,14 @@ import { deleteSkip, ordersOfTab, searchOrders, shipSkip, TABS, tabCounts } from
 import { useLoad } from '../../../application/useLoad.ts';
 import { useOrders } from '../../../application/useOrders.ts';
 import { useSelection } from '../../composables/useSelection.ts';
+import type { Order } from '../../../domain/salesTypes.ts';
+import type { BulkAction } from '../bulkAction.ts';
 
 const { t } = useI18n();
 const { orders, load, ship, remove } = useOrders();
 const { loaded, failed, loading, fetch: reload } = useLoad(load);
 
-const tab = ref('toShip');
+const tab = ref<(typeof TABS)[number]>('toShip');
 const query = ref('');
 
 const matches = computed(() => searchOrders(orders.value, query.value));
@@ -41,7 +43,7 @@ watch([tab, query], () => pager.goTo(1));
 
 const selection = useSelection(pageRows);
 
-const root = useTemplateRef('root');
+const root = useTemplateRef<HTMLElement>('root');
 const shown = useRowMotion({
     rows: () => pageRows.value,
     view: () => [tab.value, query.value, pager.page.value, pager.pageSize.value].join('\n'),
@@ -49,7 +51,7 @@ const shown = useRowMotion({
     root: () => root.value,
 });
 
-const actions = [
+const actions: BulkAction<Order>[] = [
     {
         key: 'ship',
         label: (count) => t('admin.orders.bulk.ship', { count }, count),

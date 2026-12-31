@@ -12,7 +12,7 @@ import IconButton from './IconButton.vue';
 type Tool = { key: string; icon: Component; active?: boolean; disabled?: boolean; run: () => unknown };
 
 const props = withDefaults(defineProps<{
-    label: string; name: string; lang?: string | null; rows?: number; invalid?: boolean; required?: boolean; describedBy?: string | null;
+    label: string; name: string; lang?: string | null; rows?: number | undefined; invalid?: boolean; required?: boolean; describedBy?: string | null;
 }>(), { lang: null, rows: 6, invalid: false, required: false, describedBy: null });
 
 const model = defineModel<string>({ required: true });

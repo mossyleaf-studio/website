@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { describeError } from '../../../../application/describeError.ts';
 import { ArrowDown, ArrowUp, Tags } from '@lucide/vue';
 import { nextTick, reactive, ref, watch } from 'vue';
@@ -15,18 +15,19 @@ import { useToast } from '../../../../application/useToast.ts';
 import { LIMITS } from '../../../../domain/limits.ts';
 import { bulkProgress } from '../../../composables/useSelection.ts';
 import { useCategories } from '../../../../application/useCategories.ts';
+import type { Category } from '../../../../domain/catalogueTypes.ts';
 
-const open = defineModel('open', { type: Boolean, required: true });
+const open = defineModel<boolean>('open', { required: true });
 
 const { t } = useI18n();
 const toast = useToast();
 const { categories, label, reorder } = useCategories();
 
-const labels = reactive({});
-const errors = ref({});
+const labels = reactive<Partial<Record<string, Record<'en' | 'fr', string>>>>({});
+const errors = ref<Partial<Record<string, Partial<Record<'label' | 'labelFr', string>>>>>({});
 const saving = ref(false);
 const moving = ref(false);
-const form = ref(null);
+const form = ref<HTMLFormElement | null>(null);
 
 watch(open, (isOpen) => {
     if (!isOpen) return;
@@ -38,20 +39,22 @@ watch(categories, (list) => {
     list.forEach((category) => { labels[category.id] ??= { en: category.label, fr: category.labelFr }; });
 }, { immediate: true });
 
-const changed = (category) => labels[category.id].en !== category.label || labels[category.id].fr !== category.labelFr;
+const labelOf = (category: Category) => labels[category.id] ?? { en: category.label, fr: category.labelFr };
+const changed = (category: Category) => labelOf(category).en !== category.label || labelOf(category).fr !== category.labelFr;
 const { dirty } = useFormDirty(() => open.value && categories.value.some(changed));
 
-async function move(index, offset) {
+async function move(index: number, offset: number) {
     const list = [...categories.value];
     const [category] = list.splice(index, 1);
+    if (!category) return;
     list.splice(index + offset, 0, category);
     moving.value = true;
     await toast.attempt(() => reorder(list.map((item) => item.id)));
     moving.value = false;
     await nextTick();
-    const [up, down] = form.value.querySelectorAll(`[data-category="${category.id}"] .category-names__moves button`);
+    const [up, down] = form.value?.querySelectorAll<HTMLElement>(`[data-category="${category.id}"] .category-names__moves button`) ?? [];
     const [pressed, other] = offset < 0 ? [up, down] : [down, up];
-    (pressed.ariaDisabled === 'true' ? other : pressed).focus();
+    (pressed?.ariaDisabled === 'true' ? other : pressed)?.focus();
 }
 
 async function submit() {
@@ -60,7 +63,7 @@ async function submit() {
     let failed = false;
     for (const category of categories.value.filter(changed)) {
         try {
-            const stored = await label(category.id, { label: labels[category.id].en, labelFr: labels[category.id].fr });
+            const stored = await label(category.id, { label: labelOf(category).en, labelFr: labelOf(category).fr });
             labels[category.id] = { en: stored.label, fr: stored.labelFr };
         } catch (error) {
             failed = true;
@@ -82,7 +85,7 @@ async function submit() {
                 <p class="category-names__hint">{{ t('admin.categories.hint') }}</p>
                 <div v-for="(category, index) in categories" :key="category.id" class="category-names__row" :data-category="category.id">
                     <LocalizedField
-                        v-model="labels[category.id]"
+                        :model-value="labelOf(category)"
                         :label="category.name"
                         :hint="t('admin.categories.emptyHint', { name: category.name })"
                         :name="`label-${category.id}`"
@@ -90,6 +93,7 @@ async function submit() {
                         own-default
                         :errors="{ en: errors[category.id]?.label, fr: errors[category.id]?.labelFr }"
                         data-test="category-label"
+                        @update:model-value="(value) => { labels[category.id] = value; }"
                     />
                     <div class="category-names__moves">
                         <IconButton :icon="ArrowUp" :label="t('admin.categories.moveUp', { name: category.name })" :disabled="moving || bulkProgress !== null || index === 0" data-test="category-move-up" @click="move(index, -1)" />

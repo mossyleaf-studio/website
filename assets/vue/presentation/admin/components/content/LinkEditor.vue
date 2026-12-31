@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { describeError } from '../../../../application/describeError.ts';
 import { RadioGroupItem, RadioGroupRoot } from 'reka-ui';
 import { reactive, ref, watch } from 'vue';
@@ -13,12 +13,11 @@ import { useFormDirty } from '../../../../application/useFormDirty.ts';
 import { useToast } from '../../../../application/useToast.ts';
 import { LIMITS } from '../../../../domain/limits.ts';
 import { useLinks } from '../../../../application/useLinks.ts';
+import type { Link } from '../../../../domain/contentTypes.ts';
 
-const props = defineProps({
-    link: { type: Object, default: null },
-});
+const props = withDefaults(defineProps<{ link?: Link | null }>(), { link: null });
 
-const open = defineModel('open', { type: Boolean, required: true });
+const open = defineModel<boolean>('open', { required: true });
 
 const TAPES = ['leaf', 'blossom'];
 
@@ -27,7 +26,7 @@ const toast = useToast();
 const links = useLinks();
 
 const form = reactive({ title: { en: '', fr: '' }, description: { en: '', fr: '' }, url: 'https://', tape: 'leaf' });
-const errors = ref({});
+const errors = ref<Partial<Record<'title' | 'titleFr' | 'description' | 'descriptionFr' | 'url' | 'tape', string>>>({});
 const saving = ref(false);
 const { dirty, settle } = useFormDirty(() => form);
 
@@ -79,7 +78,7 @@ async function submit() {
                 <input v-model="form.url" type="url" name="url" inputmode="url" :maxlength="LIMITS.linkUrl" required />
             </FormField>
             <FormField :label="t('admin.links.fields.tape')" as="div">
-                <RadioGroupRoot v-model="form.tape" class="link-editor__tapes" orientation="horizontal">
+                <RadioGroupRoot :model-value="form.tape" @update:model-value="(value) => { form.tape = String(value); }" class="link-editor__tapes" orientation="horizontal">
                     <RadioGroupItem v-for="tape in TAPES" :key="tape" :value="tape" :class="['link-editor__tape', `link-editor__tape--${tape}`]">
                         <span class="link-editor__swatch" aria-hidden="true" />
                         {{ t(`admin.links.tapes.${tape}`) }}

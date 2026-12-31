@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { ChevronsUpDown, History, LogOut } from '@lucide/vue';
 import {
     DropdownMenuArrow,
@@ -26,18 +26,19 @@ const session = useSignedInUser();
 const router = useRouter();
 let opening = false;
 const open = ref(false);
-const logoutForm = useTemplateRef('logoutForm');
+const logoutForm = useTemplateRef<HTMLFormElement>('logoutForm');
 
-function onLanguage(language) {
-    if (language !== currentLanguage()) chooseLanguage(language);
+function onLanguage(value: unknown) {
+    const language = LANGUAGES.find((known) => known.value === value)?.value;
+    if (language && language !== currentLanguage()) chooseLanguage(language);
 }
 
 function onMenuClosed() {
-    if (opening) router.push({ name: 'changelog' });
+    if (opening) void router.push({ name: 'changelog' });
     opening = false;
 }
 
-const signOut = () => logoutForm.value.requestSubmit();
+const signOut = () => logoutForm.value?.requestSubmit();
 </script>
 
 <template>

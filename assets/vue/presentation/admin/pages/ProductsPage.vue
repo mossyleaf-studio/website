@@ -1,7 +1,6 @@
-<script setup>
+<script setup lang="ts">
 import { Archive, ArrowDown, ArrowUp, CircleAlert, GripVertical, ImageOff, Layers, Package, Pencil, SearchX, Star, Tags, Languages } from '@lucide/vue';
-import { computed, ref, watch } from 'vue';
-import { VueDraggable } from 'vue-draggable-plus';
+import { computed, ref, watch, type Component } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import BaseButton from '../../ui/BaseButton.vue';
@@ -30,19 +29,22 @@ import { useSelection } from '../../composables/useSelection.ts';
 import { useCategories } from '../../../application/useCategories.ts';
 import { useCollections } from '../../../application/useCollections.ts';
 import { useProducts } from '../../../application/useProducts.ts';
+import { SortableList } from '../SortableList.ts';
+import type { Product } from '../../../domain/catalogueTypes.ts';
+import type { BulkAction } from '../bulkAction.ts';
 
-const GAP_ICONS = { noPhoto: ImageOff, frenchMissing: Languages };
+const GAP_ICONS: Partial<Record<string, Component>> = { noPhoto: ImageOff, frenchMissing: Languages };
 const { t } = useI18n();
 const toast = useToast();
 const route = useRoute();
 const router = useRouter();
-const root = ref(null);
+const root = ref<HTMLElement | null>(null);
 const { products, load, show, hide, pick, unpick, reorder } = useProducts();
 const { categories, load: loadCategories } = useCategories();
 const { collections, load: loadCollections } = useCollections();
 const { loaded, failed, loading, fetch: fetchProducts } = useLoad(load);
-loadCategories();
-loadCollections();
+void loadCategories();
+void loadCollections();
 
 const animation = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 160;
 
@@ -62,24 +64,24 @@ const collectionOptions = computed(() => [
     ...collections.value.map((entry) => ({ value: entry.id, label: collectionLabel(entry, currentLanguage()) })),
 ]);
 
-const page = ref(pageFromQuery(route.query.page));
+const page = ref(pageFromQuery(route.query['page']));
 const pageSize = ref(PAGE_SIZES[0]);
-watch(page, (number) => router.replace({ query: { ...route.query, page: number > 1 ? number : undefined } }));
+watch(page, (number) => void router.replace({ query: { ...route.query, page: number > 1 ? number : undefined } }));
 const pager = usePagination(rows, PAGE_SIZES[0], { page, pageSize });
 const pageRows = pager.pageItems;
 const start = computed(() => (page.value - 1) * pageSize.value);
-const edit = (product) => router.push({ name: 'product', params: { id: product.id }, query: pageQuery.value });
+const edit = (product: Product) => router.push({ name: 'product', params: { id: product.id }, query: pageQuery.value });
 const pageQuery = computed(() => (page.value > 1 ? { page: page.value } : {}));
 
 watch([query, category, collection], () => pager.goTo(1));
-onBeforeRouteUpdate((to) => pager.goTo(pageFromQuery(to.query.page)));
+onBeforeRouteUpdate((to) => { pager.goTo(pageFromQuery(to.query['page'])); });
 
-const heading = (product) => product.title || product.displayName;
-const metaOf = (product) => [product.reference, product.category.name, product.collection && collectionLabel(product.collection, currentLanguage())].filter(Boolean).join(' · ');
+const heading = (product: Product) => product.title || product.displayName;
+const metaOf = (product: Product) => [product.reference, product.category.name, product.collection && collectionLabel(product.collection, currentLanguage())].filter(Boolean).join(' · ');
 
-function menuOf(product, index) {
+function menuOf(product: Product, index: number) {
     const at = start.value + index;
-    const stays = (offset) => locked.value || !canShift(at, offset, products.value.length);
+    const stays = (offset: number) => locked.value || !canShift(at, offset, products.value.length);
     return [
         { label: t('admin.products.edit'), icon: Pencil, test: 'product-edit', run: () => edit(product) },
         { label: t('admin.products.moveUp'), icon: ArrowUp, disabled: stays(-1), run: () => move(product.id, -1, '.row-actions__trigger') },
@@ -87,22 +89,19 @@ function menuOf(product, index) {
     ];
 }
 
-function badgesOf(product) {
+function badgesOf(product: Product) {
     return [
-        product.picked && { key: 'picked', test: 'product-picked', icon: Star, tone: 'neutral', text: t('admin.products.picked') },
-        product.retired && { key: 'retired', test: 'product-retired', icon: Archive, tone: 'neutral', text: t('admin.products.retired') },
-        ...completeness(product).map((gap) => ({ key: gap, test: 'product-chip', icon: GAP_ICONS[gap], tone: 'warning', text: t(`admin.products.chips.${gap}`) })),
-    ].filter(Boolean);
+        product.picked && { key: 'picked', test: 'product-picked', icon: Star, tone: 'neutral' as const, text: t('admin.products.picked') },
+        product.retired && { key: 'retired', test: 'product-retired', icon: Archive, tone: 'neutral' as const, text: t('admin.products.retired') },
+        ...completeness(product).map((gap) => ({ key: gap, test: 'product-chip', icon: GAP_ICONS[gap], tone: 'warning' as const, text: t(`admin.products.chips.${gap}`) })),
+    ].filter((badge) => typeof badge === 'object');
 }
 
-function freezeWidths({ item }) {
-    [...item.cells].forEach((cell) => { cell.style.width = `${cell.offsetWidth}px`; });
-}
+const cellsOf = ({ item }: { item: HTMLElement }) => [...item.querySelectorAll<HTMLElement>(':scope > td')];
+const freezeWidths = (event: { item: HTMLElement }) => { cellsOf(event).forEach((cell) => { cell.style.width = `${cell.offsetWidth}px`; }); };
+const freeWidths = (event: { item: HTMLElement }) => { cellsOf(event).forEach((cell) => { cell.style.width = ''; }); };
 
-function freeWidths({ item }) {
-    [...item.cells].forEach((cell) => { cell.style.width = ''; });
-}
-
+const titleOf = (id: string) => products.value.filter((product) => product.id === id).map(heading).join('');
 const selection = useSelection(pageRows);
 const locked = computed(() => filtering.value || selection.locked.value);
 watch([query, category, collection, page, pageSize], () => stillSliding(root.value?.querySelectorAll('tbody tr') ?? []));
@@ -113,23 +112,23 @@ const { move, persist } = useReorder({
     root,
     movers: 'tbody tr',
     locked: () => locked.value,
-    save: (ids, moved) => toast.attempt(() => reorder(ids), moved ? t('admin.products.moved', { title: heading(products.value.find((product) => product.id === moved.id)), position: moved.position }) : null),
+    save: (ids, moved) => toast.attempt(() => reorder(ids), moved ? t('admin.products.moved', { title: titleOf(moved.id), position: moved.position }) : null),
 });
 
-function showSkip(product) {
+function showSkip(product: Product) {
     if (product.retired) return 'retired';
     return product.visible ? 'alreadyShown' : null;
 }
 
-const actions = [
+const actions: BulkAction<Product>[] = [
     { key: 'show', label: (count) => t('admin.products.bulk.show', { count }, count), skip: showSkip, perform: (product) => show(product.id), done: 'admin.products.bulk.shown' },
     { key: 'hide', label: (count) => t('admin.products.bulk.hide', { count }, count), skip: (product) => (product.visible ? null : 'alreadyHidden'), perform: (product) => hide(product.id), done: 'admin.products.bulk.hidden' },
     { key: 'pick', label: (count) => t('admin.products.bulk.pick', { count }, count), skip: pickSkip, perform: (product) => pick(product.id), done: 'admin.products.bulk.picked' },
     { key: 'unpick', label: (count) => t('admin.products.bulk.unpick', { count }, count), skip: unpickSkip, perform: (product) => unpick(product.id), done: 'admin.products.bulk.unpicked' },
 ];
 
-function toggle(product, visible) {
-    toast.attempt(() => (visible ? show(product.id) : hide(product.id)));
+function toggle(product: Product, visible: boolean) {
+    void toast.attempt(() => (visible ? show(product.id) : hide(product.id)));
 }
 </script>
 
@@ -157,7 +156,7 @@ function toggle(product, visible) {
 
                 <EmptyState v-if="!rows.length" :icon="SearchX" :title="t('admin.products.noMatch')" :hint="t('admin.products.noMatchHint')" data-test="products-no-match" />
 
-                <VueDraggable
+                <SortableList
                     v-else
                     :model-value="pageRows"
                     target="tbody"
@@ -201,7 +200,7 @@ function toggle(product, visible) {
                             </td>
                             <td>
                                 <div class="products-page__thumb">
-                                    <img v-if="product.photos.length" :src="product.photos[0].thumbUrl" alt="" :width="product.photos[0].thumbWidth" :height="product.photos[0].thumbHeight" loading="lazy" />
+                                    <img v-if="product.photos[0]" :src="product.photos[0].thumbUrl" alt="" :width="product.photos[0].thumbWidth" :height="product.photos[0].thumbHeight" loading="lazy" />
                                     <ImageOff v-else size="1.25rem" aria-hidden="true" />
                                 </div>
                             </td>
@@ -230,7 +229,7 @@ function toggle(product, visible) {
                             <td><RowActions :name="heading(product)" :items="menuOf(product, index)" /></td>
                         </tr>
                     </DataTable>
-                </VueDraggable>
+                </SortableList>
             </template>
         </BaseCard>
 

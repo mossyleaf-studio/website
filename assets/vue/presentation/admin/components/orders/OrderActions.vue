@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { describeError } from '../../../../application/describeError.ts';
 import { PackageCheck, RefreshCw } from '@lucide/vue';
 import { computed, ref, useId } from 'vue';
@@ -15,10 +15,9 @@ import { useToast } from '../../../../application/useToast.ts';
 import { LIMITS } from '../../../../domain/limits.ts';
 import { actionsFor } from '../../../../domain/orders.ts';
 import { useOrders } from '../../../../application/useOrders.ts';
+import type { Order } from '../../../../domain/salesTypes.ts';
 
-const props = defineProps({
-    order: { type: Object, required: true },
-});
+const props = defineProps<{ order: Order }>();
 
 const { t } = useI18n();
 const toast = useToast();
@@ -29,7 +28,7 @@ const actions = computed(() => actionsFor(props.order));
 const busy = ref(false);
 const shipOpen = ref(false);
 const tracking = ref('');
-const trackingError = ref(null);
+const trackingError = ref<string | null>(null);
 const introId = useId();
 const { dirty } = useFormDirty(() => shipOpen.value && tracking.value !== '');
 
@@ -39,11 +38,11 @@ function openShip() {
     shipOpen.value = true;
 }
 
-function fail(error) {
+function fail(error: unknown) {
     toast.error(error instanceof ApiError && error.status === 503 ? t('admin.order.unreachable') : describeError(error));
 }
 
-async function run(action, done) {
+async function run<T>(action: () => Promise<T>, done: (result: T) => string) {
     busy.value = true;
     try {
         toast.success(done(await action()));
@@ -64,7 +63,7 @@ async function submitShip() {
         shipOpen.value = false;
         toast.success(t('admin.order.ship.done', { reference: props.order.reference }));
     } catch (error) {
-        if (error instanceof ApiError && error.fieldErrors.trackingNumber) trackingError.value = error.fieldErrors.trackingNumber;
+        if (error instanceof ApiError && error.fieldErrors['trackingNumber']) trackingError.value = error.fieldErrors['trackingNumber'];
         else fail(error);
     } finally {
         busy.value = false;
@@ -75,7 +74,7 @@ const cancelOrder = () => run(() => cancel(props.order.id), () => t('admin.order
 const verify = () => run(() => checkPayment(props.order.id), (saved) => t('admin.order.checkPayment.done', { reference: saved.reference, status: t(`admin.orders.status.${saved.status}`) }));
 
 async function deleteOrder() {
-    if (await run(() => remove(props.order.id), () => t('admin.order.delete.done', { reference: props.order.reference }))) router.push({ name: 'orders' });
+    if (await run(() => remove(props.order.id), () => t('admin.order.delete.done', { reference: props.order.reference }))) await router.push({ name: 'orders' });
 }
 </script>
 

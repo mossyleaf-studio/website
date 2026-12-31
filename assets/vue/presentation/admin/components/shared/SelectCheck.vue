@@ -1,17 +1,20 @@
-<script setup>
+<script setup lang="ts">
+import { computed } from 'vue';
 import BaseCheckbox from '../../../ui/BaseCheckbox.vue';
 
-defineProps({
-    label: { type: String, required: true },
-    disabled: { type: Boolean, default: false },
+const props = withDefaults(defineProps<{ label: string; modelValue: boolean | 'indeterminate'; disabled?: boolean }>(), { disabled: false });
+const emit = defineEmits<{ 'update:modelValue': [checked: boolean] }>();
+defineSlots<{ default?: () => unknown }>();
+const checked = computed({
+    get: () => props.modelValue,
+    set: (value) => { emit('update:modelValue', value === true); },
 });
-const checked = defineModel({ type: [Boolean, String], required: true });
 </script>
 
 <template>
     <label :class="['select-check', { 'select-check--off': disabled }]">
         <span class="select-check__box"><BaseCheckbox v-model="checked" :aria-label="label" :disabled="disabled" /></span>
-        <span v-if="$slots.default" class="select-check__text"><slot /></span>
+        <span v-if="$slots['default']" class="select-check__text"><slot /></span>
     </label>
 </template>
 

@@ -1,8 +1,7 @@
-<script setup>
+<script setup lang="ts">
 import { describeError } from '../../../application/describeError.ts';
 import { CircleAlert, Image, ImagePlus } from '@lucide/vue';
 import { computed, ref } from 'vue';
-import { VueDraggable } from 'vue-draggable-plus';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../ui/BaseButton.vue';
 import BaseCard from '../../ui/BaseCard.vue';
@@ -20,22 +19,26 @@ import SelectCheck from '../components/shared/SelectCheck.vue';
 import { useArtworks } from '../../../application/useArtworks.ts';
 import { useReorder } from '../../composables/useReorder.ts';
 import { useSelection } from '../../composables/useSelection.ts';
+import { SortableList } from '../SortableList.ts';
+import type { Artwork } from '../../../domain/contentTypes.ts';
+import type { BulkAction } from '../bulkAction.ts';
 
 const { t } = useI18n();
 const toast = useToast();
 const { artworks, load, upload, reorder, remove } = useArtworks();
 const { loaded, failed, loading, fetch } = useLoad(load);
 const deletion = useDeletion(toast);
-const root = ref(null);
+const root = ref<HTMLElement | null>(null);
 const animation = reducedMotion() ? 0 : 160;
 const CARDS = '[data-test="artwork-card"]';
 
-const input = ref(null);
+const input = ref<HTMLInputElement | null>(null);
 const sending = ref(0);
 
-async function send(event) {
-    const files = [...event.target.files];
-    event.target.value = '';
+async function send({ target }: Event) {
+    if (!(target instanceof HTMLInputElement)) return;
+    const files = [...(target.files ?? [])];
+    target.value = '';
     if (!files.length) return;
 
     sending.value = files.length;
@@ -54,7 +57,7 @@ async function send(event) {
 
 const selection = useSelection(artworks);
 
-const actions = [{
+const actions: BulkAction<Artwork>[] = [{
     key: 'delete',
     tone: 'danger',
     label: (count) => t('admin.images.bulk.delete', { count }, count),
@@ -71,7 +74,7 @@ const { move, persist } = useReorder({
     save: (ids, moved) => toast.attempt(() => reorder(ids), moved ? t('admin.images.moved', { title: nameOf(moved.id), position: moved.position }) : null),
 });
 
-function nameOf(id) {
+function nameOf(id: string) {
     const at = artworks.value.findIndex((artwork) => artwork.id === id);
     return artworks.value[at]?.alt || t('admin.images.position', { position: at + 1 });
 }
@@ -85,8 +88,8 @@ const shown = useRowMotion({
 });
 const cards = computed(() => shown.value.length || sending.value);
 
-function removeArtwork(id) {
-    deletion.run(() => remove(id), t('admin.images.deleted'));
+function removeArtwork(id: string) {
+    void deletion.run(() => remove(id), t('admin.images.deleted'));
 }
 </script>
 
@@ -122,7 +125,7 @@ function removeArtwork(id) {
                 <SelectCheck :model-value="selection.head()" :label="t('admin.images.bulk.all')" :disabled="selection.locked.value" data-test="select-all" @update:model-value="selection.setAll">{{ t('admin.selection.all') }}</SelectCheck>
             </div>
 
-            <VueDraggable
+            <SortableList
                 v-if="cards"
                 v-model="artworks"
                 class="images-page__grid"
@@ -151,7 +154,7 @@ function removeArtwork(id) {
                         <SelectCheck :model-value="selection.has(artwork.id)" :label="artwork.alt ? t('admin.images.bulk.selectNamed', { alt: artwork.alt }) : t('admin.images.bulk.select', { position: index + 1 })" :disabled="selection.locked.value" data-test="select-row" @update:model-value="(checked) => selection.set(artwork.id, checked)" />
                     </template>
                 </ArtworkCard>
-            </VueDraggable>
+            </SortableList>
         </BaseCard>
 
         <BulkBar :selection="selection" :actions="actions" noun="admin.images.bulk.count" />

@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { describeError } from '../../../application/describeError.ts';
 import { CircleAlert } from '@lucide/vue';
 import { reactive, ref, watch } from 'vue';
@@ -18,24 +18,29 @@ import { useToast } from '../../../application/useToast.ts';
 import { LIMITS } from '../../../domain/limits.ts';
 import { useLoad } from '../../../application/useLoad.ts';
 import { useShippingZones } from '../../../application/useShippingZones.ts';
+import type { ShippingZone } from '../../../domain/salesTypes.ts';
 
 const { t } = useI18n();
 const toast = useToast();
 const { shippingZones, load, save } = useShippingZones();
 
-const drafts = reactive({});
-const errors = reactive({});
-const malformed = reactive({});
-const saving = ref(null);
+type Draft = Omit<ShippingZone, 'code' | 'price'> & { price: ShippingZone['price'] | null };
+
+const drafts = reactive<Partial<Record<string, Draft>>>({});
+const errors = reactive<Partial<Record<string, Partial<Record<string, string>>>>>({});
+const malformed = reactive<Partial<Record<string, { price: boolean; freeFrom: boolean }>>>({});
+const saving = ref<string | null>(null);
 
 const { failed, loading, fetch } = useLoad(load);
 
-const edited = ({ code, price, freeFrom, enabled }) => (drafts[code].price ?? 0) !== price || drafts[code].freeFrom !== freeFrom || drafts[code].enabled !== enabled
-    || malformed[code].price || malformed[code].freeFrom;
+const unreadable = (code: string) => Boolean(malformed[code]?.price) || Boolean(malformed[code]?.freeFrom);
+const edited = ({ code, price, freeFrom, enabled }: ShippingZone) => (drafts[code]?.price ?? 0) !== price || drafts[code]?.freeFrom !== freeFrom || drafts[code].enabled !== enabled
+    || unreadable(code);
 
 watch(shippingZones, (zones, previous) => {
     for (const { code, price, freeFrom, enabled } of zones) {
-        if (drafts[code] && edited(previous.find((zone) => zone.code === code))) continue;
+        const before = previous?.find((zone) => zone.code === code);
+        if (drafts[code] && before && edited(before)) continue;
         errors[code] ??= {};
         malformed[code] ??= { price: false, freeFrom: false };
         drafts[code] = { price, freeFrom, enabled };
@@ -46,15 +51,16 @@ const { ticked, tick, untick } = useSavedTick();
 
 useFormDirty(() => shippingZones.value.some((zone) => Boolean(drafts[zone.code]) && edited(zone)));
 
-async function submit(code) {
-    if (malformed[code].price || malformed[code].freeFrom) {
+async function submit(code: string) {
+    const draft = drafts[code];
+    if (!draft || unreadable(code)) {
         return;
     }
     saving.value = code;
     errors[code] = {};
     untick();
     try {
-        await save(code, { ...drafts[code], price: drafts[code].price ?? 0 });
+        await save(code, { ...draft, price: draft.price ?? 0 });
         tick(code);
         toast.success(t('admin.saved'));
     } catch (error) {
@@ -68,7 +74,12 @@ async function submit(code) {
     }
 }
 
-const amountError = (code, field) => (malformed[code][field] ? t('admin.shipping.invalidAmount') : errors[code][field]);
+const amountError = (code: string, field: 'price' | 'freeFrom') => (malformed[code]?.[field] ? t('admin.shipping.invalidAmount') : errors[code]?.[field]);
+const isMalformed = (code: string, field: 'price' | 'freeFrom') => malformed[code]?.[field] ?? false;
+function mark(code: string, field: 'price' | 'freeFrom', value: boolean) {
+    const marks = malformed[code];
+    if (marks) marks[field] = value;
+}
 </script>
 
 <template>
@@ -84,21 +95,21 @@ const amountError = (code, field) => (malformed[code][field] ? t('admin.shipping
 
         <ul v-else class="shipping-page__zones">
             <li v-for="zone in shippingZones" :key="zone.code">
-                <form v-if="drafts[zone.code]" :data-test="`zone-${zone.code}`" @submit.prevent="submit(zone.code)">
+                <form v-for="(draft, at) in [drafts[zone.code]].filter((candidate) => candidate !== undefined)" :key="at" :data-test="`zone-${zone.code}`" @submit.prevent="submit(zone.code)">
                     <BaseCard>
                         <FormSection :title="t(`admin.shipping.zones.${zone.code}`)" :description="t(`admin.shipping.covers.${zone.code}`)" :level="2">
                             <template #aside>
                                 <div class="shipping-zone__switch">
-                                    <p class="shipping-zone__state" aria-hidden="true">{{ drafts[zone.code].enabled ? t('admin.shipping.on') : t('admin.shipping.off') }}</p>
-                                    <BaseSwitch v-model="drafts[zone.code].enabled" :label="t('admin.shipping.enabled', { zone: t(`admin.shipping.zones.${zone.code}`) })" :data-test="`zone-${zone.code}-enabled`" />
+                                    <p class="shipping-zone__state" aria-hidden="true">{{ draft.enabled ? t('admin.shipping.on') : t('admin.shipping.off') }}</p>
+                                    <BaseSwitch v-model="draft.enabled" :label="t('admin.shipping.enabled', { zone: t(`admin.shipping.zones.${zone.code}`) })" :data-test="`zone-${zone.code}-enabled`" />
                                 </div>
                             </template>
                             <div class="shipping-zone__fields">
                                 <FormField :label="t('admin.shipping.price')" :error="amountError(zone.code, 'price')">
-                                    <BaseMoneyField v-model="drafts[zone.code].price" v-model:invalid="malformed[zone.code].price" :max="LIMITS.shippingAmount" name="price" :data-test="`zone-${zone.code}-price`" />
+                                    <BaseMoneyField v-model="draft.price" :invalid="isMalformed(zone.code, 'price')" @update:invalid="(value) => mark(zone.code, 'price', value)" :max="LIMITS.shippingAmount" name="price" :data-test="`zone-${zone.code}-price`" />
                                 </FormField>
                                 <FormField v-slot="{ describedBy }" :label="t('admin.shipping.freeFrom')" :hint="t('admin.shipping.freeFromHint')" :error="amountError(zone.code, 'freeFrom')">
-                                    <BaseMoneyField v-model="drafts[zone.code].freeFrom" v-model:invalid="malformed[zone.code].freeFrom" :max="LIMITS.shippingAmount" :aria-describedby="describedBy" name="freeFrom" :data-test="`zone-${zone.code}-free-from`" />
+                                    <BaseMoneyField v-model="draft.freeFrom" :invalid="isMalformed(zone.code, 'freeFrom')" @update:invalid="(value) => mark(zone.code, 'freeFrom', value)" :max="LIMITS.shippingAmount" :aria-describedby="describedBy" name="freeFrom" :data-test="`zone-${zone.code}-free-from`" />
                                 </FormField>
                             </div>
                             <div class="actions-row">

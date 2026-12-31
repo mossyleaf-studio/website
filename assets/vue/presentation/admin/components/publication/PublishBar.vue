@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { CircleCheck, Ellipsis, Eye, Send, TriangleAlert } from '@lucide/vue';
 import {
     DropdownMenuContent,
@@ -25,36 +25,36 @@ const toast = useToast();
 const { publication, load, publish } = usePublication();
 const { readiness, load: loadReadiness, refresh } = useReadiness();
 const confirming = ref(false);
-const asked = ref(null);
+const asked = ref<{ page: 'note' | 'full'; title: string; message: string; confirmLabel: string } | null>(null);
 const publishing = ref(false);
 const readinessFailed = ref(false);
 const details = ref(false);
 const toList = ref(false);
-const list = useTemplateRef('list');
-const menuButton = useTemplateRef('menuButton');
-let fromMenu = null;
+const list = useTemplateRef<{ reveal: () => void }>('list');
+const menuButton = useTemplateRef<HTMLButtonElement>('menuButton');
+let fromMenu: (() => void) | null = null;
 
 const wide = useMediaQuery('(min-width: 90rem)');
 const compact = useMediaQuery('(max-width: 63.9375rem)');
 
-const refreshReadiness = (read = loadReadiness) => read().then(() => { readinessFailed.value = false; }, () => { readinessFailed.value = true; });
+const refreshReadiness = (read: () => Promise<unknown> = loadReadiness) => read().then(() => { readinessFailed.value = false; }, () => { readinessFailed.value = true; });
 
 const { failed, loading, fetch: loadPublication } = useLoad(load);
 
 function loadAll() {
-    loadPublication();
-    refreshReadiness();
+    void loadPublication();
+    void refreshReadiness();
 }
 
-refreshReadiness();
+void refreshReadiness();
 
-const noteEffect = computed(() => noteMessage(publication.value));
+const noteEffect = computed(() => (publication.value ? noteMessage(publication.value) : null));
 const blockerCount = computed(() => blockingCount(readiness.value));
 const shownList = computed(() => listShown(publication.value, readiness.value, readinessFailed.value));
-const publishable = computed(() => canPublish(publication.value, readiness.value));
+const publishable = computed(() => publication.value !== null && canPublish(publication.value, readiness.value));
 const preview = computed(() => shopHref(publication.value, currentLanguage()));
-const pending = computed(() => !publication.value.open || publication.value.pendingChanges);
-const line = computed(() => t(`admin.publish.line.${lineOf(publication.value, blockerCount.value)}`, { count: blockerCount.value }, blockerCount.value));
+const pending = computed(() => publication.value !== null && (!publication.value.open || publication.value.pendingChanges));
+const line = computed(() => (publication.value ? t(`admin.publish.line.${lineOf(publication.value, blockerCount.value)}`, { count: blockerCount.value }, blockerCount.value) : ''));
 
 function showDetails(atList = false) {
     toList.value = atList;
@@ -67,15 +67,16 @@ function revealList() {
     else showDetails(true);
 }
 
-function afterMenu(event) {
+function afterMenu(event: Event) {
     if (!fromMenu) return;
     event.preventDefault();
-    menuButton.value.focus();
+    menuButton.value?.focus();
     fromMenu();
     fromMenu = null;
 }
 
-function ask(page) {
+function ask(page: 'note' | 'full') {
+    if (!publication.value) return;
     const open = publication.value.open;
     const key = page === 'note' ? (open ? 'confirmNote' : 'confirmNoteRefresh') : (open ? 'confirmUpdate' : 'confirmFull');
     asked.value = { page, title: t(`admin.publish.${key}Title`), message: t(`admin.publish.${key}`), confirmLabel: t(page === 'note' ? 'admin.publish.showNote' : 'admin.publish.publish') };
@@ -83,8 +84,9 @@ function ask(page) {
 }
 
 async function confirm() {
+    if (!asked.value) return;
     const { page } = asked.value;
-    const done = page === 'note' ? 'noteDone' : publication.value.open ? 'updateDone' : 'fullDone';
+    const done = page === 'note' ? 'noteDone' : publication.value?.open ? 'updateDone' : 'fullDone';
     publishing.value = true;
     let published;
     try {
@@ -144,7 +146,7 @@ function askToPublish() {
         </div>
 
         <Teleport v-if="shownList && wide" to="#opening-column" defer>
-            <OpeningList ref="list" class="publish__list" :readiness="readiness" :failed="readinessFailed" :shop-open="publication.open" />
+            <OpeningList ref="list" class="publish__list" :readiness="readiness" :failed="readinessFailed" :shop-open="publication?.open === true" />
         </Teleport>
 
         <PublishDetails v-if="publication" v-model:open="details" :publication="publication" :readiness="readiness" :failed="readinessFailed" :listed="shownList && !wide" :to-list="toList" />

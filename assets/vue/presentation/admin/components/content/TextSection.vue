@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { describeError } from '../../../../application/describeError.ts';
 import { computed, defineAsyncComponent, nextTick, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -13,14 +13,10 @@ import { useSavedTick } from '../../../composables/useSavedTick.ts';
 import { useFormDirty } from '../../../../application/useFormDirty.ts';
 import { useToast } from '../../../../application/useToast.ts';
 import { useTexts } from '../../../../application/useTexts.ts';
+import type { Texts } from '../../../../domain/contentTypes.ts';
+import type { TextField, TextSectionData } from '../../textSection.ts';
 
-const props = defineProps({
-    title: { type: String, required: true },
-    section: { type: String, required: true },
-    fields: { type: Array, required: true },
-    values: { type: Object, required: true },
-    preview: { type: Object, default: null },
-});
+const props = withDefaults(defineProps<TextSectionData & { values: Texts }>(), { preview: null });
 
 const RichTextField = defineAsyncComponent(() => import('../../../ui/RichTextField.vue'));
 
@@ -28,14 +24,29 @@ const { t } = useI18n();
 const toast = useToast();
 const { save } = useTexts();
 
-const form = reactive({});
-const errors = ref({});
+type Pair = Record<'en' | 'fr', string>;
+
+const form = reactive<Partial<Record<string, string | Pair>>>({});
+const errors = ref<Partial<Record<string, string>>>({});
 const saving = ref(false);
 const { ticked, tick, untick } = useSavedTick();
 
-function stored(field) {
-    const english = props.values[field.source] ?? '';
-    return field.localized ? { en: english, fr: props.values[`${field.source}Fr`] ?? '' } : english;
+function stored(field: TextField) {
+    return field.localized ? { en: props.values[field.source], fr: props.values[`${field.source}Fr`] } : props.values[field.source];
+}
+
+function textOf(name: string) {
+    const value = form[name];
+    return typeof value === 'string' ? value : '';
+}
+
+function textModel(name: string) {
+    return reactive({ value: computed({ get: () => textOf(name), set: (value: string) => { form[name] = value; } }) });
+}
+
+function pairOf(name: string) {
+    const value = form[name];
+    return typeof value === 'object' ? value : { en: '', fr: '' };
 }
 
 function storedForm() {
@@ -57,8 +68,8 @@ useFormDirty(() => changed.value);
 
 function payload() {
     return Object.fromEntries(props.fields.flatMap((field) => (field.localized
-        ? [[field.name, form[field.name].en], [`${field.name}Fr`, form[field.name].fr]]
-        : [[field.name, form[field.name]]])));
+        ? [[field.name, pairOf(field.name).en], [`${field.name}Fr`, pairOf(field.name).fr]]
+        : [[field.name, textOf(field.name)]])));
 }
 
 async function submit() {
@@ -94,7 +105,7 @@ async function submit() {
                 <template v-for="field in fields" :key="field.name">
                     <LocalizedField
                         v-if="field.localized"
-                        v-model="form[field.name]"
+                        :model-value="pairOf(field.name)"
                         :label="field.label"
                         :name="field.name"
                         :max="field.max"
@@ -104,6 +115,7 @@ async function submit() {
                         :required="!field.optional"
                         :own-default="field.ownDefault"
                         :errors="{ en: errors[field.name], fr: errors[`${field.name}Fr`] }"
+                        @update:model-value="(value) => { form[field.name] = value; }"
                     />
                     <FormField
                         v-else-if="field.markdown"
@@ -112,19 +124,21 @@ async function submit() {
                         class="text-section__single"
                         :label="field.label"
                         :error="errors[field.name]"
-                        :hint="[field.hint, t('admin.count', { count: form[field.name].length, max: field.max }), form[field.name].length > field.max ? t('admin.richText.tooLong') : null].filter(Boolean).join(' · ')"
+                        :hint="[field.hint, t('admin.count', { count: textOf(field.name).length, max: field.max }), textOf(field.name).length > field.max ? t('admin.richText.tooLong') : null].filter(Boolean).join(' · ')"
                     >
-                        <RichTextField v-model="form[field.name]" :label="field.label" :name="field.name" :rows="field.rows" :invalid="Boolean(errors[field.name])" :described-by="describedBy" />
+                        <RichTextField :model-value="textOf(field.name)" @update:model-value="(value) => { form[field.name] = value; }" :label="field.label" :name="field.name" :rows="field.rows" :invalid="Boolean(errors[field.name])" :described-by="describedBy" />
                     </FormField>
                     <FormField
                         v-else
                         class="text-section__single"
                         :label="field.label"
                         :error="errors[field.name]"
-                        :hint="[field.hint, t('admin.count', { count: (form[field.name] ?? '').length, max: field.max })].filter(Boolean).join(' · ')"
+                        :hint="[field.hint, t('admin.count', { count: textOf(field.name).length, max: field.max })].filter(Boolean).join(' · ')"
                     >
-                        <textarea v-if="field.rows" v-model="form[field.name]" :rows="field.rows" :maxlength="field.max" :name="field.name" />
-                        <input v-else v-model="form[field.name]" type="text" :maxlength="field.max" :name="field.name" />
+                        <template v-for="(text, at) in [textModel(field.name)]" :key="at">
+                            <textarea v-if="field.rows" v-model="text.value" :rows="field.rows" :maxlength="field.max" :name="field.name" />
+                            <input v-else v-model="text.value" type="text" :maxlength="field.max" :name="field.name" />
+                        </template>
                     </FormField>
                 </template>
                 <div class="text-section__actions">

@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { describeError } from '../../../../application/describeError.ts';
 import { ArrowDown, ArrowUp, Layers } from '@lucide/vue';
 import { nextTick, reactive, ref, watch } from 'vue';
@@ -16,21 +16,22 @@ import { useToast } from '../../../../application/useToast.ts';
 import { LIMITS } from '../../../../domain/limits.ts';
 import { bulkProgress } from '../../../composables/useSelection.ts';
 import { useCollections } from '../../../../application/useCollections.ts';
+import type { Collection } from '../../../../domain/catalogueTypes.ts';
 
-const open = defineModel('open', { type: Boolean, required: true });
+const open = defineModel<boolean>('open', { required: true });
 
 const { t } = useI18n();
 const toast = useToast();
 const { collections, label, show, hide, reorder } = useCollections();
 
-const labels = reactive({});
-const errors = ref({});
+const labels = reactive<Partial<Record<string, Record<'en' | 'fr', string>>>>({});
+const errors = ref<Partial<Record<string, Partial<Record<'label' | 'labelFr', string>>>>>({});
 const saving = ref(false);
 const moving = ref(false);
 const toggling = ref(0);
-const form = ref(null);
+const form = ref<HTMLFormElement | null>(null);
 
-async function toggle(collection, shown) {
+async function toggle(collection: Collection, shown: boolean) {
     toggling.value += 1;
     await toast.attempt(() => (shown ? show(collection.id) : hide(collection.id)));
     toggling.value -= 1;
@@ -46,20 +47,22 @@ watch(collections, (list) => {
     list.forEach((collection) => { labels[collection.id] ??= { en: collection.label, fr: collection.labelFr }; });
 }, { immediate: true });
 
-const changed = (collection) => labels[collection.id].en !== collection.label || labels[collection.id].fr !== collection.labelFr;
+const labelOf = (collection: Collection) => labels[collection.id] ?? { en: collection.label, fr: collection.labelFr };
+const changed = (collection: Collection) => labelOf(collection).en !== collection.label || labelOf(collection).fr !== collection.labelFr;
 const { dirty } = useFormDirty(() => open.value && collections.value.some(changed));
 
-async function move(index, offset) {
+async function move(index: number, offset: number) {
     const list = [...collections.value];
     const [collection] = list.splice(index, 1);
+    if (!collection) return;
     list.splice(index + offset, 0, collection);
     moving.value = true;
     await toast.attempt(() => reorder(list.map((item) => item.id)));
     moving.value = false;
     await nextTick();
-    const [up, down] = form.value.querySelectorAll(`[data-collection="${collection.id}"] .collection-names__moves button`);
+    const [up, down] = form.value?.querySelectorAll<HTMLElement>(`[data-collection="${collection.id}"] .collection-names__moves button`) ?? [];
     const [pressed, other] = offset < 0 ? [up, down] : [down, up];
-    (pressed.ariaDisabled === 'true' ? other : pressed).focus();
+    (pressed?.ariaDisabled === 'true' ? other : pressed)?.focus();
 }
 
 async function submit() {
@@ -68,7 +71,7 @@ async function submit() {
     let failed = false;
     for (const collection of collections.value.filter(changed)) {
         try {
-            const stored = await label(collection.id, { label: labels[collection.id].en, labelFr: labels[collection.id].fr });
+            const stored = await label(collection.id, { label: labelOf(collection).en, labelFr: labelOf(collection).fr });
             labels[collection.id] = { en: stored.label, fr: stored.labelFr };
         } catch (error) {
             failed = true;
@@ -90,7 +93,7 @@ async function submit() {
                 <p class="collection-names__hint">{{ t('admin.collections.hint') }}</p>
                 <div v-for="(collection, index) in collections" :key="collection.id" class="collection-names__row" :data-collection="collection.id" data-test="collection-row">
                     <LocalizedField
-                        v-model="labels[collection.id]"
+                        :model-value="labelOf(collection)"
                         :label="collection.name"
                         :hint="t('admin.collections.emptyHint', { name: collection.name })"
                         :name="`label-${collection.id}`"
@@ -98,6 +101,7 @@ async function submit() {
                         own-default
                         :errors="{ en: errors[collection.id]?.label, fr: errors[collection.id]?.labelFr }"
                         data-test="collection-label"
+                        @update:model-value="(value) => { labels[collection.id] = value; }"
                     />
                     <div class="collection-names__side">
                         <BaseSwitch :model-value="collection.shown" :label="t('admin.collections.show', { name: collection.name })" :disabled="moving || bulkProgress !== null" data-test="collection-shown" @update:model-value="(shown) => toggle(collection, shown)" />

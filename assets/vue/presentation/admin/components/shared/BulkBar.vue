@@ -1,28 +1,31 @@
-<script setup>
-import { computed, nextTick, useTemplateRef } from 'vue';
+<script setup lang="ts" generic="Item extends { id: string }">
+import { computed, nextTick, useTemplateRef, type Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../../ui/BaseButton.vue';
 import ConfirmButton from '../../../ui/ConfirmButton.vue';
 import SelectionBar from '../../../ui/SelectionBar.vue';
 import { useBulk } from '../../../composables/useBulk.ts';
+import type { useSelection } from '../../../composables/useSelection.ts';
+import type { BulkAction } from '../../bulkAction.ts';
 
-const props = defineProps({
-    selection: { type: Object, required: true },
-    actions: { type: Array, required: true },
-    noun: { type: String, required: true },
-});
+const props = defineProps<{
+    selection: Omit<ReturnType<typeof useSelection<Item>>, 'items'> & { items: Ref<Item[]> };
+    actions: BulkAction<Item>[];
+    noun: string;
+}>();
 
 const { t } = useI18n();
-const bulk = useBulk(props.selection);
-const bar = useTemplateRef('bar');
+const bulk = useBulk<Item>(props.selection);
+const bar = useTemplateRef<{ root: HTMLElement | null }>('bar');
 
 const AVAILABLE = 'button:not([aria-disabled="true"], :disabled)';
 
-function focusList(leaving) {
+function focusList(leaving: HTMLElement) {
     const page = leaving.parentElement;
+    if (!page) return;
     const top = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-    const usable = (selector) => [...page.querySelectorAll(selector)].filter((control) => !leaving.contains(control) && !control.closest('[inert]'));
-    const inView = (control) => {
+    const usable = (selector: string) => [...page.querySelectorAll<HTMLElement>(selector)].filter((control) => !leaving.contains(control) && !control.closest('[inert]'));
+    const inView = (control: HTMLElement) => {
         const box = control.getBoundingClientRect();
         return box.top >= top && box.bottom <= window.innerHeight;
     };
@@ -30,7 +33,8 @@ function focusList(leaving) {
     (boxes.find(inView) ?? boxes[0] ?? usable(AVAILABLE)[0])?.focus({ preventScroll: true });
 }
 
-async function leave(leaving) {
+async function leave(leaving: Element) {
+    if (!(leaving instanceof HTMLElement)) return;
     if (leaving.contains(document.activeElement)) {
         await nextTick();
         focusList(leaving);
@@ -38,12 +42,12 @@ async function leave(leaving) {
     leaving.inert = true;
 }
 
-async function run(action) {
+async function run(action: BulkAction<Item>) {
     const root = bar.value?.root;
     await bulk.run(action);
     await nextTick();
     const active = document.activeElement;
-    if (props.selection.count.value > 0 && (active === document.body || root?.contains(active))) root?.querySelector(AVAILABLE)?.focus();
+    if (props.selection.count.value > 0 && (active === document.body || root?.contains(active))) root?.querySelector<HTMLElement>(AVAILABLE)?.focus();
 }
 
 const count = computed(() => props.selection.count.value);
