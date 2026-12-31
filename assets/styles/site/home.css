@@ -37,6 +37,10 @@ html[data-layout="shop"] .shop-prerender__sheet[data-about]::before {
     background: repeating-linear-gradient(-45deg, var(--color-tape-leaf) 0 0.4rem, color-mix(in oklch, var(--color-tape-leaf) 55%, white) 0.4rem 0.8rem);
 }
 
+html[data-layout="shop"] .shop-prerender__sheet[data-about] > p {
+    display: grid;
+}
+
 html[data-layout="shop"] .shop-prerender__sheet[data-about] > div {
     display: grid;
     gap: var(--space-2);

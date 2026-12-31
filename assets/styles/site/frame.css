@@ -132,7 +132,7 @@ html[data-layout="shop"] .shop-prerender__cart-icon {
 
 html[data-layout="shop"] .shop-prerender__home {
     max-width: 100%;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     text-align: center;
     grid-area: home;
     justify-self: center;
@@ -181,8 +181,11 @@ html[data-layout="shop"] .shop-prerender__menu summary {
     font-weight: 500;
     list-style: none;
     border: 0;
-    border-radius: var(--radius-pill);
     cursor: pointer;
+}
+
+html[data-layout="shop"] .shop-prerender__menu[open] summary {
+    box-shadow: inset 0 0.25rem 0 var(--color-ink);
 }
 
 html[data-layout="shop"] .shop-prerender__menu summary::-webkit-details-marker {
@@ -218,13 +221,13 @@ html[data-layout="shop"] .shop-prerender__chevron {
 
 html[data-layout="shop"] .shop-prerender__panel {
     display: grid;
-    width: min(100%, 18rem);
+    width: 100%;
     margin: var(--space-1) 0 var(--space-2);
-    padding: var(--space-2) 0;
+    padding: var(--space-2);
     color: var(--color-ink);
     background: var(--color-paper);
-    border-radius: var(--radius-sm);
-    box-shadow: var(--shadow-sheet);
+    border: 0.0625rem solid var(--color-edge);
+    border-radius: var(--radius);
 }
 
 html[data-layout="shop"] .shop-prerender__children {
@@ -235,7 +238,7 @@ html[data-layout="shop"] .shop-prerender__navigation .shop-prerender__children a
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    padding: 0 var(--space-5);
+    padding: 0 var(--space-3);
     line-height: 1.3;
     color: var(--color-ink);
 }
@@ -266,10 +269,6 @@ html[data-layout="shop"] .shop-prerender__children a:focus-visible {
 @media (forced-colors: active) {
     html[data-layout="shop"] .shop-prerender__navigation a[aria-current] {
         text-decoration: underline;
-    }
-
-    html[data-layout="shop"] .shop-prerender__panel {
-        border: 0.0625rem solid CanvasText;
     }
 }
 
@@ -327,13 +326,11 @@ html[data-layout="shop"] .shop-prerender__languages li + li a {
     }
 }
 
-@media (max-width: 39.99rem) {
-    html[data-layout="shop"] .shop-prerender__bar--wordmark {
-        grid-template-columns: minmax(0, 1fr) auto;
-        grid-template-areas:
-            'languages cart'
-            'home home';
-    }
+html[data-layout="shop"] .shop-prerender__bar--wordmark {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        'languages cart'
+        'home home';
 }
 
 @media (max-width: 55.99rem) {
@@ -343,10 +340,6 @@ html[data-layout="shop"] .shop-prerender__languages li + li a {
 }
 
 @media (min-width: 40rem) {
-    html[data-layout="shop"] .shop-prerender__bar--wordmark {
-        grid-template-columns: minmax(11rem, 1fr) minmax(0, auto) minmax(11rem, 1fr);
-    }
-
     html[data-layout="shop"] .shop-prerender__home img {
         max-width: 6rem;
         max-height: 6rem;
@@ -356,6 +349,15 @@ html[data-layout="shop"] .shop-prerender__languages li + li a {
 @media (min-width: 56rem) {
     html[data-layout="shop"] .shop-prerender__header {
         padding-top: var(--space-5);
+    }
+
+    html[data-layout="shop"] .shop-prerender__bar--wordmark {
+        grid-template-columns: minmax(min-content, 1fr) minmax(min-content, auto) minmax(min-content, 1fr);
+        grid-template-areas: 'languages home cart';
+    }
+
+    html[data-layout="shop"] .shop-prerender__bar--wordmark .shop-prerender__home {
+        max-width: calc(100vw - 2 * var(--page-gutter) - 16rem);
     }
 
     html[data-layout="shop"] .shop-prerender__menu {
@@ -379,9 +381,10 @@ html[data-layout="shop"] .shop-prerender__languages li + li a {
         left: 0;
         z-index: 1;
         width: max-content;
-        min-width: 13rem;
+        min-width: 14rem;
         max-width: min(22rem, 100vw - 2 * var(--page-gutter));
         margin: 0;
+        box-shadow: var(--shadow-sheet);
     }
 
     html[data-layout="shop"] .shop-prerender__dropdown:not(:hover, :focus-within) > .shop-prerender__panel {
@@ -389,6 +392,7 @@ html[data-layout="shop"] .shop-prerender__languages li + li a {
         min-width: 0;
         height: 1px;
         padding: 0;
+        border: 0;
         overflow: hidden;
         clip-path: inset(50%);
         box-shadow: none;
@@ -406,7 +410,7 @@ html[data-layout="shop"] .shop-prerender__languages li + li a {
 html[data-layout="shop"] .shop-prerender__footer {
     overflow-wrap: anywhere;
     padding: var(--space-6) var(--page-gutter) var(--space-2);
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size);
     background: url("./paper/tooth.svg") 0 0 / 20rem 20rem, var(--color-bark);
 }
 
@@ -426,11 +430,11 @@ html[data-layout="shop"] .shop-prerender__columns {
 html[data-layout="shop"] .shop-prerender__studio {
     display: grid;
     gap: var(--space-2);
-    line-height: 1.4;
+    line-height: 1.65;
 }
 
 html[data-layout="shop"] .shop-prerender__studio p {
-    max-width: 30rem;
+    max-width: 22rem;
 }
 
 html[data-layout="shop"] .shop-prerender__footer h2 {
@@ -474,10 +478,15 @@ html[data-layout="shop"] .shop-prerender__base {
 
 html[data-layout="shop"] .shop-prerender__base p {
     padding-block: var(--space-2);
-    font-size: var(--font-size-xs);
+    font-size: var(--font-size-sm);
+}
+
+html[data-layout="shop"] .shop-prerender__base a {
+    text-decoration: underline;
 }
 
 html[data-layout="shop"] .shop-prerender__base ul {
+    font-size: var(--font-size-sm);
     display: flex;
     flex-wrap: wrap;
     column-gap: var(--space-5);

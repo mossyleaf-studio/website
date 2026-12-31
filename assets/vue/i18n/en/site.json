@@ -194,7 +194,7 @@
         "title": "Checkout",
         "testCard": "Test order: no money is taken. Pay with the SumUp test card VISA 4200 0000 0000 0091, any future expiry date and any 3 digits.",
         "noscript": "The checkout needs JavaScript to work out the total and open the payment.",
-        "backToCart": "Back to the cart",
+        "backToCart": "Back to the basket",
         "contact": "Contact details",
         "delivery": "Delivery address",
         "email": "Email",
@@ -255,7 +255,7 @@
         "reference": "Order {reference}",
         "test": "Test order",
         "pay": "Back to the payment page",
-        "backToCart": "Back to the cart",
+        "backToCart": "Back to the basket",
         "reload": "Reload the page",
         "lines": "Products ordered",
         "tracking": "Tracking number:",
@@ -274,11 +274,11 @@
             },
             "failed": {
                 "title": "The payment did not go through",
-                "text": "Nothing was charged. Try again on the payment page while it is open, or go back to your cart: it is kept."
+                "text": "Nothing was charged. Try again on the payment page while it is open, or go back to your basket: it is kept."
             },
             "expired": {
                 "title": "The time to pay ran out",
-                "text": "Nothing was charged. Your cart is kept: go back to it to order again."
+                "text": "Nothing was charged. Your basket is kept: go back to it to order again."
             },
             "shipped": {
                 "title": "Your order is on its way",
