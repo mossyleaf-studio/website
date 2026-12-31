@@ -1,12 +1,9 @@
-<script setup>
+<script setup lang="ts">
 import { SwitchRoot, SwitchThumb } from 'reka-ui';
 
-defineProps({
-    label: { type: String, required: true },
-    disabled: { type: Boolean, default: false },
-});
+withDefaults(defineProps<{ label: string; disabled?: boolean | undefined }>(), { disabled: false });
 
-const model = defineModel({ type: Boolean, required: true });
+const model = defineModel<boolean>({ required: true });
 </script>
 
 <template>

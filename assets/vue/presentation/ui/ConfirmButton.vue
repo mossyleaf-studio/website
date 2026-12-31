@@ -1,5 +1,5 @@
-<script setup>
-import { ref } from 'vue';
+<script setup lang="ts">
+import { ref, type Component } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from './BaseButton.vue';
 import ConfirmDialog from './ConfirmDialog.vue';
@@ -7,20 +7,20 @@ import IconButton from './IconButton.vue';
 
 const { t } = useI18n();
 
-const props = defineProps({
-    label: { type: String, required: true },
-    confirmLabel: { type: String, default: undefined },
-    cancelLabel: { type: String, default: undefined },
-    message: { type: String, default: undefined },
-    icon: { type: [Object, Function], default: null },
-    variant: { type: String, default: 'ghost' },
-    destructive: { type: Boolean, default: false },
-    disabled: { type: Boolean, default: false },
-});
-const emit = defineEmits(['confirm']);
+const props = withDefaults(defineProps<{
+    label: string;
+    confirmLabel?: string | undefined;
+    cancelLabel?: string | undefined;
+    message?: string | undefined;
+    icon?: Component | null;
+    variant?: 'primary' | 'secondary' | 'danger' | 'delete' | 'ghost';
+    destructive?: boolean | undefined;
+    disabled?: boolean | undefined;
+}>(), { confirmLabel: undefined, cancelLabel: undefined, message: undefined, icon: null, variant: 'ghost', destructive: false, disabled: false });
+const emit = defineEmits<{ confirm: [] }>();
 
 const open = ref(false);
-const asked = ref(null);
+const asked = ref<{ title: string; message: string; confirmLabel: string; cancelLabel: string | undefined; destructive: boolean } | null>(null);
 let confirmed = false;
 
 function closed() {

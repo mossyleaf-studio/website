@@ -1,25 +1,22 @@
-<script setup>
+<script setup lang="ts">
 import { X } from '@lucide/vue';
 import { onBeforeUnmount, ref, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import IconButton from './IconButton.vue';
 
-defineProps({
-    count: { type: Number, required: true },
-    summary: { type: String, required: true },
-    busy: { type: Boolean, default: false },
-});
-const emit = defineEmits(['clear', 'leave']);
+withDefaults(defineProps<{ count: number; summary: string; busy?: boolean | undefined }>(), { busy: false });
+const emit = defineEmits<{ clear: []; leave: [bar: Element] }>();
+defineSlots<{ default?: () => unknown }>();
 const { t } = useI18n();
-const root = useTemplateRef('root');
+const root = useTemplateRef<HTMLElement>('root');
 const room = ref(0);
 const page = document.documentElement;
-let observer = null;
+let observer: ResizeObserver | null = null;
 defineExpose({ root });
 
 watch(root, (bar) => {
     observer?.disconnect();
-    if (!bar || !window.ResizeObserver) return;
+    if (!bar || typeof ResizeObserver === 'undefined') return;
     observer = new ResizeObserver(() => {
         if (!bar.offsetHeight) return;
         page.style.setProperty('--selection-bar-size', `${bar.offsetHeight}px`);

@@ -1,3 +1,7 @@
+<script setup lang="ts">
+defineSlots<{ default?: () => unknown }>();
+</script>
+
 <template>
     <footer class="form-actions"><slot /></footer>
 </template>

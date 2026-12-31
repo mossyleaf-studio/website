@@ -1,23 +1,24 @@
-<script setup>
+<script setup lang="ts">
 import PageHelp from './PageHelp.vue';
 
-defineProps({
-    title: { type: String, required: true },
-    subtitle: { type: String, default: null },
-    help: { type: String, default: null },
-    tone: { type: String, default: null },
-    wrapping: { type: Boolean, default: false },
-});
+withDefaults(defineProps<{
+    title: string;
+    subtitle?: string | null | undefined;
+    help?: string | null | undefined;
+    tone?: string | null | undefined;
+    wrapping?: boolean | undefined;
+}>(), { subtitle: null, help: null, tone: null, wrapping: false });
+const slots = defineSlots<{ default?: () => unknown; back?: () => unknown; badges?: () => unknown }>();
 </script>
 
 <template>
     <header :class="['page-header', { 'page-header--wrapping': wrapping }]" :style="tone ? { '--tone': tone } : undefined">
-        <div v-if="$slots.back" class="page-header__back"><slot name="back" /></div>
+        <div v-if="slots.back" class="page-header__back"><slot name="back" /></div>
         <div class="page-header__heading">
             <h1 :class="['page-header__title', { 'page-header__title--toned': tone }]">{{ title }}</h1>
             <slot name="badges" />
         </div>
-        <div v-if="$slots.default" class="page-header__actions"><slot /></div>
+        <div v-if="slots.default" class="page-header__actions"><slot /></div>
         <div v-if="subtitle" class="page-header__subtitle">
             <PageHelp v-if="help" :summary="subtitle">{{ help }}</PageHelp>
             <p v-else>{{ subtitle }}</p>

@@ -1,9 +1,8 @@
-<script setup>
-defineProps({
-    icon: { type: [Object, Function], required: true },
-    title: { type: String, required: true },
-    hint: { type: String, default: null },
-});
+<script setup lang="ts">
+import type { Component } from 'vue';
+
+withDefaults(defineProps<{ icon: Component; title: string; hint?: string | null | undefined }>(), { hint: null });
+defineSlots<{ default?: () => unknown }>();
 </script>
 
 <template>

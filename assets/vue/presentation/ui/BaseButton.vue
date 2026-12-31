@@ -1,16 +1,17 @@
-<script setup>
+<script setup lang="ts">
 import { Check, Trash2 } from '@lucide/vue';
 import { vKeepFocus } from '../composables/holdFocus.ts';
 import { ignoreUnavailable } from '../composables/unavailableClick.ts';
 
-defineProps({
-    variant: { type: String, default: 'primary' },
-    type: { type: String, default: 'button' },
-    loading: { type: Boolean, default: false },
-    disabled: { type: Boolean, default: false },
-    href: { type: String, default: null },
-    saved: { type: Boolean, default: undefined },
-});
+withDefaults(defineProps<{
+    variant?: 'primary' | 'secondary' | 'danger' | 'delete' | 'ghost';
+    type?: 'button' | 'submit' | 'reset';
+    loading?: boolean;
+    disabled?: boolean | undefined;
+    href?: string | null | undefined;
+    saved?: boolean | undefined;
+}>(), { variant: 'primary', type: 'button', loading: false, disabled: false, href: null, saved: undefined });
+defineSlots<{ default?: () => unknown }>();
 </script>
 
 <template>

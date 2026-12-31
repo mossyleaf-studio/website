@@ -40,7 +40,7 @@
         "assets/vue/presentation/admin/pages/ProductsPage.vue": 278,
         "assets/vue/presentation/admin/components/products/ProductPhotos.dom.test.js": 168,
         "assets/vue/presentation/ui/RichTextField.vue": 254,
-        "assets/vue/presentation/ui/markdownEditor.js": 229,
+        "assets/vue/presentation/ui/markdownEditor.ts": 186,
         "assets/vue/application/useReservation.test.ts": 431,
         "assets/vue/application/checkout.test.ts": 187,
         "assets/vue/domain/products.test.ts": 226,

@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { computed, useTemplateRef, watch } from 'vue';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from '@lucide/vue';
 import {
@@ -17,30 +17,24 @@ import { PAGE_SIZES } from '../composables/usePagination.ts';
 
 const { t } = useI18n();
 
-const props = defineProps({
-    page: { type: Number, required: true },
-    from: { type: Number, required: true },
-    to: { type: Number, required: true },
-    total: { type: Number, required: true },
-    disabled: { type: Boolean, default: false },
-});
-const pageSize = defineModel('pageSize', { type: Number, required: true });
-const emit = defineEmits(['go']);
+const props = withDefaults(defineProps<{ page: number; from: number; to: number; total: number; disabled?: boolean | undefined }>(), { disabled: false });
+const pageSize = defineModel<number>('pageSize', { required: true });
+const emit = defineEmits<{ go: [page: number] }>();
 
-const root = useTemplateRef('root');
+const root = useTemplateRef<HTMLElement>('root');
 
 watch(() => props.page, () => {
     const used = document.activeElement;
-    if (!used?.disabled || !root.value?.contains(used)) return;
+    if (!(used instanceof HTMLButtonElement) || !used.disabled || !root.value?.contains(used)) return;
     const counterpart = t(props.page === 1 ? 'ui.pagination.next' : 'ui.pagination.previous');
-    root.value.querySelector(`[aria-label="${counterpart}"]`)?.focus();
+    root.value.querySelector<HTMLElement>(`[aria-label="${counterpart}"]`)?.focus();
 }, { flush: 'post' });
 
 const sizeOptions = PAGE_SIZES.map((size) => ({ value: size, label: String(size) }));
 
 const current = computed({
     get: () => props.page,
-    set: (page) => emit('go', page),
+    set: (next: number) => emit('go', next),
 });
 </script>
 
@@ -70,7 +64,7 @@ const current = computed({
                         :value="item.value"
                         class="table-pagination__button"
                     >{{ item.value }}</PaginationListItem>
-                    <PaginationEllipsis v-else :index="index" class="table-pagination__gap">…</PaginationEllipsis>
+                    <PaginationEllipsis v-else class="table-pagination__gap">…</PaginationEllipsis>
                 </template>
                 <PaginationNext class="table-pagination__button" :aria-label="t('ui.pagination.next')">
                     <ChevronRight size="1rem" aria-hidden="true" />

@@ -1,10 +1,11 @@
+import type { JSONContent } from '@tiptap/core';
 import { describe, expect, it } from 'vitest';
-import { isSafeLink, markdownManager } from './markdownEditor.js';
+import { isSafeLink, markdownManager } from './markdownEditor.ts';
 
 const manager = markdownManager();
-const round = (text) => manager.serialize(manager.parse(text));
+const round = (text: string) => manager.serialize(manager.parse(text));
 
-const CASES = {
+const CASES: Record<string, [string, string]> = {
     'headings, a line break and a list': ['## Who we are\nA small studio.\nIt draws ferns.\n\n- One\n- Two', '## Who we are\n\nA small studio.  \nIt draws ferns.\n\n- One\n- Two'],
     'every heading level': ['# One\n## Two\n### Three\n###### Six', '# One\n\n## Two\n\n### Three\n\n###### Six'],
     'emphasis, strikethrough and code': ['*a* **b** ~~c~~ `d`', '*a* **b** ~~c~~ `d`'],
@@ -64,8 +65,8 @@ describe('links', () => {
 });
 
 describe('a document being edited', () => {
-    const paragraph = (text) => ({ type: 'paragraph', ...(text ? { content: [{ type: 'text', text }] } : {}) });
-    const item = (text) => ({ type: 'listItem', content: [paragraph(text)] });
+    const paragraph = (text: string): JSONContent => ({ type: 'paragraph', ...(text ? { content: [{ type: 'text', text }] } : {}) });
+    const item = (text: string): JSONContent => ({ type: 'listItem', content: [paragraph(text)] });
 
     it('writes an empty list item and an empty table cell without failing', () => {
         const list = { type: 'bulletList', content: [item('one'), item('')] };
@@ -76,15 +77,15 @@ describe('a document being edited', () => {
         expect(manager.serialize({ type: 'doc', content: [paragraph('a'), paragraph(''), paragraph('b')] })).toBe('a\n\nb');
     });
 
-    const text = (value, ...marks) => ({ type: 'text', text: value, ...(marks.length ? { marks: marks.map((type) => ({ type })) } : {}) });
-    const doc = (...content) => ({ type: 'doc', content });
-    const cell = (type, ...content) => ({ type, attrs: {}, content });
-    const table = (header, body) => ({ type: 'table', content: [{ type: 'tableRow', content: [cell('tableHeader', header)] }, { type: 'tableRow', content: [cell('tableCell', ...body)] }] });
+    const text = (value: string, ...marks: string[]): JSONContent => ({ type: 'text', text: value, ...(marks.length ? { marks: marks.map((type) => ({ type })) } : {}) });
+    const doc = (...content: JSONContent[]): JSONContent => ({ type: 'doc', content });
+    const cell = (type: string, ...content: JSONContent[]): JSONContent => ({ type, attrs: {}, content });
+    const table = (header: JSONContent, body: JSONContent[]): JSONContent => ({ type: 'table', content: [{ type: 'tableRow', content: [cell('tableHeader', header)] }, { type: 'tableRow', content: [cell('tableCell', ...body)] }] });
 
     it('writes overlapping bold and italic as emphasis, never as HTML tags', () => {
         const written = manager.serialize(doc({ type: 'paragraph', content: [text('one ', 'bold'), text('two', 'bold', 'italic'), text(' three', 'italic')] }));
         expect(written).not.toMatch(/</);
-        expect(manager.parse(written).content[0].content.map((node) => node.text).join('')).toBe('one two three');
+        expect(manager.parse(written).content?.[0]?.content?.map((node) => node.text).join('')).toBe('one two three');
     });
 
     it('keeps a table cell on one line without HTML or blocks', () => {

@@ -1,3 +1,7 @@
+<script setup lang="ts">
+defineSlots<{ default?: () => unknown }>();
+</script>
+
 <template>
     <dl class="fact-list"><slot /></dl>
 </template>

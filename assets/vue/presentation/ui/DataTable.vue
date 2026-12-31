@@ -1,24 +1,25 @@
-<script setup>
+<script setup lang="ts" generic="Item">
 import { onBeforeUnmount, onMounted, onUpdated, ref, toRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from './BaseButton.vue';
 import TablePagination from './TablePagination.vue';
 import { PAGE_SIZES, usePagination } from '../composables/usePagination.ts';
 
-const props = defineProps({
-    items: { type: Array, required: true },
-    pager: { type: Object, default: null },
-    error: { type: Boolean, default: false },
-    fit: { type: Boolean, default: false },
-    disabled: { type: Boolean, default: false },
-    pagerTest: { type: String, default: undefined },
-});
-const emit = defineEmits(['retry']);
+const props = withDefaults(defineProps<{
+    items: Item[];
+    pager?: ReturnType<typeof usePagination<Item>> | null;
+    error?: boolean | undefined;
+    fit?: boolean | undefined;
+    disabled?: boolean | undefined;
+    pagerTest?: string | undefined;
+}>(), { pager: null, error: false, fit: false, disabled: false, pagerTest: undefined });
+const emit = defineEmits<{ retry: [] }>();
+defineSlots<{ head?: () => unknown; default?: (props: { rows: Item[] }) => unknown }>();
 
-const pagination = props.pager ?? usePagination(toRef(props, 'items'));
+const pagination = props.pager ?? usePagination(toRef(() => props.items));
 const { page, pageSize, total, from, to } = pagination;
 const { t } = useI18n();
-const scroller = ref(null);
+const scroller = ref<HTMLElement | null>(null);
 const wide = ref(false);
 const unreachable = ref(false);
 
@@ -27,20 +28,20 @@ function measure() {
     if (!element) return;
     wide.value = element.scrollWidth > element.clientWidth;
     unreachable.value = wide.value && !element.querySelector('a[href], button:not(:disabled), input:not(:disabled), [tabindex]:not([tabindex="-1"])');
-    element.style.setProperty('--data-table-pinned', `${element.querySelector('.data-table__cell--pin')?.offsetWidth ?? 0}px`);
+    element.style.setProperty('--data-table-pinned', `${element.querySelector<HTMLElement>('.data-table__cell--pin')?.offsetWidth ?? 0}px`);
 }
 
 const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
 watch(scroller, (element) => {
     observer?.disconnect();
-    if (element) [element, element.firstElementChild].forEach((node) => observer?.observe(node));
+    if (element) [element, element.firstElementChild].forEach((node) => { if (node) observer?.observe(node); });
 }, { flush: 'post' });
 onMounted(measure);
 onUpdated(measure);
 onBeforeUnmount(() => observer?.disconnect());
 
-function reveal({ target }) {
-    if (wide.value && target.matches(':focus-visible')) target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+function reveal({ target }: Event) {
+    if (wide.value && target instanceof Element && target.matches(':focus-visible')) target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 </script>
 

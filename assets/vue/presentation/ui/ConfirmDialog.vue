@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import {
     AlertDialogAction,
     AlertDialogCancel,
@@ -16,27 +16,28 @@ import BaseButton from './BaseButton.vue';
 
 const { t } = useI18n();
 
-defineProps({
-    title: { type: String, required: true },
-    message: { type: String, required: true },
-    confirmLabel: { type: String, required: true },
-    cancelLabel: { type: String, default: undefined },
-    destructive: { type: Boolean, default: false },
-    confirmTest: { type: String, default: undefined },
-});
-const open = defineModel('open', { type: Boolean, required: true });
-const emit = defineEmits(['confirm', 'closed']);
+withDefaults(defineProps<{
+    title: string;
+    message: string;
+    confirmLabel: string;
+    cancelLabel?: string | undefined;
+    destructive?: boolean | undefined;
+    confirmTest?: string | undefined;
+}>(), { cancelLabel: undefined, destructive: false, confirmTest: undefined });
+const open = defineModel<boolean>('open', { required: true });
+const emit = defineEmits<{ confirm: []; closed: [] }>();
 
-let giveBack = null;
+let giveBack: ReturnType<typeof holdFocus> | null = null;
 
 watch(open, (opened) => {
-    if (opened) giveBack = document.activeElement === document.body ? null : holdFocus(document.activeElement);
+    const active = document.activeElement;
+    if (opened) giveBack = active instanceof HTMLElement && active !== document.body ? holdFocus(active) : null;
 }, { immediate: true, flush: 'sync' });
 
-function restoreOpener(event) {
+function restoreOpener(event: Event) {
     if (giveBack) event.preventDefault();
-    const leaving = event.target;
-    nextTick(() => {
+    const leaving = event.target instanceof Node ? event.target : null;
+    void nextTick(() => {
         giveBack?.(leaving);
         emit('closed');
     });

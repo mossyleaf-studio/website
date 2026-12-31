@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { X } from '@lucide/vue';
 import { DialogClose, DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui';
 import { nextTick, ref, watch } from 'vue';
@@ -8,38 +8,38 @@ import ConfirmDialog from './ConfirmDialog.vue';
 
 const { t } = useI18n();
 
-const props = defineProps({
-    title: { type: String, required: true },
-    variant: { type: String, default: 'dialog' },
-    dirty: { type: Boolean, default: false },
-});
-const open = defineModel('open', { type: Boolean, required: true });
-let giveBack = null;
+const props = withDefaults(defineProps<{ title: string; variant?: 'dialog' | 'drawer'; dirty?: boolean | undefined }>(), { variant: 'dialog', dirty: false });
+const open = defineModel<boolean>('open', { required: true });
+defineSlots<{ default?: () => unknown }>();
+let giveBack: ReturnType<typeof holdFocus> | null = null;
 const discarding = ref(false);
 
-defineExpose({ handFocusTo: (focus) => { giveBack = focus; } });
+defineExpose({ handFocusTo: (focus: ReturnType<typeof holdFocus>) => { giveBack = focus; } });
 
 watch(open, (opened) => {
+    const active = document.activeElement;
     if (!opened) discarding.value = false;
-    else giveBack = document.activeElement === document.body ? null : holdFocus(document.activeElement);
+    else giveBack = active instanceof HTMLElement && active !== document.body ? holdFocus(active) : null;
 }, { immediate: true, flush: 'sync' });
 
-function requestOpen(value) {
+function requestOpen(value: boolean) {
     if (!value && props.dirty) discarding.value = true;
     else open.value = value;
 }
 
-function keepOnMessage(event) {
-    if (event.target.closest?.('.toast')) event.preventDefault();
+function keepOnMessage(event: Event) {
+    if (event.target instanceof Element && event.target.closest('.toast')) event.preventDefault();
 }
 
-function restoreTrigger(event) {
-    const leaving = document.activeElement?.closest('[role="alertdialog"]') ?? event.target;
-    nextTick(() => giveBack?.(leaving));
+function restoreTrigger(event: Event) {
+    const leaving = document.activeElement?.closest('[role="alertdialog"]') ?? (event.target instanceof Node ? event.target : null);
+    void nextTick(() => giveBack?.(leaving));
 }
 
-function focusFirstField(event) {
-    const field = event.target.querySelector('.modal__body [data-autofocus]') ?? event.target.querySelector('.modal__body :is(input, textarea, button, [role="combobox"])');
+function focusFirstField(event: Event) {
+    const panel = event.target;
+    if (!(panel instanceof Element)) return;
+    const field = panel.querySelector<HTMLElement>('.modal__body [data-autofocus]') ?? panel.querySelector<HTMLElement>('.modal__body :is(input, textarea, button, [role="combobox"])');
     if (field) {
         event.preventDefault();
         field.focus();

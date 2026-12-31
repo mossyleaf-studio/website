@@ -1,4 +1,4 @@
-import { flattenExtensions, sortExtensions } from '@tiptap/core';
+import { flattenExtensions, sortExtensions, type JSONContent, type Node } from '@tiptap/core';
 import { Bold } from '@tiptap/extension-bold';
 import { CodeBlock } from '@tiptap/extension-code-block';
 import { HorizontalRule } from '@tiptap/extension-horizontal-rule';
@@ -8,8 +8,8 @@ import { ListItem } from '@tiptap/extension-list';
 import { MarkdownManager } from '@tiptap/markdown';
 import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table';
 import StarterKit from '@tiptap/starter-kit';
-import { decodeHTMLStrict } from 'entities';
-import { Marked } from 'marked';
+import { Marked, type marked } from 'marked';
+import { literalHtml } from './markdownEditorLiteral.ts';
 
 const SAFE_LINK = /^(https:\/\/|mailto:)/i;
 const LINE_START = /^(\s*)([#>+\-=|])/;
@@ -18,20 +18,21 @@ const EMPTY_ITEM_START = /^((?:[-*+]|\d+[.)]) )(?:&nbsp;)?\n[ \t]+/;
 const INDENT = /^[ \t]+/;
 const EMPTY_DOC = { type: 'doc', content: [{ type: 'paragraph' }] };
 
-export function isSafeLink(value) {
+export function isSafeLink(value: unknown) {
     return SAFE_LINK.test(String(value).trim());
 }
 
-const encodeHref = (href) => href.replace(/[\s()<>]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')}`);
+const encodeHref = (href: string) => href.replace(/[\s()<>]/g, (char: string) => `%${char.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')}`);
 
-const isEmptyParagraph = (node) => node?.type === 'paragraph' && !node.content?.length;
+const textOf = (value: unknown) => (typeof value === 'string' ? value : '');
+const isEmptyParagraph = (node: JSONContent | undefined) => node?.type === 'paragraph' && !node.content?.length;
 
 const LeavesTheList = ListItem.extend({
     addKeyboardShortcuts() {
         return { Enter: () => this.editor.commands.splitListItem(this.name) };
     },
     renderMarkdown(node, h, ctx) {
-        const output = ListItem.config.renderMarkdown(node, h, ctx);
+        const output = ListItem.config.renderMarkdown?.call(this, node, h, ctx) ?? '';
         const [first, second] = node.content ?? [];
         return isEmptyParagraph(first) && second && second.type !== 'paragraph' ? output.replace(EMPTY_ITEM_START, '$1') : output;
     },
@@ -43,7 +44,7 @@ const StopsAtTheLastCell = Table.extend({
     },
 });
 
-const inCell = (type) => type.extend({
+const inCell = <Options, Storage>(type: Node<Options, Storage>) => type.extend({
     content: 'paragraph',
     priority: 1000,
     addKeyboardShortcuts() {
@@ -63,7 +64,7 @@ const RuleThatIsNeverAnUnderline = HorizontalRule.extend({ renderMarkdown: () =>
 
 const FencedWithRoom = CodeBlock.extend({
     renderMarkdown(node, h) {
-        const language = node.attrs?.language || '';
+        const language = textOf(node.attrs?.['language']);
         const body = (node.content ?? []).map((child) => child.text ?? '').join('');
         const fence = '`'.repeat(Math.max(3, ...(body.match(/`+/g) ?? []).map((run) => run.length + 1)));
         return `${fence}${language}\n${node.content ? h.renderChildren(node.content) : ''}\n${fence}`;
@@ -72,8 +73,8 @@ const FencedWithRoom = CodeBlock.extend({
 
 const EncodedLink = Link.extend({
     renderMarkdown(node, h) {
-        const href = encodeHref(node.attrs?.href ?? '');
-        const title = node.attrs?.title ?? '';
+        const href = encodeHref(textOf(node.attrs?.['href']));
+        const title = textOf(node.attrs?.['title']);
         return `[${h.renderChildren(node)}](${href}${title ? ` "${title}"` : ''})`;
     },
 });
@@ -104,87 +105,27 @@ export function editorExtensions() {
     ];
 }
 
-const escapeHtml = (value) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const literal = (value) => escapeHtml(decodeHTMLStrict(value));
-
-function htmlAsText(token) {
-    if (!token.block) {
-        return { type: 'text', raw: token.raw, text: escapeHtml(token.raw) };
-    }
-    const tokens = token.raw.replace(/\s+$/, '').split('\n').flatMap((line, index) => [
-        ...(index > 0 ? [{ type: 'br', raw: '\n' }] : []),
-        { type: 'text', raw: line, text: escapeHtml(line) },
-    ]);
-    return { type: 'paragraph', raw: token.raw, text: token.text, tokens };
-}
-
-function checkboxAsText(box) {
-    return { type: 'text', raw: box.raw, text: box.raw };
-}
-
-function taskAsText(item) {
-    const [first] = item.tokens;
-    if (first?.type === 'checkbox') {
-        item.tokens.shift();
-        const text = checkboxAsText(first);
-        if (item.tokens[0]?.tokens) item.tokens[0].tokens.unshift(text);
-        else item.tokens.unshift({ type: 'paragraph', raw: first.raw, text: first.raw, tokens: [text] });
-    } else if (first?.tokens?.[0]?.type === 'checkbox') {
-        first.tokens[0] = checkboxAsText(first.tokens[0]);
-    }
-}
-
-function asLiteral(token) {
-    switch (token.type) {
-        case 'html':
-            Object.assign(token, htmlAsText(token));
-            break;
-        case 'list_item':
-            if (token.task) taskAsText(token);
-            break;
-        case 'image':
-            Object.assign(token, { type: 'text', text: literal(token.text ?? ''), tokens: undefined });
-            break;
-        case 'link':
-            if (token.raw.startsWith('www.') && token.href.startsWith('http://')) token.href = `https://${token.href.slice(7)}`;
-            break;
-        case 'text':
-            if (!token.tokens) token.text = literal(token.text ?? '');
-            break;
-    }
-}
-
-function literalHtml(instance) {
-    return class extends instance.Lexer {
-        lex(source) {
-            const tokens = super.lex(source);
-            instance.walkTokens(tokens, asLiteral);
-            return tokens;
-        }
-    };
-}
-
-function withoutEmptyParagraphs(doc) {
+function withoutEmptyParagraphs(doc: JSONContent): JSONContent {
     return { ...doc, content: (doc.content ?? []).filter((block) => block.type !== 'paragraph' || block.content?.length) };
 }
 
-const spaceText = { type: 'text', text: ' ' };
+const spaceText: JSONContent = { type: 'text', text: ' ' };
 
-function inlineOf(node) {
+function inlineOf(node: JSONContent): JSONContent[] {
     if (node.type === 'hardBreak') return [spaceText];
     if (node.type === 'text') return [node];
     return (node.content ?? []).flatMap(inlineOf);
 }
 
-function withoutIndent(content) {
-    const result = [];
+function withoutIndent(content: JSONContent[]) {
+    const result: JSONContent[] = [];
     let atStart = true;
     for (const node of content) {
         if (node.type === 'hardBreak') {
             atStart = true;
             result.push(node);
         } else if (atStart && node.type === 'text') {
-            const text = node.text.replace(INDENT, '');
+            const text = (node.text ?? '').replace(INDENT, '');
             atStart = text === '';
             if (text) result.push({ ...node, text });
         } else {
@@ -195,7 +136,7 @@ function withoutIndent(content) {
     return result;
 }
 
-function writable(node) {
+function writable(node: JSONContent): JSONContent {
     if (node.type === 'tableCell' || node.type === 'tableHeader') {
         const inline = (node.content ?? []).flatMap((block, index) => [...(index ? [spaceText] : []), ...inlineOf(block)]);
         return { ...node, content: [{ type: 'paragraph', ...(inline.length ? { content: inline } : {}) }] };
@@ -205,19 +146,35 @@ function writable(node) {
     return { ...node, content: node.type === 'paragraph' ? withoutIndent(content) : content };
 }
 
-class CommonMarkManager extends MarkdownManager {
-    encodeTextForMarkdown(text, node, parentNode) {
-        const encoded = super.encodeTextForMarkdown(text, node, parentNode);
-        const code = this.codeTypes.has(parentNode?.type) || (node.marks ?? []).some((mark) => this.codeTypes.has(mark.type ?? mark));
+interface Encoder {
+    codeTypes: Set<string>;
+    encodeTextForMarkdown: (text: string, node: JSONContent, parentNode?: JSONContent) => string;
+}
+
+const isEncoder = (manager: object): manager is Encoder => 'codeTypes' in manager && manager.codeTypes instanceof Set && 'encodeTextForMarkdown' in manager && typeof manager.encodeTextForMarkdown === 'function';
+
+function keepLineStartsText(manager: object) {
+    if (!isEncoder(manager)) throw new Error('MarkdownManager no longer encodes text the way the editor patches it.');
+    const encode = manager.encodeTextForMarkdown.bind(manager);
+    manager.encodeTextForMarkdown = (text, node, parentNode) => {
+        const encoded = encode(text, node, parentNode);
+        const code = manager.codeTypes.has(parentNode?.type ?? '') || (node.marks ?? []).some((mark) => manager.codeTypes.has(mark.type));
         return code ? encoded : encoded.replace(LINE_START, '$1\\$2').replace(ORDERED_START, '$1\\$2');
+    };
+}
+
+class CommonMarkManager extends MarkdownManager {
+    constructor(options: ConstructorParameters<typeof MarkdownManager>[0]) {
+        super(options);
+        keepLineStartsText(this);
     }
 
-    parse(markdown) {
+    override parse(markdown: string): JSONContent {
         const doc = withoutEmptyParagraphs(super.parse(markdown));
         return doc.content?.length ? doc : EMPTY_DOC;
     }
 
-    serialize(doc) {
+    override serialize(doc: JSONContent) {
         return super.serialize(withoutEmptyParagraphs(writable(doc))).replace(/^\n+|\n+$/g, '');
     }
 }
@@ -225,5 +182,5 @@ class CommonMarkManager extends MarkdownManager {
 export function markdownManager() {
     const instance = new Marked({ gfm: true, breaks: true });
     instance.Lexer = literalHtml(instance);
-    return new CommonMarkManager({ marked: instance, extensions: sortExtensions(flattenExtensions(editorExtensions())) });
+    return new CommonMarkManager({ marked: instance as Marked & typeof marked, extensions: sortExtensions(flattenExtensions(editorExtensions())) });
 }

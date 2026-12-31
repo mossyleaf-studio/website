@@ -16,7 +16,7 @@ async function lint(code, filePath) {
     return result.messages.filter((message) => RULES.includes(message.ruleId));
 }
 
-const script = (statement, filePath) => (filePath.endsWith('.vue') ? `<script setup>\n${statement}\n</script>\n` : `${statement}\n`);
+const script = (statement, filePath) => (filePath.endsWith('.vue') ? `<script setup lang="ts">\n${statement}\n</script>\n` : `${statement}\n`);
 const refused = async (specifier, filePath) => {
     const statements = [`import '${specifier}';`, `export * from '${specifier}';`, `import('${specifier}');`];
     const found = await Promise.all(statements.map((statement) => lint(script(statement, filePath.replace('.vue', '.js')), filePath.replace('.vue', '.js'))));
@@ -38,10 +38,10 @@ test.each([
     ['assets/vue/i18n/a.js', '../infrastructure/x.js'],
     ['assets/vue/i18n/a.js', '../application/x.js'],
     ['assets/vue/i18n/a.js', '../presentation/ui/x.js'],
-    ['assets/vue/presentation/ui/A.vue', '../../infrastructure/x.js'],
+    ['assets/vue/presentation/ui/Notice.vue', '../../infrastructure/x.js'],
     ['assets/vue/presentation/composables/a.js', '../../infrastructure/x.js'],
-    ['assets/vue/presentation/ui/A.vue', '../admin/x.js'],
-    ['assets/vue/presentation/ui/A.vue', '../../site/x.js'],
+    ['assets/vue/presentation/ui/Notice.vue', '../admin/x.js'],
+    ['assets/vue/presentation/ui/Notice.vue', '../../site/x.js'],
     ['assets/vue/presentation/site/pages/A.vue', '../../admin/AdminShell.vue'],
     ['assets/vue/presentation/site/pages/A.vue', '../../../admin/x.js'],
     ['assets/vue/presentation/admin/pages/A.vue', '../../site/ShopApp.vue'],
@@ -69,9 +69,9 @@ test('assets/vue/ holds the folders of the layers and nothing else, which no imp
 
 test('the rules on awaited get(), index keys and v-html hold next to the import rules', async () => {
     const template = '<template>\n<div v-html="x" />\n<div v-for="(row, index) in rows" :key="index"><input></div>\n</template>\n';
-    const code = `<script setup>\nconst a = ref(); a.value = await api.get('/x');\n</script>\n${template}`;
+    const code = `<script setup lang="ts">\nconst a = ref(); a.value = await api.get('/x');\n</script>\n${template}`;
 
-    for (const filePath of ['assets/vue/presentation/admin/pages/A.vue', 'assets/vue/presentation/site/pages/CartPage.vue']) {
+    for (const filePath of ['assets/vue/presentation/admin/pages/A.vue', 'assets/vue/presentation/site/pages/CartPage.vue', 'assets/vue/presentation/ui/Notice.vue']) {
         expect((await lint(code, filePath)).map((message) => message.ruleId).sort()).toEqual(['no-restricted-syntax', 'vue/no-restricted-syntax', 'vue/no-v-html']);
     }
 }, 30000);
@@ -124,6 +124,7 @@ test.each([
     ['export function useA() { return { a: 1, b: 2, c: 3, d: 4, e: 5, f: 6, g: 7, h: 8, i: 9, j: 10, k: 11 }; }', 'no-restricted-syntax'],
 ])('refuses %s in TypeScript', async (code, rule) => {
     expect(await messagesOf(`${code}\n`, TYPED)).toContain(rule);
+    expect(await messagesOf(`<script setup lang="ts">\n${code.replaceAll('export {};', '').replaceAll('export ', '')}\n</script>\n`, 'assets/vue/presentation/ui/Notice.vue')).toContain(rule);
 });
 
 test.each([
@@ -138,4 +139,8 @@ test.each([
 
 test('the shop does not import the admin client by its TypeScript name', async () => {
     expect(await refused('../../infrastructure/useApi.ts', 'assets/vue/presentation/site/pages/A.vue')).not.toContain(false);
+});
+
+test('a shared component declares its props as types', async () => {
+    expect(await messagesOf('<script setup lang="ts">\ndefineProps({ a: String });\n</script>\n', 'assets/vue/presentation/ui/Notice.vue')).toContain('vue/define-props-declaration');
 });

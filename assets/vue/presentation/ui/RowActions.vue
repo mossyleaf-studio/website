@@ -1,34 +1,35 @@
-<script setup>
+<script setup lang="ts">
 import { MoreHorizontal } from '@lucide/vue';
 import { DropdownMenuContent, DropdownMenuItem, DropdownMenuPortal, DropdownMenuRoot, DropdownMenuTrigger } from 'reka-ui';
-import { nextTick, ref, useId } from 'vue';
+import { nextTick, ref, shallowRef, useId, type Component } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ConfirmDialog from './ConfirmDialog.vue';
 import IconButton from './IconButton.vue';
 
-defineProps({
-    name: { type: String, required: true },
-    items: { type: Array, required: true },
-});
+type RowAction = { label: string; icon: Component; run: () => unknown; test?: string | undefined; disabled?: boolean | undefined }
+    & ({ destructive: true; title?: string | undefined; message: string } | { destructive?: false | undefined });
+type Asked = Extract<RowAction, { destructive: true }>;
+
+const { name, items } = defineProps<{ name: string; items: readonly RowAction[] }>();
 const { t } = useI18n();
 const open = ref(false);
 const id = useId();
-const asked = ref(null);
+const asked = shallowRef<Asked | null>(null);
 const asking = ref(false);
-let pending = null;
+let pending: Asked | null = null;
 let confirmed = false;
 
-function choose(item) {
+function choose(item: RowAction) {
     if (item.destructive) pending = item;
     else item.run();
 }
 
-async function ask(event) {
+async function ask(event: Event) {
     if (!pending) return;
     event.preventDefault();
     asked.value = pending;
     pending = null;
-    document.querySelector(`[data-row-actions="${id}"]`)?.focus();
+    document.querySelector<HTMLElement>(`[data-row-actions="${id}"]`)?.focus();
     await nextTick();
     asking.value = true;
 }
@@ -36,7 +37,7 @@ async function ask(event) {
 function closed() {
     if (!confirmed) return;
     confirmed = false;
-    asked.value.run();
+    asked.value?.run();
 }
 </script>
 
