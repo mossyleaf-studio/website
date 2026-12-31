@@ -20,7 +20,7 @@ export const closeShop = async ({ expect, page }) => {
 export const buy = async ({ expect, visitor, shot }, { slug, label }) => {
     const buyer = await visitor();
     await buyer.goto(`/en/shop/${slug}`);
-    await buyer.getByRole('button', { name: 'Add to cart' }).click();
+    await buyer.getByRole('button', { name: 'Add to basket' }).click();
     await expect(buyer.getByTestId('cart-count')).toHaveText('1');
     await buyer.goto('/en/checkout');
     await buyer.getByLabel('Email', { exact: true }).fill('camille@example.test');

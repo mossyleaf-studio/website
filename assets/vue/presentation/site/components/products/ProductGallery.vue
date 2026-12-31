@@ -1,18 +1,17 @@
 <script setup lang="ts">
 import type { Picture } from '../../../../domain/salesTypes.ts';
 import { computed, ref } from 'vue';
+import TapeLabel from '../shared/TapeLabel.vue';
 
-const props = defineProps<{ photos: Picture[] }>();
+const props = withDefaults(defineProps<{ photos: Picture[]; soldOut?: boolean }>(), { soldOut: false });
 
 const shown = ref(0);
 const cover = computed(() => props.photos[shown.value] ?? null);
-const tallest = computed(() => Math.min(...props.photos.map((photo) => photo.width / photo.height)));
 </script>
 
 <template>
-    <div v-if="!photos.length" class="product-gallery__blank" data-test="gallery-blank"></div>
-    <section v-else class="product-gallery" :aria-label="$t('product.photos')" data-test="product-gallery">
-        <div class="product-gallery__frame" :style="{ '--tallest': tallest }">
+    <component :is="photos.length ? 'section' : 'div'" class="product-gallery" :aria-label="photos.length ? $t('product.photos') : undefined" :data-test="photos.length ? 'product-gallery' : undefined">
+        <div class="product-gallery__frame">
             <img
                 v-if="cover"
                 :key="cover.src"
@@ -25,6 +24,8 @@ const tallest = computed(() => Math.min(...props.photos.map((photo) => photo.wid
                 :height="cover.height"
                 fetchpriority="high"
             />
+            <div v-else class="product-gallery__blank" data-test="gallery-blank"></div>
+            <TapeLabel v-if="soldOut" class="product-gallery__tape" tone="blossom">{{ $t('product.soldOut') }}</TapeLabel>
         </div>
         <ul v-if="photos.length > 1" class="product-gallery__thumbs">
             <li v-for="(photo, index) in photos" :key="photo.src">
@@ -40,34 +41,38 @@ const tallest = computed(() => Math.min(...props.photos.map((photo) => photo.wid
                 </button>
             </li>
         </ul>
-    </section>
+    </component>
 </template>
 
 <style scoped>
 .product-gallery {
-    container-type: inline-size;
     display: grid;
     gap: var(--space-4);
     align-content: start;
 }
 
-.product-gallery__blank {
-    width: min(100%, 80vh);
-    aspect-ratio: 1;
-    background: var(--color-meadow);
-    border-radius: var(--radius-photo);
-}
-
 .product-gallery__frame {
-    height: min(80vh, 100cqi / var(--tallest));
+    position: relative;
 }
 
-.product-gallery__cover {
-    width: auto;
-    max-width: 100%;
+.product-gallery__cover,
+.product-gallery__blank {
+    display: block;
+    width: 100%;
     height: auto;
-    max-height: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
     border-radius: var(--radius-photo);
+}
+
+.product-gallery__blank {
+    background: var(--color-meadow);
+}
+
+.product-gallery__tape {
+    position: absolute;
+    top: var(--space-4);
+    left: calc(-1 * var(--space-2));
 }
 
 .product-gallery__thumbs {
@@ -104,5 +109,11 @@ const tallest = computed(() => Math.min(...props.photos.map((photo) => photo.wid
     aspect-ratio: 1;
     object-fit: cover;
     border-radius: calc(var(--radius-photo) - 0.25rem);
+}
+
+@media (min-width: 56rem) {
+    .product-gallery__thumbs {
+        padding-right: 3.5rem;
+    }
 }
 </style>

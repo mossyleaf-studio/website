@@ -15,12 +15,12 @@ test.beforeEach(async ({ page }) => {
 
 test('a product added from its page is priced in the cart, which follows quantity, country and threshold and survives a reload', async ({ page }) => {
     await page.goto('/beta/en/shop/leaf-sticker-pack');
-    await page.getByRole('button', { name: 'Add to cart' }).click();
+    await page.getByRole('button', { name: 'Add to basket' }).click();
     await expect(page.getByTestId('cart-added')).toBeVisible();
     await expect(page).toHaveURL(/\/shop\/leaf-sticker-pack$/);
     await expect(page.getByTestId('cart-count')).toHaveText('1');
     await page.getByRole('button', { name: 'One more' }).click();
-    await page.getByRole('button', { name: 'Add to cart' }).click();
+    await page.getByRole('button', { name: 'Add to basket' }).click();
     await expect(page.getByTestId('cart-count')).toHaveText('3');
     await page.getByTestId('see-cart').click();
     await expect(page).toHaveURL(/\/beta\/en\/cart$/);

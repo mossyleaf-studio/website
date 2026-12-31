@@ -1,0 +1,28 @@
+import { expect, test } from 'vitest';
+import { createApp, h, nextTick, ref } from 'vue';
+import ProductPage from './ProductPage.vue';
+import type { Cents } from '../../../domain/cents.ts';
+import { createSiteI18n } from '../../../i18n/site.ts';
+import { CART, RESERVATION } from '../injections.ts';
+
+const variant = (sku: string) => ({ sku, name: sku, price: 500 as Cents, available: 5, soldOut: false, state: 'inStock', format: null, option: null });
+const data = { page: 'product' as const, title: 'Fox', description: [], price: 500 as Cents, priceNote: '', category: { key: 'stickers', label: 'Stickers', url: '/stickers' }, photos: [], variants: [variant('A'), variant('B')], soldOut: false, related: [] };
+
+test.each([['the same option', 'A', true], ['another option', 'B', false]])('an add that ends on %s shows its message only there', async (_case, then, shown) => {
+    let answer = (_outcome: { status: string; count: number }): void => undefined;
+    const app = createApp({ render: () => h(ProductPage, { data, home: '/', cartUrl: '/cart' }) });
+    app.provide(CART, { cart: ref({ lines: [], country: null }) } as never);
+    app.provide(RESERVATION, { add: () => new Promise((resolve) => { answer = resolve; }) } as never);
+    const root = document.body.appendChild(document.createElement('div'));
+    app.use(createSiteI18n('en')).mount(root);
+
+    root.querySelector<HTMLElement>('[data-test="add-to-cart"]')?.click();
+    root.querySelector<HTMLInputElement>(`input[value="${then}"]`)?.click();
+    await nextTick();
+    answer({ status: 'added', count: 1 });
+    await new Promise((resolve) => setTimeout(resolve));
+
+    expect(root.querySelector('[data-test="cart-added"]') !== null).toBe(shown);
+    app.unmount();
+    root.remove();
+});

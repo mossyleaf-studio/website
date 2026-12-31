@@ -36,6 +36,7 @@ defineProps<{ items: { label: string; url?: string }[] }>();
     align-items: center;
     min-height: var(--tap);
     min-width: 0;
+    max-width: 100%;
 }
 
 .breadcrumb__item + .breadcrumb__item::before {
@@ -47,8 +48,8 @@ defineProps<{ items: { label: string; url?: string }[] }>();
 .breadcrumb__link {
     display: inline-flex;
     align-items: center;
-    min-height: var(--tap);
     min-width: 0;
+    min-height: var(--tap);
     overflow-wrap: anywhere;
     color: var(--color-ink);
     text-underline-offset: 0.25em;

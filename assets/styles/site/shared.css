@@ -476,10 +476,12 @@ html[data-layout="shop"] .shop-prerender__breadcrumb li {
     align-items: center;
     min-height: var(--tap);
     min-width: 0;
+    max-width: 100%;
 }
 
 html[data-layout="shop"] .shop-prerender .shop-prerender__breadcrumb a {
     min-width: 0;
+    overflow-wrap: anywhere;
     text-underline-offset: 0.25em;
 }
 

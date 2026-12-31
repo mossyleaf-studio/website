@@ -6,7 +6,9 @@ namespace App\Catalogue\Presentation\Web\Shop;
 
 use App\Catalogue\Application\CatalogueQueries;
 use App\Catalogue\Application\PhotoView;
+use App\Catalogue\Application\ShopProductView;
 use App\Shared\Application\Markdown;
+use App\Shared\Domain\Locale;
 use App\Storefront\Application\StorefrontQueries;
 use App\Storefront\Presentation\Web\Shop\ShopDoor;
 use App\Storefront\Presentation\Web\Shop\ShopPage;
@@ -44,6 +46,7 @@ final readonly class ShopProductController
         $product = $this->catalogue->shopProduct($slug, $preview) ?? throw new NotFoundHttpException();
         $content = $this->content->shop($preview);
         $title = $product->title->in($locale);
+        $neighbours = $this->catalogue->neighbours($product, $preview);
 
         return $this->page->render($request, $preview, $content, [
             'page' => 'product',
@@ -58,7 +61,25 @@ final readonly class ShopProductController
             'variants' => $product->variants,
             'soldOut' => $product->soldOut,
             ...($preview ? ['hidden' => $product->hidden] : []),
-            'related' => $this->props->cards($this->catalogue->related($product, $preview), $locale, $preview),
+            ...([] === $neighbours->formats ? [] : ['formats' => $this->formats($neighbours->formats, $product->id, $locale, $preview)]),
+            'related' => $this->props->cards($neighbours->related, $locale, $preview),
         ], $title, seo: $this->seo->of($product, $locale, $request));
+    }
+
+    /**
+     * @param list<ShopProductView> $products
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function formats(array $products, string $current, Locale $locale, bool $preview): array
+    {
+        return array_map(fn (ShopProductView $product): array => [
+            'label' => $product->category->label->in($locale),
+            'url' => $this->urls->to('shop_product', $locale, $preview, ['slug' => $product->slug]),
+            'price' => $product->price,
+            ...($product->priceVaries ? ['priceVaries' => true] : []),
+            'soldOut' => $product->soldOut,
+            'current' => $product->id === $current,
+        ], $products);
     }
 }

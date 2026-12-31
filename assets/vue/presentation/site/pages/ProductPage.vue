@@ -6,8 +6,9 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Breadcrumb from '../components/products/Breadcrumb.vue';
 import BuyBox from '../components/products/BuyBox.vue';
+import FormatPills from '../components/products/FormatPills.vue';
 import Markdown from '../components/shared/Markdown.vue';
-import Notice from '../components/shared/Notice.vue';
+import PaperSheet from '../components/shared/PaperSheet.vue';
 import ProductGallery from '../components/products/ProductGallery.vue';
 import ProductGrid from '../components/products/ProductGrid.vue';
 import TapeLabel from '../components/shared/TapeLabel.vue';
@@ -21,49 +22,48 @@ const added = ref<Awaited<ReturnType<typeof reservation.add>> | null>(null);
 const busy = ref(false);
 const add = async (line: CartLine) => {
     busy.value = true;
-    added.value = await reservation.add(line);
+    const outcome = await reservation.add(line);
+    if (picked.value?.sku === line.sku) added.value = outcome;
     busy.value = false;
 };
 
 const { t, locale } = useI18n();
 const trail = computed(() => [{ label: t('nav.home'), url: props.home }, { label: props.data.category.label, url: props.data.category.url }, { label: props.data.title }]);
 const picked = ref<ShopVariant | null>(preselectedVariant(props.data.variants));
-const price = computed(() => (picked.value ? formatPrice(picked.value.price, locale.value) : priceLabel(t, props.data.price, locale.value, props.data.priceVaries ?? false)));
+const price = computed(() => (picked.value ? formatPrice(picked.value.price, locale.value) : priceLabel(t, props.data.price, locale.value, props.data.priceVaries ?? false)).split(/([.,]\d{2}(?!\d))/));
+const pick = (variant: ShopVariant | null) => {
+    picked.value = variant;
+    added.value = null;
+};
 </script>
 
 <template>
     <article class="product">
         <Breadcrumb :items="trail" />
         <div class="product__body">
-            <ProductGallery class="product__gallery" :photos="data.photos" />
-            <div class="product__details">
+            <ProductGallery :photos="data.photos" :sold-out="data.soldOut" />
+            <PaperSheet class="product__panel">
+                <TapeLabel v-if="data.collection" class="product__tape" data-collection-tape>{{ data.collection.label }}</TapeLabel>
                 <p v-if="data.hidden" class="product__hidden" data-hidden>
                     <TapeLabel tone="leaf">{{ $t('product.hidden') }}</TapeLabel>
                     <span>{{ $t('product.hiddenNote') }}</span>
                 </p>
-                <div class="product__heading">
-                    <h1 class="product__title">{{ data.title }}</h1>
-                    <p v-if="data.collection" class="product__collection" data-product-collection>
-                        <span class="product__collection-label">{{ $t('product.collection') }}</span>{{ ' ' }}
-                        <a class="product__collection-link" :href="data.collection.url">{{ data.collection.label }}</a>
-                        <template v-if="data.collection.hidden">{{ ' ' }}<span class="product__collection-hidden" data-label>{{ $t('product.hidden') }}</span></template>
-                    </p>
-                </div>
+                <h1 class="product__title">{{ data.title }}</h1>
                 <div class="product__price">
-                    <p class="product__amount" aria-live="polite" data-price>{{ price }}</p>
+                    <p class="product__amount" aria-live="polite" aria-atomic="true" data-price>{{ price[0] }}<span class="product__cents">{{ price[1] }}</span>{{ price[2] }}</p>
                     <p v-if="data.priceNote" class="product__note" data-price-note>{{ data.priceNote }}</p>
                 </div>
-                <BuyBox :variants="data.variants" :busy="busy" @add="add" @pick="picked = $event" />
-                <div class="product__added" role="status">
-                    <Notice v-if="added" :tone="added.status === 'added' ? 'success' : 'error'" data-test="cart-added">
-                        <p>
-                            {{ $t(`product.${added.status}`, { count: added.count ?? 0 }, added.count ?? 0) }}
-                            <a :href="cartUrl" data-test="see-cart">{{ $t('product.seeCart') }}</a>
-                        </p>
-                    </Notice>
-                </div>
+                <FormatPills v-if="data.formats" :formats="data.formats" />
+                <BuyBox :variants="data.variants" :cart-url="cartUrl" :outcome="added" :busy="busy" @add="add" @pick="pick" />
                 <Markdown v-if="data.description.length" class="product__description" data-description :nodes="data.description" />
-            </div>
+                <dl v-if="data.collection" class="product__facts" data-product-collection>
+                    <dt>{{ $t('product.collection') }}</dt>
+                    <dd>
+                        <a class="product__collection-link" :href="data.collection.url">{{ data.collection.label }}</a>
+                        <template v-if="data.collection.hidden">{{ ' ' }}<span class="product__collection-hidden" data-label>{{ $t('product.hidden') }}</span></template>
+                    </dd>
+                </dl>
+            </PaperSheet>
         </div>
         <section v-if="data.related.length" class="product__related" aria-labelledby="related-title" data-related>
             <h2 id="related-title" class="product__related-title">{{ $t('product.related') }}</h2>
@@ -81,14 +81,23 @@ const price = computed(() => (picked.value ? formatPrice(picked.value.price, loc
 
 .product__body {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);
     align-items: start;
 }
 
-.product__details {
-    display: grid;
-    gap: var(--space-5);
-    justify-items: start;
+.product__panel {
+    --sheet-padding: 2.25rem 1.25rem var(--space-4);
+
+    min-width: 0;
+}
+
+.product .product__tape {
+    justify-self: start;
+    max-width: 100%;
+    margin-top: calc(-1 * (var(--space-6) + var(--space-3)));
+    overflow-wrap: anywhere;
+    white-space: normal;
 }
 
 .product__hidden {
@@ -108,32 +117,6 @@ const price = computed(() => (picked.value ? formatPrice(picked.value.price, loc
     text-wrap: balance;
 }
 
-.product__heading {
-    display: grid;
-    gap: var(--space-2);
-}
-
-.product__collection {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0 var(--space-2);
-    font-size: var(--font-size-sm);
-}
-
-.product__collection-label,
-.product__collection-hidden {
-    font-size: var(--font-size-xs);
-    color: var(--color-muted);
-}
-
-.product__collection-link {
-    font-weight: 600;
-    color: var(--color-ink);
-    text-decoration-thickness: 0.0625rem;
-    text-underline-offset: 0.2em;
-}
-
 .product__price {
     display: grid;
     gap: var(--space-1);
@@ -142,9 +125,12 @@ const price = computed(() => (picked.value ? formatPrice(picked.value.price, loc
 .product__amount {
     font-family: var(--font-ui);
     font-size: var(--font-size-xl);
-    font-weight: 600;
     line-height: 1.1;
     font-variant-numeric: tabular-nums;
+}
+
+.product__cents {
+    font-size: 0.68em;
 }
 
 .product__note {
@@ -152,25 +138,40 @@ const price = computed(() => (picked.value ? formatPrice(picked.value.price, loc
     color: var(--color-muted);
 }
 
-.product__added {
-    justify-self: stretch;
-    max-width: 30rem;
-}
-
-.product__added:empty {
-    margin-top: calc(-1 * var(--space-5));
-}
-
-.product__added a {
-    font-weight: 600;
-    white-space: nowrap;
-}
-
 .product__description {
-    justify-self: stretch;
     max-width: var(--measure);
-    padding-top: var(--space-5);
+    overflow-wrap: anywhere;
+}
+
+.product__facts {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+    padding-top: var(--space-3);
+    overflow-wrap: anywhere;
     border-top: 0.0625rem solid var(--color-edge);
+}
+
+.product__facts dt {
+    color: var(--color-muted);
+}
+
+.product__collection-hidden {
+    font-size: var(--font-size-xs);
+    color: var(--color-muted);
+}
+
+.product__facts dd {
+    min-width: 0;
+    margin: 0;
+}
+
+.product__collection-link {
+    color: var(--color-ink);
+    text-decoration-thickness: 0.0625rem;
+    text-underline-offset: 0.2em;
 }
 
 .product__related {
@@ -188,12 +189,15 @@ const price = computed(() => (picked.value ? formatPrice(picked.value.price, loc
 
 @media (min-width: 56rem) {
     .product__body {
-        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-        gap: var(--space-8);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0;
     }
 
-    .product__details {
-        padding-top: var(--space-4);
+    .product__panel {
+        --sheet-padding: 2.5rem 2.5rem var(--space-5);
+
+        margin-top: var(--space-7);
+        margin-left: -3.5rem;
     }
 }
 </style>

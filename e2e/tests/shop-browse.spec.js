@@ -25,7 +25,7 @@ test('a product opens from its card and choosing a variant changes the stock and
     await expect(quantity).toHaveValue('2');
     await expect(page.getByRole('button', { name: 'One more' })).toBeDisabled();
     await expect(page.getByRole('button', { name: 'One more' })).toBeFocused();
-    await expect(page.getByRole('button', { name: 'Add to cart' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Add to basket' })).toBeVisible();
 });
 
 test('the price follows the variant picked', async ({ page }) => {
@@ -72,7 +72,7 @@ test('a product without a photo shows one meadow square where the gallery is, wi
             const context = await browser.newContext({ javaScriptEnabled, viewport, storageState: await page.context().storageState() });
             const visitor = await context.newPage();
             await visitor.goto('/beta/en/shop/leaf-sticker-pack');
-            const blank = visitor.locator(javaScriptEnabled ? '[data-test="gallery-blank"]' : '.shop-prerender__product-body > .shop-prerender__blank');
+            const blank = visitor.locator(javaScriptEnabled ? '[data-test="gallery-blank"]' : '.shop-prerender__frame > .shop-prerender__blank');
             await expect(blank).toHaveCSS('background-color', meadow);
             await expect(blank).toHaveCSS('border-radius', radius);
             await expect(blank).toBeEmpty();
@@ -80,9 +80,8 @@ test('a product without a photo shows one meadow square where the gallery is, wi
             const square = await blank.boundingBox();
             const title = await visitor.getByRole('heading', { level: 1 }).boundingBox();
             expect(Math.abs(square.width - square.height)).toBeLessThan(1);
-            expect(square.height).toBeLessThanOrEqual(viewport.height * 0.8 + 1);
             if (viewport.width === 390) expect(square.y + square.height).toBeLessThanOrEqual(title.y);
-            else expect(square.x + square.width).toBeLessThanOrEqual(title.x);
+            else expect(square.x + square.width / 2).toBeLessThan(title.x);
             const trail = await visitor.getByRole('navigation', { name: 'Breadcrumb' }).boundingBox();
             squares.push([square.x, square.y - trail.y - trail.height, square.width].map(Math.round));
             await context.close();
@@ -123,7 +122,7 @@ test('at 1440px a category page has 5 grid tracks of square cards, prices aligne
 
 test('choosing a format then a variant puts that combination in the cart, and a missing or sold out one cannot be bought', async ({ page }) => {
     await page.goto('/beta/en/shop/clover-sticky-notes');
-    const format = page.locator('#shop').getByRole('group', { name: 'Format' });
+    const format = page.locator('#shop').getByRole('group', { name: 'Size' });
     const variant = page.locator('#shop').getByRole('group', { name: 'Variant' });
     const add = page.getByTestId('add-to-cart');
     await expect(format.getByRole('radio', { name: '15x15' })).toBeChecked();

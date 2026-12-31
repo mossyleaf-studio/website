@@ -414,7 +414,7 @@ final class ShopCataloguePagesTest extends WebTestCase
             self::show($client, $ids[$slug]);
         }
 
-        foreach (['prints-fox' => 'En stock', 'prints-owl' => 'Épuisé', 'prints-wren' => 'Dernières pièces', 'stickers-moth' => 'En stock'] as $slug => $stock) {
+        foreach (['prints-fox' => 'En stock', 'prints-owl' => 'Plus en stock pour le moment.', 'prints-wren' => 'Dernières pièces', 'stickers-moth' => 'En stock'] as $slug => $stock) {
             $crawler = $client->request('GET', "/beta/fr/shop/{$slug}");
             $data = self::data($crawler);
             $main = $crawler->filter('#shop main');
@@ -455,6 +455,40 @@ final class ShopCataloguePagesTest extends WebTestCase
         self::assertSame(self::price('fr', 500), $fox->filter('#shop main [data-price]')->text());
         self::assertSame(['5.00', '3.00'], array_column(Json::array(Json::decode($fox->filter('script[type="application/ld+json"]')->text()), 'offers'), 'price'));
         self::assertSame($from, $client->request('GET', '/beta/fr/shop/prints-wren')->filter('#shop main [data-price]')->text());
+    }
+
+    public function testTheSameDrawingInOtherCategoriesIsOfferedAsAFormatAndLeftOutOfRelated(): void
+    {
+        $client = self::signedInClient();
+        $forest = self::collection(1, 'Forest');
+        $ids = self::push([
+            self::product(1, 'Stickers', 'Fox', 300, collection: $forest),
+            self::product(2, 'Prints', 'Fox', 0, ['A4' => 2, 'A5' => 2], $forest, ['A4' => 900, 'A5' => 500]),
+            self::product(3, 'Cards', 'Fox', 400, 0, $forest),
+            self::product(4, 'Stickers', 'Owl', 300, collection: $forest),
+        ]);
+        foreach (['stickers-fox', 'prints-fox', 'stickers-owl'] as $slug) {
+            self::show($client, $ids[$slug]);
+        }
+
+        $open = $client->request('GET', '/beta/fr/shop/stickers-fox');
+        self::assertSame(['/beta/fr/shop/stickers-fox', '/beta/fr/shop/prints-fox', '/beta/fr/shop/cards-fox'], array_column(Json::array(self::data($open), 'formats'), 'url'));
+        self::show($client, $ids['cards-fox']);
+        self::label($client, 'Prints', 'Art prints', 'Affiches');
+
+        $crawler = $client->request('GET', '/beta/fr/shop/stickers-fox');
+        $data = self::data($crawler);
+        self::assertSame(['Stickers', 'Affiches', 'Cards'], array_column(Json::array($data, 'formats'), 'label'));
+
+        self::assertSame([[300, false, true], [500, false, false], [400, true, false]], array_map(static fn (mixed $format): array => [Json::int($format, 'price'), Json::at($format, 'soldOut'), Json::at($format, 'current')], Json::array($data, 'formats')));
+        self::assertTrue(Json::at($data, 'formats', 1, 'priceVaries'));
+        self::assertSame(['/beta/fr/shop/stickers-owl'], array_column(Json::array($data, 'related'), 'url'));
+        $formats = $crawler->filter('#shop main [data-formats] a');
+        self::assertSame(array_column(Json::array($data, 'formats'), 'url'), $formats->each(static fn (Crawler $link): string => (string) $link->attr('href')));
+        self::assertSame('page', $formats->first()->attr('aria-current'));
+        self::assertStringContainsString(self::price('fr', 500), $formats->eq(1)->text());
+        self::assertStringContainsString(self::siteLabel('fr', 'product.soldOut'), $formats->eq(2)->text());
+        self::assertArrayNotHasKey('formats', self::data($client->request('GET', '/beta/fr/shop/stickers-owl')));
     }
 
     public function testThePrerenderOfATwoPartProductShowsOneListPerPart(): void

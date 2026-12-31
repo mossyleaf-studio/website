@@ -10,31 +10,53 @@
         </ol>
     </nav>
     <div class="shop-prerender__product-body">
-        {% if data.photos is not empty %}
-            <ul class="shop-prerender__photos" data-photos>
-                {% for photo in data.photos %}
-                    <li><img src="{{ photo.src }}" srcset="{{ photo.srcset }}" sizes="(min-width: 56rem) 50vw, 100vw" alt="{{ photo.alt }}" width="{{ photo.width }}" height="{{ photo.height }}"{% if loop.first %} fetchpriority="high"{% else %} loading="lazy"{% endif %}></li>
-                {% endfor %}
-            </ul>
-        {% else %}
-            <span class="shop-prerender__blank"></span>
-        {% endif %}
+        <div class="shop-prerender__media">
+            <div class="shop-prerender__frame">
+                {% if data.photos is not empty %}
+                    {% set cover = data.photos|first %}
+                    <img class="shop-prerender__cover" src="{{ cover.src }}" srcset="{{ cover.srcset }}" sizes="(min-width: 56rem) 50vw, 100vw" alt="{{ cover.alt }}" width="{{ cover.width }}" height="{{ cover.height }}" fetchpriority="high">
+                {% else %}
+                    <span class="shop-prerender__blank"></span>
+                {% endif %}
+                {% if data.soldOut %}
+                    <span class="shop-prerender__tape shop-prerender__tape--blossom" data-label>{{ 'product.soldOut'|site_t }}</span>
+                {% endif %}
+            </div>
+            {% if data.photos|length > 1 %}
+                <ul class="shop-prerender__photos" data-photos>
+                    {% for photo in data.photos %}
+                        <li><a href="{{ photo.srcset|split(', ')|last|split(' ')|first }}" aria-label="{{ 'product.photo'|site_t({number: loop.index, count: data.photos|length}) }}"><img src="{{ photo.src }}" alt="" width="{{ photo.width }}" height="{{ photo.height }}" loading="lazy"></a></li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
         <div class="shop-prerender__details">
+            {% if data.collection is defined %}
+                <p class="shop-prerender__tape shop-prerender__collection-tape" data-collection-tape data-label>{{ data.collection.label }}</p>
+            {% endif %}
             {% if data.hidden ?? false %}
                 <p data-hidden><span class="shop-prerender__tape" data-label>{{ 'product.hidden'|site_t }}</span> {{ 'product.hiddenNote'|site_t }}</p>
             {% endif %}
-            <div class="shop-prerender__heading">
-                <h1>{{ data.title }}</h1>
-                {% if data.collection is defined %}
-                    <p class="shop-prerender__collection" data-product-collection><span class="shop-prerender__quiet">{{ 'product.collection'|site_t }}</span> <a href="{{ data.collection.url }}">{{ data.collection.label }}</a>{% if data.collection.hidden ?? false %} <span class="shop-prerender__quiet" data-label>{{ 'product.hidden'|site_t }}</span>{% endif %}</p>
-                {% endif %}
-            </div>
+            <h1>{{ data.title }}</h1>
             <div>
-                <p class="shop-prerender__price" data-price>{% if chosen %}{{ chosen.price|money }}{% else %}{{ data.priceVaries ?? false ? 'product.fromPrice'|site_t({price: data.price|money}) : data.price|money }}{% endif %}</p>
+                {% set amount = chosen ? chosen.price : data.price %}
+                {% set cents = (app.request.locale == 'fr' ? ',' : '.') ~ '%02d'|format(amount % 100) %}
+                {% set price = (not chosen and (data.priceVaries ?? false) ? 'product.fromPrice'|site_t({price: amount|money}) : amount|money)|split(cents) %}
+                <p class="shop-prerender__price" data-price>{{ price|first }}<span>{{ cents }}</span>{{ price|last }}</p>
                 {% if data.priceNote %}
                     <p class="shop-prerender__note" data-price-note>{{ data.priceNote }}</p>
                 {% endif %}
             </div>
+            {% if data.formats is defined %}
+                <div data-formats>
+                    <p class="shop-prerender__legend" id="formats">{{ 'product.formats'|site_t }}</p>
+                    <ul class="shop-prerender__formats" aria-labelledby="formats">
+                        {% for format in data.formats %}
+                            <li><a class="shop-prerender__format{% if format.current %} shop-prerender__format--current{% elseif format.soldOut %} shop-prerender__format--sold-out{% endif %}" href="{{ format.url }}"{% if format.current %} aria-current="page"{% endif %}><span>{{ format.label }}</span>{% if not format.current %}<span class="shop-prerender__format-bar" aria-hidden="true"></span> <span>{{ format.soldOut ? 'product.soldOut'|site_t : (format.priceVaries ?? false ? 'product.fromPrice'|site_t({price: format.price|money}) : format.price|money) }}</span>{% endif %}</a></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
             {% if (data.variants|first).format %}
                 {% for part in ['format', 'option'] %}
                     {% set other = part == 'format' ? 'option' : 'format' %}
@@ -56,15 +78,24 @@
                     </div>
                 {% endfor %}
             {% elseif data.variants|length > 1 or (data.variants|first).name %}
-                <ul class="shop-prerender__variants" aria-label="{{ 'product.variants'|site_t }}" data-variants>
-                    {% for variant in data.variants %}
-                        <li{% if variant.soldOut %} class="shop-prerender__variant--sold-out"{% elseif chosen and variant.sku == chosen.sku %} class="shop-prerender__variant--chosen" aria-current="true"{% endif %}><span data-variant>{{ variant.name }}</span>{% if variant.soldOut %} <span>{{ 'product.soldOut'|site_t }}</span>{% endif %}</li>
-                    {% endfor %}
-                </ul>
+                <div>
+                    <p class="shop-prerender__legend" id="variants">{{ 'product.variants'|site_t }}</p>
+                    <ul class="shop-prerender__variants" aria-labelledby="variants" data-variants>
+                        {% for variant in data.variants %}
+                            <li{% if variant.soldOut %} class="shop-prerender__variant--sold-out"{% elseif chosen and variant.sku == chosen.sku %} class="shop-prerender__variant--chosen" aria-current="true"{% endif %}><span data-variant>{{ variant.name }}</span>{% if variant.soldOut %} <span>{{ 'product.soldOut'|site_t }}</span>{% endif %}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
             {% endif %}
-            <p class="shop-prerender__stock" data-stock>{{ ('product.' ~ (chosen ? chosen.state : 'soldOut'))|site_t }}</p>
+            <p class="shop-prerender__stock{% if not chosen %} shop-prerender__stock--ringed{% endif %}"><span data-stock>{{ ('product.' ~ (chosen ? chosen.state : 'outOfStock'))|site_t }}</span></p>
             {% if data.description is not empty %}
                 <div class="shop-prerender__description md" data-description>{{ md.nodes(data.description) }}</div>
+            {% endif %}
+            {% if data.collection is defined %}
+                <dl class="shop-prerender__facts" data-product-collection>
+                    <dt>{{ 'product.collection'|site_t }}</dt>
+                    <dd><a href="{{ data.collection.url }}">{{ data.collection.label }}</a>{% if data.collection.hidden ?? false %} <span class="shop-prerender__quiet" data-label>{{ 'product.hidden'|site_t }}</span>{% endif %}</dd>
+                </dl>
             {% endif %}
         </div>
     </div>

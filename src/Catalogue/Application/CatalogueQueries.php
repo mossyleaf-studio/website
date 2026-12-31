@@ -11,8 +11,6 @@ use App\Catalogue\Domain\ProductRepository;
 
 final readonly class CatalogueQueries
 {
-    private const int RELATED = 5;
-
     public function __construct(
         private ProductRepository $products,
         private CategoryRepository $categories,
@@ -74,13 +72,9 @@ final readonly class CatalogueQueries
         return null !== $product && self::shows($product, $preview) ? $this->shopView($product, $preview, $this->held(null, false)) : null;
     }
 
-    /** @return list<ShopProductView> */
-    public function related(ShopProductView $product, bool $preview): array
+    public function neighbours(ShopProductView $product, bool $preview): ProductNeighbours
     {
-        return \array_slice(array_values(array_filter(
-            $this->shop($preview),
-            static fn (ShopProductView $other): bool => $other->category->key === $product->category->key && $other->id !== $product->id,
-        )), 0, self::RELATED);
+        return ProductNeighbours::of($product, $this->shop($preview));
     }
 
     private static function shows(Product $product, bool $preview): bool
