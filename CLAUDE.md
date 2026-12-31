@@ -8,7 +8,7 @@ Architecture and conventions mirror `~/Sites/mossyleaf-studio/mossydew` (read it
 
 - **Never write comments** — no docblocks, no inline `//`/`#`, no `<!-- -->`, no `{# #}`. Only type-only PHPDoc the type system needs is allowed.
 - **SOLID in every layer**: one use case per handler, one route per controller, one exception per file.
-- **Size limits in `src/`** (`make rules`): 300 lines a file, 120 an Application handler, 7 parameters a method (7 injected services a constructor), 5 public methods an Application service. What was already over is frozen in `rules.json` (`fileLimits`, `paramLimits`, `publicMethodLimits`): an entry only goes down.
+- **Size limits** (`make rules`): in `assets/` 250 lines a `.vue` file and 150 a `.js` or `.ts` file, tests included; in `src/` 300 lines a file, 120 an Application handler, 7 parameters a method (7 injected services a constructor), 5 public methods an Application service. What was already over is frozen in `rules.json` (`fileLimits`, `paramLimits`, `publicMethodLimits`): an entry only goes down.
 
 ## Stack
 
@@ -85,7 +85,7 @@ Read the guide before touching its area (plain links, not imports: open one only
 
 ## Frontend — `assets/`
 
-- Layers in `assets/vue/`: `domain/` (pure rules), `infrastructure/` (requests, storage, session), `application/` (state and use cases), `presentation/` (`site/` the public site, `admin/` the admin, `auth/` the sign-in page, `ui/` the shared UI with Reka UI and Lucide, `composables/`) and `i18n/` (texts and formatting); `vue/site/` still holds a few scripts. ESLint enforces the import directions. Details: [`docs/guides/frontend.md`](docs/guides/frontend.md).
+- Layers in `assets/vue/`: `domain/` (pure rules), `infrastructure/` (requests, storage, session), `application/` (state and use cases), `presentation/` (`site/` the public site, `admin/` the admin, `auth/` the sign-in page, `ui/` the shared UI with Reka UI and Lucide, `composables/`) and `i18n/` (texts and formatting). ESLint enforces the import directions, without exception. Details: [`docs/guides/frontend.md`](docs/guides/frontend.md).
 - The shop's cart, reservation, placed order, pricing and order placing are composables of `application/`; their requests are in `infrastructure/api/checkout.ts`.
 - The sketchbook design is deliberate: keep it, no drawn animals or illustrations (images come from the studio's own artworks).
 - On the public site: no `background-blend-mode`, `mix-blend-mode` or `:has()`; never white text on the sage band.
