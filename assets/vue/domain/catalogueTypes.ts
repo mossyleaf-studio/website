@@ -28,4 +28,5 @@ export interface Product {
     position: number;
     photos: Photo[];
     onSale: boolean;
+    preview: Record<string, string> | null;
 }

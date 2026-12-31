@@ -2,11 +2,11 @@ import { ref } from 'vue';
 import { requestMessage } from '../infrastructure/api/contact.ts';
 import { serverErrors } from '../domain/contactForm.ts';
 import { failureOf } from './failureOf.ts';
-import { ApiError } from '../domain/apiError.ts';
+import type { ApiError } from '../domain/apiError.ts';
 
 function refusal(error: unknown) {
-    const api = error instanceof ApiError ? error : null;
-    const fields = api?.status === 422 ? serverErrors(api.violations) : {};
+    const api = error as Partial<ApiError> | null;
+    const fields = api?.status === 422 ? serverErrors(api.violations as ApiError['violations']) : {};
     if (Object.keys(fields).length) return { outcome: 'fields', fields };
 
     return { outcome: 'failure', failure: api?.status === 404 ? 'closed' : failureOf(error) };

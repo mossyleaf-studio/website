@@ -17,15 +17,7 @@ export const emptyCart = (): Cart => ({ lines: [], country: null });
 
 const bounded = (quantity: number, limit = MAX_QUANTITY) => Math.min(limit, MAX_QUANTITY, Math.max(1, Math.trunc(quantity) || 1));
 
-const fieldsOf = (value: unknown): Partial<Record<string, unknown>> => (typeof value === 'object' && value !== null ? { ...value } : {});
-
-const parsed = (stored: string | null): unknown => (stored === null ? null : JSON.parse(stored));
-
-const isLine = (line: unknown): line is CartLine => {
-    const { sku, quantity } = fieldsOf(line);
-
-    return typeof sku === 'string' && sku !== '' && sku.length <= MAX_SKU && Number.isFinite(quantity);
-};
+const isLine = (line: CartLine | null): line is CartLine => typeof line?.sku === 'string' && line.sku !== '' && line.sku.length <= MAX_SKU && Number.isFinite(line.quantity);
 
 export function addLine(cart: Cart, { sku, quantity }: CartLine, limit = MAX_QUANTITY): Cart {
     if (limit < 1) return cart;
@@ -46,18 +38,17 @@ export const setCountry = (cart: Cart, country: string | null): Cart => ({ ...ca
 export const cartUnits = (cart: Cart) => cart.lines.reduce((units, line) => units + line.quantity, 0);
 
 export function readCart(stored: string | null): Cart {
-    let value: Partial<Record<string, unknown>>;
+    let value: { lines?: unknown; country?: unknown } | null;
     try {
-        value = fieldsOf(parsed(stored));
+        value = JSON.parse(stored as string) as typeof value;
     } catch {
         return emptyCart();
     }
-    const { lines, country: chosen } = value;
-    if (!Array.isArray(lines)) return emptyCart();
+    if (!Array.isArray(value?.lines)) return emptyCart();
 
-    const country = typeof chosen === 'string' && /^[A-Z]{2}$/.test(chosen) ? chosen : null;
+    const country = typeof value.country === 'string' && /^[A-Z]{2}$/.test(value.country) ? value.country : null;
 
-    return lines.filter(isLine).reduce<Cart>((cart, line) => addLine(cart, line), { lines: [], country });
+    return (value.lines as (CartLine | null)[]).filter(isLine).reduce<Cart>((cart, line) => addLine(cart, line), { lines: [], country });
 }
 
 export const settle = (cart: Cart, quote: { lines: readonly CartLine[] }): Cart => ({ ...cart, lines: quote.lines.map(({ sku, quantity }) => ({ sku, quantity })) });
@@ -71,24 +62,23 @@ export const pricedLines = (cart: Cart, quote: { lines: QuoteLine[] }): QuoteLin
 export function issueNames(issues: { type: string; title: string | null }[], type: string) {
     const mine = issues.filter((issue) => issue.type === type);
 
-    return { titles: [...new Set(mine.flatMap((issue) => (issue.title ? [issue.title] : [])))], unnamed: mine.filter((issue) => !issue.title).length };
+    return { titles: [...new Set(mine.map((issue) => issue.title).filter(Boolean) as string[])], unnamed: mine.filter((issue) => !issue.title).length };
 }
 
 export const newCartId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
 
 export function readReservation(stored: string | null): HeldCart | null {
-    let value: Partial<Record<string, unknown>>;
+    let value: { id: string; until: number } | null;
     try {
-        value = fieldsOf(parsed(stored));
+        value = JSON.parse(stored as string) as typeof value;
     } catch {
         return null;
     }
-    const { id, until } = value;
 
-    return typeof id === 'string' && CART_ID.test(id) ? { id, until: typeof until === 'number' && Number.isFinite(until) ? until : null } : null;
+    return value && CART_ID.test(value.id) ? { id: value.id, until: Number.isFinite(value.until) ? value.until : null } : null;
 }
 
-export const reservationDue = (cart: Cart, reservation: HeldCart | null, now: number) => cart.lines.length > 0 && !(typeof reservation?.until === 'number' && now < reservation.until);
+export const reservationDue = (cart: Cart, reservation: HeldCart | null, now: number) => cart.lines.length > 0 && !(reservation?.until != null && now < reservation.until);
 
 export const quantityOf = (lines: readonly CartLine[], sku: string) => lines.find((line) => line.sku === sku)?.quantity ?? 0;
 

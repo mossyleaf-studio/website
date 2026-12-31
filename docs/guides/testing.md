@@ -25,7 +25,7 @@ Left to CI: every other browser spec (also when `src/`, `config/`, `fixtures/`, 
 
 ## Size limits
 
-`make rules` holds `src/` to 300 lines a file, 120 an Application `*Handler.php`, 7 parameters a method (for a constructor, 7 injected services) and 5 public methods an Application class that is not a handler (`__construct` and `__invoke` aside). In `assets/` a `.vue` file holds 250 lines and a `.js` file 150, tests included. `tests/` has no size limit here: `bin/rules_local.py` replaces the shared `file-size` rule to leave it out. What is over is frozen at its value in `rules.json`: `fileLimits` (path), `paramLimits` (`path::method`), `publicMethodLimits` (path, `{"max": n}`). Never raise or add an entry, split instead. When the value drops, or the file or method is gone, the rule fails until the entry is lowered or removed (removed once within the limit).
+`make rules` holds `src/` to 300 lines a file, 120 an Application `*Handler.php`, 7 parameters a method (for a constructor, 7 injected services) and 5 public methods an Application class that is not a handler (`__construct` and `__invoke` aside). In `assets/` a `.vue` file holds 250 lines and a `.js` or `.ts` file 150, tests included. `tests/` has no size limit here: `bin/rules_local.py` replaces the shared `file-size` rule to leave it out. What is over is frozen at its value in `rules.json`: `fileLimits` (path), `paramLimits` (`path::method`), `publicMethodLimits` (path, `{"max": n}`). Never raise or add an entry, split instead. When the value drops, or the file or method is gone, the rule fails until the entry is lowered or removed (removed once within the limit).
 
 ## PHPUnit in parallel
 

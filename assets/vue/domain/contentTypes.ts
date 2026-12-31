@@ -31,7 +31,7 @@ export interface Artwork { id: string; url: string; alt: string; altFr: string; 
 
 export interface Link { id: string; title: string; titleFr: string; description: string; descriptionFr: string; url: string; tape: string }
 
-export interface LegalPage { kind: string; text: string; textFr: string; updatedAt: string | null }
+export interface LegalPage { kind: string; text: string; textFr: string; updatedAt: string | null; preview: Record<string, string> }
 
 export interface Convention {
     id: string;

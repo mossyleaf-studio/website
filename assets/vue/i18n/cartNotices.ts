@@ -9,5 +9,5 @@ export function issueNotices(issues: QuoteIssue[], t: Translate, locale: string)
         return names.length ? t(`cart.issues.${type}`, { products: new Intl.ListFormat(locale, { type: 'conjunction' }).format(names) }) : null;
     };
 
-    return ['removed', 'reduced'].map(listed).filter((notice) => notice !== null);
+    return ['removed', 'reduced'].map(listed).filter(Boolean) as string[];
 }

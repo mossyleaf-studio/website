@@ -11,6 +11,11 @@ describe('isQuote', () => {
         expect(isQuote({ ...quote, shipping: null })).toBe(true);
     });
 
+    it('accepts a quote without the keys no page reads', () => {
+        expect(isQuote({ ...quote, units: undefined, issues: [{ type: 'gone', title: null }] })).toBe(true);
+        expect(isOrderStatus({ ...order, placedAt: undefined })).toBe(true);
+    });
+
     it.each([
         ['a total in text', { ...quote, total: '1450' }],
         ['a price with decimals', { ...quote, lines: [{ ...line, unitPrice: 4.5 }] }],

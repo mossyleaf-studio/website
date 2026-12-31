@@ -12,7 +12,7 @@ export function useReservation(cart: ReturnType<typeof useCart>) {
     const current = () => toRaw(cart.cart.value);
     const reservation = shallowRef(readReservation(read(RESERVATION_KEY)));
     const alert = shallowRef<QuoteIssue[]>([]);
-    let url = '';
+    let url: string | null = null;
     let reserved = current().lines;
     let tail: Promise<unknown> = Promise.resolve();
     let waiting: Promise<Outcome> | null = null;
@@ -30,9 +30,8 @@ export function useReservation(cart: ReturnType<typeof useCart>) {
     watch(cart.edits, markDue, { flush: 'sync' });
 
     const identify = () => {
-        const held = reservation.value ?? { id: newCartId(), until: null };
-        if (!reservation.value) remember(held);
-        return held.id;
+        if (!reservation.value) remember({ id: newCartId(), until: null });
+        return (reservation.value as HeldCart).id;
     };
 
     const adopt = (answer: Reservation) => {
@@ -47,7 +46,7 @@ export function useReservation(cart: ReturnType<typeof useCart>) {
         return run;
     };
 
-    const send = (lines: readonly CartLine[]) => requestReservation(url, identify(), lines);
+    const send = (lines: readonly CartLine[]) => requestReservation(url as string, identify(), lines);
 
     const reserve = async (force: boolean): Promise<Outcome> => {
         waiting = null;
@@ -136,7 +135,7 @@ export function useReservation(cart: ReturnType<typeof useCart>) {
             const id = reservation.value?.id;
             remember(null);
             reserved = [];
-            if (id) enqueue(() => requestReservation(url, id, [])).catch(() => {});
+            if (id) enqueue(() => requestReservation(url as string, id, [])).catch(() => {});
         },
     };
 }

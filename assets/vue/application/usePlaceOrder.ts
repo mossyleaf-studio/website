@@ -2,13 +2,13 @@ import { ref } from 'vue';
 import { requestOrder } from '../infrastructure/api/checkout.ts';
 import { serverErrors } from '../domain/checkoutValidation.ts';
 import { failureOf } from './failureOf.ts';
-import { ApiError } from '../domain/apiError.ts';
+import type { ApiError } from '../domain/apiError.ts';
 
 type PlacedStore = { placedUrl: () => string | null };
 
 function refusal(error: unknown, placedOrder: PlacedStore) {
-    const api = error instanceof ApiError ? error : null;
-    const fields = api?.status === 422 ? serverErrors(api.violations) : {};
+    const api = error as Partial<ApiError> | null;
+    const fields = api?.status === 422 ? serverErrors(api.violations as ApiError['violations']) : {};
     if (Object.keys(fields).length) return { outcome: 'fields', fields };
     if (api?.code === 'sales.empty_cart') return { outcome: 'empty' };
     if (api?.code === 'sales.order_awaiting_payment') return { outcome: 'waiting', statusUrl: placedOrder.placedUrl() };

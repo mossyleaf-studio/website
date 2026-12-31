@@ -6,12 +6,12 @@ const isShipping = (shipping: unknown): boolean => shipping === null
 
 export const isQuote: Guard<Quote> = (data): data is Quote => isFields(data)
     && itemsOf(data, 'lines', (line) => hasTexts(line, ['sku', 'title', 'url']) && hasAmounts(line, ['unitPrice', 'quantity', 'lineTotal', 'available']))
-    && itemsOf(data, 'issues', (issue) => hasTexts(issue, ['type', 'sku']))
-    && hasAmounts(data, ['goods', 'total', 'units'])
+    && itemsOf(data, 'issues', (issue) => hasTexts(issue, ['type']))
+    && hasAmounts(data, ['goods', 'total'])
     && hasFlags(data, ['deliverable'])
     && isShipping(data['shipping']);
 
 export const isOrderStatus: Guard<OrderStatus> = (data): data is OrderStatus => isFields(data)
-    && hasTexts(data, ['reference', 'status', 'placedAt'])
+    && hasTexts(data, ['reference', 'status'])
     && hasAmounts(data, ['goods', 'shipping', 'total'])
     && itemsOf(data, 'lines', (line) => hasTexts(line, ['title']) && hasAmounts(line, ['quantity', 'unitPrice', 'lineTotal']));

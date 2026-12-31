@@ -16,7 +16,7 @@ const POSTAL_CODES: Partial<Record<string, RegExp>> = { FR: /^(?:0[1-9]|[1-9]\d)
 const PHONE = /^\+?(?:[\s()./-]*\d){6,15}[\s()./-]*$/;
 
 const REQUIRED: string[] = ['email', 'name', 'line1', 'postalCode', 'city'];
-const TEXTS: TextField[] = ['email', 'name', 'phone', 'line1', 'line2', 'postalCode', 'city', 'region'];
+const TEXTS = Object.keys(CHECKOUT_LIMITS) as TextField[];
 
 export const needsRegion = (zone: string | null | undefined) => zone === 'world';
 
@@ -55,10 +55,10 @@ export function checkoutErrors(form: Delivery, { country, zone }: { country: str
     const errors: [string, FieldError | null][] = TEXTS.filter((field) => field !== 'region' || region).map((field): [string, FieldError | null] => [field, textError(field, form[field].trim(), REQUIRED.includes(field) || field === 'region', country)]);
     errors.push(['country', country ? null : { key: 'checkout.errors.country' }], ['terms', form.terms ? null : { key: 'checkout.errors.terms' }]);
 
-    return Object.fromEntries(errors.flatMap(([field, error]) => (error ? [[field, error] as const] : [])));
+    return Object.fromEntries(errors.filter(([, error]) => error !== null)) as Partial<Record<string, FieldError>>;
 }
 
 export const serverErrors = (violations: Violation[]) =>
-    violations.reduce<Record<string, FieldError>>((errors, { propertyPath, title = '' }) => (CHECKOUT_FIELDS.includes(propertyPath) && !(propertyPath in errors) ? { ...errors, [propertyPath]: { text: title } } : errors), {});
+    violations.reduce<Record<string, FieldError>>((errors, { propertyPath, title }) => (CHECKOUT_FIELDS.includes(propertyPath) && !(propertyPath in errors) ? { ...errors, [propertyPath]: { text: title as string } } : errors), {});
 
 export const firstInvalid = (errors: Partial<Record<string, unknown>>) => CHECKOUT_FIELDS.find((field) => field in errors) ?? null;

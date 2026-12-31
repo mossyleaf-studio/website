@@ -6,7 +6,7 @@ export const sessionExpired = ref(0);
 
 interface Problem { detail?: string; title?: string; violations?: Violation[]; code?: string }
 
-const unanswered = (cause: unknown) => new NetworkError(cause instanceof Error ? cause.message : String(cause), { cause });
+const unanswered = (cause: unknown) => new NetworkError((cause as Error).message, { cause });
 
 export async function send(url: string, options: RequestInit) {
     const response = await fetch(url, options).catch((error: unknown) => { throw unanswered(error); });
@@ -18,10 +18,8 @@ export async function send(url: string, options: RequestInit) {
         return null;
     });
 
-    if (!response.ok) {
-        const problem = (payload ?? {}) as Problem;
-        throw new ApiError(problem.detail ?? problem.title ?? '', response.status, problem.violations ?? [], problem.code ?? null);
-    }
+    const problem = payload as Problem | null;
+    if (!response.ok) throw new ApiError(problem?.detail ?? problem?.title ?? '', response.status, problem?.violations ?? [], problem?.code ?? null);
 
     return { payload, headers: response.headers };
 }

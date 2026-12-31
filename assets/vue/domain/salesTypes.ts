@@ -51,7 +51,7 @@ export interface OrderStatus {
     trackingNumber: string | null;
 }
 
-export interface Order extends OrderStatus {
+export interface Order extends Omit<OrderStatus, 'paymentUrl' | 'lines'> {
     id: string;
     locale: string;
     expiresAt: string;

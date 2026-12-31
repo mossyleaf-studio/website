@@ -1,9 +1,9 @@
 export interface Violation { propertyPath: string; title?: string; message?: string }
 
 export class ApiError extends Error {
-    readonly status: number;
-    readonly violations: Violation[];
-    readonly code: string | null;
+    declare readonly status: number;
+    declare readonly violations: Violation[];
+    declare readonly code: string | null;
 
     constructor(message: string, status: number, violations: Violation[] = [], code: string | null = null) {
         super(message);

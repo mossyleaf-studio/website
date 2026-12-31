@@ -18,7 +18,7 @@ export function useFollowOrder(known: OrderStatus, statusUrl: string, placedOrde
     }
 
     function schedule() {
-        if (keepAsking(order.value.status, startedAt, Date.now())) timer = setTimeout(() => { void ask(); }, POLL_INTERVAL);
+        if (keepAsking(order.value.status, startedAt, Date.now())) timer = setTimeout(ask as () => void, POLL_INTERVAL);
         else stalled.value = order.value.status === 'pending';
     }
 

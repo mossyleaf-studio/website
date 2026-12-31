@@ -8,7 +8,7 @@ type FieldError = { key?: string; max?: number; text?: string };
 
 export const CONTACT_LIMITS: Record<Field, number> = { name: 100, email: 254, message: 4000 };
 
-const FIELDS: Field[] = ['name', 'email', 'message'];
+const FIELDS = Object.keys(CONTACT_LIMITS) as Field[];
 const SINGLE_LINE: Field[] = ['name', 'email'];
 export const EMAIL = /^(?=[^@]{1,64}@)(?!\.)(?!.*\.\.)[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+(?<!\.)@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
 
@@ -26,8 +26,8 @@ function fieldError(field: Field, value: string): FieldError | null {
 
 export function contactErrors(form: ContactForm): Partial<Record<string, FieldError>> {
     const payload = contactPayload(form);
-    return Object.fromEntries(FIELDS.map((field): [string, FieldError | null] => [field, fieldError(field, payload[field])]).flatMap(([field, error]) => (error ? [[field, error] as const] : [])));
+    return Object.fromEntries(FIELDS.map((field): [string, FieldError | null] => [field, fieldError(field, payload[field])]).filter(([, error]) => error !== null)) as Partial<Record<string, FieldError>>;
 }
 
 export const serverErrors = (violations: Violation[]) =>
-    violations.reduce<Record<string, FieldError>>((errors, { propertyPath, title = '' }) => (FIELDS.some((field) => field === propertyPath) && !(propertyPath in errors) ? { ...errors, [propertyPath]: { text: title } } : errors), {});
+    violations.reduce<Record<string, FieldError>>((errors, { propertyPath, title }) => (FIELDS.includes(propertyPath as Field) && !(propertyPath in errors) ? { ...errors, [propertyPath]: { text: title as string } } : errors), {});
