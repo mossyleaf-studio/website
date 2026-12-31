@@ -33,6 +33,11 @@ const typed = ({ target }: Event) => {
 </template>
 
 <style scoped>
+.quantity-stepper {
+    display: grid;
+    justify-items: start;
+}
+
 .quantity-stepper__controls {
     display: inline-flex;
     align-items: stretch;
