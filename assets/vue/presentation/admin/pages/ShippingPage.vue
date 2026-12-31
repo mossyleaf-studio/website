@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { describeError } from '../../../application/describeError.ts';
 import { CircleAlert } from '@lucide/vue';
-import { reactive, ref, watch } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseButton from '../../ui/BaseButton.vue';
 import BaseCard from '../../ui/BaseCard.vue';
@@ -48,6 +48,10 @@ watch(shippingZones, (zones, previous) => {
 }, { immediate: true });
 
 const { ticked, tick, untick } = useSavedTick();
+const rows = computed(() => shippingZones.value.flatMap((zone) => {
+    const draft = drafts[zone.code];
+    return draft ? [{ zone, draft }] : [];
+}));
 
 useFormDirty(() => shippingZones.value.some((zone) => Boolean(drafts[zone.code]) && edited(zone)));
 
@@ -94,8 +98,8 @@ function mark(code: string, field: 'price' | 'freeFrom', value: boolean) {
         </BaseCard>
 
         <ul v-else class="shipping-page__zones">
-            <li v-for="zone in shippingZones" :key="zone.code">
-                <form v-for="(draft, at) in [drafts[zone.code]].filter((candidate) => candidate !== undefined)" :key="at" :data-test="`zone-${zone.code}`" @submit.prevent="submit(zone.code)">
+            <li v-for="{ zone, draft } in rows" :key="zone.code">
+                <form :data-test="`zone-${zone.code}`" @submit.prevent="submit(zone.code)">
                     <BaseCard>
                         <FormSection :title="t(`admin.shipping.zones.${zone.code}`)" :description="t(`admin.shipping.covers.${zone.code}`)" :level="2">
                             <template #aside>

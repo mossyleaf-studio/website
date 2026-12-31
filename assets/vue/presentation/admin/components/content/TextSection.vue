@@ -40,13 +40,13 @@ function textOf(name: string) {
     return typeof value === 'string' ? value : '';
 }
 
-function textModel(name: string) {
-    return reactive({ value: computed({ get: () => textOf(name), set: (value: string) => { form[name] = value; } }) });
-}
-
 function pairOf(name: string) {
     const value = form[name];
     return typeof value === 'object' ? value : { en: '', fr: '' };
+}
+
+function typed(name: string, { target }: Event) {
+    if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) form[name] = target.value;
 }
 
 function storedForm() {
@@ -135,10 +135,8 @@ async function submit() {
                         :error="errors[field.name]"
                         :hint="[field.hint, t('admin.count', { count: textOf(field.name).length, max: field.max })].filter(Boolean).join(' · ')"
                     >
-                        <template v-for="(text, at) in [textModel(field.name)]" :key="at">
-                            <textarea v-if="field.rows" v-model="text.value" :rows="field.rows" :maxlength="field.max" :name="field.name" />
-                            <input v-else v-model="text.value" type="text" :maxlength="field.max" :name="field.name" />
-                        </template>
+                        <textarea v-if="field.rows" :value="textOf(field.name)" :rows="field.rows" :maxlength="field.max" :name="field.name" @input="typed(field.name, $event)" />
+                        <input v-else :value="textOf(field.name)" type="text" :maxlength="field.max" :name="field.name" @input="typed(field.name, $event)" />
                     </FormField>
                 </template>
                 <div class="text-section__actions">
