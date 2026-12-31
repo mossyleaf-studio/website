@@ -16,6 +16,8 @@ final readonly class GithubReleases implements PublishedReleases
     public const string URL = 'https://api.github.com/repos/mossyleaf-studio/website/releases?per_page=30';
     public const string CACHE_KEY = 'github.releases';
     private const int TTL = 3600;
+    private const int FAILURE_TTL = 60;
+    private const int TIME_LIMIT = 2;
 
     public function __construct(
         private HttpClientInterface $client,
@@ -25,15 +27,18 @@ final readonly class GithubReleases implements PublishedReleases
 
     public function latest(): ?array
     {
-        try {
-            return $this->cache->get(self::CACHE_KEY, function (ItemInterface $item): array {
-                $item->expiresAfter(self::TTL);
+        return $this->cache->get(self::CACHE_KEY, function (ItemInterface $item): ?array {
+            try {
+                $releases = $this->fetch();
+            } catch (ExceptionInterface|\UnexpectedValueException) {
+                $item->expiresAfter(self::FAILURE_TTL);
 
-                return $this->fetch();
-            });
-        } catch (ExceptionInterface|\UnexpectedValueException) {
-            return null;
-        }
+                return null;
+            }
+            $item->expiresAfter(self::TTL);
+
+            return $releases;
+        });
     }
 
     /**
@@ -44,8 +49,8 @@ final readonly class GithubReleases implements PublishedReleases
         $response = $this->client->request('GET', self::URL, [
             'headers' => ['Accept' => 'application/vnd.github+json', 'User-Agent' => 'mossyleaf.studio'],
             'max_redirects' => 0,
-            'timeout' => 5,
-            'max_duration' => 10,
+            'timeout' => self::TIME_LIMIT,
+            'max_duration' => self::TIME_LIMIT,
         ]);
         if (200 !== $response->getStatusCode()) {
             throw new \UnexpectedValueException('releases unavailable');
