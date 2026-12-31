@@ -1,6 +1,6 @@
 <script setup>
 import { ChevronDown } from '@lucide/vue';
-import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { usePlaceOrder } from '../../../application/usePlaceOrder.js';
 import { usePricing } from '../../../application/usePricing.js';
