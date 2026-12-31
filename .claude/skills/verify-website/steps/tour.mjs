@@ -187,7 +187,8 @@ export default async ({ expect, page, signIn, visitor, shot, mails, clearMails, 
         await expect(page.locator('[data-picks]')).toBeVisible();
         await expect(page.locator('[data-latest]')).toBeVisible();
         await expect(page.getByRole('link', { name: 'More about the studio' })).toBeVisible();
-        await expect(t(page, 'category-tile').first()).toBeVisible();
+        await expect(t(page, 'collection-tile').first()).toBeVisible();
+        await expect(t(page, 'category-pill').first()).toBeVisible();
         await expect(t(page, 'convention-ticket').first()).toBeVisible();
         await expect(page.getByRole('link', { name: 'All the conventions' })).toBeVisible();
         await shot('16-preview-home');

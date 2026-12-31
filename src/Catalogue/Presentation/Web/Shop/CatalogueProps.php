@@ -58,13 +58,24 @@ final readonly class CatalogueProps
      *
      * @return list<array<string, mixed>>
      */
-    public function tiles(array $products, Locale $locale, bool $preview): array
+    public function collectionTiles(array $products, Locale $locale, bool $preview): array
     {
-        return array_map(function (ShopCategoryView $category) use ($products, $locale, $preview): array {
-            $pictured = array_find($products, static fn (ShopProductView $product): bool => $product->category->key === $category->key && [] !== $product->photos);
+        return array_map(function (ShopCollectionView $collection) use ($products, $locale, $preview): array {
+            $listed = array_filter($products, static fn (ShopProductView $product): bool => $product->collection?->key === $collection->key);
+            $pictured = array_find($listed, static fn (ShopProductView $product): bool => [] !== $product->photos);
 
-            return [...$this->category($category, $locale, $preview), 'image' => null === $pictured ? null : self::cover($pictured)];
-        }, ShopCategoryView::shownIn($products));
+            return [...$this->collection($collection, $locale, $preview), 'image' => null === $pictured ? null : self::cover($pictured), 'count' => \count($listed)];
+        }, ShopCollectionView::shownIn($products));
+    }
+
+    /**
+     * @param list<ShopProductView> $products
+     *
+     * @return list<array{key: string, label: string, url: string}>
+     */
+    public function categoryPills(array $products, Locale $locale, bool $preview): array
+    {
+        return array_map(fn (ShopCategoryView $category): array => $this->category($category, $locale, $preview), ShopCategoryView::shownIn($products));
     }
 
     /** @return array{src: string, srcset: string, width: int, height: int, alt: string}|null */

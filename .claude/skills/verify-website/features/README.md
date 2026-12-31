@@ -44,7 +44,7 @@ Each feature file starts with an H1 and one paragraph on what the user sees. The
 
 - [public-frame.md](./public-frame.md): skip link, announcement bar, EN/FR language switch, logo, cart link, header menu with Categories and Collections panels, small-screen Menu button, footer (links, legal links, copyright), progress bar, draft preview banner, closed-shop door, "Page not found".
 - [growing-note.md](./growing-note.md): the note at `/` while the shop is closed, wordmark, featured drawing, note sheet, `/beta/note/` preview.
-- [shop-home.md](./shop-home.md): home page, "Visit the shop", Studio picks, New in the shop, carousel arrows, about sheet, Browse by category tiles, Next convention ticket.
+- [shop-home.md](./shop-home.md): home page, "See the shop", Studio picks, New in the shop, carousel arrows, about note, Collections tiles, Browse by category pills, Next convention ticket.
 - [catalogue-and-product.md](./catalogue-and-product.md): whole shop, category and collection pages, category pills and collection picker, product cards, Sold out and Hidden tapes, product page, breadcrumb, gallery, options, stock line, quantity, Add to basket, related products.
 - [cart.md](./cart.md): cart page, lines, quantity, Remove, delivery country, shipping and free-shipping hint, total, empty cart, "Your basket has changed", stock reserved for an hour, Place the order.
 - [buy-a-product.md](./buy-a-product.md): checkout form, terms checkbox, Pay, hosted payment page (Pay, Decline), order status page, tracking number, "Test order" tape, order mails, stock.

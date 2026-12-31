@@ -93,7 +93,7 @@ test('a product without a photo shows one meadow square where the gallery is, wi
 const boxes = async (locator) => Promise.all((await locator.all()).map((item) => item.boundingBox()));
 const firstRow = (all) => all.filter((box) => Math.abs(box.y - all[0].y) < 1);
 
-test('at 1440px a category page has 5 grid tracks of square cards, prices aligned, and the same tiles with or without JavaScript', async ({ browser, page }) => {
+test('at 1440px a category page has 5 grid tracks of square cards, prices aligned, and the same collection tiles with or without JavaScript', async ({ browser, page }) => {
     const tileLayout = [];
     for (const javaScriptEnabled of [true, false]) {
         const context = await browser.newContext({ javaScriptEnabled, viewport: { width: 1440, height: 900 }, storageState: await page.context().storageState() });
@@ -108,11 +108,12 @@ test('at 1440px a category page has 5 grid tracks of square cards, prices aligne
         const prices = firstRow(await boxes(grid.locator('[data-card-price]')));
         for (const box of prices) expect(Math.abs(box.y - prices[0].y)).toBeLessThan(1);
         await visitor.goto('/beta/en/');
-        const tiles = visitor.locator('[data-tiles] > li');
+        const tiles = visitor.locator('[data-collection-tiles] > li');
         const photos = await boxes(tiles.locator(':scope > a > :first-child'));
-        const labels = await boxes(tiles.locator(':scope > a > :last-child'));
+        const labels = await boxes(tiles.locator(':scope > a > :nth-child(2)'));
         const items = await boxes(tiles);
-        for (const box of photos) expect(Math.abs(box.width - box.height)).toBeLessThan(1);
+        expect(photos.length).toBeGreaterThan(0);
+        for (const box of photos) expect(Math.abs(box.width / box.height - 4 / 3)).toBeLessThan(0.01);
         tileLayout.push(photos.map((photo, index) => [Math.round(labels[index].y - photo.y - photo.height), Math.round(items[index].height)]));
         await context.close();
     }

@@ -25,6 +25,27 @@ final class DateRangeExtensionTest extends TestCase
         self::assertSame('12–14 juin 2027', new DateRangeExtension($locales)->range('2027-06-12', '2027-06-14'));
     }
 
+    #[DataProvider('stubs')]
+    public function testTheTicketStubReadsAsTheVueOne(string $startsOn, string $endsOn, Locale $locale, string $days, string $month, ?string $year): void
+    {
+        self::assertSame(['days' => $days, 'month' => $month, 'year' => $year], DateRangeExtension::stubOf($startsOn, $endsOn, $locale, 2027));
+    }
+
+    public function testTheStubFilterWritesInThePageLanguage(): void
+    {
+        self::assertSame('juin', new DateRangeExtension(new LocaleSwitcher('fr', []))->stub('2027-06-12', '2027-06-14')['month']);
+    }
+
+    /** @return iterable<string, array{string, string, Locale, string, string, ?string}> */
+    public static function stubs(): iterable
+    {
+        yield 'one day this year' => ['2027-06-12', '2027-06-12', Locale::En, '12', 'June', null];
+        yield 'days of one month' => ['2028-06-12', '2028-06-14', Locale::Fr, '12–14', 'juin', '2028'];
+        yield 'two months' => ['2027-09-30', '2027-10-02', Locale::En, '30–2', 'Sept–Oct', null];
+        yield 'same day of two months' => ['2027-01-05', '2027-02-05', Locale::Fr, '5–5', 'janv.–févr.', null];
+        yield 'two years' => ['2027-12-31', '2028-01-01', Locale::En, '31–1', 'Dec–Jan', '2027–2028'];
+    }
+
     /** @return iterable<string, array{string, string, string, string}> */
     public static function cases(): iterable
     {
