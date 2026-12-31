@@ -17,6 +17,7 @@ const props = defineProps({
     zone: { type: String, default: null },
     total: { type: Number, default: null },
     busy: { type: Boolean, default: false },
+    failed: { type: Boolean, default: false },
     sending: { type: Boolean, default: false },
 });
 
@@ -71,7 +72,7 @@ const errorText = (field) => {
 };
 const payLabel = computed(() => {
     if (props.sending) return t('checkout.paying');
-    if (props.total === null) return t('checkout.loading');
+    if (props.total === null) return t(props.failed ? 'checkout.payUnpriced' : 'checkout.loading');
     return t('checkout.pay', { amount: formatPrice(props.total, locale.value) });
 });
 

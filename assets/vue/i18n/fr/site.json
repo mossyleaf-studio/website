@@ -200,6 +200,7 @@
         "termsLink": "conditions générales de vente",
         "termsMissing": "Le paiement s’ouvre dès que les conditions générales de vente ont un texte.",
         "pay": "Payer {amount}",
+        "payUnpriced": "Payer",
         "paying": "Ouverture du paiement…",
         "payNote": "Vous payez sur la page sécurisée de SumUp, puis vous revenez ici pour suivre votre commande.",
         "showSummary": "Voir le récapitulatif",

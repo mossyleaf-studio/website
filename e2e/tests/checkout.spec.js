@@ -129,7 +129,12 @@ const sticker = (quantity) => [{ sku: 'STK-002', quantity }];
 async function holdQuote(page) {
     let hold;
     const held = new Promise((resolve) => { hold = resolve; });
-    await page.route(QUOTE, (route) => hold(route), { times: 1 });
+    let first = true;
+    await page.route(QUOTE, (route) => {
+        if (!first) return route.fallback();
+        first = false;
+        return hold(route);
+    });
     return () => held;
 }
 
@@ -205,6 +210,8 @@ for (const way of ['Try again', 'a return to the page']) {
         await page.goto('/beta/en/checkout');
         const retry = page.getByRole('button', { name: 'Try again' });
         await expect(retry).toBeVisible();
+        await expect(page.getByTestId('checkout-pay')).toHaveText('Pay');
+        await expect(page.getByTestId('checkout-pay')).toBeDisabled();
 
         if (way === 'Try again') await retry.press('Enter');
         else await comeBack(page);
