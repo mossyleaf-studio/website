@@ -1,31 +1,30 @@
-<script setup>
+<script setup lang="ts">
+import type { Card } from '../../../../domain/pageTypes.ts';
 import { ChevronLeft, ChevronRight } from '@lucide/vue';
 import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue';
 import { carouselState } from '../../../composables/carousel.ts';
 import ProductCard from './ProductCard.vue';
 
-const props = defineProps({
-    products: { type: Array, required: true },
-    labelledby: { type: String, required: true },
-    eager: { type: Boolean, default: false },
-});
+const props = withDefaults(defineProps<{ products: Card[]; labelledby: string; eager?: boolean }>(), { eager: false });
 
 const listId = `${props.labelledby}-products`;
-const list = useTemplateRef('list');
+const list = useTemplateRef<HTMLElement>('list');
 const state = ref(carouselState({ scrollLeft: 0, clientWidth: 0, scrollWidth: 0 }));
-let observer = null;
+let observer: ResizeObserver | null = null;
 
 const follow = () => {
-    state.value = carouselState(list.value);
+    if (list.value) state.value = carouselState(list.value);
 };
 
-const scroll = (direction) => {
+const scroll = (direction: number) => {
+    if (!list.value) return;
     const style = getComputedStyle(list.value);
     const page = list.value.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
     list.value.scrollBy({ left: direction * page });
 };
 
 onMounted(() => {
+    if (!list.value) return;
     follow();
     list.value.addEventListener('scroll', follow, { passive: true });
     observer = new ResizeObserver(follow);

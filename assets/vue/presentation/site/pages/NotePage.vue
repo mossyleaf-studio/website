@@ -1,13 +1,12 @@
-<script setup>
+<script setup lang="ts">
+import type { NoteData } from '../../../domain/pageTypes.ts';
 import FeaturedArt from '../components/content/FeaturedArt.vue';
 import Markdown from '../components/shared/Markdown.vue';
 import PaperSheet from '../components/shared/PaperSheet.vue';
 import SketchbookPage from '../components/layout/SketchbookPage.vue';
 import StudioHeader from '../components/layout/StudioHeader.vue';
 
-defineProps({
-    site: { type: Object, required: true },
-});
+defineProps<{ site: NoteData }>();
 </script>
 
 <template>

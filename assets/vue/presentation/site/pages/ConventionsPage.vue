@@ -1,10 +1,9 @@
-<script setup>
+<script setup lang="ts">
+import type { ConventionsData } from '../../../domain/pageTypes.ts';
 import ConventionTicket from '../components/conventions/ConventionTicket.vue';
 import PaperSheet from '../components/shared/PaperSheet.vue';
 
-defineProps({
-    data: { type: Object, required: true },
-});
+defineProps<{ data: ConventionsData }>();
 </script>
 
 <template>

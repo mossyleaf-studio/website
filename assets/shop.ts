@@ -12,6 +12,8 @@ import { createSiteI18n } from './vue/i18n/site.ts';
 import { useCart } from './vue/application/useCart.ts';
 import { usePlacedOrder } from './vue/application/usePlacedOrder.ts';
 import { useReservation } from './vue/application/useReservation.ts';
+import { CART, PLACED_ORDER, RESERVATION } from './vue/presentation/site/injections.ts';
+import type { ShopContent } from './vue/domain/pageTypes.ts';
 
 const ANNOUNCE_DELAY = 150;
 const { cart, reservation, placedOrder } = effectScope(true).run(() => {
@@ -26,10 +28,10 @@ function mount() {
     const content = document.getElementById('site-content');
     const root = document.getElementById('shop');
     if (!content || !root) return null;
-    const { layout, data } = JSON.parse(content.textContent) as { layout: { locale: string; reservationUrl: string }; data: unknown };
+    const { layout, data } = JSON.parse(content.textContent) as ShopContent;
     document.documentElement.lang = layout.locale;
     void reservation.load(layout.reservationUrl);
-    app = createApp(ShopApp, { layout, data }).use(createSiteI18n(layout.locale)).provide('cart', cart).provide('reservation', reservation).provide('placedOrder', placedOrder);
+    app = createApp(ShopApp, { layout, data }).use(createSiteI18n(layout.locale)).provide(CART, cart).provide(RESERVATION, reservation).provide(PLACED_ORDER, placedOrder);
     app.mount(root);
     return root;
 }

@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { computed, nextTick, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useSendMessage } from '../../../../application/useSendMessage.ts';
@@ -7,28 +7,26 @@ import Notice from '../shared/Notice.vue';
 import PillButton from '../shared/PillButton.vue';
 import SiteField from '../shared/SiteField.vue';
 
-const props = defineProps({
-    endpoint: { type: String, required: true },
-});
+const props = defineProps<{ endpoint: string }>();
 
 const { t } = useI18n();
 const form = reactive({ name: '', email: '', message: '', website: '' });
-const errors = ref({});
-const failure = ref(null);
+const errors = ref<ReturnType<typeof contactErrors>>({});
+const failure = ref<string | null>(null);
 const { sending, send } = useSendMessage(props.endpoint);
-const sentTo = ref(null);
-const sentNotice = ref(null);
-const failureNotice = ref(null);
+const sentTo = ref<string | null>(null);
+const sentNotice = ref<{ $el: HTMLElement } | null>(null);
+const failureNotice = ref<{ $el: HTMLElement } | null>(null);
 
-const id = (field) => `contact-${field}`;
-const errorText = (field) => {
+const id = (field: string) => `contact-${field}`;
+const errorText = (field: string) => {
     const error = errors.value[field];
     if (!error) return null;
     return error.text ?? t(`form.${error.key}`, { max: error.max });
 };
 const count = computed(() => t('contact.form.count', { count: characters(form.message), max: CONTACT_LIMITS.message }));
 
-async function showErrors(found) {
+async function showErrors(found: ReturnType<typeof contactErrors>) {
     errors.value = found;
     await nextTick();
     const first = Object.keys(CONTACT_LIMITS).find((field) => field in found);
@@ -47,6 +45,7 @@ async function submit() {
     errors.value = {};
     const payload = contactPayload(form);
     const result = await send(payload);
+    if (!result) return;
     if (result.outcome === 'fields') await showErrors(result.fields);
     else if (result.outcome === 'failure') {
         failure.value = result.failure;

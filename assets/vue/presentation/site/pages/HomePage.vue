@@ -1,4 +1,5 @@
-<script setup>
+<script setup lang="ts">
+import type { HomeData } from '../../../domain/pageTypes.ts';
 import CategoryTiles from '../components/products/CategoryTiles.vue';
 import ConventionTeaser from '../components/conventions/ConventionTeaser.vue';
 import FeaturedArt from '../components/content/FeaturedArt.vue';
@@ -7,9 +8,7 @@ import PaperSheet from '../components/shared/PaperSheet.vue';
 import PillButton from '../components/shared/PillButton.vue';
 import ProductCarousel from '../components/products/ProductCarousel.vue';
 
-defineProps({
-    data: { type: Object, required: true },
-});
+defineProps<{ data: HomeData }>();
 </script>
 
 <template>

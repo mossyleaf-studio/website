@@ -1,16 +1,14 @@
-<script setup>
+<script setup lang="ts">
+import type { Card } from '../../../../domain/pageTypes.ts';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { priceLabel } from '../../../../i18n/money.ts';
 import TapeLabel from '../shared/TapeLabel.vue';
 
-const props = defineProps({
-    product: { type: Object, required: true },
-    eager: { type: Boolean, default: false },
-});
+const props = withDefaults(defineProps<{ product: Card; eager?: boolean }>(), { eager: false });
 
 const { t, locale } = useI18n();
-const price = computed(() => priceLabel(t, props.product.price, locale.value, props.product.priceVaries));
+const price = computed(() => priceLabel(t, props.product.price, locale.value, props.product.priceVaries ?? false));
 </script>
 
 <template>

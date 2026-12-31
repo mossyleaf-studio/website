@@ -1,5 +1,8 @@
-<script setup>
-import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+<script setup lang="ts">
+import type { CartData } from '../../../domain/pageTypes.ts';
+import type { QuoteIssue } from '../../../domain/salesTypes.ts';
+import { CART, RESERVATION, provided } from '../injections.ts';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { usePricing } from '../../../application/usePricing.ts';
 import { issueNotices } from '../../../i18n/cartNotices.ts';
@@ -9,23 +12,21 @@ import Notice from '../components/shared/Notice.vue';
 import OrderSummary from '../components/orders/OrderSummary.vue';
 import PillButton from '../components/shared/PillButton.vue';
 
-const props = defineProps({
-    data: { type: Object, required: true },
-});
+const props = defineProps<{ data: CartData }>();
 
 const DEBOUNCE = 300;
 
 const { t, locale } = useI18n();
-const cart = inject('cart');
-const reservation = inject('reservation');
+const cart = provided(CART);
+const reservation = provided(RESERVATION);
 const { country, request, quote, lines, pending, failure, price } = usePricing(cart, reservation, props.data);
-const issues = ref([]);
-const refused = ref([]);
-const unreserved = ref(null);
-const heading = ref(null);
-const retryButton = ref(null);
-let timer = null;
-let priced = null;
+const issues = ref<QuoteIssue[]>([]);
+const refused = ref<QuoteIssue[]>([]);
+const unreserved = ref<'tooMany' | 'other' | null>(null);
+const heading = ref<HTMLElement | null>(null);
+const retryButton = ref<{ $el: HTMLElement } | null>(null);
+let timer: ReturnType<typeof setTimeout> | undefined;
+let priced: string | null = null;
 
 const stored = computed(() => cart.cart.value);
 const empty = computed(() => stored.value.lines.length === 0);
@@ -40,7 +41,7 @@ async function ask() {
     pending.value = !empty.value;
     const reserved = await reservation.sync();
     if (reserved.failure) unreserved.value = reserved.failure;
-    else if (reserved.issues.length) refused.value = reserved.issues;
+    else if (reserved.issues?.length) refused.value = reserved.issues;
     if (empty.value) {
         pending.value = false;
         issues.value = [];
@@ -55,13 +56,13 @@ async function ask() {
 watch(request, (current) => {
     clearTimeout(timer);
     pending.value = current !== priced;
-    if (pending.value) timer = setTimeout(ask, DEBOUNCE);
+    if (pending.value) timer = setTimeout(() => void ask(), DEBOUNCE);
     else failure.value = null;
 });
 
 onMounted(async () => {
     await reservation.settled();
-    ask();
+    void ask();
 });
 onBeforeUnmount(() => clearTimeout(timer));
 
@@ -70,7 +71,7 @@ function changed() {
     unreserved.value = null;
 }
 
-function changeQuantity(sku, quantity) {
+function changeQuantity(sku: string, quantity: number) {
     changed();
     cart.setQuantity(sku, quantity);
 }
@@ -81,10 +82,10 @@ async function retry() {
     await focusAfterRetry(retryButton, heading);
 }
 
-async function remove(sku) {
+async function remove(sku: string) {
     changed();
     cart.remove(sku);
-    reservation.sync();
+    void reservation.sync();
     await nextTick();
     heading.value?.focus();
 }

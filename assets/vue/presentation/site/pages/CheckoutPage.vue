@@ -1,10 +1,12 @@
-<script setup>
+<script setup lang="ts">
+import type { CheckoutData } from '../../../domain/pageTypes.ts';
+import { CART, PLACED_ORDER, RESERVATION, provided } from '../injections.ts';
 import { ChevronDown } from '@lucide/vue';
-import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { usePlaceOrder } from '../../../application/usePlaceOrder.ts';
 import { usePricing } from '../../../application/usePricing.ts';
-import { orderPayload } from '../../../domain/checkoutValidation.ts';
+import { orderPayload, type Delivery, type checkoutErrors } from '../../../domain/checkoutValidation.ts';
 import { formatPrice } from '../../../i18n/money.ts';
 import { focusAfterRetry } from '../../composables/focusAfterRetry.ts';
 import { useCartCorrections } from '../../composables/useCartCorrections.ts';
@@ -14,47 +16,43 @@ import OrderSummary from '../components/orders/OrderSummary.vue';
 import PillButton from '../components/shared/PillButton.vue';
 import SummaryLines from '../components/orders/SummaryLines.vue';
 
-const props = defineProps({
-    data: { type: Object, required: true },
-});
-
+const props = defineProps<{ data: CheckoutData }>();
 const { locale } = useI18n();
-const cart = inject('cart');
-const reservation = inject('reservation');
-const placedOrder = inject('placedOrder');
+const cart = provided(CART);
+const reservation = provided(RESERVATION);
+const placedOrder = provided(PLACED_ORDER);
 
 let active = true;
-const leaveForTheCart = () => {
-    if (!active) return;
+const leaveForTheCart = (): null => {
+    if (!active) return null;
     reservation.carry();
-    window.Turbo ? window.Turbo.visit(props.data.cartUrl, { action: 'replace' }) : window.location.replace(props.data.cartUrl);
+    if (window.Turbo) window.Turbo.visit(props.data.cartUrl, { action: 'replace' }); else window.location.replace(props.data.cartUrl);
+    return null;
 };
 
 const { country, request, quote, lines, pending, failure: quoteFailure, price } = usePricing(cart, reservation, props.data, { emptied: leaveForTheCart, changed: renew });
 const { sending, place: send, reopen } = usePlaceOrder(placedOrder, props.data.ordersUrl);
-const failure = ref(null);
+const failure = ref<string | null>(null);
 const open = ref(false);
-const form = ref(null);
-const notice = ref(null);
-const heading = ref(null);
-const retryButton = ref(null);
-let asking = null;
-const placedUrl = ref(null);
+const form = ref<{ showErrors: (found: ReturnType<typeof checkoutErrors>) => Promise<void> } | null>(null);
+const notice = ref<{ $el: HTMLElement } | null>(null);
+const heading = ref<HTMLElement | null>(null);
+const retryButton = ref<{ $el: HTMLElement } | null>(null);
+let asking: ReturnType<typeof priceLatest> | null = null;
+const placedUrl = ref<string | null>(null);
 const returned = ref(false);
-const waitingUrl = ref(null);
-
+const waitingUrl = ref<string | null>(null);
 const zone = computed(() => quote.value?.shipping?.zone ?? null);
 const payable = computed(() => quote.value !== null && quote.value.deliverable && !pending.value && quoteFailure.value === null);
 const total = computed(() => (quote.value ? formatPrice(quote.value.total, locale.value) : ''));
 const { texts: outdated, forget, heed, refuse } = useCartCorrections([cart.reloads, country], total);
 
-async function priceLatest() {
+async function priceLatest(): ReturnType<typeof price> {
     pending.value = true;
     await reservation.settled();
     if (!active) return null;
     quoteFailure.value = null;
     if (cart.cart.value.lines.length === 0) return leaveForTheCart();
-
     const sent = request.value;
     const answer = await price();
     heed(answer);
@@ -75,11 +73,11 @@ async function retry() {
     await focusAfterRetry(retryButton, heading);
 }
 
-function restored(event) {
+function restored(event: PageTransitionEvent) {
     if (!event.persisted) return;
     reopen();
     returned.value = placedUrl.value !== null;
-    ask();
+    void ask();
 }
 
 onBeforeUnmount(() => {
@@ -95,7 +93,7 @@ async function renew() {
 
 onMounted(() => {
     window.addEventListener('pageshow', restored);
-    renew();
+    void renew();
 });
 
 async function showNotice() {
@@ -109,18 +107,20 @@ async function refresh() {
     await showNotice();
 }
 
-async function place(delivery) {
-    if (!payable.value || sending.value) return;
+async function place(delivery: Delivery) {
+    if (!quote.value || !payable.value || sending.value) return;
     failure.value = null;
     forget();
     returned.value = false;
     waitingUrl.value = null;
     const result = await send(orderPayload(delivery, { lines: cart.cart.value.lines, country: country.value, expectedTotal: quote.value.total, zone: zone.value, cart: reservation.id.value }));
+    if (!result) return;
     if (result.outcome === 'placed') {
         placedUrl.value = result.statusUrl;
-        return window.location.assign(result.paymentUrl);
+        window.location.assign(String(result.paymentUrl));
+        return;
     }
-    if (result.outcome === 'fields') return form.value.showErrors(result.fields);
+    if (result.outcome === 'fields') return form.value?.showErrors(result.fields);
     if (result.outcome === 'empty') return leaveForTheCart();
     if (result.outcome === 'outdated') return refresh();
     if (result.outcome === 'waiting') waitingUrl.value = result.statusUrl;
@@ -166,7 +166,7 @@ async function place(delivery) {
                 <template #notice>
                     <Notice v-if="returned" tone="success" :title="$t('checkout.placed.title')" data-test="checkout-placed">
                         <p>{{ $t('checkout.placed.text') }}</p>
-                        <p><a :href="placedUrl" data-turbo="false">{{ $t('checkout.placed.link') }}</a></p>
+                        <p><a :href="placedUrl ?? undefined" data-turbo="false">{{ $t('checkout.placed.link') }}</a></p>
                     </Notice>
                     <Notice v-if="outdated.length" ref="notice" tone="error" :title="$t('cart.issues.title')" tabindex="-1" role="alert" data-test="checkout-outdated">
                         <p v-for="text in outdated" :key="text">{{ text }}</p>

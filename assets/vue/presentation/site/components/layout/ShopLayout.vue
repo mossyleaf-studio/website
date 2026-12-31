@@ -1,5 +1,7 @@
-<script setup>
-import { computed, inject } from 'vue';
+<script setup lang="ts">
+import type { Layout } from '../../../../domain/pageTypes.ts';
+import { RESERVATION, provided } from '../../injections.ts';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { issueNotices } from '../../../../i18n/cartNotices.ts';
 import AnnouncementBar from './AnnouncementBar.vue';
@@ -9,16 +11,12 @@ import Notice from '../shared/Notice.vue';
 import SiteFooter from './SiteFooter.vue';
 import SiteHeader from './SiteHeader.vue';
 
-defineProps({
-    layout: { type: Object, required: true },
-    home: { type: String, required: true },
-    cartCurrent: { type: Boolean, default: false },
-});
+withDefaults(defineProps<{ layout: Layout; home: string; cartCurrent?: boolean }>(), { cartCurrent: false });
 
 const { t, locale } = useI18n();
-const reservation = inject('reservation');
+const reservation = provided(RESERVATION);
 const stockAlert = computed(() => issueNotices(reservation.alert.value, t, locale.value));
-const draft = computed(() => Object.fromEntries(['region', 'title', 'text', 'shop', 'note', 'admin'].map((key) => [key, t(`draft.${key}`)])));
+const draft = computed(() => ({ region: t('draft.region'), title: t('draft.title'), text: t('draft.text'), shop: t('draft.shop'), note: t('draft.note'), admin: t('draft.admin') }));
 </script>
 
 <template>

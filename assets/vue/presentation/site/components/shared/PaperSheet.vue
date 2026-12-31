@@ -1,10 +1,7 @@
-<script setup>
+<script setup lang="ts">
 import WashiTape from './WashiTape.vue';
 
-defineProps({
-    tag: { type: String, default: 'div' },
-    tape: { type: String, default: null },
-});
+withDefaults(defineProps<{ tag?: string; tape?: string | null }>(), { tag: 'div', tape: null });
 </script>
 
 <template>

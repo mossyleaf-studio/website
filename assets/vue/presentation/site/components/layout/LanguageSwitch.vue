@@ -1,9 +1,6 @@
-<script setup>
-defineProps({
-    languages: { type: Array, required: true },
-    landmark: { type: Boolean, default: true },
-    tone: { type: String, default: 'paper' },
-});
+<script setup lang="ts">
+import type { Language } from '../../../../domain/pageTypes.ts';
+withDefaults(defineProps<{ languages: Language[]; landmark?: boolean; tone?: string }>(), { landmark: true, tone: 'paper' });
 </script>
 
 <template>

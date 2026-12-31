@@ -1,19 +1,14 @@
-<script setup>
+<script setup lang="ts">
 import { CircleAlert } from '@lucide/vue';
 import { computed } from 'vue';
 
-const props = defineProps({
-    id: { type: String, required: true },
-    label: { type: String, required: true },
-    hint: { type: String, default: null },
-    error: { type: String, default: null },
-});
+const props = withDefaults(defineProps<{ id: string; label: string; hint?: string | null; error?: string | null }>(), { hint: null, error: null });
 
-const control = computed(() => ({
-    id: props.id,
-    'aria-describedby': [props.hint && `${props.id}-hint`, props.error && `${props.id}-error`].filter(Boolean).join(' ') || undefined,
-    'aria-invalid': props.error ? 'true' : undefined,
-}));
+const control = computed(() => {
+    const described = [props.hint && `${props.id}-hint`, props.error && `${props.id}-error`].filter(Boolean).join(' ');
+
+    return { id: props.id, ...(described ? { 'aria-describedby': described } : {}), ...(props.error ? { 'aria-invalid': 'true' as const } : {}) };
+});
 </script>
 
 <template>

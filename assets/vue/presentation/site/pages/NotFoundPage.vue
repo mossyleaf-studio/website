@@ -1,10 +1,8 @@
-<script setup>
+<script setup lang="ts">
 import PaperSheet from '../components/shared/PaperSheet.vue';
 import PillButton from '../components/shared/PillButton.vue';
 
-defineProps({
-    home: { type: String, required: true },
-});
+defineProps<{ home: string }>();
 </script>
 
 <template>

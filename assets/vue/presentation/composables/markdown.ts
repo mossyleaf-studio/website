@@ -1,4 +1,5 @@
-interface Node { type: string; level?: number; href?: string; ordered?: boolean; start?: number; header?: boolean; align?: string }
+import type { Tree as Node } from '../../domain/pageTypes.ts';
+
 interface Element { tag: string; attrs?: Record<string, unknown> }
 
 const TAGS: Partial<Record<string, string>> = { paragraph: 'p', blockquote: 'blockquote', em: 'em', strong: 'strong', del: 'del', item: 'li', row: 'tr' };

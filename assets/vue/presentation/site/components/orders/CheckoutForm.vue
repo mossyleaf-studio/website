@@ -1,47 +1,41 @@
-<script setup>
+<script setup lang="ts">
+import type { Cents } from '../../../../domain/cents.ts';
+import type { Country } from '../../../../domain/pageTypes.ts';
+import type { Address } from '../../../../domain/salesTypes.ts';
 import { CircleAlert, LockKeyhole } from '@lucide/vue';
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAddressLookup } from '../../../../application/useAddressLookup.ts';
 import { looksUp } from '../../../../domain/addresses.ts';
-import { CHECKOUT_LIMITS, checkoutErrors, emptyDelivery, firstInvalid, needsRegion } from '../../../../domain/checkoutValidation.ts';
+import { CHECKOUT_LIMITS, checkoutErrors, emptyDelivery, firstInvalid, needsRegion, type Delivery } from '../../../../domain/checkoutValidation.ts';
 import { formatPrice } from '../../../../i18n/money.ts';
 import AddressField from './AddressField.vue';
 import PillButton from '../shared/PillButton.vue';
 import SiteField from '../shared/SiteField.vue';
 
-const props = defineProps({
-    countries: { type: Array, required: true },
-    addressesUrl: { type: String, required: true },
-    termsUrl: { type: String, default: null },
-    zone: { type: String, default: null },
-    total: { type: Number, default: null },
-    busy: { type: Boolean, default: false },
-    failed: { type: Boolean, default: false },
-    sending: { type: Boolean, default: false },
-});
+const props = withDefaults(defineProps<{ countries: Country[]; addressesUrl: string; termsUrl?: string | null; zone?: string | null; total?: Cents | null; busy?: boolean; failed?: boolean; sending?: boolean }>(), { termsUrl: null, zone: null, total: null, busy: false, failed: false, sending: false });
 
-const ADDRESS = ['line1', 'postalCode', 'city'];
+const ADDRESS = ['line1', 'postalCode', 'city'] as const;
 
-const country = defineModel('country', { type: String, default: null });
-const emit = defineEmits(['submit']);
+const country = defineModel<string | null>('country', { default: null });
+const emit = defineEmits<{ submit: [delivery: Delivery] }>();
 
 const { t, locale } = useI18n();
 const form = reactive(emptyDelivery());
-const errors = ref({});
+const errors = ref<ReturnType<typeof checkoutErrors>>({});
 const { advice, suggest, verify: check, forget } = useAddressLookup(props.addressesUrl);
 
 watch(
     () => ({ ...form, country: country.value }),
     (current, previous) => {
-        const changed = Object.keys(current).filter((field) => current[field] !== previous[field] && field in errors.value);
-        if (changed.length) errors.value = Object.fromEntries(Object.entries(errors.value).filter(([field]) => !changed.includes(field)));
+        const changed = (Object.keys(current) as (keyof typeof current)[]).filter((field) => current[field] !== previous[field] && field in errors.value);
+        if (changed.length) errors.value = Object.fromEntries(Object.entries(errors.value).filter(([field]) => !changed.some((name) => name === field)));
         if (current.country !== previous.country) recheck('postalCode');
-        if ([...ADDRESS, 'country'].some((field) => current[field] !== previous[field])) forget();
+        if (([...ADDRESS, 'country'] as const).some((field) => current[field] !== previous[field])) forget();
     },
 );
 
-function recheck(field) {
+function recheck(field: (typeof ADDRESS)[number] | Exclude<keyof Delivery, 'terms'>) {
     if (form[field].trim() === '') return;
     const { [field]: replaced, ...others } = errors.value;
     const error = checkoutErrors(form, { country: country.value, zone: props.zone })[field];
@@ -52,21 +46,23 @@ const find = () => suggest(form, country.value);
 
 function verify() {
     if (ADDRESS.some((field) => form[field].trim() === '' || field in errors.value)) return;
-    check(form, country.value);
+    void check(form, country.value);
 }
 
-function left({ target }) {
-    if (!(target.name in CHECKOUT_LIMITS)) return;
+const isText = (name: string): name is keyof typeof CHECKOUT_LIMITS => name in CHECKOUT_LIMITS;
+
+function left({ target }: Event) {
+    if (!(target instanceof HTMLInputElement) || !isText(target.name)) return;
     recheck(target.name);
-    if (ADDRESS.includes(target.name)) verify();
+    if (ADDRESS.some((field) => field === target.name)) verify();
 }
 
-const id = (field) => `checkout-${field}`;
+const id = (field: string) => `checkout-${field}`;
 const region = computed(() => needsRegion(props.zone));
-const errorText = (field) => {
+const errorText = (field: string) => {
     const error = errors.value[field];
     if (!error) return null;
-    return error.text ?? t(error.key, { max: error.max });
+    return error.text ?? t(error.key ?? '', { max: error.max });
 };
 const payLabel = computed(() => {
     if (props.sending) return t('checkout.paying');
@@ -74,12 +70,12 @@ const payLabel = computed(() => {
     return t('checkout.pay', { amount: formatPrice(props.total, locale.value) });
 });
 
-function use(suggestion) {
+function use(suggestion: Address) {
     Object.assign(form, suggestion);
     document.getElementById(id('line1'))?.focus();
 }
 
-async function showErrors(found) {
+async function showErrors(found: ReturnType<typeof checkoutErrors>) {
     errors.value = found;
     await nextTick();
     const first = firstInvalid(found);
@@ -153,8 +149,8 @@ defineExpose({ showErrors });
         <div class="checkout-form__pay">
             <slot name="notice" />
             <template v-if="termsUrl">
-                <div :class="['checkout-form__terms', { 'checkout-form__terms--invalid': errors.terms }]">
-                    <input :id="id('terms')" v-model="form.terms" class="checkout-form__checkbox" type="checkbox" name="terms" required :aria-invalid="errors.terms ? 'true' : undefined" :aria-describedby="errors.terms ? `${id('terms')}-error` : undefined" data-test="checkout-terms" />
+                <div :class="['checkout-form__terms', { 'checkout-form__terms--invalid': errors['terms'] }]">
+                    <input :id="id('terms')" v-model="form.terms" class="checkout-form__checkbox" type="checkbox" name="terms" required :aria-invalid="errors['terms'] ? 'true' : undefined" :aria-describedby="errors['terms'] ? `${id('terms')}-error` : undefined" data-test="checkout-terms" />
                     <label class="checkout-form__terms-label" :for="id('terms')">
                         <i18n-t keypath="checkout.terms" scope="global">
                             <template #terms>
@@ -162,7 +158,7 @@ defineExpose({ showErrors });
                             </template>
                         </i18n-t>
                     </label>
-                    <p v-if="errors.terms" :id="`${id('terms')}-error`" class="checkout-form__error" data-test="field-error">
+                    <p v-if="errors['terms']" :id="`${id('terms')}-error`" class="checkout-form__error" data-test="field-error">
                         <CircleAlert class="checkout-form__error-icon" aria-hidden="true" />
                         <span>{{ errorText('terms') }}</span>
                     </p>

@@ -1,32 +1,31 @@
-<script setup>
+<script setup lang="ts">
+import type { Image } from '../../../../domain/contentTypes.ts';
+import type { Language, NavigationEntry } from '../../../../domain/pageTypes.ts';
 import { ChevronDown, Menu } from '@lucide/vue';
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref, type ComponentPublicInstance } from 'vue';
 import LanguageSwitch from './LanguageSwitch.vue';
 
-defineProps({
-    home: { type: String, required: true },
-    studioName: { type: String, required: true },
-    logo: { type: Object, default: null },
-    navigation: { type: Array, required: true },
-    languages: { type: Array, required: true },
-});
+withDefaults(defineProps<{ home: string; studioName: string; logo?: Image | null; navigation: NavigationEntry[]; languages: Language[] }>(), { logo: null });
 
 const open = ref(false);
-const openMenu = ref(null);
-const dropdowns = {};
-const toggle = (key) => {
+const openMenu = ref<string | null>(null);
+const dropdowns: Partial<Record<string, Element>> = {};
+const hold = (key: string, element: Element | ComponentPublicInstance | null) => {
+    dropdowns[key] = element instanceof Element ? element : undefined;
+};
+const toggle = (key: string) => {
     openMenu.value = openMenu.value === key ? null : key;
 };
-const close = (key, event) => {
-    if (openMenu.value !== key) return;
+const close = (key: string, { currentTarget }: Event) => {
+    if (openMenu.value !== key || !(currentTarget instanceof Element)) return;
     openMenu.value = null;
-    event.currentTarget.querySelector('[data-menu]').focus();
+    currentTarget.querySelector<HTMLElement>('[data-menu]')?.focus();
 };
-const leave = (key, event) => {
-    if (openMenu.value === key && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) openMenu.value = null;
+const leave = (key: string, { currentTarget, relatedTarget }: FocusEvent) => {
+    if (openMenu.value === key && relatedTarget instanceof Node && currentTarget instanceof Element && !currentTarget.contains(relatedTarget)) openMenu.value = null;
 };
-const pressOutside = (event) => {
-    if (openMenu.value && !dropdowns[openMenu.value]?.contains(event.target)) openMenu.value = null;
+const pressOutside = ({ target }: Event) => {
+    if (openMenu.value && !(target instanceof Node && dropdowns[openMenu.value]?.contains(target))) openMenu.value = null;
 };
 
 onMounted(() => document.addEventListener('pointerdown', pressOutside));
@@ -58,7 +57,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', pressOutside))
                 <template v-for="(entry, index) in navigation" :key="entry.key">
                     <li
                         v-if="entry.children"
-                        :ref="(element) => (dropdowns[entry.key] = element)"
+                        :ref="(element) => hold(entry.key, element)"
                         :class="['site-header__dropdown', { 'site-header__dropdown--joined': navigation[index + 1]?.children }]"
                         @keydown.esc="close(entry.key, $event)"
                         @focusout="leave(entry.key, $event)"

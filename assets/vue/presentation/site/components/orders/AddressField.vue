@@ -1,27 +1,22 @@
-<script setup>
+<script setup lang="ts">
+import type { Address } from '../../../../domain/salesTypes.ts';
 import { computed, onBeforeUnmount, ref, useTemplateRef } from 'vue';
 import SiteField from '../shared/SiteField.vue';
 
-const props = defineProps({
-    id: { type: String, required: true },
-    label: { type: String, required: true },
-    hint: { type: String, default: null },
-    error: { type: String, default: null },
-    find: { type: Function, required: true },
-});
+const props = withDefaults(defineProps<{ id: string; label: string; hint?: string | null; error?: string | null; find: () => Promise<Address[]> }>(), { hint: null, error: null });
 
-const text = defineModel({ type: String, required: true });
-const emit = defineEmits(['choose']);
+const text = defineModel<string>({ required: true });
+const emit = defineEmits<{ choose: [suggestion: Address] }>();
 
 const PAUSE = 250;
 
-const input = useTemplateRef('input');
-const suggestions = ref([]);
+const input = useTemplateRef<HTMLInputElement>('input');
+const suggestions = ref<Address[]>([]);
 const active = ref(-1);
 const open = computed(() => suggestions.value.length > 0);
-const optionId = (index) => `${props.id}-option-${index}`;
+const optionId = (index: number) => `${props.id}-option-${index}`;
 
-let timer = null;
+let timer: ReturnType<typeof setTimeout> | undefined;
 let latest = 0;
 
 function close() {
@@ -35,30 +30,33 @@ function typed() {
     clearTimeout(timer);
     latest += 1;
     const turn = latest;
-    timer = setTimeout(async () => {
-        const found = await props.find();
-        if (turn !== latest || document.activeElement !== input.value) return;
-        suggestions.value = found;
-        active.value = -1;
-    }, PAUSE);
+    timer = setTimeout(() => void suggest(turn), PAUSE);
 }
 
-function choose(suggestion) {
+async function suggest(turn: number) {
+    const found = await props.find();
+    if (turn !== latest || document.activeElement !== input.value) return;
+    suggestions.value = found;
+    active.value = -1;
+}
+
+function choose(suggestion: Address) {
     close();
     emit('choose', suggestion);
 }
 
-function move(event, step) {
+function move(event: KeyboardEvent, step: number) {
     if (!open.value) return;
     event.preventDefault();
     const count = suggestions.value.length;
     active.value = active.value < 0 && step < 0 ? count - 1 : (active.value + step + count) % count;
 }
 
-function enter(event) {
+function enter(event: KeyboardEvent) {
     if (active.value < 0) return;
     event.preventDefault();
-    choose(suggestions.value[active.value]);
+    const suggestion = suggestions.value[active.value];
+    if (suggestion) choose(suggestion);
 }
 
 onBeforeUnmount(close);

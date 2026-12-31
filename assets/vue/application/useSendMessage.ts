@@ -7,9 +7,9 @@ import type { ApiError } from '../domain/apiError.ts';
 function refusal(error: unknown) {
     const api = error as Partial<ApiError> | null;
     const fields = api?.status === 422 ? serverErrors(api.violations as ApiError['violations']) : {};
-    if (Object.keys(fields).length) return { outcome: 'fields', fields };
+    if (Object.keys(fields).length) return { outcome: 'fields' as const, fields };
 
-    return { outcome: 'failure', failure: api?.status === 404 ? 'closed' : failureOf(error) };
+    return { outcome: 'failure' as const, failure: api?.status === 404 ? 'closed' : failureOf(error) };
 }
 
 export function useSendMessage(endpoint: string) {
@@ -21,7 +21,7 @@ export function useSendMessage(endpoint: string) {
         try {
             await requestMessage(endpoint, message);
 
-            return { outcome: 'sent' };
+            return { outcome: 'sent' as const };
         } catch (error) {
             return refusal(error);
         } finally {

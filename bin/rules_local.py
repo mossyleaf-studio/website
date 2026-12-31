@@ -267,7 +267,7 @@ SCRIPT_TAG = re.compile(r"""<script\b(?:[^>"']|"[^"]*"|'[^']*')*>""")
 
 def rule_typed_ui(root, files, config):
     for path, text in files:
-        if not path.startswith(("assets/vue/presentation/ui/", "assets/vue/presentation/admin/")):
+        if not path.startswith("assets/"):
             continue
         tags = SCRIPT_TAG.findall(text) if path.endswith(".vue") else []
         typed = any(re.search(r"""\slang=["']ts["']""", tag) and re.search(r"\ssetup[\s=>]", tag) for tag in tags)
