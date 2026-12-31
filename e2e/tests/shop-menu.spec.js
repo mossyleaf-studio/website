@@ -115,7 +115,7 @@ test('without JavaScript each entry shows its panel on hover and on focus', asyn
     await crawler.goto('/beta/en/');
     const nav = crawler.locator('.shop-prerender__navigation');
     await expect(nav.locator('summary')).toBeHidden();
-    for (const [key, href, first] of [['categories', '/beta/en/shop', 'Prints'], ['collections', '/beta/en/collection/forest-critters', 'Forest critters']]) {
+    for (const [key, href, first] of [['categories', '/beta/en/shop', 'The whole shop'], ['collections', '/beta/en/collection/forest-critters', 'Forest critters']]) {
         const entry = nav.locator(`[data-menu="${key}"]`);
         const sheet = nav.locator(`#menu-${key}`);
         await expect(sheet.locator(`[data-${key}]`)).toHaveCount(1);

@@ -104,7 +104,7 @@ html[data-layout="shop"] .shop-prerender__cart {
 }
 
 html[data-layout="shop"] .shop-prerender__cart:hover {
-    background: #fff0c4;
+    background: var(--color-hover-paper);
 }
 
 html[data-layout="shop"] .shop-prerender__cart[aria-current] {

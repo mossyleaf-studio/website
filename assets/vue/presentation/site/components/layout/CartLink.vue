@@ -34,7 +34,7 @@ watch(units, (count) => {
 }
 
 .cart-link .cart-link__link:not([aria-current]):hover {
-    background: #fff0c4;
+    background: var(--color-hover-paper);
 }
 
 .cart-link__icon {
