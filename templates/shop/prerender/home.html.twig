@@ -6,13 +6,13 @@
     {% endif %}
 </div>
 {% if data.picks is defined %}
-    <section aria-labelledby="picks-title" data-picks>
+    <section aria-labelledby="picks-title" data-picks{% if data.picks|length > 2 %} data-arrows{% endif %}>
         <h2 id="picks-title">{{ 'home.picks'|site_t }}</h2>
         {% include 'shop/prerender/_cards.html.twig' with {products: data.picks, eager: true} %}
     </section>
 {% endif %}
 {% if data.latest is defined %}
-    <section aria-labelledby="latest-title" data-latest>
+    <section aria-labelledby="latest-title" data-latest{% if data.latest|length > 2 %} data-arrows{% endif %}>
         <h2 id="latest-title">{{ 'home.latest'|site_t }}</h2>
         {% include 'shop/prerender/_cards.html.twig' with {products: data.latest, eager: data.picks is not defined} %}
     </section>

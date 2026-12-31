@@ -37,6 +37,7 @@ defineProps<{ data: CatalogueData }>();
     font-weight: var(--font-display-weight);
     font-size: var(--font-size-title);
     line-height: 1.08;
+    overflow-wrap: anywhere;
     text-wrap: balance;
 }
 

@@ -481,7 +481,7 @@ final class ShopCollectionPagesTest extends WebTestCase
         self::assertSame($expected, array_values(array_map(static fn (mixed $tile): array => [Json::string($tile, 'url'), Json::at($tile, 'count'), true === (Json::array($tile)['hidden'] ?? false)], $tiles)));
         foreach ($tiles as $tile) {
             $listed = Json::array(self::data($client->request('GET', Json::string($tile, 'url'))), 'products');
-            self::assertSame(Json::at($tile, 'count'), \count($listed));
+            self::assertCount(Json::int($tile, 'count'), $listed);
             $pictured = array_find($listed, static fn (mixed $card): bool => null !== Json::at($card, 'image'));
             self::assertSame(null === $pictured ? null : Json::at($pictured, 'image'), Json::at($tile, 'image'));
         }

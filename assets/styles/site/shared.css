@@ -155,6 +155,7 @@ html[data-layout="shop"] .shop-prerender :is(h1, h2) {
 html[data-layout="shop"] .shop-prerender__main h1 {
     max-width: 20ch;
     font-size: var(--font-size-title);
+    overflow-wrap: anywhere;
 }
 
 html[data-layout="shop"] .shop-prerender__main h2:not(.md *) {
@@ -370,6 +371,8 @@ html[data-layout="shop"] .shop-prerender__breadcrumb li {
 }
 
 html[data-layout="shop"] .shop-prerender__breadcrumb a {
+    min-width: 0;
+    overflow-wrap: anywhere;
     text-underline-offset: 0.25em;
 }
 
