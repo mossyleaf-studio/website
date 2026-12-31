@@ -62,7 +62,8 @@ html[data-layout="shop"] .shop-prerender__collection a {
 }
 
 html[data-layout="shop"] .shop-prerender__product {
-    display: grid;
+    display: flex;
+    flex-direction: column;
     gap: var(--space-5);
 }
 
@@ -80,10 +81,6 @@ html[data-layout="shop"] .shop-prerender__photos img {
     max-height: 80vh;
     width: auto;
     border-radius: var(--radius-photo);
-}
-
-html[data-layout="shop"] .shop-prerender__details h1 {
-    font-size: clamp(2rem, 1.5rem + 2vw, var(--font-size-3xl));
 }
 
 html[data-layout="shop"] .shop-prerender__price {

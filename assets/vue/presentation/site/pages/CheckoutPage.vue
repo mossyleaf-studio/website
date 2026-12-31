@@ -198,7 +198,7 @@ async function place(delivery: Delivery) {
 .checkout__title {
     font-family: var(--font-display);
     font-weight: var(--font-display-weight);
-    font-size: clamp(2.125rem, 1.5rem + 2.5vw, var(--font-size-3xl));
+    font-size: var(--font-size-title);
     line-height: 1.08;
 }
 
@@ -253,7 +253,7 @@ async function place(delivery: Delivery) {
     text-align: start;
     background: var(--color-card);
     border: var(--border-strong);
-    border-radius: var(--radius-photo);
+    border-radius: var(--radius-field);
     cursor: pointer;
 }
 

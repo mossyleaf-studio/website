@@ -45,7 +45,7 @@ const control = computed(() => {
     color: var(--color-ink);
     background: var(--color-paper);
     border: var(--border-strong);
-    border-radius: var(--radius-photo);
+    border-radius: var(--radius-field);
 }
 
 .field :slotted(textarea) {

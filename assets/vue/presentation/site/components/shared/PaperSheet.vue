@@ -17,7 +17,7 @@ withDefaults(defineProps<{ tag?: string; tape?: string | null }>(), { tag: 'div'
     display: grid;
     gap: var(--space-4);
     align-content: start;
-    padding: var(--space-6) var(--space-5) var(--space-5);
+    padding: var(--sheet-padding, var(--space-6) 1.25rem 1.25rem);
     background: var(--color-card);
     border: 0.0625rem solid var(--color-edge);
     border-radius: var(--radius-sm);
@@ -34,7 +34,7 @@ withDefaults(defineProps<{ tag?: string; tape?: string | null }>(), { tag: 'div'
 
 @media (min-width: 40rem) {
     .paper-sheet {
-        padding: var(--space-7) var(--space-6) var(--space-6);
+        padding: var(--sheet-padding, var(--space-6));
     }
 }
 </style>

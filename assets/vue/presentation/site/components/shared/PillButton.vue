@@ -17,39 +17,58 @@ withDefaults(defineProps<{ href?: string | null; tone?: string }>(), { href: nul
     align-items: center;
     justify-content: center;
     gap: var(--space-2);
+    max-width: 100%;
     min-height: var(--control-height);
-    padding: 0 var(--space-5);
+    padding: var(--space-2) var(--space-5);
     font-family: var(--font-ui);
-    font-size: var(--font-size-sm);
-    font-weight: 600;
+    font-size: var(--font-size);
+    font-weight: 400;
     line-height: 1.2;
+    text-align: center;
+    overflow-wrap: anywhere;
     color: var(--color-ink);
     text-decoration: none;
-    border: var(--border-strong);
+    border: 0.0625rem solid var(--color-ink);
     border-radius: var(--radius-pill);
     cursor: pointer;
     transition: background-color var(--transition);
 }
 
-.pill:disabled {
-    cursor: progress;
-    opacity: 0.7;
-}
-
 .pill--meadow {
     background: var(--color-meadow);
-    border-width: 0.0625rem;
 }
 
 .pill--meadow:hover {
-    background: color-mix(in oklch, var(--color-meadow) 60%, var(--color-paper));
+    background: var(--color-hover-meadow);
 }
 
-.pill--paper {
+.pill--paper,
+.pill--sold-out {
     background: var(--color-paper);
 }
 
-.pill--paper:hover {
-    background: var(--color-wash-leaf);
+.pill--paper:hover,
+.pill--sold-out:hover {
+    background: var(--color-hover-paper);
+}
+
+.pill--sold-out {
+    border-style: dashed;
+}
+
+.pill:is([aria-current]:not([aria-current='false']), [aria-pressed='true']) {
+    background: var(--color-meadow);
+}
+
+.pill:disabled {
+    background: transparent;
+    border-style: dashed;
+    cursor: not-allowed;
+}
+
+@media (forced-colors: active) {
+    .pill:is([aria-current]:not([aria-current='false']), [aria-pressed='true']) {
+        text-decoration: underline;
+    }
 }
 </style>

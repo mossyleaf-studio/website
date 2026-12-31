@@ -1,7 +1,17 @@
 html[data-layout="shop"] .shop-prerender__hero {
     display: grid;
-    gap: var(--space-6);
-    align-items: center;
+}
+
+html[data-layout="shop"] .shop-prerender__hero h1 {
+    max-width: 22ch;
+    text-align: center;
+    text-wrap: balance;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+}
+
+html[data-layout="shop"] .shop-prerender__sheet[data-about] {
+    justify-self: center;
 }
 
 html[data-layout="shop"] .shop-prerender__teaser {
@@ -12,8 +22,8 @@ html[data-layout="shop"] .shop-prerender__teaser {
 }
 
 @media (min-width: 56rem) {
-    html[data-layout="shop"] .shop-prerender__hero {
-        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    html[data-layout="shop"] .shop-prerender__hero--solo {
+        padding-block: var(--space-8);
     }
 }
 
@@ -96,7 +106,7 @@ html[data-layout="shop"] .shop-prerender__main :is([data-picks], [data-latest]) 
     display: flex;
     align-items: center;
     min-height: var(--tap);
-    font-size: var(--font-size-2xl);
+    font-size: var(--font-size-section);
     line-height: 1.15;
 }
 
@@ -143,6 +153,6 @@ html[data-layout="shop"] :is([data-picks], [data-latest]) .shop-prerender__card:
 
 html[data-layout="shop"] .shop-prerender__lead {
     display: grid;
-    gap: var(--space-5);
-    justify-items: start;
+    gap: var(--space-6);
+    justify-items: center;
 }

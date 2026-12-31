@@ -1,4 +1,5 @@
 {% set home = (layout.navigation|filter(entry => entry.key == 'home')|first).url %}
+{% set banner = data.page == 'home' ? data.featured : null %}
 <div class="shop-prerender">
     <a class="shop-prerender__skip" href="#main">{{ 'layout.skip'|site_t }}</a>
     {% if layout.draft is defined %}
@@ -8,7 +9,7 @@
         <p class="shop-prerender__announcement" data-announcement>{{ layout.announcement }}</p>
     {% endif %}
 
-    <header class="shop-prerender__header">
+    <header class="shop-prerender__header{% if banner %} shop-prerender__header--flush{% endif %}">
         <div class="shop-prerender__bar">
             {% include 'shop/prerender/_languages.html.twig' %}
             <a class="shop-prerender__home" href="{{ home }}" data-home>
@@ -46,6 +47,10 @@
             </ul>
         </nav>
     </header>
+
+    {% if banner %}
+        <img class="shop-prerender__banner" src="{{ banner.url }}" alt="{{ banner.alt }}" width="{{ banner.width }}" height="{{ banner.height }}" fetchpriority="high">
+    {% endif %}
 
     <main id="main" class="shop-prerender__main{% if data.page == 'home' %} shop-prerender__main--home{% endif %}">
         {% include 'shop/prerender/' ~ data.page ~ '.html.twig' %}

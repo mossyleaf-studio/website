@@ -59,6 +59,9 @@ final class ShopPagesTest extends WebTestCase
         self::assertSame([['locale' => 'en', 'url' => '/beta/en/', 'current' => false], ['locale' => 'fr', 'url' => '/beta/fr/', 'current' => true]], Json::array($props, 'layout', 'languages'));
 
         self::assertSame('Petites bêtes dessinées.', $crawler->filter('#shop main h1')->text());
+        $banner = $crawler->filter('#shop header + img');
+        self::assertSame([Json::string($props, 'data', 'featured', 'url'), 'Une fougère', (string) Json::int($props, 'data', 'featured', 'width'), (string) Json::int($props, 'data', 'featured', 'height'), 'high'], [$banner->attr('src'), $banner->attr('alt'), $banner->attr('width'), $banner->attr('height'), $banner->attr('fetchpriority')]);
+        self::assertCount(0, $crawler->filter('#shop main figure'));
         self::assertSame('A tiny studio.', $crawler->filter('#shop main section p')->first()->text());
         self::assertSame('Livraison offerte', $crawler->filter('#shop [data-announcement]')->text());
         self::assertSame(['shop' => '/beta/fr/', 'note' => '/beta/note/', 'admin' => '/admin'], Json::array($props, 'layout', 'draft'));
@@ -130,6 +133,7 @@ final class ShopPagesTest extends WebTestCase
         $shop = $crawler->filter('#shop');
 
         self::assertSame('home', $shop->attr('data-page'));
+        self::assertCount(0, $shop->filter('header + img'));
         self::assertLayoutMatches($shop, $layout);
         self::assertSame(Json::string($data, 'intro'), $shop->filter('main h1')->text());
         self::assertSame(Json::string($data, 'about', 'title'), $shop->filter('main section h2')->text());

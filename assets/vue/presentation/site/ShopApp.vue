@@ -18,11 +18,12 @@ import ProductPage from './pages/ProductPage.vue';
 const props = defineProps<{ layout: Layout; data: PageData }>();
 
 provide(NAVIGATION, props.layout.navigation);
+const banner = computed(() => (props.data.page === 'home' ? props.data.featured : null));
 const home = computed(() => props.layout.navigation.find((entry) => entry.key === 'home')?.url ?? '');
 </script>
 
 <template>
-    <ShopLayout :layout="layout" :home="home" :cart-current="data.page === 'cart'">
+    <ShopLayout :layout="layout" :home="home" :cart-current="data.page === 'cart'" :banner="banner">
         <HomePage v-if="data.page === 'home'" :data="data" />
         <CataloguePage v-else-if="data.page === 'category' || data.page === 'collection'" :data="data" />
         <ProductPage v-else-if="data.page === 'product'" :data="data" :home="home" :cart-url="layout.cartUrl" />

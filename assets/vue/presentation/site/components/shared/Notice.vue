@@ -26,7 +26,7 @@ const icon = computed(() => ({ success: CircleCheck, error: CircleAlert })[props
     padding: var(--space-4) var(--space-5) var(--space-4) var(--space-4);
     color: var(--color-ink);
     border: var(--border-strong);
-    border-radius: var(--radius-photo);
+    border-radius: var(--radius-field);
 }
 
 .notice:focus {

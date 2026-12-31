@@ -103,6 +103,6 @@ const tallest = computed(() => Math.min(...props.photos.map((photo) => photo.wid
     height: auto;
     aspect-ratio: 1;
     object-fit: cover;
-    border-radius: 0.1875rem;
+    border-radius: calc(var(--radius-photo) - 0.25rem);
 }
 </style>

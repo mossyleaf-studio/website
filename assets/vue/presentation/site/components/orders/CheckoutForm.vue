@@ -217,7 +217,7 @@ defineExpose({ showErrors });
     line-height: 1.45;
     background: var(--color-fur);
     border: var(--border-strong);
-    border-radius: var(--radius-photo);
+    border-radius: var(--radius-field);
 }
 
 .checkout-form__advice-address {
@@ -242,7 +242,7 @@ defineExpose({ showErrors });
     align-items: start;
     padding: var(--space-3) var(--space-4);
     border: 0.0625rem solid var(--color-edge);
-    border-radius: var(--radius-photo);
+    border-radius: var(--radius-field);
 }
 
 .checkout-form__terms--invalid {
@@ -320,6 +320,6 @@ defineExpose({ showErrors });
     line-height: 1.45;
     background: var(--color-fur);
     border: var(--border-strong);
-    border-radius: var(--radius-photo);
+    border-radius: var(--radius-field);
 }
 </style>

@@ -104,15 +104,6 @@ const quantity = computed({
     grid-area: quantity;
 }
 
-.cart-line__quantity :deep(.quantity-stepper__label) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-}
-
 .cart-line__total {
     grid-area: total;
     align-self: start;

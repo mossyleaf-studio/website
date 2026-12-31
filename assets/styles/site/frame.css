@@ -48,6 +48,17 @@ html[data-layout="shop"] .shop-prerender__header {
     color: var(--color-ink);
 }
 
+html[data-layout="shop"] .shop-prerender__header.shop-prerender__header--flush {
+    --deckle: 0rem;
+}
+
+html[data-layout="shop"] .shop-prerender__banner {
+    flex: none;
+    width: 100%;
+    height: auto;
+    background: linear-gradient(var(--color-bark) 0 0) top / 100% max(4px, 0.45vw) no-repeat;
+}
+
 html[data-layout="shop"] .shop-prerender__header::before {
     content: "";
     position: absolute;

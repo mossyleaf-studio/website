@@ -154,11 +154,23 @@ html[data-layout="shop"] .shop-prerender :is(h1, h2) {
 
 html[data-layout="shop"] .shop-prerender__main h1 {
     max-width: 20ch;
-    font-size: clamp(2rem, 1.25rem + 2.75vw, 3.375rem);
+    font-size: var(--font-size-title);
 }
 
 html[data-layout="shop"] .shop-prerender__main h2:not(.md *) {
     font-size: var(--font-size-xl);
+}
+
+html[data-layout="shop"] .shop-prerender__main :is([data-picks], [data-latest], [data-about], [data-related], [aria-labelledby="categories-title"], [aria-labelledby="gallery-title"]) > h2 {
+    font-size: var(--font-size-section);
+}
+
+html[data-layout="shop"] .shop-prerender__main .shop-prerender__sheet--centred h1 {
+    font-size: var(--font-size-2xl);
+}
+
+html[data-layout="shop"] .shop-prerender__banner + .shop-prerender__main {
+    padding-top: 1.75rem;
 }
 
 html[data-layout="shop"] .shop-prerender__main figure img {
@@ -170,7 +182,7 @@ html[data-layout="shop"] .shop-prerender__sheet {
     display: grid;
     gap: var(--space-4);
     width: min(100%, 44rem);
-    padding: var(--space-6) var(--space-5);
+    padding: var(--space-6) 1.25rem 1.25rem;
     background: var(--color-card);
     border: 0.0625rem solid var(--color-edge);
     border-radius: var(--radius-sm);
@@ -216,7 +228,7 @@ html[data-layout="shop"] .shop-prerender__actions a {
 html[data-layout="shop"] .shop-prerender__cards {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-5) 0.9375rem;
+    gap: 1.75rem var(--space-4);
 }
 
 html[data-layout="shop"] .shop-prerender__cards > li {
@@ -241,6 +253,26 @@ html[data-layout="shop"] .shop-prerender__card > span[data-card-title] {
     -webkit-line-clamp: 2;
 }
 
+html[data-layout="shop"] .shop-prerender__card {
+    border-radius: var(--radius-photo);
+    transition: translate var(--transition), rotate var(--transition);
+}
+
+html[data-layout="shop"] .shop-prerender__card:focus-visible {
+    outline-offset: 0.375rem;
+}
+
+html[data-layout="shop"] .shop-prerender__card--sold-out > img {
+    opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html[data-layout="shop"] .shop-prerender__card:hover {
+        translate: 0 -0.375rem;
+        rotate: 1.5deg;
+    }
+}
+
 html[data-layout="shop"] .shop-prerender__card:hover [data-card-title] {
     text-decoration: underline;
 }
@@ -262,39 +294,71 @@ html[data-layout="shop"] .shop-prerender__card > :is(img, .shop-prerender__blank
 
 html[data-layout="shop"] .shop-prerender__labels {
     position: absolute;
-    top: -0.375rem;
-    left: -0.375rem;
-    display: grid;
-    justify-items: start;
-    gap: var(--space-1);
+    top: 0;
+    right: -0.5rem;
+    left: -0.5rem;
+    display: flex;
+    flex-direction: row-reverse;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-2) var(--space-1);
+    pointer-events: none;
 }
 
 html[data-layout="shop"] .shop-prerender__tape {
     display: inline-block;
     padding: var(--space-1) var(--space-4);
     font-family: var(--font-ui);
-    font-size: var(--font-size-sm);
-    font-weight: 600;
+    font-size: var(--font-size);
+    font-weight: 400;
+    line-height: 1.5;
     color: var(--color-ink);
-    background: color-mix(in oklch, var(--color-tape-leaf) 85%, white);
+    white-space: nowrap;
+    background: var(--color-tape-label);
+    clip-path: polygon(0 0, 100% 0, 97% 25%, 100% 50%, 97% 75%, 100% 100%, 0 100%, 3% 75%, 0 50%, 3% 25%);
+    box-shadow: inset 0 -0.0625rem 0 color-mix(in oklch, var(--color-ink) 15%, transparent);
     rotate: -2deg;
+}
+
+html[data-layout="shop"] .shop-prerender__tape--star {
+    background: var(--color-wash-star);
 }
 
 html[data-layout="shop"] .shop-prerender__tape--blossom {
     padding: 0.375rem 1.25rem;
-    font-size: var(--font-size);
     rotate: -4deg;
     color: var(--color-paper);
-    background: color-mix(in oklch, var(--color-tape-blossom) 85%, white);
+    background: var(--color-tape-blossom);
+}
+
+html[data-layout="shop"] .shop-prerender__labels .shop-prerender__tape:not(.shop-prerender__tape--blossom) {
+    margin-right: auto;
+}
+
+html[data-layout="shop"] .shop-prerender__labels .shop-prerender__tape--blossom {
+    rotate: 6deg;
+}
+
+@media (max-width: 39.999rem) {
+    html[data-layout="shop"] .shop-prerender__labels .shop-prerender__tape--blossom {
+        padding: var(--space-1) var(--space-3);
+        font-size: var(--font-size-xs);
+    }
+}
+
+html[data-layout="shop"] .shop-prerender__breadcrumb {
+    --crumb-pad: calc((var(--tap) - 1lh) / 2);
+    min-width: 0;
+    margin-top: calc(1.25rem - var(--space-7) - var(--crumb-pad));
+    margin-bottom: calc(1.25rem - var(--space-5) - var(--crumb-pad));
+    font-size: var(--font-size-sm);
 }
 
 html[data-layout="shop"] .shop-prerender__breadcrumb ol {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 var(--space-3);
     margin: 0;
     padding: 0;
-    font-size: var(--font-size-sm);
     list-style: none;
 }
 
@@ -302,26 +366,36 @@ html[data-layout="shop"] .shop-prerender__breadcrumb li {
     display: flex;
     align-items: center;
     min-height: var(--tap);
+    min-width: 0;
+}
+
+html[data-layout="shop"] .shop-prerender__breadcrumb a {
+    text-underline-offset: 0.25em;
 }
 
 html[data-layout="shop"] .shop-prerender__breadcrumb li + li::before {
     content: '/' / '';
-    padding-right: var(--space-3);
+    padding-inline: var(--space-2);
     color: var(--color-muted);
 }
 
 html[data-layout="shop"] .shop-prerender__breadcrumb [aria-current] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     color: var(--color-muted);
 }
 
 html[data-layout="shop"] .shop-prerender__card strong {
     font-family: var(--font-ui);
-    font-weight: 600;
+    font-size: var(--font-size-lg);
+    font-weight: 400;
+    line-height: 1.3;
     font-variant-numeric: tabular-nums;
 }
 
-html[data-layout="shop"] .shop-prerender__card strong {
-    font-size: var(--font-size-sm);
+html[data-layout="shop"] .shop-prerender__card strong span {
+    font-size: 0.68em;
 }
 
 html[data-layout="shop"] .shop-prerender [data-hidden] {
@@ -337,24 +411,35 @@ html[data-layout="shop"] .shop-prerender__main section {
 @media (min-width: 40rem) {
     html[data-layout="shop"] .shop-prerender__cards {
         grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 2.25rem var(--space-5);
+    }
+
+    html[data-layout="shop"] .shop-prerender__sheet {
+        padding: var(--space-6);
+    }
+
+    html[data-layout="shop"] .shop-prerender__banner + .shop-prerender__main {
+        padding-top: 2.75rem;
     }
 }
 
 @media (min-width: 56rem) {
     html[data-layout="shop"] .shop-prerender__cards {
         grid-template-columns: repeat(5, minmax(0, 1fr));
-        row-gap: var(--space-6);
     }
 }
 
 html[data-layout="shop"] .shop-prerender__pill {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    max-width: 100%;
     min-height: var(--control-height);
-    padding: 0 var(--space-5);
+    padding: var(--space-2) var(--space-5);
     font-family: var(--font-ui);
-    font-size: var(--font-size-sm);
-    font-weight: 600;
+    font-size: var(--font-size);
+    line-height: 1.2;
+    text-align: center;
     text-decoration: none;
     background: var(--color-meadow);
     border: 0.0625rem solid var(--color-ink);
@@ -362,5 +447,13 @@ html[data-layout="shop"] .shop-prerender__pill {
 }
 
 html[data-layout="shop"] .shop-prerender__pill:hover {
-    background: color-mix(in oklch, var(--color-meadow) 60%, var(--color-paper));
+    background: var(--color-hover-meadow);
+}
+
+html[data-layout="shop"] .shop-prerender__pill--paper {
+    background: var(--color-paper);
+}
+
+html[data-layout="shop"] .shop-prerender__pill--paper:hover {
+    background: var(--color-hover-paper);
 }
