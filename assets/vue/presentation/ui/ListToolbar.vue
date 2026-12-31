@@ -1,7 +1,6 @@
-<script setup>
-defineProps({
-    count: { type: String, required: true },
-});
+<script setup lang="ts">
+const { count } = defineProps<{ count: string }>();
+defineSlots<{ default?: () => unknown }>();
 </script>
 
 <template>

@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { Check, Minus } from '@lucide/vue';
 import { CheckboxIndicator, CheckboxRoot } from 'reka-ui';
 </script>

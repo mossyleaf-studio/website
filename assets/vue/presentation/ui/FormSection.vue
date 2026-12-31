@@ -1,9 +1,6 @@
-<script setup>
-defineProps({
-    title: { type: String, default: null },
-    description: { type: String, default: null },
-    level: { type: Number, default: 3 },
-});
+<script setup lang="ts">
+withDefaults(defineProps<{ title?: string | null | undefined; description?: string | null | undefined; level?: 2 | 3 | 4 | 5 | 6 }>(), { title: null, description: null, level: 3 });
+defineSlots<{ default?: () => unknown; aside?: () => unknown }>();
 </script>
 
 <template>

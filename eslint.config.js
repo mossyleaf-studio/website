@@ -76,6 +76,24 @@ const doubleAssertion = {
 const inputLike = '^(input|select|textarea|Base(Select|MoneyField|Checkbox|Switch)|LocalizedField|RichTextField)$';
 const indexKeyedRow = "VElement:has(> VStartTag:has(VAttribute[key.name.name='for']):has(VAttribute[key.argument.name='key'][value.expression.name=/^(index|i|idx)$/]))";
 
+const typed = {
+    plugins: { '@typescript-eslint': tseslint.plugin, app: { rules: { 'no-double-assertion': doubleAssertion } } },
+    rules: {
+            ...strictTypedRules,
+            'app/no-double-assertion': 'error',
+            'no-undef': 'off',
+            'no-unused-vars': 'off',
+            'no-redeclare': 'off',
+            '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_', ignoreRestSiblings: true }],
+            '@typescript-eslint/ban-ts-comment': ['error', { 'ts-expect-error': true, 'ts-ignore': true, 'ts-nocheck': true, 'ts-check': false }],
+            '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
+            '@typescript-eslint/no-confusing-void-expression': ['error', { ignoreArrowShorthand: true }],
+            '@typescript-eslint/no-unnecessary-type-parameters': 'off',
+    },
+};
+
+const typedProject = { project: './eslint.tsconfig.json', tsconfigRootDir: import.meta.dirname, extraFileExtensions: ['.vue'] };
+
 export default [
     { ignores: ['public/**', 'var/**', 'vendor/**', 'e2e/playwright-report/**', 'e2e/test-results/**'] },
     js.configs.recommended,
@@ -107,20 +125,14 @@ export default [
     },
     {
         files: ['assets/**/*.ts'],
-        languageOptions: { parser: tseslint.parser, parserOptions: { project: './eslint.tsconfig.json', tsconfigRootDir: import.meta.dirname, extraFileExtensions: ['.vue'] } },
-        plugins: { '@typescript-eslint': tseslint.plugin, app: { rules: { 'no-double-assertion': doubleAssertion } } },
-        rules: {
-            ...strictTypedRules,
-            'app/no-double-assertion': 'error',
-            'no-undef': 'off',
-            'no-unused-vars': 'off',
-            'no-redeclare': 'off',
-            '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_', ignoreRestSiblings: true }],
-            '@typescript-eslint/ban-ts-comment': ['error', { 'ts-expect-error': true, 'ts-ignore': true, 'ts-nocheck': true, 'ts-check': false }],
-            '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
-            '@typescript-eslint/no-confusing-void-expression': ['error', { ignoreArrowShorthand: true }],
-            '@typescript-eslint/no-unnecessary-type-parameters': 'off',
-        },
+        languageOptions: { parser: tseslint.parser, parserOptions: typedProject },
+        ...typed,
+    },
+    {
+        files: ['assets/vue/presentation/ui/**/*.vue'],
+        languageOptions: { parserOptions: { parser: { ts: tseslint.parser }, ...typedProject } },
+        plugins: typed.plugins,
+        rules: { ...typed.rules, 'vue/define-props-declaration': 'error', 'vue/require-typed-ref': 'error' },
     },
     ...zoneBlocks,
     ...wideBlocks,

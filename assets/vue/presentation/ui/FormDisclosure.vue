@@ -1,12 +1,10 @@
-<script setup>
+<script setup lang="ts">
 import { ChevronRight } from '@lucide/vue';
 import { CollapsibleContent, CollapsibleRoot, CollapsibleTrigger } from 'reka-ui';
 
-defineProps({
-    title: { type: String, required: true },
-    summary: { type: String, default: null },
-});
-const open = defineModel('open', { type: Boolean, default: false });
+withDefaults(defineProps<{ title: string; summary?: string | null | undefined }>(), { summary: null });
+const open = defineModel<boolean>('open', { default: false });
+defineSlots<{ default?: () => unknown }>();
 </script>
 
 <template>

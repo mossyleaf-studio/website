@@ -1,17 +1,18 @@
-<script setup>
+<script setup lang="ts">
 import { TooltipArrow, TooltipContent, TooltipPortal, TooltipRoot, TooltipTrigger } from 'reka-ui';
+import type { Component } from 'vue';
 import { vKeepFocus } from '../composables/holdFocus.ts';
 import { ignoreUnavailable } from '../composables/unavailableClick.ts';
 
 defineOptions({ inheritAttrs: false });
 
-defineProps({
-    icon: { type: [Object, Function], required: true },
-    label: { type: String, required: true },
-    variant: { type: String, default: 'default' },
-    disabled: { type: Boolean, default: false },
-    pressed: { type: Boolean, default: undefined },
-});
+withDefaults(defineProps<{
+    icon: Component;
+    label: string;
+    variant?: 'default' | 'danger';
+    disabled?: boolean | undefined;
+    pressed?: boolean | undefined;
+}>(), { variant: 'default', disabled: false, pressed: undefined });
 </script>
 
 <template>

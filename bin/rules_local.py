@@ -262,6 +262,19 @@ def rule_file_size_outside_tests(root, files, config):
             yield problem
 
 
+SCRIPT_TAG = re.compile(r"""<script\b(?:[^>"']|"[^"]*"|'[^']*')*>""")
+
+
+def rule_typed_ui(root, files, config):
+    for path, text in files:
+        if not path.startswith("assets/vue/presentation/ui/"):
+            continue
+        tags = SCRIPT_TAG.findall(text) if path.endswith(".vue") else []
+        typed = any(re.search(r"""\slang=["']ts["']""", tag) and re.search(r"\ssetup[\s=>]", tag) for tag in tags)
+        if path.endswith(".js") or path.endswith(".vue") and not typed:
+            yield path, 1, 'write it in TypeScript (a component: <script setup lang="ts">)'
+
+
 PER_FILE = {"page-header": rule_page_header, "layout": rule_layout}
 
 PER_REPO = {
@@ -276,4 +289,5 @@ PER_REPO = {
     "restricted-exceptions": rule_restricted_exceptions,
     "dialog-wording": rule_dialog_wording,
     "file-size": rule_file_size_outside_tests,
+    "typed-ui": rule_typed_ui,
 }

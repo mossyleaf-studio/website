@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts" generic="Value extends string | number | null">
 import { computed, ref } from 'vue';
 import { Check, ChevronDown } from '@lucide/vue';
 import { SelectContent, SelectItem, SelectItemIndicator, SelectItemText, SelectPortal, SelectRoot, SelectTrigger, SelectValue, SelectViewport } from 'reka-ui';
@@ -8,33 +8,36 @@ const { t } = useI18n();
 
 defineOptions({ inheritAttrs: false });
 
-const props = defineProps({
-    options: { type: Array, required: true },
-    placeholder: { type: String, default: undefined },
-    size: { type: String, default: 'default' },
-});
-const model = defineModel({ type: [String, Number, null], default: '' });
+const props = withDefaults(defineProps<{
+    options: readonly { value: Value; label: string }[];
+    modelValue?: Value | undefined;
+    placeholder?: string | undefined;
+    size?: 'default' | 'small';
+}>(), { modelValue: undefined, placeholder: undefined, size: 'default' });
+const emit = defineEmits<{ 'update:modelValue': [value: Value] }>();
 
 const open = ref(false);
 
 const NONE = '__none__';
-const toItemValue = (value) => (value === '' || value === null ? NONE : String(value));
+const toItemValue = (value: Value) => (value === '' || value === null ? NONE : String(value));
 
 const items = computed(() => props.options.map((option) => ({ ...option, itemValue: toItemValue(option.value) })));
 
+const chosen = computed(() => (props.modelValue === undefined ? '' : props.modelValue));
+
 const selected = computed({
-    get: () => items.value.find((option) => option.value === model.value)?.itemValue ?? '',
-    set: (itemValue) => {
+    get: () => items.value.find((option) => option.value === chosen.value)?.itemValue ?? '',
+    set: (itemValue: string) => {
         const item = items.value.find((option) => option.itemValue === itemValue);
-        if (item && item.value !== model.value) model.value = item.value;
+        if (item && item.value !== chosen.value) emit('update:modelValue', item.value);
     },
 });
 
-function focusPressed(event) {
-    event.currentTarget.focus();
+function focusPressed(event: Event) {
+    if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus();
 }
 
-function keepMovedFocus(event) {
+function keepMovedFocus(event: Event) {
     if (document.activeElement && document.activeElement !== document.body) event.preventDefault();
 }
 </script>
@@ -42,7 +45,7 @@ function keepMovedFocus(event) {
 <template>
     <SelectRoot v-model="selected" v-model:open="open">
         <SelectTrigger :class="['control', 'select', `select--${size}`]" v-bind="$attrs" @pointerdown="focusPressed">
-            <SelectValue class="select__value" :placeholder="placeholder ?? t('common.choose')" :title="options.find((option) => option.value === model)?.label" />
+            <SelectValue class="select__value" :placeholder="placeholder ?? t('common.choose')" :title="options.find((option) => option.value === chosen)?.label" />
             <ChevronDown class="select__chevron" size="1rem" aria-hidden="true" />
         </SelectTrigger>
         <SelectPortal>

@@ -1,34 +1,30 @@
-<script setup>
+<script setup lang="ts">
 import { BetweenHorizontalEnd, BetweenVerticalEnd, Bold, Columns3, Heading2, Heading3, Italic, Link, List, ListOrdered, Minus, Quote, Redo2, Rows3, Strikethrough, Table, Trash2, Undo2 } from '@lucide/vue';
 import { Editor, EditorContent } from '@tiptap/vue-3';
 import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot } from 'reka-ui';
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch, type Component } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { editorExtensions, isSafeLink, markdownManager } from './markdownEditor.js';
+import { editorExtensions, isSafeLink, markdownManager } from './markdownEditor.ts';
 import BaseButton from './BaseButton.vue';
 import FieldError from './FieldError.vue';
 import IconButton from './IconButton.vue';
 
-const props = defineProps({
-    label: { type: String, required: true },
-    name: { type: String, required: true },
-    lang: { type: String, default: null },
-    rows: { type: Number, default: 6 },
-    invalid: { type: Boolean, default: false },
-    required: { type: Boolean, default: false },
-    describedBy: { type: String, default: null },
-});
+type Tool = { key: string; icon: Component; active?: boolean; disabled?: boolean; run: () => unknown };
 
-const model = defineModel({ type: String, required: true });
+const props = withDefaults(defineProps<{
+    label: string; name: string; lang?: string | null; rows?: number; invalid?: boolean; required?: boolean; describedBy?: string | null;
+}>(), { lang: null, rows: 6, invalid: false, required: false, describedBy: null });
+
+const model = defineModel<string>({ required: true });
 
 const { t } = useI18n();
 const manager = markdownManager();
-const editor = shallowRef(null);
+const editor = shallowRef<Editor | null>(null);
 const linkOpen = ref(false);
 const address = ref('');
 const addressInvalid = ref(false);
-const addressField = ref(null);
-const field = ref(null);
+const addressField = ref<HTMLInputElement | null>(null);
+const field = ref<HTMLElement | null>(null);
 let known = model.value;
 
 const attributes = () => ({
@@ -65,11 +61,10 @@ watch(model, (value) => {
 
 watch(() => [props.label, props.lang, props.required, props.invalid, props.describedBy], () => editor.value?.setOptions({ editorProps: { attributes: attributes() } }));
 
-const chain = () => editor.value.chain().focus();
-
-const tools = computed(() => {
+const tools = computed<Tool[]>(() => {
     const e = editor.value;
     if (!e) return [];
+    const chain = () => e.chain().focus();
     return [
         { key: 'heading2', icon: Heading2, active: e.isActive('heading', { level: 2 }), run: () => chain().toggleHeading({ level: 2 }).run() },
         { key: 'heading3', icon: Heading3, active: e.isActive('heading', { level: 3 }), run: () => chain().toggleHeading({ level: 3 }).run() },
@@ -87,9 +82,10 @@ const tools = computed(() => {
     ];
 });
 
-const tableTools = computed(() => {
+const tableTools = computed<Tool[]>(() => {
     const e = editor.value;
     if (!e?.isActive('table')) return [];
+    const chain = () => e.chain().focus();
     return [
         { key: 'addRow', icon: BetweenHorizontalEnd, run: () => chain().addRowAfter().run() },
         { key: 'addColumn', icon: BetweenVerticalEnd, run: () => chain().addColumnAfter().run() },
@@ -101,7 +97,8 @@ const tableTools = computed(() => {
 
 watch(linkOpen, async (open) => {
     if (!open) return;
-    address.value = editor.value.getAttributes('link').href ?? '';
+    const href: unknown = editor.value?.getAttributes('link')['href'];
+    address.value = typeof href === 'string' ? href : '';
     addressInvalid.value = false;
     await nextTick();
     addressField.value?.focus();
@@ -119,18 +116,20 @@ function applyLink() {
         return;
     }
     const e = editor.value;
+    if (!e) return;
+    const chain = e.chain().focus();
     if (e.isActive('link')) {
-        chain().extendMarkRange('link').setLink({ href }).run();
+        chain.extendMarkRange('link').setLink({ href }).run();
     } else if (e.state.selection.empty) {
-        chain().insertContent({ type: 'text', text: href, marks: [{ type: 'link', attrs: { href } }] }).run();
+        chain.insertContent({ type: 'text', text: href, marks: [{ type: 'link', attrs: { href } }] }).run();
     } else {
-        chain().setLink({ href }).run();
+        chain.setLink({ href }).run();
     }
     linkOpen.value = false;
 }
 
 function removeLink() {
-    chain().extendMarkRange('link').unsetLink().run();
+    editor.value?.chain().focus().extendMarkRange('link').unsetLink().run();
     linkOpen.value = false;
 }
 </script>
@@ -182,8 +181,9 @@ function removeLink() {
                 </PopoverContent>
             </PopoverPortal>
         </PopoverRoot>
-        <div class="rich-text__scroll" @keyup.tab="field.scrollIntoView({ block: 'nearest' })">
-            <EditorContent :editor="editor" />
+        <div class="rich-text__scroll" @keyup.tab="field?.scrollIntoView({ block: 'nearest' })">
+            <EditorContent v-if="editor" :editor="editor" />
+            <div v-else />
         </div>
     </div>
 </template>

@@ -160,6 +160,17 @@ class DesignRulesTest(unittest.TestCase):
         self.assertEqual([], self.restricted('<DataTable :items="orders" :error="error"><td></td></DataTable>'))
         self.assertEqual([], self.restricted("<IconButton :label=\"t('admin.edit', { name })\" />"))
 
+    def test_a_shared_component_is_typed_and_the_other_folders_may_wait(self):
+        refused = ("<template />", '<script lang="ts">\n</script>', "<script setup>\n</script>", '<script lang="ts">\n</script><script setup>\n</script>')
+        accepted = ('<script setup lang="ts">\n</script>', '<script setup lang="ts" generic="Item extends Array<string>">\n</script>', '<script generic="V" lang="ts" setup>\n</script>')
+        self.assertEqual(["assets/vue/presentation/ui/a.js"], [hit[0] for hit in self.hits("typed-ui", "", "assets/vue/presentation/ui/a.js")])
+        self.assertEqual([], self.hits("typed-ui", "", "assets/vue/presentation/ui/a.ts"))
+        for text in refused:
+            self.assertEqual([SHARED], [hit[0] for hit in self.hits("typed-ui", text, SHARED)], text)
+            self.assertEqual([], self.hits("typed-ui", text, PAGE) + self.hits("typed-ui", text, SITE), text)
+        for text in accepted:
+            self.assertEqual([], self.hits("typed-ui", text, SHARED), text)
+
     def test_every_exception_says_why(self):
         for entry in CONFIG["restricted"]:
             self.assertEqual(set(entry.get("allow", [])), set(entry.get("allowReasons", {})), entry["reason"])

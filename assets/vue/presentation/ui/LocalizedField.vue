@@ -1,38 +1,44 @@
-<script setup>
+<script setup lang="ts">
 import { defineAsyncComponent } from 'vue';
 import { useI18n } from 'vue-i18n';
 import FieldError from './FieldError.vue';
 import FormField from './FormField.vue';
 
-const props = defineProps({
-    label: { type: String, required: true },
-    name: { type: String, required: true },
-    max: { type: Number, required: true },
-    rows: { type: Number, default: null },
-    markdown: { type: Boolean, default: false },
-    hint: { type: String, default: null },
-    required: { type: Boolean, default: false },
-    ownDefault: { type: Boolean, default: false },
-    errors: { type: Object, default: () => ({}) },
-});
+type Language = 'fr' | 'en';
 
-const model = defineModel({ type: Object, required: true });
+const props = withDefaults(defineProps<{
+    label: string;
+    name: string;
+    max: number;
+    rows?: number | null | undefined;
+    markdown?: boolean | undefined;
+    hint?: string | null | undefined;
+    required?: boolean | undefined;
+    ownDefault?: boolean | undefined;
+    errors?: Partial<Record<Language, string | null | undefined>> | undefined;
+}>(), { rows: null, markdown: false, hint: null, required: false, ownDefault: false, errors: () => ({}) });
+
+const model = defineModel<Record<Language, string>>({ required: true });
 
 const RichTextField = defineAsyncComponent(() => import('./RichTextField.vue'));
 
 const { t } = useI18n();
 
-const SIDES = [
+const SIDES: { language: Language; other: Language; name: string }[] = [
     { language: 'fr', other: 'en', name: `${props.name}Fr` },
     { language: 'en', other: 'fr', name: props.name },
 ];
 
-function mandatory(side) {
+function mandatory(side: { language: Language }) {
     return props.required && side.language === 'en';
 }
 
-function missing(side) {
+function missing(side: { language: Language; other: Language }) {
     return !mandatory(side) && !(props.ownDefault && side.language === 'en') && model.value[side.language].trim() === '' && model.value[side.other].trim() !== '';
+}
+
+function typed(language: Language, { target }: Event) {
+    if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) model.value = { ...model.value, [language]: target.value };
 }
 </script>
 
@@ -67,16 +73,16 @@ function missing(side) {
                     :is="rows ? 'textarea' : 'input'"
                     v-else
                     class="control"
-                    :type="rows ? null : 'text'"
-                    :rows="rows"
+                    :type="rows ? undefined : 'text'"
+                    :rows="rows ?? undefined"
                     :name="side.name"
                     :lang="side.language"
                     :maxlength="max"
                     :required="mandatory(side)"
                     :aria-label="t('admin.localized.name', { label, language: t(`admin.localized.${side.language}`) })"
-                    :aria-describedby="describedBy"
+                    :aria-describedby="describedBy ?? undefined"
                     :value="model[side.language]"
-                    @input="model = { ...model, [side.language]: $event.target.value }"
+                    @input="typed(side.language, $event)"
                 />
                 <FieldError v-if="errors[side.language]">{{ errors[side.language] }}</FieldError>
                 <span v-else-if="missing(side)" class="localized-field__missing" data-test="missing-translation">{{ t(`admin.localized.missing.${side.language}`) }}</span>

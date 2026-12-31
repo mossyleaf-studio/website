@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createApp, h, nextTick, ref } from 'vue';
+import { createApp, h, nextTick, ref, type App, type VNode } from 'vue';
 import { createI18n } from 'vue-i18n';
 import { resetToastsForTests, useToast } from '../../application/useToast.ts';
 import BaseButton from './BaseButton.vue';
@@ -9,7 +9,7 @@ import Notice from './Notice.vue';
 import StatusBadge from './StatusBadge.vue';
 import ToastHost from './ToastHost.vue';
 
-let app;
+let app: App;
 
 afterEach(() => {
     app.unmount();
@@ -17,22 +17,27 @@ afterEach(() => {
     resetToastsForTests();
 });
 
-function mount(render) {
+function mount(render: () => VNode | VNode[]) {
     const host = document.body.appendChild(document.createElement('div'));
     app = createApp({ render }).use(createI18n({ legacy: false, locale: 'en', messages: { en: { common: { saved: 'Saved', close: 'Close' }, ui: { toast: { label: 'Notification' } } } } }));
     app.mount(host);
     return host;
 }
 
-const one = (selector) => document.querySelector(selector);
+const one = (selector: string) => document.querySelector<HTMLElement>(selector);
+function get(selector: string) {
+    const found = one(selector);
+    if (!found) throw new Error(`Nothing matches ${selector}`);
+    return found;
+}
 
 describe('BaseButton', () => {
     it('keeps its label under the spinner and ignores the click while loading', () => {
         const click = vi.fn();
         mount(() => h(BaseButton, { loading: true, onClick: click }, () => 'Save'));
-        one('button').click();
-        expect(one('.button__label').textContent).toBe('Save');
-        expect(one('button').getAttribute('aria-busy')).toBe('true');
+        get('button').click();
+        expect(get('.button__label').textContent).toBe('Save');
+        expect(get('button').getAttribute('aria-busy')).toBe('true');
         expect(one('.button__spinner')).not.toBeNull();
         expect(click).not.toHaveBeenCalled();
     });
@@ -43,7 +48,7 @@ describe('BaseButton', () => {
         expect(one('.button__saved--shown')).toBeNull();
         saved.value = true;
         await nextTick();
-        expect(one('.button__saved--shown').textContent).toContain('Saved');
+        expect(get('.button__saved--shown').textContent).toContain('Saved');
         expect(one('.button__label--replaced')).not.toBeNull();
         expect(one('button.button--saved')).not.toBeNull();
     });
@@ -55,21 +60,21 @@ describe('BaseButton', () => {
 });
 
 describe('StatusBadge', () => {
-    it.each([['neutral', 'circle'], ['warning', 'clock'], ['danger', 'triangle-alert'], ['success', 'check']])('draws one decorative icon for %s', (tone, icon) => {
+    it.each([['neutral', 'circle'], ['warning', 'clock'], ['danger', 'triangle-alert'], ['success', 'check']] as const)('draws one decorative icon for %s', (tone, icon) => {
         mount(() => h(StatusBadge, { tone }, () => 'State'));
         expect(document.querySelectorAll('.status-badge svg')).toHaveLength(1);
-        expect(one(`.status-badge svg.lucide-${icon}`).getAttribute('aria-hidden')).toBe('true');
+        expect(get(`.status-badge svg.lucide-${icon}`).getAttribute('aria-hidden')).toBe('true');
     });
 });
 
 describe('BaseCheckbox', () => {
     it('shows one sign in each of its three states', async () => {
-        const state = ref(false);
+        const state = ref<boolean | 'indeterminate'>(false);
         mount(() => h(BaseCheckbox, { modelValue: state.value }));
-        for (const [value, aria, sign] of [[false, 'false', 'check'], ['indeterminate', 'mixed', 'minus'], [true, 'true', 'check'], [false, 'false', 'check']]) {
+        for (const [value, aria, sign] of [[false, 'false', 'check'], ['indeterminate', 'mixed', 'minus'], [true, 'true', 'check'], [false, 'false', 'check']] as const) {
             state.value = value;
             await nextTick();
-            expect(one('[role="checkbox"]').getAttribute('aria-checked')).toBe(aria);
+            expect(get('[role="checkbox"]').getAttribute('aria-checked')).toBe(aria);
             expect(document.querySelectorAll('.checkbox svg')).toHaveLength(1);
             expect(one(`.checkbox svg.lucide-${sign}`)).not.toBeNull();
         }
@@ -81,7 +86,7 @@ describe('Notice', () => {
         mount(() => [h(Notice, { tone: 'danger' }, { default: () => 'Refused' }), h(Notice, { tone: 'success' }, { default: () => 'Done', action: () => h('a', 'See') })]);
         expect(document.querySelectorAll('.notice__icon')).toHaveLength(2);
         expect(document.querySelectorAll('.notice__action')).toHaveLength(1);
-        expect(one('.notice--success .notice__action').textContent).toBe('See');
+        expect(get('.notice--success .notice__action').textContent).toBe('See');
     });
 });
 
@@ -93,7 +98,7 @@ describe('ToastHost', () => {
         useToast().error('One');
         useToast().error('Two');
         await vi.waitFor(() => expect(document.querySelectorAll('.toast__close')).toHaveLength(2));
-        const close = one('.toast__close');
+        const close = get('.toast__close');
         close.focus();
         close.click();
         await vi.waitFor(() => expect(document.activeElement).toBe(before));
@@ -106,8 +111,8 @@ describe('ToastHost', () => {
         useToast().error('Refused');
         await vi.waitFor(() => expect(one('.toast__close')).not.toBeNull());
         await new Promise((resolve) => setTimeout(resolve, 10));
-        one('.toast__close').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' }));
-        one('.toast__close').click();
+        get('.toast__close').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' }));
+        get('.toast__close').click();
         await vi.waitFor(() => expect(useToast().toasts).toHaveLength(0));
         expect(changed).not.toHaveBeenCalled();
     });

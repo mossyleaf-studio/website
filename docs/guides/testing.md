@@ -37,7 +37,7 @@ Every pull request mutates the lines of `src` it adds or changes (`Exception` fo
 
 ## ESLint
 
-`make lint-js` runs ESLint, then `vue-tsc --noEmit` with the flags of `tsconfig.json`; on `.ts` files ESLint also applies the strict typed rules (no `any`, `!`, `as unknown as`, `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`).
+`make lint-js` runs ESLint, then `vue-tsc --noEmit` with the flags of `tsconfig.json`; on `.ts` files and the components of `presentation/ui/` ESLint also applies the strict typed rules (no `any`, `!`, `as unknown as`, `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`), and those components declare their props as types.
 
 `make lint-js` (`eslint.config.js`) reads `assets/`, `e2e/` and `vite.config.js`. Beyond the recommended rules: only `infrastructure/` sends requests and touches browser storage, imports follow the [layers](frontend.md#layers), the shop never imports the admin client, an awaited `get()` is never written to a ref, and a row with inputs never has its index as `:key`.
 

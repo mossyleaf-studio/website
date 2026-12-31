@@ -1,6 +1,6 @@
 import { computed, ref, watch, type Ref } from 'vue';
 
-export const PAGE_SIZES = [20, 50, 100];
+export const PAGE_SIZES: [number, ...number[]] = [20, 50, 100];
 
 export function usePagination<T>(items: Ref<T[]>, initialPageSize = 20, state = { page: ref(1), pageSize: ref(initialPageSize) }) {
     const { page, pageSize } = state;

@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted } from 'vue';
 import { CircleAlert, CircleCheck, Info, X } from '@lucide/vue';
 import { ToastClose, ToastDescription, ToastProvider, ToastRoot, ToastViewport } from 'reka-ui';
@@ -12,24 +12,24 @@ const ICONS = { success: CircleCheck, error: CircleAlert, info: Info };
 const { toasts, dismiss } = useToast();
 const LEAVE_MS = 200;
 
-let giveBack = null;
-const leaving = new Set();
+let giveBack: ReturnType<typeof holdFocus> | null = null;
+const leaving = new Set<number>();
 
-function rememberOrigin(event) {
+function rememberOrigin(event: FocusEvent) {
     const origin = event.relatedTarget;
     if (origin instanceof HTMLElement && !origin.closest('.toast-host')) giveBack = holdFocus(origin);
 }
 
-function onOpenChange(id, open) {
+function onOpenChange(id: number, open: boolean) {
     if (open) return;
     const host = document.querySelector('.toast-host');
     const held = host?.contains(document.activeElement);
     leaving.add(id);
-    setTimeout(() => dismiss(id), LEAVE_MS);
-    if (held) nextTick(() => giveBack?.(host));
+    setTimeout(() => { dismiss(id); }, LEAVE_MS);
+    if (held) void nextTick(() => giveBack?.(host));
 }
 
-function takeEscapeOverDialog(event) {
+function takeEscapeOverDialog(event: KeyboardEvent) {
     if (event.key !== 'Escape' || !document.querySelector('.modal')) return;
     const latest = toasts.findLast((toast) => !leaving.has(toast.id));
     if (!latest) return;
@@ -38,11 +38,11 @@ function takeEscapeOverDialog(event) {
     const host = document.querySelector('.toast-host');
     const held = host?.contains(document.activeElement);
     dismiss(latest.id);
-    if (held) nextTick(() => giveBack?.(host));
+    if (held) void nextTick(() => giveBack?.(host));
 }
 
-onMounted(() => window.addEventListener('keydown', takeEscapeOverDialog, true));
-onBeforeUnmount(() => window.removeEventListener('keydown', takeEscapeOverDialog, true));
+onMounted(() => { window.addEventListener('keydown', takeEscapeOverDialog, true); });
+onBeforeUnmount(() => { window.removeEventListener('keydown', takeEscapeOverDialog, true); });
 </script>
 
 <template>
