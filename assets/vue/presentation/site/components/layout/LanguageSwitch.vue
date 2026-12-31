@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import type { Language } from '../../../../domain/pageTypes.ts';
-withDefaults(defineProps<{ languages: Language[]; landmark?: boolean; tone?: string }>(), { landmark: true, tone: 'paper' });
+withDefaults(defineProps<{ languages: Language[]; tone?: string }>(), { tone: 'paper' });
 </script>
 
 <template>
-    <component :is="landmark ? 'nav' : 'div'" :class="['language-switch', `language-switch--${tone}`]" :aria-label="landmark ? $t('layout.languages') : undefined" data-languages>
+    <nav :class="['language-switch', `language-switch--${tone}`]" :aria-label="$t('layout.languages')" data-languages>
         <ul class="language-switch__list">
             <li v-for="language in languages" :key="language.locale">
                 <a
@@ -19,7 +19,7 @@ withDefaults(defineProps<{ languages: Language[]; landmark?: boolean; tone?: str
                 </a>
             </li>
         </ul>
-    </component>
+    </nav>
 </template>
 
 <style scoped>

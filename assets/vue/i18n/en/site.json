@@ -7,6 +7,7 @@
         "breadcrumb": "Breadcrumb"
     },
     "nav": {
+        "shop": "The whole shop",
         "home": "Home",
         "categories": "Categories",
         "collections": "Collections",
@@ -84,9 +85,9 @@
         "noscript": "The basket needs JavaScript to count your items and work out the shipping.",
         "backToShop": "Back to the shop",
         "seeShop": "See the shop",
-        "link": "Cart",
+        "link": "Basket",
         "units": "{count} item | {count} items",
-        "announce": "Your cart now holds {count} item | Your cart now holds {count} items",
+        "announce": "Your basket now holds {count} item | Your basket now holds {count} items",
         "lines": "Products in your basket",
         "each": "{price} each",
         "remove": "Remove",
@@ -157,6 +158,7 @@
         "home": "Back to the home page"
     },
     "footer": {
+        "pages": "Pages",
         "links": "Find the studio",
         "copyright": "© {year} {studio}"
     },

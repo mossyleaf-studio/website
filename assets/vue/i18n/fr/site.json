@@ -7,6 +7,7 @@
         "breadcrumb": "Fil d’Ariane"
     },
     "nav": {
+        "shop": "Toute la boutique",
         "home": "Accueil",
         "categories": "Catégories",
         "collections": "Collections",
@@ -157,6 +158,7 @@
         "home": "Retour à l’accueil"
     },
     "footer": {
+        "pages": "Pages",
         "links": "Retrouver le studio",
         "copyright": "© {year} {studio}"
     },

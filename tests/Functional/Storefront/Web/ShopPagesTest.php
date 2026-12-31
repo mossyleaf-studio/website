@@ -209,12 +209,23 @@ final class ShopPagesTest extends WebTestCase
             $entry = array_find($navigation, static fn (mixed $entry): bool => $key === Json::at($entry, 'key'));
             $children = null === $entry ? [] : Json::array($entry, 'children');
             self::assertSame(null === $entry, [] === $children, $key);
+            $shopLink = 'categories' === $key && null !== $entry ? [Json::string($entry, 'url')] : [];
             self::assertSame(
-                array_map(static fn (mixed $child): array => [Json::string($child, 'url'), true === Json::at($child, 'current') ? 'page' : '', true === (Json::array($child)['hidden'] ?? false)], $children),
+                [...$shopLink, ...array_map(static fn (mixed $child): string => Json::string($child, 'url'), $children)],
+                $shop->filter("footer ul[data-footer-{$key}] a")->each(static fn (Crawler $link): string => (string) $link->attr('href')),
+                $key,
+            );
+            self::assertSame(
+                [...array_map(static fn (string $url): array => [$url, '', false], $shopLink), ...array_map(static fn (mixed $child): array => [Json::string($child, 'url'), true === Json::at($child, 'current') ? 'page' : '', true === (Json::array($child)['hidden'] ?? false)], $children)],
                 $shop->filter("nav[data-navigation] > ul > li > a[data-menu=\"{$key}\"] + #menu-{$key} > ul[data-{$key}] > li > a")->each(static fn (Crawler $link): array => [(string) $link->attr('href'), (string) $link->attr('aria-current'), 1 === $link->filter('[data-label]')->count()]),
                 $key,
             );
         }
+        $pages = array_values(array_filter($navigation, static fn (mixed $entry): bool => !\array_key_exists('children', Json::array($entry)) && 'home' !== Json::at($entry, 'key')));
+        self::assertSame(
+            array_map(static fn (mixed $entry): string => Json::string($entry, 'url'), $pages),
+            $shop->filter('footer ul[data-footer-pages] a')->each(static fn (Crawler $link): string => (string) $link->attr('href')),
+        );
         self::assertSame(Json::string($layout, 'cartUrl'), $shop->filter('header a[data-cart]')->attr('href'));
         self::assertSame(
             array_map(static fn (mixed $language): string => Json::string($language, 'url'), Json::array($layout, 'languages')),
