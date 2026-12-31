@@ -193,6 +193,90 @@ for (const order of ['answer first', 'change first']) {
     }
 }
 
+const RESERVATION = '**/api/shop/en/reservation';
+const outdatedNotice = (page) => page.getByTestId('checkout-outdated');
+const comeBack = (page) => page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+
+for (const way of ['Try again', 'a return to the page']) {
+    test(`${way} says what it corrected in the cart`, async ({ page }) => {
+        await fillCart(page, [...sticker(1), { sku: 'GONE-1', quantity: 1 }]);
+        await page.evaluate(() => localStorage.setItem('mossyleaf.reservation', JSON.stringify({ id: 'a'.repeat(32), until: Date.now() + 600000 })));
+        await page.route(QUOTE, (route) => route.fulfill({ status: 500 }), { times: 1 });
+        await page.goto('/beta/en/checkout');
+        const retry = page.getByRole('button', { name: 'Try again' });
+        await expect(retry).toBeVisible();
+
+        if (way === 'Try again') await retry.press('Enter');
+        else await comeBack(page);
+
+        await expect(page.getByRole('alert').and(outdatedNotice(page))).toBeVisible();
+        await expect(page.getByTestId('checkout-pay')).toBeEnabled();
+        if (way === 'Try again') await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+
+        await page.getByLabel('Country').selectOption('BE');
+        await expect(outdatedNotice(page)).toHaveCount(0);
+    });
+}
+
+test('a return to the page with an unchanged cart says nothing', async ({ page }) => {
+    await openCheckout(page, sticker(1));
+    const quoted = page.waitForResponse(QUOTE);
+    await comeBack(page);
+    await quoted;
+
+    await expect(page.getByTestId('checkout-pay')).toBeEnabled();
+    await expect(outdatedNotice(page)).toHaveCount(0);
+});
+
+for (const second of ['answers', 'fails']) {
+    test(`a correction is still told when its reservation fails and the next price ${second}`, async ({ page, context }) => {
+        const change = await otherTab(page, context);
+        await page.goto('/beta/en/checkout');
+        await expect(page.getByTestId('checkout-pay')).toBeEnabled();
+        let quotes = 0;
+        await page.route(RESERVATION, (route) => route.fulfill({ status: 500 }));
+        await page.route(QUOTE, (route) => (++quotes === 2 && second === 'fails' ? route.fulfill({ status: 500 }) : route.continue()));
+        await change([...sticker(2), { sku: 'GONE-1', quantity: 1 }]);
+        await expect.poll(() => quotes).toBe(2);
+
+        if (second === 'fails') {
+            await expect(page.getByTestId('checkout-quote-failure')).toBeVisible();
+            await expect(outdatedNotice(page)).toBeVisible();
+            await page.getByRole('button', { name: 'Try again' }).click();
+        }
+
+        await expect(page.getByTestId('checkout-pay')).toBeEnabled();
+        await expect(outdatedNotice(page)).toBeVisible();
+    });
+}
+
+test('a refused order whose reservation fails still says the total changed, with the total of the summary', async ({ page, context }) => {
+    const change = await otherTab(page, context);
+    await page.goto('/beta/en/checkout');
+    await expect(page.getByTestId('checkout-pay')).toBeEnabled();
+    const priced = page.waitForResponse(QUOTE);
+    await change(sticker(3));
+    await priced;
+    await expect(page.getByTestId('checkout-pay')).toBeEnabled();
+    await fillForm(page);
+    await page.getByRole('checkbox').check();
+    await page.route('**/api/shop/en/orders', (route) => route.fulfill({ status: 409, json: {} }));
+    await page.route(RESERVATION, (route) => route.fulfill({ status: 500 }));
+    await page.route(QUOTE, async (route) => {
+        const response = await route.fetch({ postData: { ...route.request().postDataJSON(), lines: sticker(2) } });
+        await route.fulfill({ json: { ...(await response.json()), issues: [{ sku: 'STK-002', type: 'reduced', title: 'Sticker' }] } });
+    }, { times: 1 });
+
+    const repriced = page.waitForResponse((response) => response.url().endsWith('/quote') && response.request().postDataJSON().lines[0].quantity === 1);
+    await page.getByTestId('checkout-pay').click();
+    await repriced;
+
+    await expect(page.getByTestId('checkout-pay')).toBeEnabled();
+    const total = await page.getByTestId('summary-total').textContent();
+    await expect(outdatedNotice(page)).toContainText(total.trim());
+    await expect(outdatedNotice(page)).toContainText('Sticker');
+});
+
 test('a new price that fails keeps pay disabled, and one that corrects the cart says so once', async ({ page, context }) => {
     const change = await otherTab(page, context);
     let quotes = 0;
@@ -241,6 +325,7 @@ test('Try again leaves the focus on the button when it fails and on the title, w
     const title = page.getByRole('heading', { level: 1 });
     await expect(title).toBeFocused();
     await expect(title).not.toBeInViewport();
+    await expect(page.getByTestId('checkout-outdated')).toHaveCount(0);
 });
 
 async function deleteOrders(page) {
