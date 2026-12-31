@@ -153,6 +153,7 @@ async function shootTheHeader(page, size) {
     const crawler = await (await page.context().browser().newContext({ javaScriptEnabled: false, viewport: page.viewportSize(), storageState: await page.context().storageState() })).newPage();
     await crawler.goto('/beta/en/category/stickers');
     await crawler.locator('.shop-prerender__header').screenshot({ path: `shots/shop-header-without-javascript-${size}.png` });
+    if (size !== 'desktop') await crawler.locator('.shop-prerender__menu summary').click();
     await crawler.locator('.shop-prerender__navigation [data-menu="collections"]').hover();
     await crawler.screenshot({ path: `shots/shop-header-collections-without-javascript-${size}.png` });
     await crawler.context().close();
@@ -607,7 +608,8 @@ test('screenshots of the collections', async ({ page }) => {
             await crawler.screenshot({ path: `shots/collections-${name}-without-javascript-${size}.png`, fullPage: true });
         }
         await crawler.goto('/beta/en/collection/forest-critters');
-        await crawler.locator('.shop-prerender__navigation [data-menu="collections"]').hover();
+        if (size !== 'desktop') await crawler.locator('.shop-prerender__menu summary').click();
+    await crawler.locator('.shop-prerender__navigation [data-menu="collections"]').hover();
         await crawler.screenshot({ path: `shots/collections-panel-without-javascript-${size}.png` });
         await crawler.context().close();
     }

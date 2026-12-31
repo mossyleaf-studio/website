@@ -74,12 +74,10 @@ html[data-layout="shop"] .shop-prerender__header::before {
 
 html[data-layout="shop"] .shop-prerender__bar {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-        'languages cart'
-        'home home';
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas: 'languages home cart';
     align-items: center;
-    gap: var(--space-3) var(--space-4);
+    gap: var(--space-3) var(--space-2);
     width: 100%;
     max-width: var(--page);
 }
@@ -94,19 +92,24 @@ html[data-layout="shop"] .shop-prerender__cart {
     justify-self: end;
     display: inline-flex;
     align-items: center;
-    min-height: var(--tap);
     gap: var(--space-2);
-    padding: 0 var(--space-3);
+    min-height: var(--control-height);
+    padding: var(--space-2) var(--space-5);
     font-family: var(--font-ui);
-    font-size: var(--font-size-sm);
-    font-weight: 600;
+    font-size: var(--font-size);
+    line-height: 1.2;
+    white-space: nowrap;
     text-decoration: none;
     border: 0.0625rem solid var(--color-ink);
     border-radius: var(--radius-pill);
 }
 
-html[data-layout="shop"] .shop-prerender__cart:is(:hover, [aria-current]) {
-    background: color-mix(in oklch, var(--color-ink) 12%, transparent);
+html[data-layout="shop"] .shop-prerender__cart:hover {
+    background: var(--color-hover-paper);
+}
+
+html[data-layout="shop"] .shop-prerender__cart[aria-current] {
+    background: var(--color-meadow);
 }
 
 html[data-layout="shop"] .shop-prerender__cart-icon {
@@ -114,16 +117,23 @@ html[data-layout="shop"] .shop-prerender__cart-icon {
     height: 1.25rem;
 }
 
-html[data-layout="shop"] .shop-prerender__cart-word {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+@media (max-width: 39.999rem) {
+    html[data-layout="shop"] .shop-prerender__cart {
+        gap: var(--space-1);
+        padding-inline: var(--space-2);
+    }
+}
+
+@media (max-width: 30rem) {
+    html[data-layout="shop"] .shop-prerender__bar:not(.shop-prerender__bar--wordmark) .shop-prerender__cart-icon {
+        display: none;
+    }
 }
 
 html[data-layout="shop"] .shop-prerender__home {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    text-align: center;
     grid-area: home;
     justify-self: center;
     font-family: var(--font-display);
@@ -135,8 +145,8 @@ html[data-layout="shop"] .shop-prerender__home {
 
 html[data-layout="shop"] .shop-prerender__home img {
     width: auto;
-    max-width: min(11rem, 50vw);
-    max-height: 4rem;
+    max-width: 5rem;
+    max-height: 5rem;
     object-fit: contain;
 }
 
@@ -147,20 +157,44 @@ html[data-layout="shop"] .shop-prerender .shop-prerender__languages ul {
     gap: 0 var(--space-3);
 }
 
-html[data-layout="shop"] .shop-prerender__navigation > ul {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0;
-}
-
 html[data-layout="shop"] .shop-prerender__navigation {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
     position: relative;
+    justify-self: stretch;
     padding-top: var(--space-2);
 }
 
+html[data-layout="shop"] .shop-prerender__navigation > ul {
+    justify-self: stretch;
+}
+
+html[data-layout="shop"] .shop-prerender__menu summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--control-height);
+    padding: 0 var(--space-5);
+    font-family: var(--font-ui);
+    font-size: 1rem;
+    font-weight: 500;
+    list-style: none;
+    border: 0;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+}
+
+html[data-layout="shop"] .shop-prerender__menu summary::-webkit-details-marker {
+    display: none;
+}
+
+html[data-layout="shop"] .shop-prerender__menu[open] .shop-prerender__chevron {
+    rotate: 180deg;
+}
+
 html[data-layout="shop"] .shop-prerender__navigation a {
-    padding: 0.25rem var(--space-2) 0;
+    padding: 0.25rem var(--space-4) 0;
     font-family: var(--font-ui);
     font-size: 1rem;
     font-weight: 500;
@@ -183,16 +217,10 @@ html[data-layout="shop"] .shop-prerender__chevron {
 }
 
 html[data-layout="shop"] .shop-prerender__panel {
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    z-index: 1;
     display: grid;
-    width: max-content;
-    min-width: 13rem;
-    max-width: min(22rem, 100vw - 2 * var(--page-gutter));
+    width: min(100%, 18rem);
+    margin: var(--space-1) 0 var(--space-2);
     padding: var(--space-2) 0;
-    translate: -50% 0;
     color: var(--color-ink);
     background: var(--color-paper);
     border-radius: var(--radius-sm);
@@ -233,20 +261,6 @@ html[data-layout="shop"] .shop-prerender__navigation .shop-prerender__children a
 html[data-layout="shop"] .shop-prerender__children a:focus-visible {
     outline-color: var(--color-ink);
     outline-offset: -0.1875rem;
-}
-
-html[data-layout="shop"] .shop-prerender__dropdown:not(:hover, :focus-within) > .shop-prerender__panel {
-    width: 1px;
-    min-width: 0;
-    height: 1px;
-    padding: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    box-shadow: none;
-}
-
-html[data-layout="shop"] .shop-prerender__dropdown:is(:hover, :focus-within) .shop-prerender__chevron {
-    rotate: 180deg;
 }
 
 @media (forced-colors: active) {
@@ -307,18 +321,35 @@ html[data-layout="shop"] .shop-prerender__languages li + li a {
     border-left: 0.0625rem solid var(--switch-ink);
 }
 
+@media (max-width: 24rem) {
+    html[data-layout="shop"] .shop-prerender__cart-icon {
+        display: none;
+    }
+}
+
+@media (max-width: 39.99rem) {
+    html[data-layout="shop"] .shop-prerender__bar--wordmark {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            'languages cart'
+            'home home';
+    }
+}
+
+@media (max-width: 55.99rem) {
+    html[data-layout="shop"] .shop-prerender__menu:not([open]) + ul {
+        display: none;
+    }
+}
+
 @media (min-width: 40rem) {
-    html[data-layout="shop"] .shop-prerender__cart-word {
-        position: static;
-        width: auto;
-        height: auto;
-        overflow: visible;
-        clip-path: none;
+    html[data-layout="shop"] .shop-prerender__bar--wordmark {
+        grid-template-columns: minmax(11rem, 1fr) minmax(0, auto) minmax(11rem, 1fr);
     }
 
-    html[data-layout="shop"] .shop-prerender__bar {
-        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-        grid-template-areas: 'languages home cart';
+    html[data-layout="shop"] .shop-prerender__home img {
+        max-width: 6rem;
+        max-height: 6rem;
     }
 }
 
@@ -327,70 +358,152 @@ html[data-layout="shop"] .shop-prerender__languages li + li a {
         padding-top: var(--space-5);
     }
 
-    html[data-layout="shop"] .shop-prerender__home img {
-        max-height: 5.5rem;
+    html[data-layout="shop"] .shop-prerender__menu {
+        display: none;
     }
 
     html[data-layout="shop"] .shop-prerender__navigation > ul {
-        gap: 0 var(--space-3);
-    }
-
-    html[data-layout="shop"] .shop-prerender__navigation a {
-        padding-inline: var(--space-4);
+        display: flex;
+        justify-self: center;
+        justify-content: center;
+        gap: var(--space-3);
     }
 
     html[data-layout="shop"] .shop-prerender__dropdown {
         position: relative;
     }
+
+    html[data-layout="shop"] .shop-prerender__panel {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        z-index: 1;
+        width: max-content;
+        min-width: 13rem;
+        max-width: min(22rem, 100vw - 2 * var(--page-gutter));
+        margin: 0;
+    }
+
+    html[data-layout="shop"] .shop-prerender__dropdown:not(:hover, :focus-within) > .shop-prerender__panel {
+        width: 1px;
+        min-width: 0;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        box-shadow: none;
+    }
+
+    html[data-layout="shop"] .shop-prerender__dropdown:is(:hover, :focus-within) > a {
+        box-shadow: inset 0 0.25rem 0 var(--color-ink);
+    }
+
+    html[data-layout="shop"] .shop-prerender__dropdown:is(:hover, :focus-within) .shop-prerender__chevron {
+        rotate: 180deg;
+    }
 }
 
 html[data-layout="shop"] .shop-prerender__footer {
     overflow-wrap: anywhere;
+    padding: var(--space-6) var(--page-gutter) var(--space-2);
+    font-size: var(--font-size-sm);
+    background: url("./paper/tooth.svg") 0 0 / 20rem 20rem, var(--color-bark);
+}
+
+html[data-layout="shop"] .shop-prerender__columns,
+html[data-layout="shop"] .shop-prerender__base {
+    max-width: var(--page);
+    margin-inline: auto;
+}
+
+html[data-layout="shop"] .shop-prerender__columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-5) var(--space-6);
+}
+
+html[data-layout="shop"] .shop-prerender__studio {
+    display: grid;
+    gap: var(--space-2);
+    line-height: 1.4;
+}
+
+html[data-layout="shop"] .shop-prerender__studio p {
+    max-width: 30rem;
 }
 
 html[data-layout="shop"] .shop-prerender__footer h2 {
-    font-size: var(--font-size-lg);
+    font-size: 1.9rem;
+    line-height: 1.1;
 }
 
-html[data-layout="shop"] .shop-prerender__footer {
-    display: grid;
-    gap: var(--space-2);
-    padding: var(--space-4) var(--page-gutter) var(--space-2);
-    font-size: var(--font-size-sm);
-    background: var(--color-bark);
+html[data-layout="shop"] .shop-prerender__footer a {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-2);
+    min-height: var(--tap);
+    min-width: var(--tap);
+    text-decoration: none;
+    text-underline-offset: 0.25em;
 }
 
-html[data-layout="shop"] .shop-prerender__footer .shop-prerender__languages ul {
-    justify-content: start;
+html[data-layout="shop"] .shop-prerender__footer a:is(:hover, :focus-visible) {
+    text-decoration: underline;
 }
 
-html[data-layout="shop"] .shop-prerender__footer nav ul {
+html[data-layout="shop"] .shop-prerender__footer a:focus-visible {
+    outline-color: var(--color-ink);
+}
+
+html[data-layout="shop"] .shop-prerender__footer-hidden {
+    font-size: var(--font-size-xs);
+}
+
+html[data-layout="shop"] .shop-prerender__base {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: var(--space-6);
+    margin-top: var(--space-4);
+    padding-top: var(--space-1);
+    border-top: 0.0625rem solid color-mix(in oklch, var(--color-ink) 65%, var(--color-bark));
+}
+
+html[data-layout="shop"] .shop-prerender__base p {
+    padding-block: var(--space-2);
+    font-size: var(--font-size-xs);
+}
+
+html[data-layout="shop"] .shop-prerender__base ul {
     display: flex;
     flex-wrap: wrap;
     column-gap: var(--space-5);
 }
 
-html[data-layout="shop"] .shop-prerender__base {
-    display: flex;
-    flex-wrap: wrap-reverse;
-    align-items: center;
-    justify-content: space-between;
-    column-gap: var(--space-6);
-    border-top: 0.0625rem solid color-mix(in oklch, var(--color-ink) 65%, var(--color-bark));
+@media (min-width: 40rem) {
+    html[data-layout="shop"] .shop-prerender__columns {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    html[data-layout="shop"] .shop-prerender__studio {
+        grid-column: 1 / -1;
+    }
 }
 
 @media (min-width: 56rem) {
-    html[data-layout="shop"] .shop-prerender__footer {
-        grid-template-columns: minmax(0, 1fr) auto auto;
-        align-items: center;
-        column-gap: var(--space-6);
+    html[data-layout="shop"] .shop-prerender__columns {
+        display: flex;
     }
 
-    html[data-layout="shop"] .shop-prerender__footer > .shop-prerender__languages {
-        grid-column: -2;
+    html[data-layout="shop"] .shop-prerender__columns > * {
+        flex: 1 1 0;
+        min-width: 0;
     }
 
-    html[data-layout="shop"] .shop-prerender__base {
-        grid-column: 1 / -1;
+    html[data-layout="shop"] .shop-prerender__columns > .shop-prerender__studio {
+        flex-grow: 2;
     }
 }
