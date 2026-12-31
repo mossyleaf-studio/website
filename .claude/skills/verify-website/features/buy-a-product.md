@@ -4,7 +4,7 @@ From "Place the order" to the paid order: contact and address form, terms, the h
 
 ## Sub-features
 
-- `co-back` "Back to the cart".
+- `co-back` "Back to the basket".
 - `co-summary` summary sheet; "Show the summary" / "Hide the summary" toggle on small screens.
 - `co-form` groups "Contact details" and "Delivery address": Email, Full name, Phone (optional), Address, Apartment, building, floor (optional), Postal code, City, Country; "State, province or region" for the rest of the world.
 - `co-errors` "Fill in this field." under empty fields; "Accept the terms of sale to order."
@@ -18,7 +18,7 @@ From "Place the order" to the paid order: contact and address form, terms, the h
 - A cart changed or emptied in another tab: the checkout prices it again by itself (new total, `checkout-outdated` when the quote corrects it) or goes back to the cart. `checkout-outdated` also shows when "Try again" or a return from the back/forward cache corrects the cart, and stays until Pay or until the cart or the country changes.
 - `pay-page` hosted page `/_fake/sumup/<id>`: Pay, Decline, Back to the shop.
 - `order-page` `/en/order/<token>`: "Order {reference}", "Test order" tape (preview orders), status title and text (Thank you for your order, Payment not confirmed yet, The payment did not go through, Your order is on its way, cancelled), "Tracking number:", "Products ordered" with Products, Shipping, Total.
-- `order-actions` "Back to the payment page" (also after a declined card, for 30 minutes), "Back to the cart", "Reload the page" depending on the state.
+- `order-actions` "Back to the payment page" (also after a declined card, for 30 minutes), "Back to the basket", "Reload the page" depending on the state.
 - `order-mails` customer confirmation and studio notice (see emails).
 - `order-stock` stock is taken only when the order becomes paid; until then the cart's reservation, then the unpaid order, holds the units.
 

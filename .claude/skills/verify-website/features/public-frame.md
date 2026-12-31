@@ -7,7 +7,7 @@ What surrounds every shop page (`/en/...`, `/fr/...`): language links, logo, bas
 - `frame-skip` "Skip to content" link, hidden until focused.
 - `frame-announcement` announcement bar above the header; empty text hides it.
 - `frame-language` EN / FR links at the top left.
-- `frame-logo` studio logo (or name) links home; without a logo the name is on its own line under the languages and the basket.
+- `frame-logo` studio logo (or name) links home; without a logo the name is on its own line under the languages and the basket below 56rem, between them from 56rem.
 - `frame-cart-link` "Basket" pill with the item count.
 - `frame-menu` entries Home, Categories, Collections, Conventions, About, Contact; Categories and Collections open a panel listing them (Categories starts with "The whole shop"); Esc or, on wide screens, a click outside closes it.
 - `frame-menu-small` "Menu" button under 56rem; the lists open under their entries. Without JavaScript it is a `details`.

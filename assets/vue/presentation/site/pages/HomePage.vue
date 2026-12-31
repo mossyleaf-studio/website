@@ -106,6 +106,10 @@ defineProps<{ data: HomeData }>();
     max-width: var(--measure);
 }
 
+.home__about > p {
+    display: grid;
+}
+
 .home__pills {
     display: flex;
     flex-wrap: wrap;
