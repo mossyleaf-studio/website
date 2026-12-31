@@ -72,15 +72,21 @@ test('focusing the last card with the keyboard brings it into view', async ({ pa
     await expect.poll(overflow).toBeLessThanOrEqual(1);
 });
 
-test('at 1440px the rows sit at the same place with and without JavaScript', async ({ browser, page }) => {
-    const viewport = { width: 1440, height: 900 };
-    const context = await browser.newContext({ javaScriptEnabled: false, viewport, storageState: await page.context().storageState() });
-    const visitor = await context.newPage();
-    await visitor.goto('/beta/en/');
-    const prerendered = await geometry(visitor);
-    await context.close();
-    await page.setViewportSize(viewport);
-    await page.goto('/beta/en/');
-    await expect(page.locator('[data-latest] [data-carousel]')).toBeVisible();
-    expect(await geometry(page)).toEqual(prerendered);
-});
+for (const viewport of [
+    { width: 360, height: 800 },
+    { width: 1440, height: 900 },
+]) {
+    test(`at ${viewport.width}px the rows sit at the same place with and without JavaScript`, async ({ browser, page }) => {
+        const context = await browser.newContext({ javaScriptEnabled: false, viewport, storageState: await page.context().storageState() });
+        const visitor = await context.newPage();
+        await visitor.goto('/beta/en/');
+        const prerendered = await geometry(visitor);
+        await context.close();
+        await page.setViewportSize(viewport);
+        await page.goto('/beta/en/');
+        await expect(page.locator('[data-latest] [data-carousel]')).toBeVisible();
+        expect(await geometry(page)).toEqual(prerendered);
+        if (viewport.width === 360) expect(Math.abs(prerendered.cardWidth - 134)).toBeLessThanOrEqual(4);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
+    });
+}

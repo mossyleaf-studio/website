@@ -224,7 +224,7 @@ final class ShopCataloguePagesTest extends WebTestCase
         self::assertStringEndsWith('…', $description);
     }
 
-    public function testTheHomeCarriesTheLatestProductsAndTheCategoryTiles(): void
+    public function testTheHomeCarriesTheLatestProductsAndTheCategoryPills(): void
     {
         $client = self::signedInClient();
         $ids = self::stockTheDemo($client);
@@ -233,22 +233,25 @@ final class ShopCataloguePagesTest extends WebTestCase
         $crawler = $client->request('GET', '/beta/en/');
         $data = self::data($crawler);
 
-        self::assertSame('/beta/en/category/prints', $data['shopUrl']);
+        self::assertSame('/beta/en/shop', $data['shopUrl']);
         self::assertArrayNotHasKey('products', $data);
         self::assertArrayNotHasKey('picks', $data);
         self::assertSame(['/beta/en/shop/stickers-moth', '/beta/en/shop/prints-owl', '/beta/en/shop/prints-fox'], array_map(static fn (mixed $card): string => Json::string($card, 'url'), Json::array($data, 'latest')));
         self::assertSame([['prints', 'Prints', '/beta/en/category/prints'], ['stickers', 'Stickers', '/beta/en/category/stickers']], array_map(static fn (mixed $tile): array => [Json::string($tile, 'key'), Json::string($tile, 'label'), Json::string($tile, 'url')], Json::array($data, 'categories')));
-        self::assertSame(Json::array($data, 'latest', 2, 'image'), Json::array($data, 'categories', 0, 'image'));
-        self::assertNull(Json::at($data, 'categories', 1, 'image'));
+        self::assertArrayNotHasKey('image', Json::array($data, 'categories', 0));
+        self::assertArrayNotHasKey('collections', $data);
 
         $main = $crawler->filter('#shop main');
-        self::assertSame([['Visit the shop', '/beta/en/category/prints']], $main->filter('a[data-shop]')->each(static fn (Crawler $link): array => [$link->text(), (string) $link->attr('href')]));
+        self::assertSame([['See the shop', '/beta/en/shop']], $main->filter('a[data-shop]')->each(static fn (Crawler $link): array => [$link->text(), (string) $link->attr('href')]));
+        self::assertSame([['Voir la boutique', '/beta/fr/shop']], $client->request('GET', '/beta/fr/')->filter('#shop main a[data-shop]')->each(static fn (Crawler $link): array => [$link->text(), (string) $link->attr('href')]));
+        $crawler = $client->request('GET', '/beta/en/');
+        $main = $crawler->filter('#shop main');
         self::assertSame(['/beta/en/shop/stickers-moth', '/beta/en/shop/prints-owl', '/beta/en/shop/prints-fox'], $main->filter('[data-latest] [data-products] a')->each(static fn (Crawler $link): string => (string) $link->attr('href')));
         self::assertSame(['lazy'], $main->filter('[data-latest] [data-products] img')->each(static fn (Crawler $image): string => (string) $image->attr('loading')));
         self::assertCount(0, $main->filter('[data-latest] > p'));
         self::assertCount(0, $main->filter('[data-picks]'));
-        self::assertCount(0, $main->filter('[data-products] [style], [data-tiles] [style]'));
-        self::assertSame([['Prints', '/beta/en/category/prints'], ['Stickers', '/beta/en/category/stickers']], $main->filter('[data-tiles] a')->each(static fn (Crawler $link): array => [$link->text(), (string) $link->attr('href')]));
+        self::assertCount(0, $main->filter('[data-products] [style], [data-category-pills] [style]'));
+        self::assertSame([['Prints', '/beta/en/category/prints'], ['Stickers', '/beta/en/category/stickers']], $main->filter('[data-category-pills] a')->each(static fn (Crawler $link): array => [$link->text(), (string) $link->attr('href')]));
         self::assertEveryInternalLinkIsAPreviewLink($crawler);
     }
 
@@ -344,7 +347,8 @@ final class ShopCataloguePagesTest extends WebTestCase
         self::assertArrayNotHasKey('latest', $data);
         self::assertArrayNotHasKey('products', $data);
         self::assertArrayNotHasKey('categories', $data);
-        self::assertCount(0, $crawler->filter('#shop main [data-picks], #shop main [data-latest], #shop main [data-tiles]'));
+        self::assertArrayNotHasKey('collections', $data);
+        self::assertCount(0, $crawler->filter('#shop main [data-picks], #shop main [data-latest], #shop main [data-category-pills], #shop main [data-collection-tiles]'));
     }
 
     public function testTheHomeDoesNotRunOneQueryPerProduct(): void

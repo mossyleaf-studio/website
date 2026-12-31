@@ -46,7 +46,7 @@ export type ShownConvention = Pick<Convention, 'id' | 'name' | 'place' | 'starts
 
 export interface Card { title: string; url: string; price: Cents; priceVaries?: boolean; image: Picture | null; soldOut: boolean; hidden?: boolean }
 
-export interface CategoryTile { key: string; label: string; url: string; image: Picture | null }
+export interface CollectionTile extends Chip { image: Picture | null; count: number }
 
 export interface Filters { kind: string; items: { key: string | null; label: string; url: string; current: boolean; hidden?: boolean }[] }
 
@@ -60,7 +60,8 @@ export interface HomeData {
     picks?: Card[];
     latest?: Card[];
     about: { title: string; text: Tree[]; url: string };
-    categories?: CategoryTile[];
+    collections?: CollectionTile[];
+    categories?: Chip[];
     nextConvention?: ShownConvention;
 }
 

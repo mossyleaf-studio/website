@@ -26,7 +26,7 @@ test.describe('with the longest names', () => {
 
     test.afterAll(async ({ browser }) => {
         const editor = await browser.newContext({ storageState: EDITOR_STATE });
-        await removeWorstCase(editor.request, worst.created);
+        await removeWorstCase(editor.request, worst.created, worst.renamed);
         await editor.close();
     });
 

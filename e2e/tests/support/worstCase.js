@@ -29,7 +29,15 @@ export async function addWorstCase(request) {
     const link = await (await send(request, 'POST', '/api/admin/links', { data: { title: LONG_NAME.slice(0, 60), description: LONG_NAME, url: `https://example.com/${LONG_NAME}`, tape: 'leaf' } })).json();
     const convention = await (await send(request, 'POST', '/api/admin/conventions', { data: { name: LONG_NAME, place: LONG_NAME, startsOn: inDays(5), endsOn: inDays(6), url: `https://example.com/${LONG_NAME}`, note: LONG_NAME, noteFr: LONG_NAME } })).json();
     const order = await placePaidOrder(request, variants[0].sku);
+    const renamed = [];
+    for (const kind of ['collections', 'categories']) {
+        const [first] = await (await send(request, 'GET', `/api/admin/${kind}`)).json();
+        const url = `/api/admin/${kind}/${first.id}`;
+        await send(request, 'PUT', url, { data: { label: LONG_NAME.slice(0, 60), labelFr: LONG_NAME.slice(0, 60) } });
+        renamed.push({ url, data: { label: first.label, labelFr: first.labelFr } });
+    }
     return {
+        renamed,
         sku: variants[0].sku,
         created: [`/api/admin/orders/${order.id}`, `/api/admin/links/${link.id}`, `/api/admin/conventions/${convention.id}`],
         paths: {
@@ -41,7 +49,8 @@ export async function addWorstCase(request) {
     };
 }
 
-export async function removeWorstCase(request, created) {
+export async function removeWorstCase(request, created, renamed = []) {
+    for (const { url, data } of renamed) await send(request, 'PUT', url, { data });
     for (const url of created) await send(request, 'DELETE', url);
     await removeAddedProducts(request);
 }

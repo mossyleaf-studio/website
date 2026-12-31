@@ -1,11 +1,9 @@
 {% import '_markdown.html.twig' as md %}
-<div class="shop-prerender__hero{% if not data.featured %} shop-prerender__hero--solo{% endif %}">
-    <div class="shop-prerender__lead">
-        <h1>{{ data.intro }}</h1>
-        {% if data.shopUrl %}
-            <p><a class="shop-prerender__pill" href="{{ data.shopUrl }}" data-shop>{{ 'home.shopLink'|site_t }}</a></p>
-        {% endif %}
-    </div>
+<div class="shop-prerender__hero">
+    <h1>{{ data.intro }}</h1>
+    {% if data.shopUrl %}
+        <p><a class="shop-prerender__pill" href="{{ data.shopUrl }}" data-shop>{{ 'home.shopLink'|site_t }}</a></p>
+    {% endif %}
 </div>
 {% if data.picks is defined %}
     <section aria-labelledby="picks-title" data-picks>
@@ -20,27 +18,43 @@
     </section>
 {% endif %}
 <section class="shop-prerender__sheet" aria-labelledby="about-title" data-about>
-    <h2 id="about-title">{{ data.about.title }}</h2>
-    {% if data.about.text is not empty %}
-        <div class="md">{{ md.nodes(data.about.text) }}</div>
-    {% endif %}
+    <div>
+        <h2 id="about-title">{{ data.about.title }}</h2>
+        {% if data.about.text is not empty %}
+            <div class="md">{{ md.nodes(data.about.text) }}</div>
+        {% endif %}
+    </div>
     <p><a class="shop-prerender__pill shop-prerender__pill--paper" href="{{ data.about.url }}">{{ 'home.aboutLink'|site_t }}</a></p>
 </section>
-{% if data.categories is defined %}
-    <section aria-labelledby="categories-title">
-        <h2 id="categories-title">{{ 'home.categories'|site_t }}</h2>
-        <ul class="shop-prerender__tiles" data-tiles>
-            {% for tile in data.categories %}
+{% if data.collections is defined %}
+    <section aria-labelledby="collections-title">
+        <h2 id="collections-title">{{ 'home.collections'|site_t }}</h2>
+        <ul class="shop-prerender__collections" data-collection-tiles>
+            {% for tile in data.collections %}
                 <li>
                     <a href="{{ tile.url }}">
                         {% if tile.image %}
-                            <img src="{{ tile.image.src }}" srcset="{{ tile.image.srcset }}" sizes="(min-width: 87.5rem) 16rem, (min-width: 56rem) 20vw, (min-width: 40rem) 33vw, 50vw" alt="" width="{{ tile.image.width }}" height="{{ tile.image.height }}" loading="lazy">
+                            <img src="{{ tile.image.src }}" srcset="{{ tile.image.srcset }}" sizes="(min-width: 87.5rem) 43rem, (min-width: 40rem) 50vw, 100vw" alt="" width="{{ tile.image.width }}" height="{{ tile.image.height }}" loading="lazy">
                         {% else %}
                             <span class="shop-prerender__blank"></span>
                         {% endif %}
                         <span>{{ tile.label }}</span>
+                        <span>{{ 'home.creations'|site_t({count: tile.count}) }}</span>
+                        {% if tile.hidden ?? false %}
+                            <span data-hidden>{{ 'product.hidden'|site_t }}</span>
+                        {% endif %}
                     </a>
                 </li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endif %}
+{% if data.categories is defined %}
+    <section aria-labelledby="categories-title">
+        <h2 id="categories-title">{{ 'home.categories'|site_t }}</h2>
+        <ul class="shop-prerender__pills" data-category-pills>
+            {% for category in data.categories %}
+                <li><a class="shop-prerender__pill shop-prerender__pill--paper" href="{{ category.url }}">{{ category.label }}</a></li>
             {% endfor %}
         </ul>
     </section>

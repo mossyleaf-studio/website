@@ -62,8 +62,8 @@ onBeforeUnmount(() => {
 .product-carousel {
     --bleed: 0.75rem;
     --bleed-inline: var(--page-gutter);
-    --gap: 0.9375rem;
-    --in-view: 2.4;
+    --gap: 1rem;
+    --in-view: 2.3;
 
     display: grid;
     gap: calc(var(--space-5) - var(--bleed));
@@ -135,6 +135,7 @@ onBeforeUnmount(() => {
 
 @media (min-width: 40rem) {
     .product-carousel {
+        --gap: var(--space-5);
         --in-view: 3;
     }
 }
