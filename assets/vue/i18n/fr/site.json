@@ -77,6 +77,7 @@
         "sandboxMissing": "Pas de paiement dans l’aperçu : le bac à sable SumUp n’est pas configuré, et une commande de test n’est jamais payée avec de l’argent réel. Renseignez SUMUP_SANDBOX_API_KEY et SUMUP_SANDBOX_MERCHANT_CODE sur le serveur.",
         "noscript": "Le panier a besoin de JavaScript pour compter vos articles et calculer la livraison.",
         "backToShop": "Retour à la boutique",
+        "seeShop": "Voir la boutique",
         "link": "Panier",
         "units": "{count} article | {count} articles",
         "announce": "Votre panier contient maintenant {count} article | Votre panier contient maintenant {count} articles",
@@ -84,7 +85,7 @@
         "each": "{price} l’unité",
         "remove": "Retirer",
         "removeProduct": "Retirer {product}",
-        "empty": "Votre panier est vide. Les produits que vous ajoutez depuis la boutique vous attendent ici.",
+        "empty": "Votre panier est vide.",
         "loading": "Chargement de votre panier…",
         "issues": {
             "title": "Votre panier a changé",

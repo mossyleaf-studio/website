@@ -69,6 +69,31 @@ test('a product added from its page is priced in the cart, which follows quantit
     await expect(page.getByTestId('cart-count')).toHaveText('0');
 });
 
+test('on a narrow phone, a long line keeps its name, stepper, amount and Remove apart and inside the page', async ({ page }) => {
+    await page.route('**/api/shop/*/quote', async (route) => {
+        const response = await route.fetch();
+        const quote = await response.json();
+        const lines = quote.lines.map((line) => ({ ...line, title: 'Extraordinairement-longue-planche-botanique '.repeat(2), variant: 'Très grand format sur papier aquarelle', unitPrice: 123400, lineTotal: 123400 }));
+        await route.fulfill({ response, json: { ...quote, lines } });
+    });
+    await page.evaluate(() => localStorage.setItem('mossyleaf.cart', JSON.stringify({ lines: [{ sku: 'STK-002', quantity: 1 }], country: 'FR' })));
+
+    for (const locale of ['en', 'fr']) {
+        for (const width of [360, 345, 320, 305]) {
+            await page.setViewportSize({ width, height: 700 });
+            await page.goto(`/beta/${locale}/cart`);
+            await expect(page.getByTestId('line-total')).toContainText('234');
+            const faults = await page.getByTestId('cart-line').evaluate((line) => {
+                const boxes = ['.cart-line__product', '.cart-line__quantity .quantity-stepper__controls', '.cart-line__total', '.cart-line__remove'].map((selector) => line.querySelector(selector).getBoundingClientRect());
+                const overlap = boxes.some((a, i) => boxes.slice(i + 1).some((b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5));
+                const outside = boxes.some((box) => box.right > document.documentElement.clientWidth + 0.5);
+                return { overlap, outside, scrolls: document.documentElement.scrollWidth > document.documentElement.clientWidth };
+            });
+            expect(faults, `${locale} ${width}px`).toEqual({ overlap: false, outside: false, scrolls: false });
+        }
+    }
+});
+
 test('a new zone price is live in the cart, and a zone turned off leaves the country list', async ({ page }) => {
     try {
         await page.goto('/admin/settings');
@@ -109,4 +134,16 @@ test('Try again leaves the focus on the button when it fails and on the title wh
         await expect(page.getByTestId(shown)).toBeVisible();
         await expect(title).toBeFocused();
     }
+});
+
+test('without JavaScript, the basket title sits at the same left edge as with it', async ({ page, browser }) => {
+    await page.goto('/beta/en/cart');
+    await expect(page.getByTestId('cart-empty')).toBeVisible();
+    const withScript = await page.getByRole('heading', { level: 1 }).boundingBox();
+    const context = await browser.newContext({ javaScriptEnabled: false, storageState: await page.context().storageState(), viewport: page.viewportSize() });
+    const plain = await context.newPage();
+    await plain.goto(page.url());
+    const withoutScript = await plain.getByRole('heading', { level: 1 }).boundingBox();
+    await context.close();
+    expect(Math.abs(withoutScript.x - withScript.x)).toBeLessThan(1);
 });
