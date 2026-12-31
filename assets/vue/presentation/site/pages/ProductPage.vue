@@ -74,8 +74,8 @@ const price = computed(() => (picked.value ? formatPrice(picked.value.price, loc
 
 <style scoped>
 .product {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
     gap: var(--space-5);
 }
 

@@ -43,7 +43,7 @@ defineProps<{ data: AboutData }>();
 }
 
 .about__art {
-    width: min(100%, 32rem);
+    width: min(100% - 1rem, 32rem);
     justify-self: center;
     rotate: -1deg;
 }

@@ -3,7 +3,7 @@
 <h1>{{ data.title }}</h1>
 <section class="shop-prerender__sheet" aria-live="polite" data-order>
     {% if order.test %}
-        <p data-test-order>{{ 'order.test'|site_t }}</p>
+        <p class="shop-prerender__tape shop-prerender__tape--star" data-test-order>{{ 'order.test'|site_t }}</p>
     {% endif %}
     <p data-reference>{{ 'order.reference'|site_t({reference: order.reference}) }}</p>
     <h2 data-status>{{ (state ~ '.title')|site_t }}</h2>
@@ -12,10 +12,10 @@
         <p data-tracking>{{ 'order.tracking'|site_t }} <strong data-tracking-number>{{ order.trackingNumber }}</strong></p>
     {% endif %}
     {% if order.status == 'pending' and order.paymentUrl %}
-        <p><a href="{{ order.paymentUrl }}" data-pay>{{ 'order.pay'|site_t }}</a></p>
+        <p><a class="shop-prerender__pill shop-prerender__pill--paper" href="{{ order.paymentUrl }}" data-pay>{{ 'order.pay'|site_t }}</a></p>
     {% endif %}
     {% if order.status in ['failed', 'expired'] %}
-        <p><a href="{{ layout.cartUrl }}" data-cart-back>{{ 'order.backToCart'|site_t }}</a></p>
+        <p><a class="shop-prerender__pill" href="{{ layout.cartUrl }}" data-cart-back>{{ 'order.backToCart'|site_t }}</a></p>
     {% endif %}
     {% if order.status == 'pending' %}
         <p><a href="{{ app.request.pathInfo }}" data-reload>{{ 'order.reload'|site_t }}</a></p>

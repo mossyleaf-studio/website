@@ -34,6 +34,7 @@ defineProps<{ items: { label: string; url?: string }[] }>();
 .breadcrumb__item {
     display: flex;
     align-items: center;
+    min-height: var(--tap);
     min-width: 0;
 }
 

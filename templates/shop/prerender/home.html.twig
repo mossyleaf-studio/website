@@ -24,7 +24,7 @@
     {% if data.about.text is not empty %}
         <div class="md">{{ md.nodes(data.about.text) }}</div>
     {% endif %}
-    <p><a href="{{ data.about.url }}">{{ 'home.aboutLink'|site_t }}</a></p>
+    <p><a class="shop-prerender__pill shop-prerender__pill--paper" href="{{ data.about.url }}">{{ 'home.aboutLink'|site_t }}</a></p>
 </section>
 {% if data.categories is defined %}
     <section aria-labelledby="categories-title">

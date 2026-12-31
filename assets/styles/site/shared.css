@@ -320,6 +320,10 @@ html[data-layout="shop"] .shop-prerender__tape {
     rotate: -2deg;
 }
 
+html[data-layout="shop"] .shop-prerender__tape--star {
+    background: var(--color-wash-star);
+}
+
 html[data-layout="shop"] .shop-prerender__tape--blossom {
     padding: 0.375rem 1.25rem;
     rotate: -4deg;
@@ -444,4 +448,12 @@ html[data-layout="shop"] .shop-prerender__pill {
 
 html[data-layout="shop"] .shop-prerender__pill:hover {
     background: var(--color-hover-meadow);
+}
+
+html[data-layout="shop"] .shop-prerender__pill--paper {
+    background: var(--color-paper);
+}
+
+html[data-layout="shop"] .shop-prerender__pill--paper:hover {
+    background: var(--color-hover-paper);
 }

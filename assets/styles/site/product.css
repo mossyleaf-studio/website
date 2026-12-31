@@ -62,7 +62,8 @@ html[data-layout="shop"] .shop-prerender__collection a {
 }
 
 html[data-layout="shop"] .shop-prerender__product {
-    display: grid;
+    display: flex;
+    flex-direction: column;
     gap: var(--space-5);
 }
 
