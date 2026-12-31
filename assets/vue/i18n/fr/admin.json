@@ -17,7 +17,8 @@
         "conventions": "Conventions",
         "legal": "Pages légales",
         "settings": "Livraison",
-        "orders": "Commandes"
+        "orders": "Commandes",
+        "changelog": "Nouveautés"
     },
     "count": "{count} / {max}",
     "saved": "Enregistré.",
@@ -673,5 +674,14 @@
             "checkoutOpen": "{count} ignorée : paiement encore attendu. | {count} ignorées : paiement encore attendu."
         },
         "failed": "{count} refus : {reason} | {count} refus, le premier : {reason}"
+    },
+    "changelog": {
+        "title": "Nouveautés",
+        "intro": "Ce que chaque mise en ligne a changé. Notes en anglais.",
+        "loading": "Chargement des notes de version…",
+        "unavailable": "Les notes de version sont indisponibles.",
+        "empty": "Aucune version n’est encore publiée.",
+        "noNotes": "Cette version n’a pas de notes.",
+        "pullRequest": "Demande de fusion n° {number}"
     }
 }

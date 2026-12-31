@@ -94,6 +94,7 @@
     "dataTable": {},
     "plainList": {
         "assets/vue/presentation/admin/AdminShell.vue": "navigation",
+        "assets/vue/presentation/admin/components/layout/ReleaseItems.vue": "release notes are read as text, not as records",
         "assets/vue/presentation/admin/components/publication/OpeningList.vue": "a few fixed entries",
         "assets/vue/presentation/admin/pages/ShippingPage.vue": "editable lines"
     },
