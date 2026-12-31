@@ -103,6 +103,13 @@ final class ShopCollectionPagesTest extends WebTestCase
             ['key' => 'autumn-market', 'label' => 'Autumn market', 'url' => '/beta/en/collection/autumn-market', 'hidden' => true, 'current' => true],
             ['key' => 'moonlight', 'label' => 'Moonlight', 'url' => '/beta/en/collection/moonlight', 'current' => false],
         ], self::collectionsMenu($crawler));
+
+        $crawler = $client->request('GET', '/beta/en/category/cards?collection=autumn-market');
+        self::assertSame([['/beta/en/shop/cards-bee', false]], self::cards(self::data($crawler)));
+        self::assertSame([null, null, true, null], array_map(static fn (mixed $item): mixed => ((array) $item)['hidden'] ?? null, Json::array(self::data($crawler), 'filters', 'collections')));
+        self::assertStringContainsString('Hidden', $crawler->filter('#shop main [data-picker] a[aria-current]')->text());
+        self::assertCount(1, $crawler->filter('#shop main [data-hidden]'));
+
         self::assertSame([['/beta/en/shop/cards-lynx', true]], self::cards(self::data($client->request('GET', '/beta/en/collection/moonlight'))));
         $client->request('GET', '/beta/en/collection/winter');
         self::assertResponseStatusCodeSame(404);
@@ -115,6 +122,8 @@ final class ShopCollectionPagesTest extends WebTestCase
 
         $crawler = $client->request('GET', '/beta/en/category/cards');
         $data = self::data($crawler);
+        $shop = $client->request('GET', '/beta/en/shop');
+        self::assertSame(\count(self::cards(self::data($shop))).' creations', $shop->filter('#shop main [data-count]')->text());
         self::assertSame([null, 'forest-critters', 'autumn-market', 'moonlight'], self::keys($data, 'collections'));
         self::assertSame(self::keys(self::data($client->request('GET', '/beta/en/shop')), 'categories'), self::keys($data, 'categories'));
         self::assertSame(self::chips(Json::array($data, 'filters')), self::prerenderedChips($crawler->filter('#shop main')));
@@ -171,6 +180,7 @@ final class ShopCollectionPagesTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSame([], self::data($crawler)['products']);
         self::assertCount(1, $crawler->filter('#shop main [data-empty]'));
+        self::assertSame('0 creations', $crawler->filter('#shop main [data-count]')->text());
         self::assertCount(1, $crawler->filter('#shop main [data-filters]'));
 
         foreach ([

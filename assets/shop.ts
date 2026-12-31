@@ -68,6 +68,7 @@ function arrive(root: HTMLElement) {
         control.focus({ preventScroll: true });
         const visit = window.Turbo?.navigator.currentVisit;
         if (visit) visit.scrolled = true;
+        document.addEventListener('turbo:load', () => window.dispatchEvent(new Event('scroll')), { once: true });
     } else {
         root.setAttribute('tabindex', '-1');
         root.focus({ preventScroll: true });

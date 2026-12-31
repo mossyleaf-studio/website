@@ -96,6 +96,13 @@ test('a filter keeps the scroll, another link does not', async ({ page }) => {
     await expect(chip(page, 'Paper goods')).toBeFocused();
     expect(await scrolled(page)).toBeGreaterThan(0);
 
+    const kept = await scrolled(page);
+    await cards(page).first().evaluate((card) => (card.closest('a') ?? card.querySelector('a')).click());
+    await expect(page).toHaveURL(/\/beta\/en\/shop\/[^/]+$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/category\/cards$/);
+    await expect.poll(() => scrolled(page)).toBe(kept);
+
     await page.locator('#shop [data-breadcrumb]').getByRole('link', { name: 'Shop' }).click();
     await expect(page).toHaveURL(/\/beta\/en\/shop$/);
     await expect(page.locator('#shop')).toBeFocused();
