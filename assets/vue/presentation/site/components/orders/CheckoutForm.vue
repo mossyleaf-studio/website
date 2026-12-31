@@ -37,9 +37,7 @@ watch(
         const changed = Object.keys(current).filter((field) => current[field] !== previous[field] && field in errors.value);
         if (changed.length) errors.value = Object.fromEntries(Object.entries(errors.value).filter(([field]) => !changed.includes(field)));
         if (current.country !== previous.country) recheck('postalCode');
-        if ([...ADDRESS, 'country'].some((field) => current[field] !== previous[field])) {
-            forget();
-        }
+        if ([...ADDRESS, 'country'].some((field) => current[field] !== previous[field])) forget();
     },
 );
 
