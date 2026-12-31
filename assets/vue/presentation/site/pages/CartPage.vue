@@ -187,7 +187,7 @@ async function remove(sku: string) {
 }
 
 .cart__notice:empty {
-    margin-top: calc(-1 * var(--space-6));
+    position: absolute;
 }
 
 .cart__retry {
