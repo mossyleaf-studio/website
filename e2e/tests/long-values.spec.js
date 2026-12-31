@@ -1,5 +1,5 @@
 import { expect, test } from './support/test.js';
-import { fillForm, openCheckout, pay, REFERENCE } from './support/orders.js';
+import { placePaidOrder } from './support/orders.js';
 import { signIn } from './support/session.js';
 
 const EMAIL = `${'a'.repeat(64)}@${'b'.repeat(31)}.com`;
@@ -29,15 +29,22 @@ for (const locale of ['en', 'fr']) {
 }
 
 test('a failed send keeps the focus and what was typed, and a second send works from the keyboard', async ({ page }) => {
-    const answers = [429, 500, null, 404, 204];
+    const answers = [422, 429, 500, null, 404, 204];
     await page.route('**/api/shop/en/contact', (route) => {
         const status = answers.shift();
-        return status === null ? route.abort() : route.fulfill({ status, contentType: 'application/problem+json', body: status === 204 ? '' : '{}' });
+        return status === null ? route.abort() : route.fulfill({ status, contentType: 'application/problem+json', body: status === 204 ? '' : JSON.stringify(status === 422 ? { violations: [{ propertyPath: 'email', title: 'no' }] } : {}) });
     });
     await fillContact(page, 'en', 'lou@example.test');
     const send = page.getByTestId('contact-send');
     const failure = page.getByRole('alert').and(page.getByTestId('contact-failure'));
     const name = page.locator('[name="name"]');
+
+    await name.fill('');
+    await send.press('Enter');
+    await expect(name).toBeFocused();
+    await name.fill('Lou');
+    await send.press('Enter');
+    await expect(page.locator('[name="email"]')).toBeFocused();
 
     for (const from of [send, name, send, name]) {
         const answered = answers.length - 1;
@@ -57,14 +64,7 @@ test('a failed send keeps the focus and what was typed, and a second send works 
 
 test('a very long email and tracking number wrap on the order pages', async ({ page, browser }) => {
     await signIn(page);
-    await openCheckout(page, [{ sku: 'STK-002', quantity: 1 }]);
-    await fillForm(page);
-    await page.getByLabel('Email', { exact: true }).fill(EMAIL);
-    await pay(page);
-    await page.getByTestId('fake-sumup-pay').click();
-    await expect(page.getByTestId('order-status')).toHaveAttribute('data-state', 'paid');
-    const reference = (await page.getByTestId('order-reference').textContent()).match(REFERENCE)[0];
-    const url = page.url();
+    const { reference, url } = await placePaidOrder(page, [{ sku: 'STK-002', quantity: 1 }], '/beta', EMAIL);
 
     await page.goto('/admin/orders');
     await page.locator(`[data-test="order-row"][data-reference="${reference}"]`).getByRole('link').first().click();
