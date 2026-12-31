@@ -1,6 +1,6 @@
 <script setup>
 import { ChevronDown } from '@lucide/vue';
-import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { usePlaceOrder } from '../../../application/usePlaceOrder.js';
 import { usePricing } from '../../../application/usePricing.js';
@@ -33,7 +33,8 @@ const leaveForTheCart = () => {
 const { country, request, quote, lines, pending, failure: quoteFailure, price } = usePricing(cart, reservation, props.data, { emptied: leaveForTheCart, changed: renew });
 const { sending, place: send, reopen } = usePlaceOrder(placedOrder, props.data.ordersUrl);
 const failure = ref(null);
-const outdated = ref(null);
+const issues = ref([]);
+const refused = ref(false);
 const open = ref(false);
 const form = ref(null);
 const notice = ref(null);
@@ -47,6 +48,14 @@ const waitingUrl = ref(null);
 const zone = computed(() => quote.value?.shipping?.zone ?? null);
 const payable = computed(() => quote.value !== null && quote.value.deliverable && !pending.value && quoteFailure.value === null);
 const total = computed(() => (quote.value ? formatPrice(quote.value.total, locale.value) : ''));
+const outdated = computed(() => [...(refused.value ? [t('checkout.failure.outdated', { amount: total.value })] : []), ...issueNotices(issues.value, t, locale.value)]);
+
+function forgetCorrections() {
+    issues.value = [];
+    refused.value = false;
+}
+
+watch([cart.reloads, country], forgetCorrections);
 
 async function priceLatest() {
     pending.value = true;
@@ -57,6 +66,7 @@ async function priceLatest() {
 
     const sent = request.value;
     const answer = await price();
+    if (answer?.issues.length) issues.value = answer.issues;
 
     return !answer && sent !== request.value ? priceLatest() : answer;
 }
@@ -88,9 +98,7 @@ onBeforeUnmount(() => {
 
 async function renew() {
     const retrying = document.activeElement === retryButton.value?.$el;
-    outdated.value = null;
-    const answer = await ask();
-    if (answer?.issues.length) outdated.value = issueNotices(answer.issues, t, locale.value);
+    await ask();
     if (retrying) await focusAfterRetry(retryButton, heading);
 }
 
@@ -105,16 +113,15 @@ async function showNotice() {
 }
 
 async function refresh() {
-    const answer = await ask();
-    if (!answer) return;
-    outdated.value = [t('checkout.failure.outdated', { amount: formatPrice(answer.total, locale.value) }), ...issueNotices(answer.issues, t, locale.value)];
+    if (!(await ask())) return;
+    refused.value = true;
     await showNotice();
 }
 
 async function place(delivery) {
     if (!payable.value || sending.value) return;
     failure.value = null;
-    outdated.value = null;
+    forgetCorrections();
     returned.value = false;
     waitingUrl.value = null;
     const result = await send(orderPayload(delivery, { lines: cart.cart.value.lines, country: country.value, expectedTotal: quote.value.total, zone: zone.value, cart: reservation.id.value }));
@@ -170,7 +177,7 @@ async function place(delivery) {
                         <p>{{ $t('checkout.placed.text') }}</p>
                         <p><a :href="placedUrl" data-turbo="false">{{ $t('checkout.placed.link') }}</a></p>
                     </Notice>
-                    <Notice v-if="outdated" ref="notice" tone="error" :title="$t('cart.issues.title')" tabindex="-1" role="alert" data-test="checkout-outdated">
+                    <Notice v-if="outdated.length" ref="notice" tone="error" :title="$t('cart.issues.title')" tabindex="-1" role="alert" data-test="checkout-outdated">
                         <p v-for="text in outdated" :key="text">{{ text }}</p>
                     </Notice>
                     <Notice v-else-if="failure" ref="notice" tone="error" tabindex="-1" role="alert" data-test="checkout-failure">

@@ -5,6 +5,7 @@ import { CART_KEY, cartUnits, readCart, removeLine, setCountry, setQuantity } fr
 export function useCart() {
     const cart = shallowRef(readCart(read(CART_KEY)));
     const edits = shallowRef(0);
+    const reloads = shallowRef(0);
 
     const keep = (next) => {
         if (JSON.stringify(next) === JSON.stringify(cart.value)) return false;
@@ -20,7 +21,9 @@ export function useCart() {
     };
 
     const reload = () => {
-        cart.value = readCart(read(CART_KEY));
+        const next = readCart(read(CART_KEY));
+        if (JSON.stringify(next) !== JSON.stringify(cart.value)) reloads.value += 1;
+        cart.value = next;
     };
 
     const synchronise = (event) => {
@@ -33,6 +36,7 @@ export function useCart() {
         cart: readonly(cart),
         units: computed(() => cartUnits(cart.value)),
         edits: readonly(edits),
+        reloads: readonly(reloads),
         keep,
         change,
         reload,

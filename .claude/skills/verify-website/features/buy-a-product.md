@@ -15,7 +15,7 @@ From "Go to checkout" to the paid order: contact and address form, terms, the ho
 - `co-placed` green "An order is waiting for its payment" with "Follow this order".
 - `co-test-card` preview only: green note that no money is taken, with the SumUp sandbox test card. Without the sandbox variables the preview cart has no "Go to checkout" and says why (`cart-sandbox-missing`), and `/beta/en/checkout` is a 404.
 - `co-failure` red boxes: total changed (`checkout-outdated`), payment page failed, too many tries, an order of the same cart already waiting for its payment and holding the last pieces (with a link to it).
-- A cart changed or emptied in another tab: the checkout prices it again by itself (new total, `checkout-outdated` when the quote corrects it) or goes back to the cart.
+- A cart changed or emptied in another tab: the checkout prices it again by itself (new total, `checkout-outdated` when the quote corrects it) or goes back to the cart. `checkout-outdated` also shows when "Try again" or a return from the back/forward cache corrects the cart, and stays until Pay or until the cart or the country changes.
 - `pay-page` hosted page `/_fake/sumup/<id>`: Pay, Decline, Back to the shop.
 - `order-page` `/en/order/<token>`: "Order {reference}", "Test order" tape (preview orders), status title and text (Thank you for your order, Payment not confirmed yet, The payment did not go through, Your order is on its way, cancelled), "Tracking number:", "Products ordered" with Products, Shipping, Total.
 - `order-actions` "Back to the payment page" (also after a declined card, for 30 minutes), "Back to the cart", "Reload the page" depending on the state.
