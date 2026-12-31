@@ -176,6 +176,7 @@
     "moveUp": "Move up",
     "moveDown": "Move down",
     "texts": {
+        "loadFailed": "The texts could not be loaded",
         "title": "Texts",
         "subtitle": "Everything written on the site, section by section.",
         "seeHome": "Preview the growing note",
@@ -497,6 +498,7 @@
         }
     },
     "legal": {
+        "loadFailed": "The legal pages could not be loaded",
         "title": "Legal pages",
         "subtitle": "Terms, notices and policies shown in the shop footer. Waits for “Publish” like the texts.",
         "pages": "Legal pages",
@@ -512,6 +514,7 @@
         "summary": "Terms, notices and policies of the shop footer."
     },
     "shipping": {
+        "loadFailed": "The shipping zones could not be loaded",
         "title": "Shipping",
         "subtitle": "Where the studio ships, and what it costs.",
         "hint": "A zone left off cannot be chosen at checkout. Saving a zone puts it live at once, no need to publish.",
