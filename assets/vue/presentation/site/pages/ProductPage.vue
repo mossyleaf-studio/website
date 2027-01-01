@@ -30,7 +30,7 @@ const add = async (line: CartLine) => {
 const { t, locale } = useI18n();
 const trail = computed(() => [{ label: t('nav.home'), url: props.home }, { label: props.data.category.label, url: props.data.category.url }, { label: props.data.title }]);
 const picked = ref<ShopVariant | null>(preselectedVariant(props.data.variants));
-const price = computed(() => (picked.value ? formatPrice(picked.value.price, locale.value) : priceLabel(t, props.data.price, locale.value, props.data.priceVaries ?? false)).split(/([.,]\d{2}(?!\d))/));
+const price = computed(() => picked.value ? formatPrice(picked.value.price, locale.value) : priceLabel(t, props.data.price, locale.value, props.data.priceVaries ?? false));
 const pick = (variant: ShopVariant | null) => {
     picked.value = variant;
     added.value = null;
@@ -50,7 +50,7 @@ const pick = (variant: ShopVariant | null) => {
                 </p>
                 <h1 class="product__title">{{ data.title }}</h1>
                 <div class="product__price">
-                    <p class="product__amount" aria-live="polite" aria-atomic="true" data-price>{{ price[0] }}<span class="product__cents">{{ price[1] }}</span>{{ price[2] }}</p>
+                    <p class="product__amount" aria-live="polite" aria-atomic="true" data-price>{{ price }}</p>
                     <p v-if="data.priceNote" class="product__note" data-price-note>{{ data.priceNote }}</p>
                 </div>
                 <FormatPills v-if="data.formats" :formats="data.formats" />
@@ -138,10 +138,6 @@ const pick = (variant: ShopVariant | null) => {
     font-weight: 600;
     line-height: 1.1;
     font-variant-numeric: tabular-nums;
-}
-
-.product__cents {
-    font-size: 0.68em;
 }
 
 .product__note {

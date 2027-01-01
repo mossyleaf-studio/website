@@ -172,10 +172,6 @@ html[data-layout="shop"] .shop-prerender__price {
     font-variant-numeric: tabular-nums;
 }
 
-html[data-layout="shop"] .shop-prerender__price span {
-    font-size: 0.68em;
-}
-
 html[data-layout="shop"] .shop-prerender .shop-prerender__note {
     font-size: var(--font-size-xs);
     color: var(--color-muted);

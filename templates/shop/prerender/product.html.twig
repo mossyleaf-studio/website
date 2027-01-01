@@ -40,9 +40,7 @@
             <h1>{{ data.title }}</h1>
             <div>
                 {% set amount = chosen ? chosen.price : data.price %}
-                {% set cents = (app.request.locale == 'fr' ? ',' : '.') ~ '%02d'|format(amount % 100) %}
-                {% set price = (not chosen and (data.priceVaries ?? false) ? 'product.fromPrice'|site_t({price: amount|money}) : amount|money)|split(cents) %}
-                <p class="shop-prerender__price" data-price>{{ price|first }}<span>{{ cents }}</span>{{ price|last }}</p>
+                <p class="shop-prerender__price" data-price>{{ not chosen and (data.priceVaries ?? false) ? 'product.fromPrice'|site_t({price: amount|money}) : amount|money }}</p>
                 {% if data.priceNote %}
                     <p class="shop-prerender__note" data-price-note>{{ data.priceNote }}</p>
                 {% endif %}

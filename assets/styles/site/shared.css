@@ -348,7 +348,7 @@ html[data-layout="shop"] .shop-prerender__cards > li {
 html[data-layout="shop"] .shop-prerender__card {
     position: relative;
     display: grid;
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: auto auto 1fr;
     gap: var(--space-1);
     text-decoration: none;
 }
