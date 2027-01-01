@@ -84,9 +84,9 @@ const price = computed(() => priceLabel(t, props.product.price, locale.value, pr
 }
 
 .product-card__price {
-    font-family: var(--font-ui);
+    font-family: var(--font-display);
     font-size: var(--font-size-lg);
-    font-weight: 400;
+    font-weight: 600;
     line-height: 1.3;
     font-variant-numeric: tabular-nums;
 }
