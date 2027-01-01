@@ -52,7 +52,7 @@ final readonly class CatalogueProps
         $values = array_filter(['formats' => $variant->format, 'option' => $variant->option], is_string(...))
             ?: array_filter(['option' => $variant->name === $variant->sku ? null : $variant->name], is_string(...));
 
-        return array_map(fn (string $key, string $value): array => ['label' => $this->labels->label($locale->value, 'product.'.$key), 'value' => $value], array_keys($values), array_values($values));
+        return array_map(fn (string $key, string $value): array => ['label' => $this->labels->label($locale->value, 'product.'.$key), 'value' => $value], array_keys($values), $values);
     }
 
     /** @return array{key: string, label: string, url: string} */
