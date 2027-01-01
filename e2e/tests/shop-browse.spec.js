@@ -97,7 +97,7 @@ test('a card title on two lines moves no other price of its row away from its ti
         for (const width of [360, 1440]) {
             const context = await browser.newContext({ javaScriptEnabled, viewport: { width, height: 900 }, storageState: await page.context().storageState() });
             const visitor = await context.newPage();
-            for (const url of ['/beta/en/category/stickers', '/beta/en/', '/beta/en/shop/moss-print']) {
+            for (const url of ['/beta/en/category/stickers', '/beta/en/', '/beta/en/shop/washi-tape-set']) {
                 await visitor.goto(url);
                 const shown = visitor.locator('a:has(> [data-card-title])').filter({ visible: true });
                 await expect(shown.nth(1)).toBeVisible();
