@@ -104,7 +104,7 @@ test('a product without a photo shows one meadow square where the gallery is, wi
 
 const boxes = async (locator) => Promise.all((await locator.all()).map((item) => item.boundingBox()));
 
-test('a card title on two lines moves no other price of its row away from its title, with or without JavaScript', async ({ browser, page }) => {
+test('card prices have one size and stay under their own title beside a title on two lines, with or without JavaScript', async ({ browser, page }) => {
     for (const javaScriptEnabled of [true, false]) {
         for (const width of [360, 1440]) {
             const context = await browser.newContext({ javaScriptEnabled, viewport: { width, height: 900 }, storageState: await page.context().storageState() });
@@ -113,6 +113,7 @@ test('a card title on two lines moves no other price of its row away from its ti
                 await visitor.goto(url);
                 const shown = visitor.locator('a:has(> [data-card-title])').filter({ visible: true });
                 await expect(shown.nth(1)).toBeVisible();
+                await expect(visitor.locator('[data-card-price] *'), url).toHaveCount(0);
                 await shown.nth(1).locator('[data-card-title]').evaluate((title) => (title.textContent = 'Moss'));
                 await shown.first().locator('[data-card-title]').evaluate((title) => (title.textContent = 'A very long sticker title '.repeat(8)));
                 const [long, neighbour] = await Promise.all([0, 1].map((index) => shown.nth(index).evaluate((card) => {
