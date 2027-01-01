@@ -166,6 +166,7 @@ test('text typed around a failed legal page save stays in the form and unsaved',
     const form = page.getByTestId('legal-form');
     const english = editorOf(form, 'text');
     const save = form.locator('button[type="submit"]');
+    await put(page, `${PAGES}/${first.kind}`, { text: 'Plain', textFr: 'Simple' });
     await menu(page, 'Legal pages');
     await english.fill('Before');
     const release = await hold(page, `${PAGES}/${first.kind}`, (route) => route.fulfill({ status: 500, json: { detail: 'Refused here' } }));
