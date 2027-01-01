@@ -536,10 +536,11 @@ final class ShopCataloguePagesTest extends WebTestCase
 
         foreach (['fr' => $french, 'en' => $english] as $locale => $rows) {
             $crawler = $client->request('GET', "/beta/{$locale}/shop/stickers-pad");
+            $data = self::data($crawler);
 
             self::assertCount(0, $crawler->filter('#shop main [data-variants]'), $locale);
             self::assertSame($rows, $crawler->filter('#shop main [data-fact]')->each(static fn (Crawler $row): array => [$row->filter('dt')->text(), $row->filter('dd')->text()]), $locale);
-            self::assertSame($rows, array_map(static fn (mixed $row): array => [Json::string($row, 'label'), Json::string($row, 'value')], self::data($crawler)['facts'] ?? []), $locale);
+            self::assertSame($rows, array_map(static fn (mixed $row): array => [Json::string($row, 'label'), Json::string($row, 'value')], \array_key_exists('facts', $data) ? Json::array($data, 'facts') : []), $locale);
         }
     }
 
