@@ -21,10 +21,10 @@ const variant = computed(() => props.variants.find((entry) => entry.sku === sku.
 const available = computed(() => variant.value?.available ?? 0);
 const state = computed(() => variant.value?.state ?? 'soldOut');
 const inCart = computed(() => (cart ? quantityOf(cart.cart.value.lines, sku.value) : 0));
-const picking = computed(() => props.variants.length > 1 || Boolean(props.variants[0]?.name));
+const picking = computed(() => props.variants.length > 1);
 const failed = computed(() => props.outcome !== null && props.outcome.status !== 'added');
 const ringed = computed(() => (props.outcome ? failed.value : state.value === 'soldOut'));
-const split = computed(() => Boolean(props.variants[0]?.format));
+const split = computed(() => picking.value && Boolean(props.variants[0]?.format));
 const options = computed(() => props.variants.map((entry) => ({ value: entry.sku, label: entry.name, mark: entry.soldOut ? 'soldOut' : null, disabled: entry.soldOut })));
 
 const choose = (part: (typeof PARTS)[number], value: string | null) => {

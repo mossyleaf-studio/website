@@ -60,6 +60,8 @@ final class ShopProductViewTest extends TestCase
     /** @return iterable<string, array{list<array{?string, ?string}>, list<array{?string, ?string}>}> */
     public static function parts(): iterable
     {
+        yield 'a single variant with a format' => [[['15x15', null]], [['15x15', null]]];
+        yield 'a single variant with an option' => [[[null, 'green']], [[null, 'green']]];
         yield 'every variant has both' => [[['15x15', 'green'], ['8x8', 'green']], [['15x15', 'green'], ['8x8', 'green']]];
         yield 'one lacks the option' => [[['15x15', 'green'], ['8x8', null]], [[null, null], [null, null]]];
         yield 'one lacks the format' => [[[null, 'green'], ['8x8', 'red']], [[null, null], [null, null]]];
@@ -71,7 +73,7 @@ final class ShopProductViewTest extends TestCase
      * @param list<array{?string, ?string}> $shown
      */
     #[DataProvider('parts')]
-    public function testTheTwoPartsAreShownOnlyWhenTheyTellEveryVariantApart(array $pushed, array $shown): void
+    public function testThePartsAreKeptForASingleVariantOrWhenTheyTellEveryVariantApart(array $pushed, array $shown): void
     {
         $product = self::product([]);
         foreach ($pushed as $position => [$format, $option]) {

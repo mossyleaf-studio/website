@@ -33,7 +33,7 @@ final class ShopVariantViewTest extends TestCase
     #[DataProvider('stocks')]
     public function testTheAvailableStockIsCappedAndNeverNegative(int $stock, int $held, int $available, string $state): void
     {
-        $view = ShopVariantView::of(self::variant('PRT-FOX', 'A4', $stock), false, $held);
+        $view = ShopVariantView::of(self::variant('PRT-FOX', 'A4', $stock), false, $held, false);
 
         self::assertSame([$available, 0 === $available, $state], [$view->available, $view->soldOut, $view->state]);
     }
@@ -43,10 +43,10 @@ final class ShopVariantViewTest extends TestCase
         $unnamed = self::variant('PRT-FOX-X', null, 1);
         $named = self::variant('PRT-FOX-A4', 'A4', 1);
 
-        self::assertNull(ShopVariantView::of($unnamed, false, 0)->name);
-        self::assertSame('PRT-FOX-X', ShopVariantView::of($unnamed, true, 0)->name);
-        self::assertSame('A4', ShopVariantView::of($named, true, 0)->name);
-        self::assertSame('A4', ShopVariantView::of($named, false, 0)->name);
+        self::assertNull(ShopVariantView::of($unnamed, false, 0, false)->name);
+        self::assertSame('PRT-FOX-X', ShopVariantView::of($unnamed, true, 0, false)->name);
+        self::assertSame('A4', ShopVariantView::of($named, true, 0, false)->name);
+        self::assertSame('A4', ShopVariantView::of($named, false, 0, false)->name);
     }
 
     private static function variant(string $sku, ?string $name, int $stock): ProductVariant
