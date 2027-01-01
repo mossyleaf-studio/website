@@ -99,9 +99,13 @@ const pick = (variant: ShopVariant | null) => {
 }
 
 .product .product__tape {
-    justify-self: start;
-    max-width: 100%;
-    margin-top: calc(-1 * (var(--space-6) + var(--space-3)));
+    position: absolute;
+    bottom: calc(100% - 1.25rem);
+    left: 1.25rem;
+    max-width: calc(100% - 2.5rem);
+    padding: 0.375rem 1.25rem;
+    line-height: 1.4;
+    box-shadow: none;
     overflow-wrap: anywhere;
     white-space: normal;
 }
