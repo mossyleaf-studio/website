@@ -39,7 +39,7 @@ const price = computed(() => priceLabel(t, props.product.price, locale.value, pr
 .product-card {
     position: relative;
     display: grid;
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: auto auto 1fr;
     gap: var(--space-1);
     color: var(--color-ink);
     text-decoration: none;
