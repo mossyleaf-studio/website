@@ -69,10 +69,11 @@ const cover = computed(() => props.photos[shown.value] ?? null);
     background: var(--color-meadow);
 }
 
-.product-gallery__tape {
+.product-gallery__frame > .product-gallery__tape {
     position: absolute;
     top: var(--space-4);
-    left: calc(-1 * var(--space-2));
+    left: var(--space-4);
+    font-size: 1.25rem;
 }
 
 .product-gallery__thumbs {
@@ -86,29 +87,41 @@ const cover = computed(() => props.photos[shown.value] ?? null);
 
 .product-gallery__thumb {
     display: block;
-    width: 4.5rem;
     padding: 0.1875rem;
     background: transparent;
-    border: 0.0625rem solid var(--color-edge);
+    border: 0.125rem solid transparent;
     border-radius: var(--radius-photo);
     cursor: pointer;
 }
 
-.product-gallery__thumb:hover {
-    border-color: var(--color-ink);
+.product-gallery__thumb:where(:hover) {
+    border-color: var(--color-edge);
 }
 
 .product-gallery__thumb--shown {
-    border: var(--border-strong);
-    padding: 0.125rem;
+    border-color: var(--color-ink);
 }
 
 .product-gallery__thumb-photo {
-    width: 100%;
+    width: 4.5rem;
     height: auto;
     aspect-ratio: 1;
     object-fit: cover;
     border-radius: calc(var(--radius-photo) - 0.25rem);
+}
+
+@media (forced-colors: active) {
+    .product-gallery__thumb {
+        border-color: Canvas;
+    }
+
+    .product-gallery__thumb:where(:hover) {
+        border-color: GrayText;
+    }
+
+    .product-gallery__thumb--shown {
+        border-color: CanvasText;
+    }
 }
 
 @media (min-width: 56rem) {

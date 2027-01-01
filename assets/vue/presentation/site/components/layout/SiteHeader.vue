@@ -133,7 +133,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', pressOutside))
     gap: var(--space-3) var(--space-2);
     max-width: calc(var(--page) + 2 * var(--page-gutter));
     margin-inline: auto;
-    padding: var(--space-4) var(--page-gutter) var(--space-2);
+    padding: var(--space-2) var(--page-gutter) 0;
 }
 
 .site-header__languages {
@@ -181,7 +181,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', pressOutside))
     gap: var(--space-2);
     max-width: calc(var(--page) + 2 * var(--page-gutter));
     margin-inline: auto;
-    padding: var(--space-2) var(--page-gutter) var(--space-3);
+    padding: var(--space-2) var(--page-gutter);
 }
 
 .site-header__menu {
@@ -216,7 +216,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', pressOutside))
     min-height: var(--tap);
     padding: 0.25rem var(--space-4) 0;
     font-family: var(--font-ui);
-    font-size: 1rem;
+    font-size: var(--font-size);
     font-weight: 500;
     line-height: inherit;
     color: var(--color-ink);
@@ -260,6 +260,10 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', pressOutside))
 .site-header__panel--open,
 .site-header__children {
     display: grid;
+}
+
+.site-header__links--open {
+    gap: var(--space-2);
 }
 
 .site-header__child {
@@ -322,10 +326,6 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', pressOutside))
 }
 
 @media (min-width: 56rem) {
-    .site-header__bar {
-        padding-top: var(--space-5);
-    }
-
     .site-header__bar--wordmark {
         --name-room: calc(100vw - 2 * var(--page-gutter) - 16rem);
         grid-template-columns: minmax(min-content, 1fr) minmax(min-content, auto) minmax(min-content, 1fr);

@@ -37,7 +37,8 @@ html[data-layout="shop"] .shop-prerender__frame > .shop-prerender__blank {
 html[data-layout="shop"] .shop-prerender__frame > .shop-prerender__tape {
     position: absolute;
     top: var(--space-4);
-    left: calc(-1 * var(--space-2));
+    left: var(--space-4);
+    font-size: 1.25rem;
 }
 
 html[data-layout="shop"] .shop-prerender__photos {
@@ -48,14 +49,35 @@ html[data-layout="shop"] .shop-prerender__photos {
 
 html[data-layout="shop"] .shop-prerender__photos a {
     display: block;
-    width: 4.5rem;
     padding: 0.1875rem;
-    border: 0.0625rem solid var(--color-edge);
+    border: 0.125rem solid transparent;
     border-radius: var(--radius-photo);
 }
 
+html[data-layout="shop"] .shop-prerender__photos a:hover {
+    border-color: var(--color-edge);
+}
+
+html[data-layout="shop"] .shop-prerender__photos li:first-child a {
+    border-color: var(--color-ink);
+}
+
+@media (forced-colors: active) {
+    html[data-layout="shop"] .shop-prerender__photos a {
+        border-color: Canvas;
+    }
+
+    html[data-layout="shop"] .shop-prerender__photos a:hover {
+        border-color: GrayText;
+    }
+
+    html[data-layout="shop"] .shop-prerender__photos li:first-child a {
+        border-color: CanvasText;
+    }
+}
+
 html[data-layout="shop"] .shop-prerender__photos img {
-    width: 100%;
+    width: 4.5rem;
     aspect-ratio: 1;
     object-fit: cover;
     border-radius: calc(var(--radius-photo) - 0.25rem);
