@@ -8,7 +8,7 @@ import TapeLabel from '../shared/TapeLabel.vue';
 const props = withDefaults(defineProps<{ product: Card; eager?: boolean }>(), { eager: false });
 
 const { t, locale } = useI18n();
-const price = computed(() => priceLabel(t, props.product.price, locale.value, props.product.priceVaries ?? false).split(/([.,]\d{2}(?!\d))/));
+const price = computed(() => priceLabel(t, props.product.price, locale.value, props.product.priceVaries ?? false));
 </script>
 
 <template>
@@ -27,7 +27,7 @@ const price = computed(() => priceLabel(t, props.product.price, locale.value, pr
         />
         <span v-else class="product-card__photo" />
         <span class="product-card__title" :title="product.title" data-card-title>{{ product.title }}</span>
-        <span class="product-card__price" data-card-price>{{ price[0] }}<span class="product-card__cents">{{ price[1] }}</span>{{ price[2] }}</span>
+        <span class="product-card__price" data-card-price>{{ price }}</span>
         <span v-if="product.soldOut || product.hidden" class="product-card__labels">
             <TapeLabel v-if="product.soldOut" class="product-card__sold" tone="blossom">{{ $t('product.soldOut') }}</TapeLabel>
             <TapeLabel v-if="product.hidden" class="product-card__hidden" tone="leaf">{{ $t('product.hidden') }}</TapeLabel>
@@ -89,10 +89,6 @@ const price = computed(() => priceLabel(t, props.product.price, locale.value, pr
     font-weight: 600;
     line-height: 1.3;
     font-variant-numeric: tabular-nums;
-}
-
-.product-card__cents {
-    font-size: 0.68em;
 }
 
 .product-card__labels {
