@@ -55,7 +55,7 @@
                     </ul>
                 </div>
             {% endif %}
-            {% if (data.variants|first).format %}
+            {% if data.variants|length > 1 and (data.variants|first).format %}
                 {% for part in ['format', 'option'] %}
                     {% set other = part == 'format' ? 'option' : 'format' %}
                     {% set values = [] %}
@@ -75,7 +75,7 @@
                         </ul>
                     </div>
                 {% endfor %}
-            {% elseif data.variants|length > 1 or (data.variants|first).name %}
+            {% elseif data.variants|length > 1 %}
                 <div>
                     <p class="shop-prerender__legend" id="variants">{{ 'product.variants'|site_t }}</p>
                     <ul class="shop-prerender__variants" aria-labelledby="variants" data-variants>

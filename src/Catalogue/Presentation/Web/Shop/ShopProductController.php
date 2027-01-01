@@ -48,7 +48,7 @@ final readonly class ShopProductController
         $content = $this->content->shop($preview);
         $title = $product->title->in($locale);
         $neighbours = $this->catalogue->neighbours($product, $preview);
-        $facts = ProductFacts::rows($product->facts->in($locale));
+        $facts = [...$this->props->variantFacts($product->variants, $locale), ...ProductFacts::rows($product->facts->in($locale))];
 
         return $this->page->render($request, $preview, $content, [
             'page' => 'product',

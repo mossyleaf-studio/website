@@ -8,12 +8,14 @@ use App\Catalogue\Application\PhotoView;
 use App\Catalogue\Application\ShopCategoryView;
 use App\Catalogue\Application\ShopCollectionView;
 use App\Catalogue\Application\ShopProductView;
+use App\Catalogue\Application\ShopVariantView;
 use App\Shared\Domain\Locale;
 use App\Storefront\Presentation\Web\Shop\ShopUrls;
+use App\Storefront\Presentation\Web\Shop\SiteLabels;
 
 final readonly class CatalogueProps
 {
-    public function __construct(private ShopUrls $urls)
+    public function __construct(private ShopUrls $urls, private SiteLabels $labels)
     {
     }
 
@@ -33,6 +35,24 @@ final readonly class CatalogueProps
             'soldOut' => $product->soldOut,
             ...($preview ? ['hidden' => $product->hidden] : []),
         ], $products);
+    }
+
+    /**
+     * @param list<ShopVariantView> $variants
+     *
+     * @return list<array{label: string, value: string}>
+     */
+    public function variantFacts(array $variants, Locale $locale): array
+    {
+        if (1 !== \count($variants)) {
+            return [];
+        }
+
+        [$variant] = $variants;
+        $values = array_filter(['formats' => $variant->format, 'option' => $variant->option], is_string(...))
+            ?: array_filter(['option' => $variant->name === $variant->sku ? null : $variant->name], is_string(...));
+
+        return array_map(fn (string $key, string $value): array => ['label' => $this->labels->label($locale->value, 'product.'.$key), 'value' => $value], array_keys($values), array_values($values));
     }
 
     /** @return array{key: string, label: string, url: string} */

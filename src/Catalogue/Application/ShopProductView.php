@@ -42,8 +42,8 @@ final readonly class ShopProductView
     {
         $several = \count($product->variants()) > 1;
         $sold = array_values(array_filter($product->variants(), static fn (ProductVariant $variant): bool => $variant->price() > 0));
-        $split = self::splitsInTwo($sold);
-        $variants = array_map(static fn (ProductVariant $variant): ShopVariantView => ShopVariantView::of($variant, $several, $held[$variant->sku()] ?? 0, $split), $sold);
+        $keepsParts = 1 === \count($sold) || self::splitsInTwo($sold);
+        $variants = array_map(static fn (ProductVariant $variant): ShopVariantView => ShopVariantView::of($variant, $several, $held[$variant->sku()] ?? 0, $keepsParts), $sold);
         $prices = array_map(static fn (ShopVariantView $variant): int => $variant->price, $variants);
 
         return new self(

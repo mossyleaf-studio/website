@@ -13,10 +13,10 @@ Browse all products, narrowed by category and collection together (pills and pic
 - `prod-breadcrumb` Home > category > product.
 - `prod-gallery` square cover and thumbnails under it (none for a single photo; without JavaScript a thumbnail is a link to the photo), "Sold out" tape on the photo when the whole product is sold out; a product without a photo (`/beta/en/shop/leaf-sticker-pack`) shows one meadow square instead, unannounced, also without JavaScript.
 - `prod-hidden-note` note on a product not shown yet (preview only).
-- `prod-title` collection name on a tape (plain text), title, and at the bottom of the panel the facts table: "Collection" with its link, then the studio's facts (moss-print has four), one row each; no table without either.
+- `prod-title` collection name on a tape (plain text), title, and at the bottom of the panel the facts table: "Collection" with its link, then "Format" and "Variant" when only one variant is on sale (never its SKU), then the studio's facts (moss-print has four), one row each; no table without any.
 - `prod-formats` "Format" pills to the same drawing (same name and collection) in other categories: "Print | €5.00", "from" when prices vary, "Keychain | sold out" dashed; the current category is meadow. No fixture has one: rename two fixture products alike in the database, or push a catalogue.
 - `prod-price` price of the chosen option (`moss-print`: A4 €18.00, A3 €28.00) and the line under it ("Line under the prices" in admin Texts).
-- `prod-options` "Options" radio buttons when there is more than one variant; when every variant has a format and an option, two groups, "Size" and "Variant", each value marked "Sold out" or "Not offered" against the other chosen part (both stay selectable).
+- `prod-options` "Options" radio buttons when there is more than one variant on sale, none for a single one (its format is a row of the facts table); when every variant has a format and an option, two groups, "Size" and "Variant", each value marked "Sold out" or "Not offered" against the other chosen part (both stay selectable).
 - `prod-stock` under the button, with a dot: "In stock", "Last pieces" or "Out of stock for now." (the button then reads "Sold out", disabled, without quantity).
 - `prod-quantity` quantity with "One less" and "One more".
 - `prod-add` "Add to basket"; the stock line becomes "Added to your basket. See the basket" once the stock is reserved; the same line, with a rust ring, when the basket is full, when only part or nothing was left, or when the shop cannot be reached.

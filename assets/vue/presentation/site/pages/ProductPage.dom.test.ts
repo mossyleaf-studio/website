@@ -39,3 +39,15 @@ test('each fact is a row after the collection, as plain text', () => {
     app.unmount();
     root.remove();
 });
+
+test.each([['a name', { name: 'holo' }], ['two parts', { format: '15x15', option: 'green' }]])('a single variant with %s has no picker', (_case, parts) => {
+    const app = createApp({ render: () => h(ProductPage, { data: { ...data, variants: [{ ...variant('A'), ...parts }] }, home: '/', cartUrl: '/cart' }) });
+    app.provide(CART, { cart: ref({ lines: [], country: null }) } as never);
+    app.provide(RESERVATION, {} as never);
+    const root = document.body.appendChild(document.createElement('div'));
+    app.use(createSiteI18n('en')).mount(root);
+
+    expect(root.querySelectorAll('input[type="radio"]')).toHaveLength(0);
+    app.unmount();
+    root.remove();
+});

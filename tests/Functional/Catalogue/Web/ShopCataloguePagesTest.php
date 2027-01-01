@@ -13,6 +13,7 @@ use App\Tests\Support\CountsStatements;
 use App\Tests\Support\Json;
 use App\Tests\Support\SharedFiles;
 use App\Tests\Support\SignsInClient;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
@@ -510,6 +511,59 @@ final class ShopCataloguePagesTest extends WebTestCase
         self::assertSame(['15x15', '8x8 Non proposé'], $list('format'));
         self::assertSame(['green', 'red Épuisé', 'blue Non proposé'], $list('option'));
         self::assertSame(['15x15', 'green'], $main->filter('[data-variants] li[aria-current="true"]')->each(static fn (Crawler $value): string => $value->text()));
+    }
+
+    /** @return iterable<string, array{PushedVariant, list<array{string, string}>, list<array{string, string}>}> */
+    public static function singleVariants(): iterable
+    {
+        yield 'a format' => [new PushedVariant('15x15', 'STK-PAD-1', 5, '15x15'), [['Format', '15x15']], [['Format', '15x15']]];
+        yield 'an option' => [new PushedVariant('green', 'STK-PAD-1', 5, option: 'green'), [['Variante', 'green']], [['Variant', 'green']]];
+        yield 'both, sold out' => [new PushedVariant('15x15 · green', 'STK-PAD-1', 0, '15x15', 'green'), [['Format', '15x15'], ['Variante', 'green']], [['Format', '15x15'], ['Variant', 'green']]];
+        yield 'a bare name' => [new PushedVariant('holo', 'STK-PAD-1', 5), [['Variante', 'holo']], [['Variant', 'holo']]];
+        yield 'nothing' => [new PushedVariant(null, 'STK-PAD-1', 5), [], []];
+    }
+
+    /**
+     * @param list<array{string, string}> $french
+     * @param list<array{string, string}> $english
+     */
+    #[DataProvider('singleVariants')]
+    public function testAProductWithASingleVariantShowsItAsFactsInsteadOfAPicker(PushedVariant $variant, array $french, array $english): void
+    {
+        $client = self::signedInClient();
+        $ids = self::push([new PushedProduct(new Ulid(), 'STK-PAD', 'Pad', 'Stickers', 'Stickers Pad', 500, [$variant])]);
+        self::show($client, $ids['stickers-pad']);
+
+        foreach (['fr' => $french, 'en' => $english] as $locale => $rows) {
+            $crawler = $client->request('GET', "/beta/{$locale}/shop/stickers-pad");
+
+            self::assertCount(0, $crawler->filter('#shop main [data-variants]'), $locale);
+            self::assertSame($rows, $crawler->filter('#shop main [data-fact]')->each(static fn (Crawler $row): array => [$row->filter('dt')->text(), $row->filter('dd')->text()]), $locale);
+            self::assertSame($rows, array_map(static fn (mixed $row): array => [Json::string($row, 'label'), Json::string($row, 'value')], self::data($crawler)['facts'] ?? []), $locale);
+        }
+    }
+
+    public function testTheOnlyVariantOnSaleComesBeforeTheStudioFactsAndIsNeverNamedByItsSku(): void
+    {
+        $client = self::signedInClient();
+        $ids = self::push([
+            self::product(1, 'Prints', 'Fox', 500, ['A4' => 2, 'A5' => 2], prices: ['A5' => 0]),
+            self::product(2, 'Prints', 'Owl', 0, ['A4' => 2, 'A5' => 2], prices: ['A4' => 500]),
+            new PushedProduct(new Ulid(), 'STK-PAD', 'Pad', 'Stickers', 'Stickers Pad', 500, [new PushedVariant(null, 'PAD-1', 5), new PushedVariant(null, 'PAD-2', 5, price: 0)]),
+        ]);
+        self::describe($client, $ids['stickers-pad'], 'stickers-pad', ['title' => 'Pad', 'titleFr' => 'Bloc', 'descriptionFr' => '', 'facts' => 'Finition : mate']);
+        self::show($client, $ids['stickers-pad']);
+        self::show($client, $ids['prints-owl']);
+
+        $pad = $client->request('GET', '/beta/fr/shop/stickers-pad');
+        self::assertSame(['Finition'], array_column(Json::array(self::data($pad), 'facts'), 'label'));
+        self::assertCount(0, $pad->filter('#shop main [data-variants]'));
+
+        $owl = $client->request('GET', '/beta/fr/shop/prints-owl');
+        self::assertSame([['label' => 'Variante', 'value' => 'A4']], self::data($owl)['facts']);
+
+        self::describe($client, $ids['prints-owl'], 'prints-owl', ['title' => 'Owl', 'titleFr' => 'Hibou', 'descriptionFr' => '', 'facts' => 'Finition : mate']);
+        self::assertSame(['Variante', 'Finition'], array_column(Json::array(self::data($client->request('GET', '/beta/fr/shop/prints-owl')), 'facts'), 'label'));
     }
 
     private static function price(string $locale, int $cents): string

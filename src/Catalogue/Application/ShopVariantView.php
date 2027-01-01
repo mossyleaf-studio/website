@@ -23,7 +23,7 @@ final readonly class ShopVariantView
     ) {
     }
 
-    public static function of(ProductVariant $variant, bool $amongSeveral, int $held, bool $split = false): self
+    public static function of(ProductVariant $variant, bool $amongSeveral, int $held, bool $keepsParts = false): self
     {
         $available = min(max(0, $variant->stock() - $held), self::MAX_AVAILABLE);
 
@@ -38,8 +38,8 @@ final readonly class ShopVariantView
                 $available <= self::LAST_PIECES => 'lastPieces',
                 default => 'inStock',
             },
-            $split ? $variant->format() : null,
-            $split ? $variant->option() : null,
+            $keepsParts ? $variant->format() : null,
+            $keepsParts ? $variant->option() : null,
         );
     }
 }

@@ -141,7 +141,9 @@ final class CatalogueFiltersTest extends TestCase
             }
         });
 
-        return new CatalogueFilters($urls, new CatalogueProps($urls), new SiteLabels(\dirname(__DIR__, 6).'/assets/vue/i18n'));
+        $labels = new SiteLabels(\dirname(__DIR__, 6).'/assets/vue/i18n');
+
+        return new CatalogueFilters($urls, new CatalogueProps($urls, $labels), $labels);
     }
 
     private static function product(string $slug, ?string $collection, int $position, string $category = 'prints'): ShopProductView
