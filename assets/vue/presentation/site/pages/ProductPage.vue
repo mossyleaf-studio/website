@@ -133,8 +133,9 @@ const pick = (variant: ShopVariant | null) => {
 }
 
 .product__amount {
-    font-family: var(--font-ui);
+    font-family: var(--font-display);
     font-size: var(--font-size-xl);
+    font-weight: 600;
     line-height: 1.1;
     font-variant-numeric: tabular-nums;
 }
