@@ -35,6 +35,18 @@ test('the price follows the variant picked', async ({ page }) => {
 
     await page.getByLabel('A3').check({ force: true });
     await expect(price).toHaveText('€28.00');
+    await expect(price.locator('*')).toHaveCount(0);
+});
+
+test('a product price has one size for euros and cents without JavaScript', async ({ browser, page }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false, storageState: await page.context().storageState() });
+    const visitor = await context.newPage();
+    for (const [locale, amount] of [['en', '€18.00'], ['fr', '18,00']]) {
+        await visitor.goto(`/beta/${locale}/shop/moss-print`);
+        await expect(visitor.locator('[data-price]')).toContainText(amount);
+        await expect(visitor.locator('[data-price] *')).toHaveCount(0);
+    }
+    await context.close();
 });
 
 test('the language switch keeps the product page', async ({ page }) => {
